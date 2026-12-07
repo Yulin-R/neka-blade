@@ -1,5 +1,5 @@
 import { movesFor } from './weapons.js';
-import { normalizePracticeOptions } from './practice.js';
+import { normalizePracticeOptions, normalizeGuardCount, practiceLimit } from './practice.js';
 export { MOVES } from './weapons.js';
 export const HZ = 60;
 export const PLATFORMS = [{ left: 7, right: 13, y: 3.5 }, { left: 16, right: 23, y: 6 }];
@@ -52,10 +52,11 @@ function wallMove(a, x, radius, wall=WALL) {
 export class Game {
   constructor(options = {}) {
     this.options = { dungeonLevel: 20, weaponLevel: 20, boon: 'base', training: 'all', weapon:'blade', autoRetry:true, ...options };
+    if(this.options.practiceMode===true)this.options.autoRetry=false;
     this.practice=normalizePracticeOptions(this.options.practiceMode===true?options.practice:null);
     this.options.practice=this.practice;
     this.sequence = 0; this.attempt = 0; this.history = []; this.events = []; this.frame = 0; this.paused = false;
-    this.reset();
+    this.revivesUsed=0;this.reset();
   }
   id() { return `${this.attempt}:${++this.sequence}`; }
   emit(type, x = this.player.x, y = this.player.y + 1, text = '') {
@@ -63,6 +64,7 @@ export class Game {
     if (this.events.length > 160) this.events.shift();
   }
   reset(reason = 'start') {
+    const guardLimit=this.guardLimit;
     if (this.log) { this.log.outcome = reason; this.history.push(structuredClone(this.log)); }
     this.attempt++; this.phase = 'observe'; this.exitOpen = false; this.clearCount = 0; this.projectiles = [];
     this.moves=this.practiceMoves();this.retryReady=false;
@@ -70,15 +72,15 @@ export class Game {
     this.platforms=this.options.room?.boss?[]:PLATFORMS;
     this.buffer = new Map(); this.previous ??= {}; this.defended = new Set(); this.hitstop = 0; this.deadDelay = 0;
     this.combatFrames = 0; this.enemyClock = 0; this.events = [];
-    this.player = { x: 2, y: 1, vx: 0, vy: 0, dir: 1, grounded: true, coyote: 6, drop: 0, guard: 2, focus: 50, slow: 0, focusCd: 0, dodgeCd: 0, protection: 0, dodgeProtection:0, action: null, impact:null, flashUntil:0,weapon:this.options.weapon };
-    this.practiceHits=new Set();
+    this.player = { x: 2, y: 1, vx: 0, vy: 0, dir: 1, grounded: true, coyote: 6, drop: 0, guard: Number.isFinite(guardLimit)?guardLimit:20, focus: 50, slow: 0, focusCd: 0, dodgeCd: 0, protection: 0, dodgeProtection:0, action: null, impact:null, flashUntil:0,weapon:this.options.weapon };
+    this.guardSpent=0;this.practiceHits=new Set();
     const hp = hitsForLevels(this.options.dungeonLevel, this.options.weaponLevel);
     this.enemies = (this.options.room?.enemies||[
       ['chaser',8,1], ['chaser',25,1], ['archer',10.5,3.5], ['archer',20,6], ['shield',17,1], ['shield',28,1],
     ]).map(([kind,x,y,elite=false],i) => ({ id: `enemy-${i+1}`, index:i, kind, x,y,elite,dir:-1, hp,maxHp:hp, alive:this.options.training==='all'||this.options.training===kind, ai:true, state:'idle',t:0, stun:0, stunMax:0, flashUntil:0, turn:0, wait:0, aim:null, attackId:null, initial:i===2?30:i===3?66:0 }));
     this.boss=null;
     if(this.options.room?.boss){
-      const final=this.options.room.boss===6,maxHp=this.practice.bossHp??(final?26:18);
+      const final=this.options.room.boss===6,maxHp=final?26:18;
       this.boss={id:'boss',index:0,kind:'boss',name:final?'古树王庭':'断碑守卫',final,x:24,y:1,dir:-1,hp:maxHp,maxHp,alive:true,ai:true,state:'idle',t:0,stun:0,stunMax:0,flashUntil:0,seals:0,cycle:0,attackId:null,move:null,zones:[]};
       this.enemies=[this.boss];
     }
@@ -104,20 +106,28 @@ export class Game {
       p.focusCd=Math.min(p.focusCd,Math.round(c.focusCooldown*60));
       if(p.action?.kind==='parry'&&p.action.t>=this.moves.parry.end)p.action=null;
     }
-    const b=this.boss;
-    if(b){
-      const maxHp=c.bossHp??(b.final?26:18),delta=maxHp-b.maxHp;
-      b.maxHp=maxHp;if(b.alive)b.hp=clamp(b.hp+delta,1,maxHp);
-      if(!c.bossSkills.sigil)this.projectiles=this.projectiles.filter(s=>s.source!==b.id);
-      if(b.state==='attack'){
-        if(!c.bossSkills[b.move.kind]){b.state='idle';b.t=0;b.zones=[];b.move=null;}
-        else b.move=this.bossMove(b.move.kind);
-      }
-      if(b.state==='exposed'){b.stun=Math.min(b.stun,c.coreDuration*60);b.stunMax=c.coreDuration*60;}
-      if(b.seals>=c.resonanceCount&&b.state!=='exposed')this.openCore(b);
-      if(previous.doomCount!==c.doomCount&&b.move?.kind==='doom'&&b.state==='attack')b.zones=this.doomZones(b.aim?.x??p.x);
+    if(previous.reviveCount!==c.reviveCount)this.revivesUsed=0;
+    if(p&&previous.guardCount!==c.guardCount){
+      p.guard=Number.isFinite(this.guardLimit)?this.guardLimit:20;this.guardSpent=0;
     }
     return this.practice;
+  }
+  get guardLimit(){return practiceLimit(normalizeGuardCount(this.practice.guardCount));}
+  get totalRevives(){return practiceLimit(this.practice.reviveCount);}
+  get remainingRevives(){return Math.max(0,this.totalRevives-this.revivesUsed);}
+  get canRevive(){return this.options.practiceMode===true&&this.phase==='dead'&&this.remainingRevives>0;}
+  requestRetry(){
+    if(this.options.practiceMode!==true||this.phase==='dead')return false;
+    this.phase='dead';this.retryReady=true;this.deadDelay=0;this.buffer.clear();
+    this.log.death={source:'主动重试',frame:this.frame};return true;
+  }
+  revive(){
+    if(!this.canRevive)return false;
+    this.revivesUsed++;this.paused=false;this.reset('revive');return true;
+  }
+  restartRoom(){
+    if(this.options.practiceMode!==true)return false;
+    this.revivesUsed=0;this.paused=false;this.reset('restart-room');return true;
   }
   gain(n) { this.player.focus = Math.min(100, this.player.focus+n*this.practice.focusGain); }
   active(action = this.player.action) { const m = action && this.moves[action.kind]; return !!m && action.t >= m.start && action.t < m.start+m.active; }
@@ -264,23 +274,10 @@ export class Game {
       this.emit('warning',e.x,e.y+2,e.kind);
     }
   }
-  bossMove(kind){
-    const base=BOSS_MOVES[kind];
-    if(!base||this.practice.bossWarning===null)return base;
-    const start=Math.round(this.practice.bossWarning*60);
-    return {...base,start,lock:Math.max(1,Math.round(start*base.lock/base.start)),end:start+base.end-base.start};
-  }
-  doomZones(x){
-    const count=this.practice.doomCount??(this.boss.final?2:1);
-    if(this.practice.doomCount===null)return this.boss.final?[x,clamp(x+(x<16?5:-5),2,30)]:[x];
-    const first=clamp(x,2,30),zones=[first];
-    for(let distance=4;zones.length<count&&distance<=28;distance+=4){
-      for(const offset of [distance,-distance]){const next=first+offset;if(next>=2&&next<=30&&zones.length<count)zones.push(next);}
-    }
-    return zones;
-  }
+  bossMove(kind){return BOSS_MOVES[kind];}
+  doomZones(x){return this.boss.final?[x,clamp(x+(x<16?5:-5),2,30)]:[x];}
   startBossMove(kind){
-    if(!BOSS_MOVES[kind]||!this.practice.bossSkills[kind])return false;
+    if(!BOSS_MOVES[kind])return false;
     const b=this.boss,p=this.player;b.move=this.bossMove(kind);b.state='attack';b.t=0;b.attackId=this.id();b.dir=p.x<b.x?-1:1;
     b.aim={x:p.x,y:p.y+.9};b.zones=this.doomZones(p.x);
     this.emit(kind==='doom'?'lethal-warning':'warning',b.x,b.y+3,b.move.name);
@@ -292,7 +289,7 @@ export class Game {
     if(b.state==='idle'){
       b.t+=rate;b.dir=p.x<b.x?-1:1;
       if(Math.abs(p.x-b.x)>3)wallMove(b,b.x+b.dir*(b.final?3:2.4)*rate/60,.6,this.wall);
-      if(b.t>=(b.final?36:54)*this.practice.bossInterval){const cycle=(b.final?['rush','sigil','cleave','doom']:['cleave','sigil','doom']).filter(kind=>this.practice.bossSkills[kind]);if(cycle.length)this.startBossMove(cycle[b.cycle++%cycle.length]);else b.t=0;}
+      if(b.t>=(b.final?36:54)){const cycle=b.final?['rush','sigil','cleave','doom']:['cleave','sigil','doom'];this.startBossMove(cycle[b.cycle++%cycle.length]);}
       return;
     }
     const previous=b.t,m=b.move;b.t+=rate;
@@ -309,11 +306,11 @@ export class Game {
   }
   resonate(b){
     if(b.state==='exposed')return;
-    b.seals=Math.min(this.practice.resonanceCount,b.seals+1);this.emit('resonance',b.x,b.y+2,`${b.seals} / ${this.practice.resonanceCount}`);
-    if(b.seals===this.practice.resonanceCount)this.openCore(b);
+    b.seals=Math.min(3,b.seals+1);this.emit('resonance',b.x,b.y+2,`${b.seals} / ${3}`);
+    if(b.seals===3)this.openCore(b);
   }
   openCore(b){
-    b.state='exposed';b.t=0;b.stun=this.practice.coreDuration*60;b.stunMax=b.stun;this.emit('core-open',b.x,b.y+2);
+    b.state='exposed';b.t=0;b.stun=180;b.stunMax=b.stun;this.emit('core-open',b.x,b.y+2);
   }
   moveProjectiles(rate) {
     for(const a of this.projectiles) {
@@ -398,17 +395,13 @@ export class Game {
     }
     if(p.dodgeProtection>0||(p.action?.kind==='dodge'&&p.action.t<this.practice.dodgeFrames)) { this.defend(id,'dodge');return; }
     if(p.protection>0&&!lethal) return;
-    const origin={x:p.x,y:p.y};
     p.impact={frame:this.frame,dir:p.x>=x?1:-1,kind:'hit',heavy:false};p.flashUntil=this.frame+6;
-    p.guard=lethal?0:p.guard-1;p.protection=this.practice.protectionFrames===120?Infinity:this.practice.protectionFrames;
+    const consumed=lethal?Math.max(1,p.guard):1;this.guardSpent+=consumed;
+    if(Number.isFinite(this.guardLimit))p.guard=Math.max(0,lethal?0:p.guard-1);
+    p.protection=this.practice.protectionFrames===120?Infinity:this.practice.protectionFrames;
     this.log.hits.push({frame:this.frame,source,attack:id,x});this.emit('hurt',p.x,p.y+1,source);
     wallMove(p,p.x+(p.x<x?-.6:.6),.35,this.wall);p.vx=0;
     if(p.guard<=0) {
-      if(this.practice.autoRevive){
-        Object.assign(p,origin,{guard:2,focus:50,slow:0,focusCd:0,dodgeCd:0,vx:0,vy:0,action:null});
-        this.defended.add(id);this.buffer.clear();this.retryReady=false;
-        this.log.practiceRevives=(this.log.practiceRevives||0)+1;this.emit('revive',p.x,p.y+1,'练习 · 原地复活');return;
-      }
       this.phase='dead';this.deadDelay=9;this.buffer.clear();this.log.death={source,attack:id,frame:this.frame};this.emit('death',p.x,p.y+1,source);
     } else this.begin('hurt');
   }

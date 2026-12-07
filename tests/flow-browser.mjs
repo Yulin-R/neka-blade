@@ -18,7 +18,7 @@ async function fresh(profile=saved()){
 async function check(name,fn){await fn();checks.push(name);console.log('PASS '+name);}
 async function setup(weapon='blade',build='swift'){
   await page.locator('#setup-dialog').waitFor({state:'visible'});
-  if(await page.locator('#pick-'+weapon).isVisible())await page.locator('#pick-'+weapon).click();
+  if(await page.locator('#weapon-select').isVisible())await page.locator('#weapon-select').selectOption(weapon);
   if(await page.locator('#setup-build').isVisible())await page.locator('[data-build="'+build+'"]').click();
   await page.locator('#setup-confirm').click();
 }
@@ -89,13 +89,16 @@ try{
     assert.equal(await page.locator('[data-floor="6"][data-room="boss"]').isDisabled(),false);
     assert.equal(await page.evaluate(()=>window.__neka.profile.maxFloor),1);
   });
-  await check('关卡失败才显示本房复活，复活恢复房间且不降低最佳星',async()=>{
+  await check('关卡失败优先复起，消耗有限次数并恢复房间且不降低最佳星',async()=>{
     await fresh(saved({roomStars:{'f2-r1':2,'f2-r2':2}}));await enter(false,2,2,'glaive');await fail();
-    assert.match(await page.locator('#retry-room').textContent(),/本房复活/);assert.equal(await page.locator('#retry-next').isVisible(),false);
+    assert.equal(await page.locator('#retry-room').isVisible(),false);assert.equal(await page.locator('#retry-next').isVisible(),false);
+    assert.match(await page.locator('#retry-revive').textContent(),/剩余 2 \/ 总复起 2/);
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'retry-revive');
     assert.equal(await page.locator('#retry-unconstrained').isVisible(),false);
-    await page.screenshot({path:'evidence/033-refined-revive.png'});await page.locator('#retry-room').click();
+    await page.screenshot({path:'evidence/033-refined-revive.png'});await page.locator('#retry-revive').click();
     const s=await page.evaluate(()=>{const t=window.__neka;return {floor:t.session.floor,room:t.session.room,guard:t.game.player.guard,focus:t.game.player.focus,weapon:t.game.player.weapon,build:t.game.options.boon};});
     assert.deepEqual(s,{floor:2,room:2,guard:2,focus:50,weapon:'glaive',build:'swift'});
+    assert.equal(await page.evaluate(()=>window.__neka.session.remainingRevives),1);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-0.33-v1')).roomStars['f2-r2']),2);await camp();
   });
   await check('远征未推进时关卡末房可解锁下一层，构筑取消和刷新都保留独立进度',async()=>{

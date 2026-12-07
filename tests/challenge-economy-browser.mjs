@@ -21,7 +21,7 @@ const wallet=()=>page.evaluate(()=>{const p=window.__neka.profile;return {expedi
 const savedWallet=()=>page.evaluate(key=>{const p=JSON.parse(localStorage.getItem(key));return {expedition:p.glaivePoints,challenge:p.challengeGlaivePoints};},key);
 async function setup(weapon='blade',build='swift'){
   await page.locator('#setup-dialog').waitFor({state:'visible'});
-  if(await page.locator('#pick-'+weapon).isVisible())await page.locator('#pick-'+weapon).click();
+  if(await page.locator('#weapon-select').isVisible())await page.locator('#weapon-select').selectOption(weapon);
   if(await page.locator('#setup-build').isVisible())await page.locator('[data-build="'+build+'"]').click();
   await page.locator('#setup-confirm').click();
 }
@@ -64,18 +64,18 @@ try{
     const legacy=profile({glaivePoints:150,maxFloor:5});delete legacy.challengeGlaivePoints;
     await fresh(legacy);
     assert.equal((await wallet()).challenge,0);
-    await page.locator('#start').click();assert.equal(await page.locator('#pick-glaive').isDisabled(),false);await page.locator('#setup-cancel').click();
+    await page.locator('#start').click();assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),false);await page.locator('#setup-cancel').click();
     await page.locator('#nav-challenge').click();
     assert.match(await page.locator('#challenge-collection-progress').textContent(),/0\s*\/\s*100/);
-    await page.locator('[data-floor="1"][data-room="1"]').click();assert.equal(await page.locator('#pick-glaive').isDisabled(),true);
+    await page.locator('[data-floor="1"][data-room="1"]').click();assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),true);
     await page.locator('#setup-cancel').click();
     assert.deepEqual(await wallet(),{expedition:150,challenge:0,expeditionFloor:5,challengeFloor:1});
   });
   await check('关卡长刀收藏不解锁远征，独立点数刷新后仍隔离',async()=>{
     await fresh(profile({challengeGlaivePoints:125,challengeMaxFloor:2}));
     await page.locator('#nav-challenge').click();await page.locator('[data-floor="1"][data-room="1"]').click();
-    assert.equal(await page.locator('#pick-glaive').isDisabled(),false);await page.locator('#setup-cancel').click();
-    await page.locator('#nav-home').click();await page.locator('#start').click();assert.equal(await page.locator('#pick-glaive').isDisabled(),true);await page.locator('#setup-cancel').click();
+    assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),false);await page.locator('#setup-cancel').click();
+    await page.locator('#nav-home').click();await page.locator('#start').click();assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),true);await page.locator('#setup-cancel').click();
     await page.reload();await page.waitForFunction(()=>window.__neka);
     assert.deepEqual(await wallet(),{expedition:0,challenge:125,expeditionFloor:1,challengeFloor:2});
   });
@@ -99,8 +99,8 @@ try{
     assert.deepEqual(await wallet(),{expedition:0,challenge:100,expeditionFloor:1,challengeFloor:2});
     await page.locator('#nav-challenge').click();
     assert.match(await page.locator('#challenge-collection-progress').textContent(),/100\s*\/\s*100/);
-    await page.locator('[data-floor="1"][data-room="1"]').click();assert.equal(await page.locator('#pick-glaive').isDisabled(),false);await page.locator('#setup-cancel').click();
-    await page.locator('#nav-home').click();await page.locator('#start').click();assert.equal(await page.locator('#pick-glaive').isDisabled(),true);await page.locator('#setup-cancel').click();
+    await page.locator('[data-floor="1"][data-room="1"]').click();assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),false);await page.locator('#setup-cancel').click();
+    await page.locator('#nav-home').click();await page.locator('#start').click();assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),true);await page.locator('#setup-cancel').click();
   });
   await check('已通关首层可重新完整挑战并再次结算，单次账本不重复发奖',async()=>{
     await firstFloor('glaive');
@@ -116,14 +116,17 @@ try{
     assert.equal(await page.evaluate(()=>window.__neka.session.ledger.pendingTotal),0);
     assert.equal((await wallet()).challengeFloor,2);await withdraw();assert.deepEqual(await savedWallet(),{expedition:0,challenge:0});await resultBack();
   });
-  await check('关卡免费本房复活保留未结算点数，中途返回放弃待结算且保留解锁',async()=>{
+  await check('关卡有限复起保留未结算点数，中途返回放弃待结算且保留解锁',async()=>{
     await fresh();await firstFloor();await page.locator('#continue-run').click();
     if(await page.locator('#setup-dialog').isVisible())await setup();
     assert.equal(await page.evaluate(()=>window.__neka.session.floor),2);
     await page.evaluate(()=>{const t=window.__neka;t.game.damage('economy-death','经济回归检查',8,true);t.advance(12);});
     await page.locator('#retry-dialog').waitFor({state:'visible'});
     assert.equal(await page.evaluate(()=>window.__neka.session.ledger.pendingTotal),100);
-    assert.deepEqual(await savedWallet(),{expedition:0,challenge:0});await page.locator('#retry-room').click();
+    assert.equal(await page.evaluate(()=>window.__neka.session.remainingRevives),2);
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'retry-revive');
+    assert.deepEqual(await savedWallet(),{expedition:0,challenge:0});await page.locator('#retry-revive').click();
+    assert.equal(await page.evaluate(()=>window.__neka.session.remainingRevives),1);
     assert.equal(await page.evaluate(()=>window.__neka.session.ledger.pendingTotal),100);
     assert.equal(await page.evaluate(()=>window.__neka.game.player.guard),2);
     await returnToSelection();await page.reload();await page.waitForFunction(()=>window.__neka);

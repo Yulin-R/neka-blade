@@ -1,49 +1,37 @@
 {
-  "version": "0.33",
-  "packageVersion": "0.3.3",
   "date": "2026-12-08",
+  "version": "0.33",
+  "submittedBy": "Yulin",
   "logic": {
-    "passed": 100,
+    "passed": 105,
     "failed": 0,
     "command": "npm test"
   },
   "browser": {
-    "passed": 31,
-    "ordinaryInputRoutes": 70,
+    "passed": 47,
+    "ordinaryInputRoutes": 73,
     "errors": [],
     "reports": [
       "evidence/update-report.json",
       "evidence/flow-report.json",
       "evidence/submission-report.json",
-      "evidence/challenge-economy-report.json"
+      "evidence/challenge-economy-report.json",
+      "evidence/practice-options-report.json"
     ]
   },
-  "animation": {
-    "checks": 4,
-    "samples": 50,
-    "errors": [],
-    "report": "evidence/animation-report.json",
-    "note": "保留上一轮动画验证；本轮未改动战斗动画。"
-  },
-  "originals": {
-    "baselineFiles": 83,
-    "filesCompared": 80,
-    "changed": 0,
-    "unavailable": 3
-  },
-  "submittedBy": "Yulin",
+  "features": [
+    "Collapsed practice settings before departure in all three practices",
+    "Guard count requires a positive integer, with validation errors preserving prior configuration",
+    "Finite guard HUD segments follow the configured count; one point uses one filled and one empty segment",
+    "Unlimited guard uses one full red charged segment with a consumption-only counter",
+    "Challenge atlas retains weapon progress and independent settled points, without route statistics",
+    "Fixed boss settings with no boss-specific tuning",
+    "Weapon dropdowns with descriptions",
+    "Finite revive budgets and explicit death choices",
+    "Independent challenge and expedition progression and collections"
+  ],
+  "storageKey": "forestbound-yulin-0.33-v1",
   "localOnlyFiles": [
     "提交到GitHub.cmd"
-  ],
-  "progress": {
-    "key": "forestbound-yulin-0.33-v1",
-    "startsEmpty": true,
-    "persistsSubsequentPlay": true,
-    "importsOriginalSave": false,
-    "independentWallets": [
-      "glaivePoints",
-      "challengeGlaivePoints"
-    ]
-  },
-  "scopeNote": "自动验证不代表真人手感或实体手柄兼容性验收。"
+  ]
 }

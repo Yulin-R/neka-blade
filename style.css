@@ -238,8 +238,38 @@ fieldset legend { color:#d2e3c5; font-size:10px; }
 .tuning-field input { width:100%; height:15px; margin:12px 0 8px; padding:0; accent-color:#b7d99b; }
 .tuning-field small { display:block; font-size:8px; color:#afceba; line-height:1.7; }
 .tuning-disabled { opacity:.45; }
-.boss-settings { margin-top:18px; border-top:1px solid #8eac95; padding-top:15px; }
-.boss-settings summary { margin-bottom:14px; color:#dbe3c2; font-size:12px; letter-spacing:1px; cursor:pointer; }
+.weapon-picker { display:block; }
+.weapon-picker select { display:block; width:100%; min-height:44px; padding:10px 14px; margin-top:9px; background:#173e50; border:2px solid #b7ceba; color:#f2e6bf; font:inherit; border-radius:0; }
+.weapon-picker select option { background:#173e50; }
+.weapon-description { margin-top:12px; padding:15px; border:1px solid #a1bca4; background:#1d3f4c; box-shadow:inset 3px 0 #b7ce9e; }
+.weapon-description h3 { margin:8px 0; color:#f0d39b; font-size:18px; }
+.weapon-description p { margin:0 0 12px; color:#d0e2c6; font-size:11px; }
+#weapon-details { display:flex; flex-wrap:wrap; gap:8px 18px; color:#b9d0c0; font-size:10px; }
+#weapon-details b { color:#e4dfb2; font-weight:normal; }
+#weapon-lock { display:block; margin-top:13px; color:#b1d0ba; font-size:10px; }
+.setup-practice { margin:20px 0; padding:13px 15px; border:1px solid #9cbaa6; background:#234e58; }
+.setup-practice summary { cursor:pointer; color:#eee2ad; font-size:12px; }
+.setup-practice .master-switch { margin:15px 0 10px; }
+.practice-settings-link { display:block; width:100%; text-align:left; border:1px solid #a6c4ad; padding:13px 16px; margin:0 0 17px; background:#285760; color:#e2e6be; font-size:12px; }
+.practice-settings-link span { float:right; }
+.practice-settings-link:hover { background:#3b6b6c; }
+.vitals { width:310px; max-width:45%; }
+.vital-body { min-width:0; }
+.vital-title { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; }
+.vital-title small { white-space:nowrap; }
+.vital-title>span { grid-column:1 / -1; justify-self:start; margin-left:0; white-space:nowrap; line-height:1.4; }
+#guard-pips { gap:2px; }
+#guard-pips.charged { border-color:#f2b1a0; box-shadow:0 0 0 1px #5d303d,0 0 6px #db5c5c66; }
+#guard-pips.charged>i { background:#df625f; box-shadow:inset 0 2px #ffc1a5,inset 0 -1px #a53f54; }
+.practice-error { padding:10px 12px; margin:12px 0; border:1px solid #e9b38c; background:#563e40; color:#ffe1bb; font-size:11px; line-height:1.6; }
+.challenge-progress { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,.45fr); gap:14px; margin-bottom:20px; }
+.challenge-progress .challenge-collection { margin:0; }
+.challenge-points-card { padding:18px; background:#244d59; border:2px solid #bed3b7; box-shadow:var(--frame); }
+.challenge-points-card h3 { font-size:14px; color:#e6e5bf; margin:10px 0; }
+.challenge-points-card>b { font-size:30px; color:#f0d39b; font-weight:normal; }
+.challenge-points-card small { font-size:11px; }
+.challenge-points-card p { font-size:9px; color:#bad3bf; line-height:1.7; }
+.floor-heading>h3 { font-size:14px; color:#e6e5bf; margin:0; }
 .sticky-actions { position:sticky; bottom:-25px; background:#244957; border-top:1px solid #9bb89c; padding:12px 0 0; margin-top:15px; }
 .keybind-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:18px 0; }
 .keybind-grid button { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#1d3f4c; border:1px solid #9cb9a4; padding:11px; font-size:10px; color:#d3e3c7; }

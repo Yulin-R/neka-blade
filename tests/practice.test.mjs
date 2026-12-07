@@ -14,7 +14,7 @@ test('练习参数验证和封顶，关闭时所有参数归正式默认',()=>{
   const c=normalizePracticeOptions({enabled:true,dodgeFrames:100,parryFrames:-3,protectionFrames:200,focusCost:-4,focusDuration:100,enemyTimeRate:9,focusGain:-9,bossHp:200,bossWarning:.01,doomCount:20,resonanceCount:0,skipFirstPhase:true});
   assert.equal(c.dodgeFrames,60);assert.equal(c.parryFrames,0);assert.equal(c.protectionFrames,120);
   assert.equal(c.focusCost,0);assert.equal(c.focusDuration,10);assert.equal(c.enemyTimeRate,1);assert.equal(c.focusGain,0);
-  assert.equal(c.bossHp,99);assert.equal(c.bossWarning,.3);assert.equal(c.doomCount,5);assert.equal(c.resonanceCount,1);assert.equal(c.skipFirstPhase,false);
+  for(const key of ['autoRevive','bossHp','bossWarning','doomCount','resonanceCount','skipFirstPhase'])assert.equal(Object.hasOwn(c,key),false);
   assert.deepEqual(normalizePracticeOptions({...c,enabled:false}),PRACTICE_DEFAULTS);
   assert.deepEqual(normalizePracticeOptions(null),PRACTICE_DEFAULTS);
 });
@@ -44,15 +44,68 @@ test('无敌保留可关闭的受击反馈，护势不扣且不记正式受击',
   g.damage('two','test',10,true);assert.equal(g.events.length,0);
 });
 
-test('立即复活保留原地与敌人状态，无死亡弹窗通知，无限次可用',()=>{
-  const g=practice({autoRevive:true});freeze(g);g.player.x=11;g.player.y=3.5;g.enemies[0].hp=1;
-  for(let i=0;i<5;i++){
-    g.damage(`fatal-${i}`,'test',14,true);
-    assert.equal(g.player.guard,2);assert.equal(g.player.x,11);assert.equal(g.player.y,3.5);
-    assert.equal(g.phase,'combat');assert.equal(g.retryReady,false);assert.equal(g.attempt,1);
+test('单房死亡等待选择，两次复起消耗后失败，本房复活重开预算',()=>{
+  const g=practice({autoRevive:true});freeze(g);
+  assert.equal(Object.hasOwn(g.practice,'autoRevive'),false);
+  for(let i=0;i<2;i++){
+    g.damage(`fatal-${i}`,'test',14,true);ticks(g,20);
+    assert.equal(g.phase,'dead');assert.equal(g.remainingRevives,2-i);assert.equal(g.canRevive,true);
+    assert.equal(g.revive(),true);assert.equal(g.player.x,2);assert.equal(g.player.guard,2);
   }
-  assert.equal(g.log.practiceRevives,5);assert.equal(g.enemies[0].hp,1);
-  assert.equal(g.events.filter(e=>e.type==='death').length,0);
+  assert.equal(g.remainingRevives,0);assert.equal(g.revivesUsed,2);
+  assert.equal(g.requestRetry(),true);assert.equal(g.canRevive,false);assert.equal(g.revive(),false);
+  assert.equal(g.restartRoom(),true);assert.equal(g.remainingRevives,2);assert.equal(g.phase,'observe');
+});
+
+test('有限护势与无限护势记录消耗，不自动复活；关闭设置恢复正式上限',()=>{
+  const g=practice({guardCount:20,protectionFrames:0});freeze(g);
+  assert.equal(g.guardLimit,20);
+  for(let i=0;i<20;i++)g.damage('hit-'+i,'test',8);
+  assert.equal(g.guardSpent,20);assert.equal(g.player.guard,0);assert.equal(g.phase,'dead');
+  const infinite=practice({guardCount:21,protectionFrames:0});freeze(infinite);
+  for(let i=0;i<30;i++)infinite.damage('hit-'+i,'test',8);
+  infinite.damage('lethal','test',8,true);
+  assert.equal(infinite.guardLimit,Infinity);assert.equal(infinite.player.guard,20);
+  assert.equal(infinite.guardSpent,50);assert.notEqual(infinite.phase,'dead');assert.equal(infinite.log.hits.length,31);
+  infinite.setPracticeOptions({enabled:false});assert.equal(infinite.guardLimit,2);assert.equal(infinite.player.guard,2);
+  const minimum=practice({guardCount:1});freeze(minimum);minimum.damage('one','test',8);
+  assert.equal(minimum.phase,'dead');assert.equal(minimum.player.guard,0);
+});
+
+test('护势数量最低为1，所有显式非法值均抛错且不能用禁用设置绕过',()=>{
+  for(const value of [0,-1,.5,1.5,NaN,Infinity,-Infinity,null,undefined,'','0','1',false,{},[]]){
+    for(const enabled of [true,false])assert.throws(()=>normalizePracticeOptions({enabled,guardCount:value}),{name:'RangeError',message:/护势数量.*1/});
+    assert.throws(()=>practice({guardCount:value}),RangeError);
+  }
+  for(const count of [1,2,20,21,500]){
+    const settings=normalizePracticeOptions({enabled:true,guardCount:count});
+    assert.equal(settings.guardCount,Math.min(count,21));
+    assert.equal(normalizePracticeOptions({...settings,enabled:false}).guardCount,2);
+  }
+  assert.equal(normalizePracticeOptions({enabled:true,reviveCount:0,guardCount:1}).reviveCount,0);
+});
+
+test('绕过页面设置非法护势不会修改战斗，直接篡改后重开也被拒绝',()=>{
+  const g=practice({guardCount:4,reviveCount:5});freeze(g);g.requestRetry();g.revive();
+  const previous=g.practice,options=g.options.practice,moves=g.moves;
+  const state={player:{...g.player},phase:g.phase,used:g.revivesUsed,attempt:g.attempt,history:g.history.length};
+  assert.throws(()=>g.setPracticeOptions({enabled:true,guardCount:0,reviveCount:10,invincible:true}),RangeError);
+  assert.equal(g.practice,previous);assert.equal(g.options.practice,options);assert.equal(g.moves,moves);
+  assert.deepEqual({player:{...g.player},phase:g.phase,used:g.revivesUsed,attempt:g.attempt,history:g.history.length},state);
+  g.practice.guardCount=0;
+  assert.throws(()=>g.guardLimit,RangeError);
+  assert.throws(()=>g.reset(),RangeError);
+  assert.equal(g.attempt,state.attempt);assert.equal(g.history.length,state.history);
+  g.practice.guardCount=4;
+  assert.equal(g.guardLimit,4);
+});
+
+test('复起数量有限20、超20无限，无限复起保留消耗计数',()=>{
+  assert.equal(normalizePracticeOptions({enabled:true,reviveCount:20,guardCount:20}).reviveCount,20);
+  const g=practice({reviveCount:200,guardCount:500});assert.equal(g.totalRevives,Infinity);assert.equal(g.guardLimit,Infinity);
+  g.setPracticeOptions({enabled:true,reviveCount:21,guardCount:2});
+  for(let i=0;i<25;i++){g.requestRetry();assert.equal(g.revive(),true);}
+  assert.equal(g.revivesUsed,25);assert.equal(g.remainingRevives,Infinity);
 });
 
 test('闪避和受击保护无限档持续生效，关闭后立即解除',()=>{
@@ -79,31 +132,18 @@ test('凝神成本、无限持续、冷却、敌时倍率和专注倍率实际�
   g.setPracticeOptions({enabled:false});assert.ok(Number.isFinite(g.player.slow));assert.equal(g.practice.focusCost,50);assert.equal(g.practice.enemyTimeRate,.4);
 });
 
-test('首领血量、预警、间隔、落雷点数与共鸣窗口可调，重开保持练习设置',()=>{
-  const g=practice({bossHp:8,bossWarning:.5,bossInterval:2,doomCount:5,resonanceCount:1,coreDuration:7},{room:{boss:6}});
-  const b=g.boss;assert.equal(b.hp,8);assert.equal(b.maxHp,8);g.startBossMove('doom');
-  assert.equal(b.move.start,30);assert.equal(b.zones.length,5);assert.equal(BOSS_MOVES.doom.start,90);
-  for(const x of [2,15,30]){const zones=g.doomZones(x);assert.equal(new Set(zones).size,5);assert.ok(zones.every(zone=>zone>=2&&zone<=30));}
-  g.resonate(b);assert.equal(b.state,'exposed');assert.equal(b.stun,420);
-  g.reset();assert.equal(g.boss.hp,8);assert.equal(g.practice.coreDuration,7);
-});
-
-test('关闭正在使用的技能会清攻击与对应弹体，全部关闭不产生残留技能',()=>{
-  const g=practice({}, {room:{boss:6}});g.phase='combat';g.startBossMove('sigil');
-  g.projectiles.push({id:'shot',source:g.boss.id,owner:'enemy',x:1,y:2},{id:'reflected',source:g.boss.id,owner:'player',x:1,y:2});
-  const disabled={cleave:false,sigil:false,doom:false,rush:false};
-  g.setPracticeOptions({enabled:true,bossSkills:disabled});
-  assert.equal(g.boss.state,'idle');assert.equal(g.boss.move,null);assert.equal(g.projectiles.length,0);
-  ticks(g,300);assert.equal(g.boss.state,'idle');assert.equal(g.boss.seals,0);
-  assert.equal(g.startBossMove('doom'),false);
-  g.setPracticeOptions({enabled:false});g.tick();ticks(g,60);assert.equal(g.boss.state,'attack');
-});
-
-test('首领参数关闭后恢复原始生命上限、招式与共鸣标准',()=>{
-  const g=practice({bossHp:99,bossWarning:.3,resonanceCount:1,coreDuration:10},{room:{boss:3}});
-  g.startBossMove('doom');g.setPracticeOptions({enabled:false});
-  assert.equal(g.boss.maxHp,18);assert.equal(g.boss.hp,18);assert.equal(g.boss.move.start,90);
-  g.resonate(g.boss);assert.equal(g.boss.seals,1);assert.notEqual(g.boss.state,'exposed');
+test('所有练习均忽略首领专项设置，生命、招式、落雷及共鸣保持基础规则',()=>{
+  const raw={bossHp:1,bossWarning:.3,bossInterval:.5,doomCount:5,resonanceCount:1,coreDuration:10,bossSkills:{cleave:false,sigil:false,doom:false,rush:false}};
+  for(const floor of [3,6]){
+    const g=practice(raw,{room:{boss:floor}}),b=g.boss;
+    assert.equal(b.maxHp,floor===3?18:26);
+    assert.equal(g.startBossMove('doom'),true);assert.equal(b.move,BOSS_MOVES.doom);
+    assert.equal(b.zones.length,floor===3?1:2);assert.equal(b.move.start,90);
+    g.resonate(b);assert.equal(b.seals,1);assert.notEqual(b.state,'exposed');
+    g.resonate(b);g.resonate(b);assert.equal(b.state,'exposed');assert.equal(b.stun,180);
+    g.reset();g.setPracticeOptions({enabled:true,...raw});assert.equal(g.boss.maxHp,floor===3?18:26);
+    for(const kind of ['cleave','sigil','doom',...(floor===6?['rush']:[])])assert.equal(g.startBossMove(kind),true);
+  }
 });
 
 test('极端练习参数连续运行与绘制保持有限坐标，无限招架可退出且默认恢复',()=>{

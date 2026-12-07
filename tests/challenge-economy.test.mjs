@@ -83,19 +83,23 @@ test('整备取消或无效构筑不推进账本，选择下一层构筑继续�
   assert.equal(session.profile.floorBuilds[2],'reflector');assert.equal(session.profile.maxFloor,1);
 });
 
-test('多次本房失败复活保留待结算和逐房解锁，返回或刷新不凭历史进度补发奖励',()=>{
+test('关卡两次复起保留待结算，第三次死亡按远征普通规则结算且不能免费复活',()=>{
   const session=new ChallengeSession({floor:1});clearFloor(session);session.advance('swift');
-  for(let attempt=0;attempt<4;attempt++){
+  for(let attempt=0;attempt<2;attempt++){
     session.game.damage('fatal-'+attempt,'经济检查',20,true);session.tick();
     assert.equal(session.needsRevive,true);assert.equal(session.ledger.pendingTotal,100);
-    assert.equal(session.advance(),false);assert.equal(session.withdraw(),false);
+    assert.equal(session.remainingRevives,2-attempt);assert.equal(session.canRevive,true);
+    assert.equal(session.advance(),false);assert.equal(session.withdraw(),false);assert.equal(session.repeatRoom(),false);
     assert.equal(session.revive(),true);assert.equal(session.game.player.guard,2);
     assert.equal(session.ledger.pendingTotal,100);assert.equal(session.room,1);
   }
-  assert.equal(session.ledger.deaths.length,4);assert.equal(session.profile.challengeGlaivePoints,0);
-  const reloaded=loadProfile(JSON.stringify(session.profile));
-  const nextOuting=new ChallengeSession({floor:2,profile:reloaded});
-  assert.equal(nextOuting.ledger.pendingTotal,0);assert.equal(nextOuting.profile.challengeGlaivePoints,0);
+  session.game.damage('fatal-last','经济检查',20,true);session.tick();
+  assert.equal(session.ledger.deaths.length,3);assert.equal(session.remainingRevives,0);
+  assert.equal(session.ended,true);assert.equal(session.failed,true);assert.equal(session.revive(),false);assert.equal(session.restartRoom(),false);
+  assert.equal(session.ledger.result.outcome,'failure');assert.equal(session.ledger.result.rate,.4);
+  assert.equal(session.profile.challengeGlaivePoints,60);assert.equal(session.profile.glaivePoints,0);
+  const nextOuting=new ChallengeSession({floor:2,profile:loadProfile(JSON.stringify(session.profile))});
+  assert.equal(nextOuting.ledger.pendingTotal,0);assert.equal(nextOuting.profile.challengeGlaivePoints,60);
   assert.equal(nextOuting.profile.roomStars['f1-r3'],2);assert.equal(nextOuting.profile.challengeMaxFloor,2);
 });
 

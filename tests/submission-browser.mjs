@@ -35,7 +35,7 @@ try{
     assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),true);
     await page.screenshot({path:'evidence/033-yulin-clean-progress.png'});
     await page.locator('[data-floor="1"][data-room="1"]').click();
-    assert.equal(await page.locator('#pick-glaive').isDisabled(),true);
+    assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),true);
     await page.locator('#setup-cancel').click();
   });
   await check('提交版新成绩正常保存，刷新保留逐房解锁且原版存档不变',async()=>{

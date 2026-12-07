@@ -5,6 +5,10 @@ import { battleOptions } from './levels.js';
 // The session advances only after actual combat clear and walking through the exit.
 export class Session {
   constructor(options={}){this.mode='expedition';this.run=new Expedition(options);this.battles=[];this.loadBattle();}
+  get totalRevives(){return 2;}
+  get remainingRevives(){return this.run.revives;}
+  get revivesUsed(){return this.totalRevives-this.remainingRevives;}
+  get canRevive(){return false;}
   loadBattle(){this.game=new Game(battleOptions(this.run));this.battleId=this.run.roomId;}
   tick(input={}){
     if(this.run.stage==='result'||['node','checkpoint'].includes(this.run.stage))return;

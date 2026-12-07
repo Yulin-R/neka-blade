@@ -2,6 +2,7 @@ import { Game } from './combat.js';
 import { Expedition, defaultProfile, loadProfile } from './expedition.js';
 import { FLOORS, battleOptions } from './levels.js';
 import { Session } from './session.js';
+import { normalizePracticeOptions, practiceLimit } from './practice.js';
 
 export const BUILD_NAMES=Object.freeze({base:'基础',swift:'迅步',breaker:'破阵',reflector:'返照'});
 const layerBuilds=['swift','breaker','reflector'];
@@ -67,16 +68,19 @@ export class ChallengeSession {
       // Reuse expedition reward amounts and settlement against a private wallet.
       // Only the challenge balance is copied back after an actual settlement.
       this.ledger=new Expedition({weapon,difficulty:'normal',profile:{...defaultProfile(),glaivePoints:this.profile.challengeGlaivePoints}});
-      this.ledger.revives=Infinity;
     }
-    this.build=build;this.practiceOptions=structuredClone(practiceOptions);this.battles=[];this.loadBattle();
+    this.build=build;this.practiceOptions=normalizePracticeOptions(practice?practiceOptions:null);this._revivesUsed=0;this.battles=[];this.loadBattle();
   }
   loadBattle(){
     const run={floor:this.floor,room:this.room==='boss'?1:this.room,stage:this.room==='boss'?'boss':'combat',weapon:this.weapon,build:this.build,dungeonLevel:20,weaponLevel:20};
     if(this.ledger)Object.assign(this.ledger,{floor:run.floor,room:run.room,stage:run.stage,weapon:run.weapon,build:run.build});
     this.game=new Game({...battleOptions(run),...(this.practice?{practiceMode:true,practice:this.practiceOptions}:{} )});
-    this.result=null;this.completed=false;this.cleared=false;this.needsRevive=false;this.awaitingAdvance=false;this.ended=false;
+    this.result=null;this.completed=false;this.cleared=false;this.needsRevive=false;this.awaitingAdvance=false;this.ended=false;this.failed=false;
   }
+  get totalRevives(){return this.practice?practiceLimit(this.practiceOptions.reviveCount):2;}
+  get remainingRevives(){return this.practice?Math.max(0,this.totalRevives-this._revivesUsed):this.ledger.revives;}
+  get revivesUsed(){return this.practice?this._revivesUsed:this.totalRevives-this.remainingRevives;}
+  get canRevive(){return this.needsRevive&&!this.ended&&this.remainingRevives>0;}
   get atRest(){return !!this.ledger&&['node','checkpoint'].includes(this.ledger.stage);}
   get nextRoom(){
     if(typeof this.room==='number'&&this.room<3)return roomsForFloor(this.floor)[this.room];
@@ -127,8 +131,10 @@ export class ChallengeSession {
       if(outcome==='clear'){
         if(this.room==='boss')this.ledger.clearBoss();else this.ledger.clearRoom();
       }else{
-        // Challenge death is a free room retry, not expedition run failure.
-        this.ledger.deaths.push({floor:this.floor,room:this.id,source,lost:0,revivesBefore:null});
+        // Record death now; consume a revive only when its button is chosen.
+        const death=this.ledger.die(source);
+        if(death.retry)this.ledger.revives++;
+        else this.syncSettlement();
       }
       const next=this.nextRoom;
       if(outcome==='clear'&&next&&next.floor>this.floor){
@@ -136,6 +142,7 @@ export class ChallengeSession {
       }
     }
     this.cleared=outcome==='clear';this.needsRevive=outcome==='failure';
+    this.failed=this.needsRevive&&this.remainingRevives===0;
     // 练习成功也要走到传送门才进入“等待选择”；失败立即弹窗。
     this.completed=this.needsRevive;
     this.awaitingAdvance=false;
@@ -173,27 +180,37 @@ export class ChallengeSession {
     if(this.practice||this.ended||!this.atRest||!this.ledger.withdraw())return false;
     return this.syncSettlement();
   }
-  revive(){if(!this.needsRevive)return false;this.loadBattle();return true;}
-  repeatRoom(){if(this.ended||this.atRest)return false;this.loadBattle();return true;}
+  revive(){
+    if(!this.canRevive)return false;
+    if(this.practice)this._revivesUsed++;else this.ledger.revives--;
+    this.loadBattle();return true;
+  }
+  restartRoom(){
+    if(!this.practice)return false;
+    this._revivesUsed=0;this.loadBattle();return true;
+  }
+  repeatRoom(){if(this.ended||this.atRest||this.needsRevive)return false;this.loadBattle();return true;}
   retry(){
     if(this.ended||this.atRest)return false;
-    if(this.practice||this.completed||this.cleared){this.loadBattle();return true;}
+    if(this.needsRevive)return this.revive();
+    if(this.cleared){this.loadBattle();return true;}
     this.game.log.death={source:'主动重试',frame:this.game.frame};this.finish('failure','主动重试');return false;
   }
   setPracticeOptions(options={}){
     if(!this.practice)return false;
-    this.practiceOptions=structuredClone(options);this.game.setPracticeOptions(options);return true;
+    const next=normalizePracticeOptions(options);if(next.reviveCount!==this.practiceOptions.reviveCount)this._revivesUsed=0;
+    this.practiceOptions=next;this.game.setPracticeOptions(next);return true;
   }
-  report(){return {version:'0.33',mode:this.mode,room:this.id,build:this.build,result:this.result&&{...this.result},...(this.ledger?{ledger:this.ledger.report()}:{}),battles:structuredClone(this.battles),...(!this.result?{current:this.game.report()}:{} )};}
+  report(){return {version:'0.33',mode:this.mode,room:this.id,build:this.build,result:this.result&&{...this.result},failed:this.failed,revives:{remaining:Number.isFinite(this.remainingRevives)?this.remainingRevives:'unlimited',total:Number.isFinite(this.totalRevives)?this.totalRevives:'unlimited',used:this.revivesUsed},...(this.ledger?{ledger:this.ledger.report()}:{}),battles:structuredClone(this.battles),...(!this.result?{current:this.game.report()}:{} )};}
 }
 
 // Reuse the established route state machine, overriding every economy and
 // progression operation. This run never receives the user's profile.
 class PracticeRun extends Expedition {
-  constructor({weapon='blade',difficulty='normal',build='base'}={}){
+  constructor({weapon='blade',difficulty='normal',build='base',practiceOptions={}}={}){
     super({difficulty});
     if(!['blade','glaive'].includes(weapon)||!Object.hasOwn(BUILD_NAMES,build))throw new Error('训练配置无效');
-    this.weapon=weapon;this.build=build;this.revives=Infinity;
+    this.weapon=weapon;this.build=build;this.revives=practiceLimit(normalizePracticeOptions(practiceOptions).reviveCount);
   }
   advance(){
     if(this.stage==='exit'){
@@ -208,25 +225,29 @@ class PracticeRun extends Expedition {
   withdraw(){return false;}
   die(source='未知攻击'){
     if(!['combat','boss'].includes(this.stage))return {retry:false};
-    this.deaths.push({floor:this.floor,room:this.roomId,source,lost:0,revivesBefore:null});return {retry:false,practice:true};
+    this.deaths.push({floor:this.floor,room:this.roomId,source,lost:0,revivesBefore:this.revives});return {retry:false,practice:true};
   }
   finish(){
     if(this.result)return this.result;
     this.result={outcome:'training-complete',floor:this.floor,difficulty:this.difficulty,weapon:this.weapon,rooms:this.claimedRooms.size,deaths:this.deaths.length,kept:0,lost:0,total:0,eligible:0,forfeited:0,deathLoss:0,rate:0};
     this.build='base';this.stage='result';return this.result;
   }
-  report(){const report=super.report();delete report.profile;report.revives='unlimited';report.practice=true;return report;}
+  report(){const report=super.report();delete report.profile;report.revives=Number.isFinite(this.revives)?this.revives:'unlimited';report.practice=true;return report;}
 }
 
 export class PracticeExpeditionSession extends Session {
   constructor(options={}){
     super();
-    this.mode='expedition-practice';this.practiceOptions=structuredClone(options.practiceOptions||{});
-    this.run=new PracticeRun(options);this.battles=[];this.needsRevive=false;this.loadBattle();
+    this.mode='expedition-practice';this.practiceOptions=normalizePracticeOptions(options.practiceOptions||{});this._revivesUsed=0;
+    this.run=new PracticeRun({...options,practiceOptions:this.practiceOptions});this.battles=[];this.needsRevive=false;this.loadBattle();
   }
+  get totalRevives(){return practiceLimit(this.practiceOptions?.reviveCount??2);}
+  get remainingRevives(){return Math.max(0,this.totalRevives-(this._revivesUsed||0));}
+  get revivesUsed(){return this._revivesUsed||0;}
+  get canRevive(){return this.needsRevive&&this.remainingRevives>0;}
   loadBattle(){
     this.game=new Game({...battleOptions(this.run),practiceMode:true,practice:this.practiceOptions||{}});
-    this.battleId=this.run.roomId;this.awaitingAdvance=false;this.roomResult=null;
+    this.battleId=this.run.roomId;this.awaitingAdvance=false;this.roomResult=null;this.failed=false;this.needsRevive=false;
   }
   tick(input={}){
     if(this.needsRevive||this.awaitingAdvance||this.game.paused||!['combat','boss'].includes(this.run.stage))return;
@@ -260,7 +281,8 @@ export class PracticeExpeditionSession extends Session {
   }
   death(source='主动重试'){
     if(!['combat','boss'].includes(this.run.stage)||this.needsRevive)return false;
-    this.run.die(source);this.needsRevive=true;this.game.paused=true;
+    this.run.die(source);this.needsRevive=true;this.game.paused=true;this.failed=this.remainingRevives===0;
+    this.roomResult={outcome:'failure',source,exhausted:this.failed};
     this.battles.push({room:this.battleId,...this.game.report()});return false;
   }
   retry(){
@@ -270,12 +292,19 @@ export class PracticeExpeditionSession extends Session {
     this.game.log.death={source:'主动重试',frame:this.game.frame};return this.death('主动重试');
   }
   revive(){
-    if(!this.needsRevive)return false;
-    this.needsRevive=false;this.loadBattle();return true;
+    if(!this.canRevive)return false;
+    this._revivesUsed++;this.run.revives=this.remainingRevives;this.loadBattle();return true;
   }
-  setPracticeOptions(options={}){this.practiceOptions=structuredClone(options);this.game.setPracticeOptions(options);return true;}
+  restartRoom(){
+    if(!this.needsRevive)return false;
+    this._revivesUsed=0;this.run.revives=this.totalRevives;this.loadBattle();return true;
+  }
+  setPracticeOptions(options={}){
+    const next=normalizePracticeOptions(options);if(next.reviveCount!==this.practiceOptions.reviveCount)this._revivesUsed=0;
+    this.practiceOptions=next;this.run.revives=this.remainingRevives;this.game.setPracticeOptions(next);return true;
+  }
   withdraw(){return false;}
   report(){
-    return {version:'0.33',stage:'DEMO',mode:this.mode,ledger:this.run.report(),battles:[...this.battles,...(!this.needsRevive&&!this.awaitingAdvance&&['combat','boss'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};
+    return {version:'0.33',stage:'DEMO',mode:this.mode,failed:this.failed,revives:{remaining:Number.isFinite(this.remainingRevives)?this.remainingRevives:'unlimited',total:Number.isFinite(this.totalRevives)?this.totalRevives:'unlimited',used:this.revivesUsed},ledger:this.run.report(),battles:[...this.battles,...(!this.needsRevive&&!this.awaitingAdvance&&['combat','boss'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};
   }
 }

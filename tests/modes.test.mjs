@@ -170,14 +170,17 @@ test('关卡训练任意跳房、全武器、自由构筑，胜负重开均不�
   clear(s.game);s.tick();s.retry();assert.equal(s.game.boss.maxHp,26);assert.equal(s.game.options.boon,'reflector');assert.equal(JSON.stringify(p),snapshot);
   s.game.damage('fatal','test',5,true);s.tick();s.retry();assert.equal(s.game.phase,'observe');assert.equal(JSON.stringify(p),snapshot);
 });
-test('远征训练死亡本房无限复活，敌人和资源恢复，不消耗复起或经济',()=>{
+test('远征训练默认两次复起，超额死亡失败但可重开本房，资源和经济隔离',()=>{
   const s=new PracticeExpeditionSession({weapon:'glaive',difficulty:'hard'});
-  for(let n=0;n<5;n++){
+  for(let n=0;n<2;n++){
     s.game.damage(`fatal-${n}`,'训练受击',8,true);for(let i=0;i<10;i++)s.tick();
-    assert.equal(s.needsRevive,true);assert.equal(s.run.revives,Infinity);assert.equal(s.run.pendingTotal,0);
-    assert.equal(s.revive(),true);assert.equal(s.game.player.guard,2);assert.equal(s.game.player.focus,50);assert.equal(s.run.floor,1);assert.equal(s.run.room,1);
+    assert.equal(s.needsRevive,true);assert.equal(s.run.revives,2-n);assert.equal(s.run.pendingTotal,0);
+    assert.equal(s.canRevive,true);assert.equal(s.revive(),true);assert.equal(s.game.player.guard,2);assert.equal(s.game.player.focus,50);assert.equal(s.run.floor,1);assert.equal(s.run.room,1);
   }
-  assert.equal(s.run.deaths.length,5);assert.equal(s.run.profile.glaivePoints,0);assert.equal(s.withdraw(),false);
+  s.game.damage('third','训练受击',8,true);s.tick();
+  assert.equal(s.failed,true);assert.equal(s.canRevive,false);assert.equal(s.revive(),false);assert.equal(s.remainingRevives,0);
+  assert.equal(s.run.deaths.length,3);assert.equal(s.run.profile.glaivePoints,0);assert.equal(s.withdraw(),false);
+  assert.equal(s.restartRoom(),true);assert.equal(s.run.room,1);assert.equal(s.remainingRevives,2);assert.equal(s.failed,false);
 });
 test('远征训练保留6层节点与2首领，结束无收益且不推进正式解锁',()=>{
   const s=new PracticeExpeditionSession({weapon:'glaive'}),r=s.run;
@@ -198,7 +201,7 @@ test('远征训练保留6层节点与2首领，结束无收益且不推进正式
 test('极端练习参数不污染之后的正式关卡和远征，练习重开保留当前设置',()=>{
   const settings={enabled:true,invincible:true,autoRevive:true,dodgeFrames:60,parryFrames:60,focusCost:0,focusDuration:10,focusCooldown:0,bossHp:1,resonanceCount:1};
   const practice=new ChallengeSession({floor:6,room:'boss',weapon:'glaive',practice:true,practiceOptions:settings});
-  assert.equal(practice.game.practice.enabled,true);assert.equal(practice.game.boss.maxHp,1);practice.retry();assert.equal(practice.game.boss.maxHp,1);
+  assert.equal(practice.game.practice.enabled,true);assert.equal(practice.game.boss.maxHp,26);practice.retry();assert.equal(practice.game.boss.maxHp,26);
   practice.setPracticeOptions({enabled:false});practice.retry();assert.equal(practice.game.boss.maxHp,26);assert.equal(practice.game.moves.parry.active,5);
   const p={...defaultProfile(),challengeMaxFloor:6,roomStars:{'f6-r3':2}};setFloorBuild(p,6,'swift');
   const formal=new ChallengeSession({floor:6,room:'boss',profile:p,practiceOptions:settings});
@@ -295,4 +298,49 @@ test('远征训练成功走传送门后才暂停等待按钮，重打保持房�
   clear(s.game);s.tick();portal(s.game);s.tick();s.advance();clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(s.run.stage,'exit');s.advance();assert.equal(s.run.stage,'node');assert.equal(s.run.pendingTotal,0);
   s.run.floor=3;s.run.stage='boss';s.loadBattle();clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(s.run.stage,'boss-exit');assert.equal(s.repeatRoom(),true);assert.equal(s.run.stage,'boss');assert.equal(s.game.boss.name,'断碑守卫');
   clear(s.game);s.tick();portal(s.game);s.tick();s.advance();assert.equal(s.run.stage,'checkpoint');assert.equal(s.run.profile.glaivePoints,0);assert.equal(s.run.profile.maxFloor,1);
+});
+
+
+test('两种路线练习的复起预算跨房保留，耗尽后不能继续复起，重开仅重置本房预算',()=>{
+  for(const kind of ['room','expedition']){
+    const s=kind==='room'?new ChallengeSession({floor:1,practice:true}):new PracticeExpeditionSession();
+    s.game.damage('one','test',8,true);s.tick();assert.equal(s.remainingRevives,2);assert.equal(s.canRevive,true);
+    assert.equal(s.revive(),true);assert.equal(s.remainingRevives,1);
+    clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(s.advance(),true);
+    assert.equal(s.remainingRevives,1);assert.equal(kind==='room'?s.room:s.run.room,2);
+    s.game.damage('two','test',8,true);s.tick();assert.equal(s.revive(),true);assert.equal(s.remainingRevives,0);
+    s.game.damage('three','test',8,true);s.tick();assert.equal(s.failed,true);assert.equal(s.canRevive,false);
+    assert.equal(s.revive(),false);assert.equal(s.restartRoom(),true);assert.equal(s.remainingRevives,2);
+    assert.equal(kind==='room'?s.room:s.run.room,2);assert.equal(s.game.phase,'observe');
+  }
+});
+
+test('两种路线练习支持20次有限与21档无限复起，无敌设置不隐式复活',()=>{
+  for(const kind of ['room','expedition']){
+    const options={practiceOptions:{enabled:true,reviveCount:20}};
+    const s=kind==='room'?new ChallengeSession({floor:1,practice:true,...options}):new PracticeExpeditionSession(options);
+    for(let i=0;i<20;i++){s.game.damage('finite-'+i,'test',8,true);s.tick();assert.equal(s.canRevive,true);assert.equal(s.revive(),true);}
+    assert.equal(s.remainingRevives,0);s.game.damage('exhausted','test',8,true);s.tick();assert.equal(s.canRevive,false);
+    s.restartRoom();s.setPracticeOptions({enabled:true,reviveCount:21});
+    for(let i=0;i<25;i++){s.game.damage('infinite-'+i,'test',8,true);s.tick();assert.equal(s.revive(),true);}
+    assert.equal(s.totalRevives,Infinity);assert.equal(s.remainingRevives,Infinity);assert.equal(s.revivesUsed,25);
+    assert.equal(s.report().revives.total,'unlimited');assert.equal(s.report().revives.used,25);
+    s.setPracticeOptions({enabled:false});assert.equal(s.totalRevives,2);assert.equal(s.remainingRevives,2);
+  }
+});
+
+test('两种路线练习拒绝非法护势入场和中途配置，复起预算与战斗保持原状',()=>{
+  for(const kind of ['room','expedition']){
+    const create=practiceOptions=>kind==='room'?new ChallengeSession({floor:1,practice:true,practiceOptions}):new PracticeExpeditionSession({practiceOptions});
+    assert.throws(()=>create({enabled:true,guardCount:0}),RangeError);
+    const s=create({enabled:true,guardCount:1,reviveCount:4});
+    assert.equal(s.game.player.guard,1);s.game.damage('one','test',8,true);s.tick();s.revive();
+    const previous=s.practiceOptions,game=s.game,battleSettings=s.game.practice;
+    const snapshot={remaining:s.remainingRevives,total:s.totalRevives,used:s.revivesUsed,guard:s.game.player.guard,phase:s.game.phase};
+    for(const guardCount of [0,-1,1.5,null,'1']){
+      assert.throws(()=>s.setPracticeOptions({enabled:true,guardCount,reviveCount:20}),RangeError);
+      assert.equal(s.practiceOptions,previous);assert.equal(s.game,game);assert.equal(s.game.practice,battleSettings);
+      assert.deepEqual({remaining:s.remainingRevives,total:s.totalRevives,used:s.revivesUsed,guard:s.game.player.guard,phase:s.game.phase},snapshot);
+    }
+  }
 });

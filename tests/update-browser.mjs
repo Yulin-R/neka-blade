@@ -19,7 +19,7 @@ async function fresh(saved=null){
 const wallet=()=>page.evaluate(()=>localStorage.getItem('forestbound-yulin-0.33-v1'));
 async function setup(weapon='blade',build=null){
   await page.locator('#setup-dialog').waitFor({state:'visible'});
-  await page.locator('#pick-'+weapon).click();
+  await page.locator('#weapon-select').selectOption(weapon);
   if(build&&await page.locator('#setup-build').isVisible())await page.locator('[data-build="'+build+'"]').click();
   await page.locator('#setup-confirm').click();
   await page.locator('#setup-dialog').waitFor({state:'hidden'});
@@ -73,12 +73,12 @@ try{
     assert.equal(await page.locator('[data-floor="1"][data-room="2"]').isDisabled(),true);
     assert.equal(await page.locator('[data-floor="1"][data-room="3"]').isDisabled(),true);
     assert.equal(await page.locator('[data-reset="1"]').count(),0);
-    assert.match(await page.locator('#hub-content').textContent(),/40/);
-    assert.match(await page.locator('#hub-content').textContent(),/关卡收藏 0 点/);
-    assert.match(await page.locator('#hub-content').textContent(),/全程奖励 600 点/);
+    assert.equal(await page.locator('#hub-content .dungeon-summary,#hub-content .floor-score').count(),0);
+    assert.match(await page.locator('#challenge-points').textContent(),/0/);
+    assert.match(await page.locator('#hub-content h2').textContent(),/关卡图鉴/);
     assert.match(await page.locator('#challenge-collection-progress').textContent(),/0\s*\/\s*100/);
     await page.locator('[data-floor="1"][data-room="1"]').click();
-    assert.equal(await page.locator('#pick-glaive').isDisabled(),true);
+    assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),true);
     assert.equal(await page.locator('#setup-build').isVisible(),false);
     await page.locator('#setup-cancel').click();
     await page.screenshot({path:'evidence/033-challenge-locked.png'});
@@ -128,7 +128,7 @@ try{
   await check('单房训练双武器、配置、死亡弹窗与无存档',async()=>{
     await fresh(profile());const before=await wallet();
     await page.locator('#nav-practice').click();await page.locator('#single-practice').click();
-    assert.equal(await page.locator('#pick-glaive').isDisabled(),false);assert.match(await page.locator('#glaive-lock').textContent(),/练习/);
+    assert.equal(await page.locator('#weapon-select option[value="glaive"]').isDisabled(),false);assert.match(await page.locator('#weapon-lock').textContent(),/练习/);
     await setup('glaive');await page.locator('#pause-button').click();
     await page.locator('#weapon-level').fill('15');await page.locator('#boon').selectOption('breaker');await page.locator('#training').selectOption('shield');await page.locator('#apply').click();
     assert.equal(await page.evaluate(()=>window.__neka.game.options.weaponLevel),15);
@@ -142,11 +142,11 @@ try{
     const before=await wallet();await room(true,6,'boss','glaive','reflector');
     await page.locator('#pause-button').click();await page.locator('#pause-unconstrained').click();
     await page.locator('#practice-enabled').check();await page.locator('#practice-invincible').check();
-    await adjust('tune-focusCost',0);await adjust('tune-bossHp',9);await adjust('tune-resonanceCount',1);
+    await adjust('tune-focusCost',0);assert.equal(await page.locator('#tune-bossHp,#tune-resonanceCount').count(),0);
     await page.locator('#practice-close').click();
     if(await page.locator('#pause-dialog').isVisible())await page.locator('#resume').click();
-    const state=await page.evaluate(()=>{const g=window.__neka.game;g.damage('invincible','验收',8,true);return {guard:g.player.guard,enabled:g.practice.enabled,hp:g.boss.maxHp,cost:g.practice.focusCost,seals:g.practice.resonanceCount};});
-    assert.deepEqual(state,{guard:2,enabled:true,hp:9,cost:0,seals:1});
+    const state=await page.evaluate(()=>{const g=window.__neka.game;g.damage('invincible','验收',8,true);return {guard:g.player.guard,enabled:g.practice.enabled,hp:g.boss.maxHp,cost:g.practice.focusCost,seals:g.boss.seals};});
+    assert.deepEqual(state,{guard:2,enabled:true,hp:26,cost:0,seals:0});
     await page.locator('#pause-button').click();await page.locator('#pause-unconstrained').click();
     await page.screenshot({path:'evidence/033-practice-tuning.png'});
     await page.locator('#practice-defaults').click();await page.locator('#practice-close').click();
@@ -155,13 +155,13 @@ try{
     await page.locator('#nav-home').click();await page.locator('#start').click();await setup();await page.locator('#pause-button').click();
     assert.equal(await page.locator('#pause-unconstrained').isVisible(),false);assert.equal(await page.evaluate(()=>window.__neka.game.practice.enabled),false);await camp();
   });
-  await check('远征训练无限本房复活，成功走进入口后默认继续，完整六层无收益',async()=>{
+  await check('远征训练有限复起，成功走进入口后默认继续，完整六层无收益',async()=>{
     await fresh(profile());const before=await wallet();
     await page.locator('#nav-practice').click();await page.locator('#expedition-practice').click();await setup('glaive','swift');
     await page.evaluate(()=>{window.__neka.game.damage('fatal','验收',8,true);window.__neka.advance(12);});
     await page.locator('#retry-dialog').waitFor({state:'visible'});assert.match(await page.locator('#retry-room').textContent(),/本房复活/);
-    assert.equal(await page.locator('#retry-next').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement?.id),'retry-room');
-    await page.locator('#retry-room').click();assert.equal(await page.evaluate(()=>window.__neka.game.player.guard),2);
+    assert.equal(await page.locator('#retry-next').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement?.id),'retry-revive');
+    await page.locator('#retry-revive').click();assert.equal(await page.evaluate(()=>window.__neka.game.player.guard),2);
     for(let floor=1;floor<=6;floor++){
       for(let i=0;i<3;i++)await fight(true);
       await page.locator('#node-dialog').waitFor({state:'visible'});assert.equal(await page.locator('#withdraw').isVisible(),false);
