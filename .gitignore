@@ -1,25 +1,2 @@
 node_modules/
 *.log
-
-# Local configuration and credentials
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-
-# Generated test evidence and downloaded visual research stay local
-/evidence/*
-!/evidence/.gitkeep
-
-# Publish only the CC0 tiles used by the game and their license
-/assets/vendor/*
-!/assets/vendor/kenney-pixel-platformer/
-/assets/vendor/kenney-pixel-platformer/*
-!/assets/vendor/kenney-pixel-platformer/License.txt
-!/assets/vendor/kenney-pixel-platformer/Tiles/
-/assets/vendor/kenney-pixel-platformer/Tiles/*
-!/assets/vendor/kenney-pixel-platformer/Tiles/tile_0088.png
-!/assets/vendor/kenney-pixel-platformer/Tiles/tile_0124.png
-!/assets/vendor/kenney-pixel-platformer/Tiles/tile_0128.png
-!/assets/vendor/kenney-pixel-platformer/Tiles/tile_0130.png
