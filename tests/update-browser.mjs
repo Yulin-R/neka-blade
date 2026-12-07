@@ -13,10 +13,10 @@ const profile=(extra={})=>({version:1,glaivePoints:0,maxFloor:1,challengeMaxFloo
 async function check(name,fn){await fn();checks.push(name);console.log('PASS '+name);}
 async function fresh(saved=null){
   await page.goto(base+'/?test=1');await page.waitForFunction(()=>!!window.__neka);
-  await page.evaluate(saved=>{localStorage.clear();if(saved)localStorage.setItem('forestbound-collection-v1',JSON.stringify(saved));},saved);
+  await page.evaluate(saved=>{localStorage.clear();if(saved)localStorage.setItem('forestbound-yulin-submission-v1',JSON.stringify(saved));},saved);
   await page.reload();await page.waitForFunction(()=>!!window.__neka);
 }
-const wallet=()=>page.evaluate(()=>localStorage.getItem('forestbound-collection-v1'));
+const wallet=()=>page.evaluate(()=>localStorage.getItem('forestbound-yulin-submission-v1'));
 async function setup(weapon='blade',build=null){
   await page.locator('#setup-dialog').waitFor({state:'visible'});
   await page.locator('#pick-'+weapon).click();

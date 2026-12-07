@@ -48,7 +48,7 @@ try{
   await check('主动撤离全额保存，刷新后收藏解锁，出征长刀且房中锁定',async()=>{
     await page.locator('#withdraw').click();assert.match(await page.locator('#result-title').textContent(),/平安归来/);
     assert.ok((await page.locator('#result-stats').textContent()).includes('+100'));
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).glaivePoints),100);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-submission-v1')).glaivePoints),100);
     await ready();assert.equal(await page.locator('#pick-glaive').isDisabled(),false);
     await page.locator('#pick-glaive').click();await page.locator('#start').click();
     assert.equal(await page.evaluate(()=>window.__neka.game.player.weapon),'glaive');

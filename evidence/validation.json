@@ -7,12 +7,13 @@
     "command": "npm test"
   },
   "browser": {
-    "passed": 22,
-    "ordinaryInputRoutes": 58,
+    "passed": 24,
+    "ordinaryInputRoutes": 59,
     "errors": [],
     "reports": [
       "evidence/update-report.json",
-      "evidence/flow-report.json"
+      "evidence/flow-report.json",
+      "evidence/submission-report.json"
     ]
   },
   "animation": {
@@ -25,6 +26,13 @@
   "originals": {
     "filesCompared": 83,
     "changed": 0
+  },
+  "submittedBy": "Yulin",
+  "progress": {
+    "key": "forestbound-yulin-submission-v1",
+    "startsEmpty": true,
+    "persistsSubsequentPlay": true,
+    "importsOriginalSave": false
   },
   "scopeNote": "自动验证不代表真人手感或实体手柄兼容性验收。"
 }

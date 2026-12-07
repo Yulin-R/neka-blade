@@ -1,6 +1,7 @@
 {
   "version": "0.3.1",
   "date": "2026-12-08",
+  "submittedBy": "Yulin",
   "files": [
     {
       "path": ".gitignore",
@@ -13,34 +14,24 @@
       "sha256": "a709b9cd2f96952a120cf583f72001382df987702cfa1402e71749376c7bb2e4"
     },
     {
-      "path": "ACCEPTANCE.md",
-      "bytes": 2746,
-      "sha256": "15dadd03f5aa161cdf832aa6b0996a0fbb81029408e080eef40c604d84ca14e2"
+      "path": "docs/Yulin_Submission/ACCEPTANCE.md",
+      "bytes": 2854,
+      "sha256": "745b47beafcffa3cfa789702a3502188432730a888cf84c17e374363b976f579"
     },
     {
-      "path": "docs/0.3.0/ACCEPTANCE.md",
-      "bytes": 7986,
-      "sha256": "d68963b7222b4b4dc31679b4561bfa22c6b8b803f259516dd54f6a599215bc29"
+      "path": "docs/Yulin_Submission/PLAYTEST.md",
+      "bytes": 1157,
+      "sha256": "257bea9bd131cd84256428f1c7d6b8c3f111f2402cf558c937c635f6afa54f6b"
     },
     {
-      "path": "docs/0.3.0/DEMO_DESIGN.md",
-      "bytes": 3170,
-      "sha256": "1f1189e99b0dee840c9f24d8bfa1dddc7eeb0c69102f70b58d0f2040b6cc8cef"
+      "path": "docs/Yulin_Submission/STATUS.md",
+      "bytes": 2019,
+      "sha256": "ad6c3b06b0df2474b4d54c472e9137b633c685a1b25a686c7ca09f715c2e150c"
     },
     {
-      "path": "docs/0.3.0/PLAYTEST.md",
-      "bytes": 6895,
-      "sha256": "b892667d6cfed86fb7e6348d2a465abb247972ce4e90b304448b485fd128d600"
-    },
-    {
-      "path": "docs/0.3.0/STATUS.md",
-      "bytes": 7690,
-      "sha256": "142aa7cf6c6b150ede17bf358c35d6669163660b4a6f8757bad77527034c7686"
-    },
-    {
-      "path": "docs/0.3.0/VISUAL_DESIGN.md",
-      "bytes": 4338,
-      "sha256": "790539ae9a4dd2a86124eef853170866bcdc5c1e87c086790a8e3c52d1bc2ab7"
+      "path": "docs/Yulin_Submission/UPDATE_NOTES.md",
+      "bytes": 7433,
+      "sha256": "d59a65803ba66ffd95faf8121fff7d502194be33e64cfe1736f514296f46f20a"
     },
     {
       "path": "evidence/031-atlas-1024.png",
@@ -54,8 +45,8 @@
     },
     {
       "path": "evidence/031-atlas-800.png",
-      "bytes": 145315,
-      "sha256": "3cc85d98682a2cb57df9c6c63398343e9f21c7f442fd6d1f36a82c22b38d8838"
+      "bytes": 156093,
+      "sha256": "0fdbb24070a368297b9c71fb50cb785417d4fc872cee683685726d40ee3cd236"
     },
     {
       "path": "evidence/031-atlas.png",
@@ -69,8 +60,8 @@
     },
     {
       "path": "evidence/031-gameplay.png",
-      "bytes": 129818,
-      "sha256": "f74b002a254c86ecc2ed33929032d778b750a963b498ea3db80de3f88876ed1b"
+      "bytes": 129894,
+      "sha256": "fb1b5dcb0a7c1a33d26013837399d6afcc60fee9b1e434ea2ee84e45933098f7"
     },
     {
       "path": "evidence/031-home.png",
@@ -161,6 +152,16 @@
       "path": "evidence/031-stars.png",
       "bytes": 252877,
       "sha256": "1e1ef8168e09a3795280a06f496b2d7c7d85c2731e3e57dfb115f0d0ef81a619"
+    },
+    {
+      "path": "evidence/031-yulin-clean-progress.png",
+      "bytes": 192174,
+      "sha256": "e55a7741412cc71611b637d381e24ead82db4ea6844bb2d504118ede605b1aaf"
+    },
+    {
+      "path": "evidence/031-yulin-saved-progress.png",
+      "bytes": 191022,
+      "sha256": "c762f0389c49cd636057465d63a66ff7b773b330b7e89f324dce894e24406ee3"
     },
     {
       "path": "evidence/10-hero-animation.png",
@@ -423,14 +424,19 @@
       "sha256": "5f1f1b1c8dc9969aa5e7e8f101ab1f2b151971ddd44a6ca9cfc831c9fc8924ff"
     },
     {
+      "path": "evidence/submission-report.json",
+      "bytes": 393,
+      "sha256": "787e2184f9f62ddac3035d661e8a29854075ea384b78c98dea15916e97a930e4"
+    },
+    {
       "path": "evidence/update-report.json",
       "bytes": 21881,
       "sha256": "22e54215c08d8c3e765dab971cf9b583c2b8a35fe13faa9c99871c3474403cff"
     },
     {
       "path": "evidence/validation.json",
-      "bytes": 657,
-      "sha256": "796f9d75803e7bee05cd7402426ae5edf97722c14fbe1543a83f0d61a39fc73e"
+      "bytes": 885,
+      "sha256": "3e53ac0a6f1859c55747293112b6d8aeae9907c84a2ca281e3b7840777e4f03a"
     },
     {
       "path": "icon.svg",
@@ -449,18 +455,13 @@
     },
     {
       "path": "package.json",
-      "bytes": 559,
-      "sha256": "acc88c13e97d4fba49fd40cd76b54a658d652cb8e052bc185aaa9764d42ee714"
-    },
-    {
-      "path": "PLAYTEST.md",
-      "bytes": 1136,
-      "sha256": "460f53c20fbfd7c157feb4f59c1ce6434e396b05d3d6ddb613d02836760bd7d8"
+      "bytes": 619,
+      "sha256": "93610c174a7e88e7317a8c876345f8119f6e780065d3e8d2bfe8c5cd6c960c1d"
     },
     {
       "path": "README.md",
-      "bytes": 4798,
-      "sha256": "ef00d204e20c5b64ccb8486580c9e8d4bc09dfb76d4269ba9b1e6b47da7b4bf4"
+      "bytes": 4789,
+      "sha256": "1e0b73029712c4edadcf6f40927ce4d3c1ef7a3b478a0be3fb255fa7a74dbf27"
     },
     {
       "path": "server.mjs",
@@ -504,8 +505,8 @@
     },
     {
       "path": "src/main.js",
-      "bytes": 45849,
-      "sha256": "bb820f0a721be1fe7a49545e90a311ea8f5605c879c73cb29e0e57fd95ef74a0"
+      "bytes": 45855,
+      "sha256": "22a0a3716fa31fb1d1681f9ee229a79fe5b9d6a25346ff26336db7084a78f688"
     },
     {
       "path": "src/modes.js",
@@ -526,11 +527,6 @@
       "path": "src/weapons.js",
       "bytes": 1137,
       "sha256": "e5849548caa6c818b94e749cbc0f9f5eab5eddd0c02465585f21cf6b9bf9f87b"
-    },
-    {
-      "path": "STATUS.md",
-      "bytes": 1731,
-      "sha256": "e619c08f38b46a3f301c63861aa9a0faadcb985e1888a70b4dd4aaccb6017bf9"
     },
     {
       "path": "style.css",
@@ -569,8 +565,8 @@
     },
     {
       "path": "tests/expedition-browser.mjs",
-      "bytes": 14118,
-      "sha256": "5e1d3578025db132adaf790af286d6bc113c57982434f021b7d2d6a191d610df"
+      "bytes": 14124,
+      "sha256": "651a80689bfba53f0cfdca09d90544720e9a44fcfc131b2abae5f7a7e4e42386"
     },
     {
       "path": "tests/expedition.test.mjs",
@@ -579,8 +575,8 @@
     },
     {
       "path": "tests/flow-browser.mjs",
-      "bytes": 17955,
-      "sha256": "d636f3073c8d8f34b5afce4b452e520f757f222ac60a70f2140ca53c56b59a20"
+      "bytes": 18021,
+      "sha256": "97fa4d6771502618659e45751747167bae526082925e27dcc7b9ac9982483fec"
     },
     {
       "path": "tests/input.test.mjs",
@@ -603,14 +599,14 @@
       "sha256": "fc4e3640ba86ba51d695c13a024155e4c188e442d2c4c7ce85d2a5e247e7d1b2"
     },
     {
-      "path": "tests/update-browser.mjs",
-      "bytes": 19778,
-      "sha256": "3b9a71b91834924c9dd80bfc40ce90c5892d20b867920acf04a108b7da1d4925"
+      "path": "tests/submission-browser.mjs",
+      "bytes": 4345,
+      "sha256": "57e73ab9dac97ee64b9b865fb31649c229e90461da8bedf297762ef53b859b43"
     },
     {
-      "path": "UPDATE_NOTES.md",
-      "bytes": 7022,
-      "sha256": "0c5f54f1e6f06924c2760c85cd637ae15a3bec238795626a8abe45b43cd38729"
+      "path": "tests/update-browser.mjs",
+      "bytes": 19790,
+      "sha256": "2b7e4ba54f17da926ab66d9bdcc4df1cfa2b4b957fc20450b3df09fee9da6050"
     }
   ]
 }

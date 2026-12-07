@@ -9,7 +9,7 @@ import { Input } from './input.js';
 import { Renderer } from './forest.js';
 import { Audio } from './audio.js';
 const $=id=>document.getElementById(id),canvas=$('game'),input=new Input(canvas),renderer=new Renderer(canvas),audio=new Audio();
-const PROFILE_KEY='forestbound-collection-v1',REWARDS=[100,50,75,100,125,150],testMode=new URLSearchParams(location.search).has('test');
+const PROFILE_KEY='forestbound-yulin-submission-v1',REWARDS=[100,50,75,100,125,150],testMode=new URLSearchParams(location.search).has('test');
 let profile=defaultProfile(),lastSaved=null;try{lastSaved=localStorage.getItem(PROFILE_KEY);profile=loadProfile(lastSaved);}catch{}
 let game=new Game(),session=null,started=false,mode='expedition',menuPage='home';
 let selectedWeapon='blade',selectedBuild='swift',pendingSetup=null,confirmAction=null,returnDialog=null,helpReturn=null;

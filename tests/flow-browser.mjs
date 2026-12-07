@@ -12,7 +12,7 @@ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 const saved=(extra={})=>({version:1,glaivePoints:100,maxFloor:6,challengeMaxFloor:6,roomStars:{},floorBuilds:{2:'swift',3:'breaker',4:'reflector',5:'swift',6:'breaker'},...extra});
 async function fresh(profile=saved()){
   await page.goto(base+'/?test=1');await page.waitForFunction(()=>window.__neka);
-  await page.evaluate(p=>{localStorage.clear();localStorage.setItem('forestbound-collection-v1',JSON.stringify(p));},profile);
+  await page.evaluate(p=>{localStorage.clear();localStorage.setItem('forestbound-yulin-submission-v1',JSON.stringify(p));},profile);
   await page.reload();await page.waitForFunction(()=>window.__neka);
 }
 async function check(name,fn){await fn();checks.push(name);console.log('PASS '+name);}
@@ -63,7 +63,7 @@ try{
       const before=await page.evaluate(()=>({floor:window.__neka.session.floor,room:window.__neka.session.room}));
       await clearRoom();assert.equal(await page.locator('#retry-dialog').isVisible(),false);
       assert.equal(await page.evaluate(()=>window.__neka.game.paused),false);
-      const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')));
+      const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-submission-v1')));
       const layerEnd=before.room==='boss'||before.room===3&&![3,6].includes(before.floor);
       assert.equal(progress.maxFloor,1,'关卡成功不得推进远征');
       assert.equal(progress.challengeMaxFloor,Math.min(6,before.floor+(layerEnd?1:0)));
@@ -74,7 +74,7 @@ try{
       if(index<19){assert.equal(await page.evaluate(()=>window.__neka.game.player.guard),2);assert.equal(await page.evaluate(()=>window.__neka.game.player.focus),50);}
     }
     assert.equal(await page.locator('#menu').isVisible(),true);
-    const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')));
+    const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-submission-v1')));
     assert.equal(Object.keys(p.roomStars).length,20);assert.equal(p.roomStars['f1-r1'],2);assert.equal(p.glaivePoints,100);assert.equal(p.maxFloor,1);assert.equal(p.challengeMaxFloor,6);
     await page.reload();await page.waitForFunction(()=>window.__neka);await page.locator('#nav-challenge').click();
     assert.equal(await page.locator('[data-floor="6"][data-room="boss"]').isDisabled(),false);
@@ -87,22 +87,22 @@ try{
     await page.screenshot({path:'evidence/031-refined-revive.png'});await page.locator('#retry-room').click();
     const s=await page.evaluate(()=>{const t=window.__neka;return {floor:t.session.floor,room:t.session.room,guard:t.game.player.guard,focus:t.game.player.focus,weapon:t.game.player.weapon,build:t.game.options.boon};});
     assert.deepEqual(s,{floor:2,room:2,guard:2,focus:50,weapon:'glaive',build:'swift'});
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).roomStars['f2-r2']),2);await camp();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-submission-v1')).roomStars['f2-r2']),2);await camp();
   });
   await check('远征未推进时关卡末房可解锁下一层，构筑取消和刷新都保留独立进度',async()=>{
     await fresh(saved({maxFloor:1,challengeMaxFloor:1,roomStars:{'f1-r2':1},floorBuilds:{}}));await enter(false,1,3,'glaive');await clearRoom();
-    assert.deepEqual(await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('forestbound-collection-v1'));return {expedition:p.maxFloor,challenge:p.challengeMaxFloor};}),{expedition:1,challenge:2});
+    assert.deepEqual(await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('forestbound-yulin-submission-v1'));return {expedition:p.maxFloor,challenge:p.challengeMaxFloor};}),{expedition:1,challenge:2});
     await exitPortal();
     await page.locator('#setup-dialog').waitFor({state:'visible'});assert.equal(await page.locator('#difficulty').isVisible(),false);
     await page.locator('#setup-cancel').click();assert.equal(await page.locator('#menu').isVisible(),true);
     assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),false);
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).floorBuilds[2]),undefined);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-submission-v1')).floorBuilds[2]),undefined);
     await page.reload();await page.waitForFunction(()=>window.__neka);
     assert.deepEqual(await page.evaluate(()=>({expedition:window.__neka.profile.maxFloor,challenge:window.__neka.profile.challengeMaxFloor})),{expedition:1,challenge:2});
     await page.locator('#nav-challenge').click();await page.screenshot({path:'evidence/031-independent-progress.png'});
     await enter(false,1,3,'glaive');await clearRoom();await exitPortal();await setup('glaive','reflector');
     assert.equal(await page.evaluate(()=>window.__neka.session.floor),2);assert.equal(await page.evaluate(()=>window.__neka.game.options.boon),'reflector');assert.equal(await page.evaluate(()=>window.__neka.game.player.weapon),'glaive');await camp();
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).maxFloor),1);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-submission-v1')).maxFloor),1);
   });
   await check('旧存档保留原已开放层，迁移后远征高进度不会覆盖独立关卡进度',async()=>{
     const legacy=saved({maxFloor:4,floorBuilds:{}});delete legacy.challengeMaxFloor;
@@ -117,7 +117,7 @@ try{
     assert.doesNotMatch(await page.locator('#hub-content').textContent(),/正式远征抵达本层后解锁|先推进远征/);
   });
   await check('关卡训练清房后走传送门才弹窗，默认下一房、次选重复本房',async()=>{
-    await fresh(saved({glaivePoints:0,maxFloor:1,challengeMaxFloor:1,floorBuilds:{}}));const before=await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1'));
+    await fresh(saved({glaivePoints:0,maxFloor:1,challengeMaxFloor:1,floorBuilds:{}}));const before=await page.evaluate(()=>localStorage.getItem('forestbound-yulin-submission-v1'));
     await enter(true,3,3,'glaive');await clearRoom();
     assert.equal(await page.locator('#retry-dialog').isVisible(),false);await exitPortal();
     await page.locator('#retry-dialog').waitFor({state:'visible'});
@@ -129,7 +129,7 @@ try{
     await clearRoom();await exitPortal();await page.locator('#retry-next').click();await setup('glaive');assert.equal(await page.evaluate(()=>window.__neka.game.boss?.name),'断碑守卫');
     await fail();assert.match(await page.locator('#retry-room').textContent(),/本房复活/);assert.equal(await page.locator('#retry-next').isVisible(),false);
     await page.locator('#retry-room').click();assert.equal(await page.evaluate(()=>window.__neka.game.boss.hp),18);await camp();
-    assert.equal(await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1')),before);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('forestbound-yulin-submission-v1')),before);
   });
   await check('单房训练清房后走传送门才弹重复本房，不能跳不存在的下一房',async()=>{
     await fresh();await page.locator('#nav-practice').click();await page.locator('#single-practice').click();await setup();await clearRoom();
@@ -172,12 +172,12 @@ try{
       assert.equal(await page.evaluate(()=>window.__neka.profile.maxFloor),1);
     }
     await fresh(saved({glaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{}}));
-    const before=await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1'));
+    const before=await page.evaluate(()=>localStorage.getItem('forestbound-yulin-submission-v1'));
     await page.locator('#nav-practice').click();await page.locator('#room-practice').click();
     assert.equal(await page.locator('[data-room]').count(),20);
     assert.equal(await page.locator('[data-room]:disabled').count(),0);
     await page.locator('[data-floor="6"][data-room="boss"]').click();await setup('glaive');await camp();
-    assert.equal(await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1')),before);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('forestbound-yulin-submission-v1')),before);
   });
   await check('森林像素前端恢复蓝绿配色、方角边框且小窗口无溢出',async()=>{
     for(const viewport of [{width:1440,height:1000},{width:1280,height:720},{width:1024,height:768},{width:800,height:650}]){

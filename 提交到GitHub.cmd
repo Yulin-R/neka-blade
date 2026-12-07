@@ -4,6 +4,11 @@ setlocal
 title 一键提交到 GitHub - Neka Blade
 
 rem ==================== 可修改的配置 ====================
+rem PROJECT = 要提交的目录。默认是本脚本所在目录（%~dp0）。
+rem 也支持绝对路径，例如：
+rem set "PROJECT=D:\Users\rao'jin'lin\Desktop\neka-blade-0.31"
+rem 把本脚本放到别处、再用绝对路径指向项目，就不会把自己提交进去。
+set "PROJECT=%~dp0"
 set "REPO=https://github.com/Yulin-R/neka-blade.git"
 set "BRANCH=main"
 set "ADD=-A"
@@ -16,10 +21,18 @@ rem BRANCH = 提交到哪个分支
 rem ADD    = 提交哪些文件：-A 表示全部；也可写 "src index.html style.css"
 rem MSG    = 提交说明
 rem NAME / EMAIL = 提交作者
-rem 想排除某个文件/文件夹，请编辑本目录下的 .gitignore
+rem 想排除某个文件/文件夹，请编辑项目目录下的 .gitignore
 rem ======================================================
 
 cd /d "%~dp0"
+
+cd /d "%PROJECT%" 2>nul
+if errorlevel 1 (
+  echo.
+  echo   [错误] 找不到要提交的目录：
+  echo   %PROJECT%
+  goto :done
+)
 
 echo.
 echo   目录：%CD%
