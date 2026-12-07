@@ -58,18 +58,26 @@ export class ChallengeSession {
     if(!practice){
       if(!isFloorUnlocked(this.profile,floor))throw new Error('关卡楼层尚未解锁，请先通关上一层末房');
       if(!isRoomUnlocked(this.profile,floor,room))throw new Error('关卡房间尚未解锁，请先通关上一房');
-      if(weapon==='glaive'&&this.profile.glaivePoints<100)throw new Error('武器尚未加入收藏');
+      if(weapon==='glaive'&&this.profile.challengeGlaivePoints<100)throw new Error('武器尚未加入关卡收藏');
       build=floor===1?'base':this.profile.floorBuilds[floor];
       if(floor>1&&!layerBuilds.includes(build))throw new Error('请先选择本层构筑');
     }
     if(!Object.hasOwn(BUILD_NAMES,build))throw new Error('构筑无效');
+    if(!practice){
+      // Reuse expedition reward amounts and settlement against a private wallet.
+      // Only the challenge balance is copied back after an actual settlement.
+      this.ledger=new Expedition({weapon,difficulty:'normal',profile:{...defaultProfile(),glaivePoints:this.profile.challengeGlaivePoints}});
+      this.ledger.revives=Infinity;
+    }
     this.build=build;this.practiceOptions=structuredClone(practiceOptions);this.battles=[];this.loadBattle();
   }
   loadBattle(){
     const run={floor:this.floor,room:this.room==='boss'?1:this.room,stage:this.room==='boss'?'boss':'combat',weapon:this.weapon,build:this.build,dungeonLevel:20,weaponLevel:20};
+    if(this.ledger)Object.assign(this.ledger,{floor:run.floor,room:run.room,stage:run.stage,weapon:run.weapon,build:run.build});
     this.game=new Game({...battleOptions(run),...(this.practice?{practiceMode:true,practice:this.practiceOptions}:{} )});
     this.result=null;this.completed=false;this.cleared=false;this.needsRevive=false;this.awaitingAdvance=false;this.ended=false;
   }
+  get atRest(){return !!this.ledger&&['node','checkpoint'].includes(this.ledger.stage);}
   get nextRoom(){
     if(typeof this.room==='number'&&this.room<3)return roomsForFloor(this.floor)[this.room];
     if(this.room===3&&[3,6].includes(this.floor))return roomsForFloor(this.floor).at(-1);
@@ -94,8 +102,18 @@ export class ChallengeSession {
           if(!this.awaitingAdvance){this.awaitingAdvance=true;this.completed=true;this.game.paused=true;}
         }else{
           this.awaitingAdvance=true;this.game.paused=true;
-          if(this.nextStatus==='ready')this.advance();
-          else if(this.nextStatus==='end')this.ended=true;
+          const fullFloor=[1,2,3].every(room=>this.ledger.claimedRooms.has(roomId(this.floor,room)));
+          const alreadyRewarded=this.ledger.claimedNodes.has(this.floor);
+          this.ledger.advance();
+          if(this.room===3&&!fullFloor&&!alreadyRewarded){
+            // Selecting an already unlocked late room still records stars, but
+            // historical wins cannot substitute for clearing this whole floor
+            // during the current outing.
+            this.ledger.pending=this.ledger.pending.filter(reward=>reward.floor!==this.floor);
+            this.ledger.claimedNodes.delete(this.floor);
+          }
+          if(this.ledger.result)this.syncSettlement();
+          else if(!this.atRest&&this.nextStatus==='ready')this.advance();
         }
       }
     }
@@ -106,6 +124,12 @@ export class ChallengeSession {
     this.result={outcome,stars,id:this.id,floor:this.floor,room:this.room,source};
     if(!this.practice){
       recordStars(this.profile,this.id,stars);
+      if(outcome==='clear'){
+        if(this.room==='boss')this.ledger.clearBoss();else this.ledger.clearRoom();
+      }else{
+        // Challenge death is a free room retry, not expedition run failure.
+        this.ledger.deaths.push({floor:this.floor,room:this.id,source,lost:0,revivesBefore:null});
+      }
       const next=this.nextRoom;
       if(outcome==='clear'&&next&&next.floor>this.floor){
         this.profile.challengeMaxFloor=Math.max(this.profile.challengeMaxFloor,next.floor);
@@ -119,22 +143,40 @@ export class ChallengeSession {
     return this.result;
   }
   advance(build){
-    if(!this.awaitingAdvance||!this.cleared)return false;
+    if(this.ended||!this.awaitingAdvance||!this.cleared)return false;
     const next=this.nextRoom,status=this.nextStatus;
-    if(!next||status==='locked'){if(!next)this.ended=true;return false;}
+    if(!next||status==='locked')return false;
     if(this.practice&&build!==undefined&&!Object.hasOwn(BUILD_NAMES,build))throw new Error('构筑无效');
     if(status==='build-required'){
       if(!layerBuilds.includes(build))return false;
-      setFloorBuild(this.profile,next.floor,build);
     }
+    // Validate the next build before advancing the ledger: cancelling a setup
+    // must leave its reward, floor and withdrawal option intact.
+    const nextBuild=this.practice?build:next.floor===1?'base':status==='build-required'?build:this.profile.floorBuilds[next.floor];
+    if(this.atRest){
+      const continued=this.ledger.stage==='checkpoint'?this.ledger.continue():this.ledger.choose(nextBuild,'continue');
+      if(!continued)return false;
+    }
+    if(status==='build-required')setFloorBuild(this.profile,next.floor,build);
     this.floor=next.floor;this.room=next.room;this.id=next.id;
     if(!this.practice)this.build=this.floor===1?'base':this.profile.floorBuilds[this.floor];
     else if(build!==undefined)this.build=build;
     this.loadBattle();return true;
   }
+  syncSettlement(){
+    if(!this.ledger?.result)return false;
+    this.profile.challengeGlaivePoints=this.ledger.profile.glaivePoints;
+    this.ended=true;this.completed=true;this.awaitingAdvance=false;this.game.paused=true;
+    return true;
+  }
+  withdraw(){
+    if(this.practice||this.ended||!this.atRest||!this.ledger.withdraw())return false;
+    return this.syncSettlement();
+  }
   revive(){if(!this.needsRevive)return false;this.loadBattle();return true;}
-  repeatRoom(){this.loadBattle();return true;}
+  repeatRoom(){if(this.ended||this.atRest)return false;this.loadBattle();return true;}
   retry(){
+    if(this.ended||this.atRest)return false;
     if(this.practice||this.completed||this.cleared){this.loadBattle();return true;}
     this.game.log.death={source:'主动重试',frame:this.game.frame};this.finish('failure','主动重试');return false;
   }
@@ -142,7 +184,7 @@ export class ChallengeSession {
     if(!this.practice)return false;
     this.practiceOptions=structuredClone(options);this.game.setPracticeOptions(options);return true;
   }
-  report(){return {version:'0.3.1',mode:this.mode,room:this.id,build:this.build,result:this.result&&{...this.result},battles:structuredClone(this.battles),...(!this.result?{current:this.game.report()}:{} )};}
+  report(){return {version:'0.33',mode:this.mode,room:this.id,build:this.build,result:this.result&&{...this.result},...(this.ledger?{ledger:this.ledger.report()}:{}),battles:structuredClone(this.battles),...(!this.result?{current:this.game.report()}:{} )};}
 }
 
 // Reuse the established route state machine, overriding every economy and
@@ -234,6 +276,6 @@ export class PracticeExpeditionSession extends Session {
   setPracticeOptions(options={}){this.practiceOptions=structuredClone(options);this.game.setPracticeOptions(options);return true;}
   withdraw(){return false;}
   report(){
-    return {version:'0.3.1',stage:'DEMO',mode:this.mode,ledger:this.run.report(),battles:[...this.battles,...(!this.needsRevive&&!this.awaitingAdvance&&['combat','boss'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};
+    return {version:'0.33',stage:'DEMO',mode:this.mode,ledger:this.run.report(),battles:[...this.battles,...(!this.needsRevive&&!this.awaitingAdvance&&['combat','boss'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};
   }
 }

@@ -1,19 +1,21 @@
 {
-  "version": "0.3.1",
+  "version": "0.33",
+  "packageVersion": "0.3.3",
   "date": "2026-12-08",
   "logic": {
-    "passed": 90,
+    "passed": 100,
     "failed": 0,
     "command": "npm test"
   },
   "browser": {
-    "passed": 24,
-    "ordinaryInputRoutes": 59,
+    "passed": 31,
+    "ordinaryInputRoutes": 70,
     "errors": [],
     "reports": [
       "evidence/update-report.json",
       "evidence/flow-report.json",
-      "evidence/submission-report.json"
+      "evidence/submission-report.json",
+      "evidence/challenge-economy-report.json"
     ]
   },
   "animation": {
@@ -24,15 +26,24 @@
     "note": "保留上一轮动画验证；本轮未改动战斗动画。"
   },
   "originals": {
-    "filesCompared": 83,
-    "changed": 0
+    "baselineFiles": 83,
+    "filesCompared": 80,
+    "changed": 0,
+    "unavailable": 3
   },
   "submittedBy": "Yulin",
+  "localOnlyFiles": [
+    "提交到GitHub.cmd"
+  ],
   "progress": {
-    "key": "forestbound-yulin-submission-v1",
+    "key": "forestbound-yulin-0.33-v1",
     "startsEmpty": true,
     "persistsSubsequentPlay": true,
-    "importsOriginalSave": false
+    "importsOriginalSave": false,
+    "independentWallets": [
+      "glaivePoints",
+      "challengeGlaivePoints"
+    ]
   },
   "scopeNote": "自动验证不代表真人手感或实体手柄兼容性验收。"
 }

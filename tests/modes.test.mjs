@@ -106,7 +106,7 @@ test('第三与第六层首领须先通关房间3，非法或零星成绩不能�
     assert.equal(room.nextStatus,'locked');clear(room.game);room.tick();
     assert.equal(isRoomUnlocked(room.profile,floor,'boss'),true);
     assert.equal(room.profile.challengeMaxFloor,floor);
-    portal(room.game);room.tick();assert.equal(room.room,'boss');
+    portal(room.game);room.tick();assert.equal(room.atRest,true);assert.equal(room.advance(),true);assert.equal(room.room,'boss');
     clear(room.game);room.tick();
     assert.equal(room.profile.challengeMaxFloor,Math.min(6,floor+1));assert.equal(room.profile.maxFloor,1);
     if(floor===3){assert.equal(isRoomUnlocked(room.profile,4,1),true);assert.equal(isRoomUnlocked(room.profile,4,2),false);}
@@ -244,7 +244,7 @@ test('关卡非末房、失败与主动重试不解锁新层，历史通关房�
   setFloorBuild(reloaded,2,'swift');assert.equal(new ChallengeSession({floor:2,profile:reloaded}).floor,2);
 });
 
-test('全新关卡进度可独立连续通关20房，远征仍停在首层且没有收藏收益',()=>{
+test('全新关卡进度可独立连续通关20房，关卡结算600点且远征仍无收藏收益',()=>{
   const s=new ChallengeSession({floor:1});let count=0;
   while(count<20){
     const id=s.id;clear(s.game);s.tick();count++;
@@ -252,9 +252,10 @@ test('全新关卡进度可独立连续通关20房，远征仍停在首层且没
     assert.equal(s.advance('swift'),false,'走门前不能提前跳房');
     portal(s.game);s.tick();
     if(s.ended)break;
-    if(s.awaitingAdvance){assert.equal(s.nextStatus,'build-required');assert.equal(s.advance('swift'),true);}
+    if(s.awaitingAdvance){assert.ok(s.atRest||s.nextStatus==='build-required');assert.equal(s.advance('swift'),true);}
   }
   assert.equal(count,20);assert.equal(s.id,'f6-boss');assert.equal(s.ended,true);
+  assert.equal(s.profile.challengeGlaivePoints,600);assert.equal(s.ledger.result.kept,600);
   assert.equal(s.profile.challengeMaxFloor,6);assert.equal(s.profile.maxFloor,1);assert.equal(totalStars(s.profile),40);
   const run=new Expedition({profile:loadProfile(JSON.stringify(s.profile))});
   advance(run);assert.equal(run.profile.maxFloor,2);assert.equal(run.profile.challengeMaxFloor,6);assert.equal(run.profile.glaivePoints,0);
@@ -268,10 +269,11 @@ test('层末成功独立解锁下一层，走门后选择构筑；第三层必�
   assert.equal(s.advance('reflector'),true);assert.equal(s.floor,2);assert.equal(s.build,'reflector');assert.equal(s.profile.floorBuilds[2],'reflector');
   const p={...defaultProfile(),challengeMaxFloor:3,roomStars:{'f3-r2':2,'f6-r3':2},floorBuilds:{3:'swift',4:'breaker',6:'reflector'}};
   const boss=new ChallengeSession({floor:3,room:3,profile:p});clear(boss.game);boss.tick();boss.game.player.x=31;boss.tick();
+  assert.equal(boss.atRest,true);assert.equal(boss.room,3);assert.equal(boss.advance(),true);
   assert.equal(boss.room,'boss');assert.equal(boss.floor,3);assert.equal(boss.game.boss.name,'断碑守卫');assert.equal(boss.profile.challengeMaxFloor,3);
-  clear(boss.game);boss.tick();assert.equal(boss.profile.challengeMaxFloor,4);boss.game.player.x=31;boss.tick();assert.equal(boss.floor,4);assert.equal(boss.room,1);assert.equal(boss.build,'breaker');assert.equal(boss.profile.maxFloor,1);
+  clear(boss.game);boss.tick();assert.equal(boss.profile.challengeMaxFloor,4);boss.game.player.x=31;boss.tick();assert.equal(boss.atRest,true);assert.equal(boss.advance(),true);assert.equal(boss.floor,4);assert.equal(boss.room,1);assert.equal(boss.build,'breaker');assert.equal(boss.profile.maxFloor,1);
   const final=new ChallengeSession({floor:6,room:'boss',profile:{...p,challengeMaxFloor:6}});clear(final.game);final.tick();assert.equal(final.ended,false);final.game.player.x=31;final.tick();
-  assert.equal(final.nextRoom,null);assert.equal(final.nextStatus,'end');assert.equal(final.ended,true);assert.equal(final.awaitingAdvance,true);assert.equal(final.advance(),false);assert.equal(final.profile.roomStars['f6-boss'],2);
+  assert.equal(final.nextRoom,null);assert.equal(final.nextStatus,'end');assert.equal(final.ended,true);assert.equal(final.awaitingAdvance,false);assert.equal(final.ledger.result.outcome,'victory');assert.equal(final.advance(),false);assert.equal(final.profile.roomStars['f6-boss'],2);
   assert.equal(final.profile.challengeMaxFloor,6);assert.equal(final.profile.maxFloor,1);
 });
 

@@ -1,2 +1,5 @@
 node_modules/
 *.log
+
+# Local publishing helper; keep it off GitHub.
+提交到GitHub.cmd

@@ -1,4 +1,4 @@
-export const defaultProfile=()=>({version:1,glaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{}});
+export const defaultProfile=()=>({version:1,glaivePoints:0,challengeGlaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{}});
 const validProgressFloor=floor=>Number.isInteger(floor)&&floor>=1&&floor<=6;
 export function loadProfile(raw){
   try {
@@ -6,6 +6,11 @@ export function loadProfile(raw){
     if(p?.version!==1||!Number.isFinite(p.glaivePoints)||p.glaivePoints<0)return defaultProfile();
     const result=defaultProfile();
     result.glaivePoints=Math.round(Math.min(p.glaivePoints,Number.MAX_SAFE_INTEGER/100)*100)/100;
+    // Challenge collection is its own wallet. Older shared-collection saves do
+    // not prove that any challenge rewards were earned, so never copy them.
+    if(Number.isFinite(p.challengeGlaivePoints)&&p.challengeGlaivePoints>=0){
+      result.challengeGlaivePoints=Math.round(Math.min(p.challengeGlaivePoints,Number.MAX_SAFE_INTEGER/100)*100)/100;
+    }
     // Old saves do not know the furthest floor. An unlocked long blade proves
     // at least the first floor was completed; do not invent deeper progress.
     result.maxFloor=validProgressFloor(p.maxFloor)?p.maxFloor:p.glaivePoints>=100?2:1;

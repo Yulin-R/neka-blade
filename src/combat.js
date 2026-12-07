@@ -425,7 +425,7 @@ export class Game {
     }
     this.projectiles=this.projectiles.filter(a=>!a.remove&&a.wall===null&&!a.outside);
   }
-  report() { return {version:'0.3.1',stage:this.options.room?'DEMO_BATTLE':'W0',spec:'2026-12-05 v0.1',history:this.history,current:{...this.log,seconds:this.combatFrames/60},attempts:this.attempt}; }
+  report() { return {version:'0.33',stage:this.options.room?'DEMO_BATTLE':'W0',spec:'2026-12-05 v0.1',history:this.history,current:{...this.log,seconds:this.combatFrames/60},attempts:this.attempt}; }
 }
 
 

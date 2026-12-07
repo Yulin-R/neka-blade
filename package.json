@@ -1,6 +1,6 @@
 {
   "name": "neka-blade",
-  "version": "0.3.1",
+  "version": "0.3.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "test:update": "node tests/update-browser.mjs",
     "test:browser:legacy": "node tests/browser.mjs",
     "test:flow": "node tests/flow-browser.mjs",
-    "test:submission": "node tests/submission-browser.mjs"
+    "test:submission": "node tests/submission-browser.mjs",
+    "test:economy": "node tests/challenge-economy-browser.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.2"

@@ -1,0 +1,12 @@
+{
+  "version": "0.33",
+  "date": "2026-12-08",
+  "helper": "提交到GitHub.cmd",
+  "localHelperPreserved": true,
+  "helperInIndex": false,
+  "ignoredAtAnyDepth": true,
+  "manifestIncludesHelper": false,
+  "dryRunWouldAddHelper": false,
+  "gitCommitCreated": false,
+  "gitPushPerformed": false
+}

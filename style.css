@@ -4,7 +4,7 @@
 @media(max-width:1100px){.menu-copy{width:350px;padding:17px 22px}.menu-copy h1{font-size:30px;margin:7px 0}.menu-copy h1>span{font-size:10px;margin-top:5px}.menu-description{font-size:9px;line-height:1.8}.menu-preface{font-size:9px;padding-top:9px}.weapon-picker{margin:9px 0}.weapon-picker button{padding:7px 4px}.weapon-picker b{font-size:11px}.difficulty-picker{margin-bottom:10px}.menu-note{right:3%;width:215px}.expedition-strip{left:165px;right:210px;top:12px;font-size:8px;gap:9px}.boss-hud{left:23%;right:25%;top:52px;padding:8px 10px}.node-panel{padding:17px 23px}.reward-panel{margin:10px 0;padding:10px 14px}.reward-panel>b{font-size:20px}.node-flavor{font-size:10px;margin:8px 0}fieldset{margin:10px 0;padding:8px}.risk-notice{margin:10px 0;font-size:9px}.build-options small{font-size:7px}.node-actions{margin-top:12px}}
 @media(max-height:800px){.menu-copy{padding:14px 21px;width:345px}.menu-copy h1{font-size:29px;margin:6px 0}.menu-copy h1>span{font-size:10px;margin-top:4px}.menu-copy .eyebrow{font-size:7px}.menu-preface{padding-top:7px;font-size:9px}.menu-description{font-size:9px;line-height:1.7;margin:8px 0 5px}.weapon-picker{margin:8px 0}.weapon-picker button{padding:6px 3px}.weapon-picker small{margin-top:4px;font-size:7px}.difficulty-picker{margin-bottom:9px}.difficulty-picker select{height:26px}.menu-copy .primary{height:34px;font-size:11px}.menu-links .text-button{font-size:8px;padding-top:8px}.menu-foot{margin-top:7px;font-size:7px}.menu-note{font-size:9px;width:210px;padding:11px 13px}.menu-note p{font-size:8px}.node-panel{padding:13px 22px}.node-panel h2{font-size:20px;margin:6px 0}.node-flavor{margin:6px 0;font-size:10px}.reward-panel{margin:9px 0;padding:9px 12px;gap:5px}.reward-panel>b{font-size:19px}fieldset{padding:8px;margin:8px 0}.build-options label{padding:7px 5px}.risk-notice{font-size:9px;line-height:1.7;margin:9px 0}.node-actions{margin-top:10px}.node-actions .primary{height:33px;font-size:10px}.result-panel{padding:17px 25px}.result-stats{margin:14px 0;gap:8px}.result-stats>div{gap:8px;padding:10px}.collection-result{margin:10px 0 14px;font-size:10px}.result-panel h2{font-size:22px}}
 
-/* 0.3.1 forest camp — the same sky, stone and pixel frames as the original adventure. */
+/* 0.33 forest camp — the same sky, stone and pixel frames as the original adventure. */
 :root {
   --paper:#f2f2d9; --muted:#bcd6cd; --ink:#213744;
   --edge:#c9ddcb; --green:#93dd85; --blue:#8edce9; --gold:#f0d39b;
@@ -116,6 +116,7 @@ footer { color:#9cbfb8; font-size:9px; }
 .hub-foot { display:flex; justify-content:space-between; gap:10px; padding:10px 12px; margin-top:15px; font-size:8px; color:#d6e7cf; background:#244b59d9; border:1px solid #b5d0b9; }
 
 .dungeon-summary { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:15px 18px; margin-bottom:15px; border:2px solid #d7ddbd; background:#2b5660ed; box-shadow:var(--frame); }
+.challenge-collection { margin-bottom:18px; }
 .dungeon-summary .eyebrow { font-size:8px; color:#bfe1ce; letter-spacing:2px; }
 .dungeon-summary h3 { font-size:19px; font-weight:bold; color:#f0e4b6; margin:8px 0; letter-spacing:2px; }
 .dungeon-summary p { font-size:9px; color:#c5dfd0; margin:0; }

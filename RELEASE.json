@@ -1,67 +1,88 @@
 {
-  "version": "0.3.1",
+  "version": "0.33",
+  "packageVersion": "0.3.3",
   "date": "2026-12-08",
   "submittedBy": "Yulin",
   "files": [
     {
       "path": ".gitignore",
-      "bytes": 20,
-      "sha256": "295aa1f18923880afebb2e08aa70a8c4f285cc52baea238b8d2864d10e45d825"
+      "bytes": 88,
+      "sha256": "9b9d695c38f11023879df7105368e46190640107f4edc2132cdf720dd04a3c28"
     },
     {
       "path": "启动试玩.cmd",
-      "bytes": 76,
-      "sha256": "a709b9cd2f96952a120cf583f72001382df987702cfa1402e71749376c7bb2e4"
+      "bytes": 75,
+      "sha256": "d0c8925222672136273c6997c0ccf92079eb7f9f7fdfc6eab4c0cfb5f0262a44"
     },
     {
       "path": "docs/Yulin_Submission/ACCEPTANCE.md",
-      "bytes": 2854,
-      "sha256": "745b47beafcffa3cfa789702a3502188432730a888cf84c17e374363b976f579"
+      "bytes": 4871,
+      "sha256": "fe16196bcdad42f35f8b56b816fe564f4dbc208d2fec9bd7f54c699171877222"
     },
     {
       "path": "docs/Yulin_Submission/PLAYTEST.md",
-      "bytes": 1157,
-      "sha256": "257bea9bd131cd84256428f1c7d6b8c3f111f2402cf558c937c635f6afa54f6b"
+      "bytes": 1367,
+      "sha256": "8bb7bc9c6fa60c138e56bd8cf7356544ba978ce81da1d8136b766e2cae91833d"
     },
     {
       "path": "docs/Yulin_Submission/STATUS.md",
-      "bytes": 2019,
-      "sha256": "ad6c3b06b0df2474b4d54c472e9137b633c685a1b25a686c7ca09f715c2e150c"
+      "bytes": 2947,
+      "sha256": "957d0c5ab7fa747dcc2be40d0903871dc111704f22a31b4cc85c82645c61acd8"
     },
     {
       "path": "docs/Yulin_Submission/UPDATE_NOTES.md",
-      "bytes": 7433,
-      "sha256": "d59a65803ba66ffd95faf8121fff7d502194be33e64cfe1736f514296f46f20a"
+      "bytes": 9865,
+      "sha256": "ba142a9fb1d373f9a45fa6c5f699c2c0a709d657f47de454672c5038e334c75d"
     },
     {
       "path": "evidence/031-atlas-1024.png",
-      "bytes": 184575,
-      "sha256": "0f6fb9502d25d5239787f236c54543d389d0580bfd69ca11bf7a2faa87d2f8a7"
+      "bytes": 187321,
+      "sha256": "919c6d55611725fc9d0c2985dd09909be21562e6cd4f45ad59626c27e9ed20e1"
     },
     {
       "path": "evidence/031-atlas-1280.png",
-      "bytes": 196269,
-      "sha256": "8326c89c4b4a813f669ce0863a793b1f8de96f201a967a62cfed5c2fdacf5fef"
+      "bytes": 198790,
+      "sha256": "64862e52d32fa8487adb9913c1d700fbc3a9663af7f14384baeddb2337b18694"
     },
     {
       "path": "evidence/031-atlas-800.png",
-      "bytes": 156093,
-      "sha256": "0fdbb24070a368297b9c71fb50cb785417d4fc872cee683685726d40ee3cd236"
+      "bytes": 146551,
+      "sha256": "8093ab6a982bdf385ac4054472934e189763bd639137e99dd308d7e9fb1455fc"
     },
     {
       "path": "evidence/031-atlas.png",
-      "bytes": 240625,
-      "sha256": "437c563ba1e995e4a38dca8789d5afc88d005058527a7e2e13cda3b3c1f94d08"
+      "bytes": 247511,
+      "sha256": "dfce6066b8139157f385d881dccbe39ba9ca86c043c28b3f27887c4a19ce96ad"
+    },
+    {
+      "path": "evidence/031-challenge-economy-rest-final.png",
+      "bytes": 109218,
+      "sha256": "471120a050620588e5bf0bdfd0ce09dda26a9707bd80a539d847afd9193b0a5c"
+    },
+    {
+      "path": "evidence/031-challenge-economy-rest.png",
+      "bytes": 111347,
+      "sha256": "2507dbd715ca205aed0f8b5f12e9afd88268ea33ee47d5ed73b97d2c1a1cbaaf"
+    },
+    {
+      "path": "evidence/031-challenge-economy-settled-final.png",
+      "bytes": 109613,
+      "sha256": "e63e51c341b32f85e60a4b9abf08d71dfafbfb4a41da48206d6f284830d51aac"
+    },
+    {
+      "path": "evidence/031-challenge-economy-settled.png",
+      "bytes": 111624,
+      "sha256": "3cc45bec508535ba80cb0dc827cc71a53ab7f162c2c6742d3d41bf80baf3aaa4"
     },
     {
       "path": "evidence/031-challenge-locked.png",
-      "bytes": 254929,
-      "sha256": "05aa4d12386139d0119a06e23b181106b2077225272c8a1940d17c03e69ef94d"
+      "bytes": 257433,
+      "sha256": "1112d0b3cbb102cdf6a5d60aab60a31e91918985120b1440e1bddbdb7f650537"
     },
     {
       "path": "evidence/031-gameplay.png",
-      "bytes": 129894,
-      "sha256": "fb1b5dcb0a7c1a33d26013837399d6afcc60fee9b1e434ea2ee84e45933098f7"
+      "bytes": 129719,
+      "sha256": "f9da91afdcf824b05806d5e2da0224a7d4e0c284cffb1af71ec22513723513f7"
     },
     {
       "path": "evidence/031-home.png",
@@ -70,8 +91,8 @@
     },
     {
       "path": "evidence/031-independent-progress.png",
-      "bytes": 172813,
-      "sha256": "909c5bb7205eade05b4dca9b2ed7b0374cf85cab45b55034814d34a85593435c"
+      "bytes": 184921,
+      "sha256": "863e85d96cec871143dedcfc96418c58e8d4dc98f3758fb4085a85b4920747dc"
     },
     {
       "path": "evidence/031-practice-complete.png",
@@ -85,23 +106,23 @@
     },
     {
       "path": "evidence/031-refined-atlas-1024.png",
-      "bytes": 184534,
-      "sha256": "21d3c93341ca728f1b27886363475461a88e2ba8e4b7b692481d056115f6bfde"
+      "bytes": 187266,
+      "sha256": "1c472494a53257bb46fbec2b911ca14866e9c1264be4f64b779b95c9c2e525f0"
     },
     {
       "path": "evidence/031-refined-atlas-1280.png",
-      "bytes": 196102,
-      "sha256": "23c4e197d4686822a1579be4416a331818978b37dccad2c5a83bf9c375965cd2"
+      "bytes": 198629,
+      "sha256": "ee96a0974b66eee0750ab2146f45eca64629b9e85091a883993f0f08c84446f5"
     },
     {
       "path": "evidence/031-refined-atlas-1440.png",
-      "bytes": 255950,
-      "sha256": "bb17c8e9fce3adccf9e509694662dec03f05a93f861d49b857241eb1aeb63e9b"
+      "bytes": 259237,
+      "sha256": "f05fb7869fe082afef6c0db13985965dc02a3fd43b8f216f717b867493f2e5d4"
     },
     {
       "path": "evidence/031-refined-atlas-800.png",
-      "bytes": 145230,
-      "sha256": "0454b93a9f418b434007d4c052e696015b633b52eafd0b7fee8f5fbbc85ad376"
+      "bytes": 146489,
+      "sha256": "1441c3619f1fc47ecf06052f4d9b05d882c29dc8df828c14c9699d324671e9aa"
     },
     {
       "path": "evidence/031-refined-difficulty.png",
@@ -130,8 +151,8 @@
     },
     {
       "path": "evidence/031-refined-portal.png",
-      "bytes": 107593,
-      "sha256": "3c71a7fb144f326be507ca1da1543df01d62a623a399c16394a0d9b2d2d3fa7a"
+      "bytes": 110524,
+      "sha256": "6c063bf3ee1062383f7f660714da46f189c045663ddd7bed48df92bacded6e5c"
     },
     {
       "path": "evidence/031-refined-practice-clear.png",
@@ -140,28 +161,168 @@
     },
     {
       "path": "evidence/031-refined-revive.png",
-      "bytes": 106426,
-      "sha256": "d396a073e678b85a8d855ca92562129f08345f9ad9c2f4a9898c257e649ae15e"
+      "bytes": 109048,
+      "sha256": "14c760896473676726581d86791c50660e07197c8b87a38e6989958644bb8bc8"
     },
     {
       "path": "evidence/031-room-unlocks.png",
-      "bytes": 179653,
-      "sha256": "df0a79710b0d26719b8c7e84a548d7532be56adf9319b80e6708456fa9abaf16"
+      "bytes": 187810,
+      "sha256": "a7fa18986d134dd9fa2225d8ae5c7e55baefe2be04f28c19f330d4002d4fc98f"
     },
     {
       "path": "evidence/031-stars.png",
-      "bytes": 252877,
-      "sha256": "1e1ef8168e09a3795280a06f496b2d7c7d85c2731e3e57dfb115f0d0ef81a619"
+      "bytes": 254783,
+      "sha256": "b5a4bd0f572ad9f32f04f69d6a0836b256d0962b0cde7f55e0f0fc63667e969c"
     },
     {
       "path": "evidence/031-yulin-clean-progress.png",
-      "bytes": 192174,
-      "sha256": "e55a7741412cc71611b637d381e24ead82db4ea6844bb2d504118ede605b1aaf"
+      "bytes": 198448,
+      "sha256": "5ae27a4b77be9ca941c8bf672c1529d526f8816f63ae4b3093034e199b2a56bd"
     },
     {
       "path": "evidence/031-yulin-saved-progress.png",
-      "bytes": 191022,
-      "sha256": "c762f0389c49cd636057465d63a66ff7b773b330b7e89f324dce894e24406ee3"
+      "bytes": 197694,
+      "sha256": "36319a0ef3e362bfc310f2683f1bf01361f29172ba3da775e036b95422d113bb"
+    },
+    {
+      "path": "evidence/033-atlas-1024.png",
+      "bytes": 187223,
+      "sha256": "3b5d483f81a0ec243d00ba30f25546e99ef7845833ded3d49c9d2c35cae82a30"
+    },
+    {
+      "path": "evidence/033-atlas-1280.png",
+      "bytes": 198737,
+      "sha256": "214548c60c5d4d2e281af7c8b5cec8c9455ba4eab3b31017ae733a1438c4b6a5"
+    },
+    {
+      "path": "evidence/033-atlas-800.png",
+      "bytes": 146557,
+      "sha256": "ab0ae7087e69ad976678c9c2c45830df330a10005fb7711685c1b56ceea73601"
+    },
+    {
+      "path": "evidence/033-atlas.png",
+      "bytes": 247371,
+      "sha256": "3db87576fee60e2d7d9c27aaa650e82adbb2574f6c7e9efc84e3910b6ea29bec"
+    },
+    {
+      "path": "evidence/033-challenge-economy-rest-final.png",
+      "bytes": 109156,
+      "sha256": "72f9d896f9225d22167402da1b8cf23636548afb17c681e0a5d1a5886d0c9675"
+    },
+    {
+      "path": "evidence/033-challenge-economy-settled-final.png",
+      "bytes": 109549,
+      "sha256": "74c7dd447e6eba0f0a71991e1bc9eae72c37cfb5565989b120326c7ad33da1da"
+    },
+    {
+      "path": "evidence/033-challenge-locked.png",
+      "bytes": 257295,
+      "sha256": "25cba90dc628898e04b9ad7256289bbe4b1a494a84e3b8dd93cf2cf337aa97c8"
+    },
+    {
+      "path": "evidence/033-gameplay.png",
+      "bytes": 124441,
+      "sha256": "baaf5776fd7a33fcd3cce0db2c99bdb00051fd726f2ed487de7e6b35aa97d416"
+    },
+    {
+      "path": "evidence/033-home.png",
+      "bytes": 349101,
+      "sha256": "cddc3b74a5bc4e2215a6b80a19a447fa1e7c07dc52fee4b611c633e82ab3efb4"
+    },
+    {
+      "path": "evidence/033-independent-progress.png",
+      "bytes": 184721,
+      "sha256": "96f1338478e966151216de7199fea38451ebff3f8911e4b994126bf9a197ecdd"
+    },
+    {
+      "path": "evidence/033-practice-complete.png",
+      "bytes": 116143,
+      "sha256": "b772b6de2dcf01864081b12471c13a9c6295bef38713b98e65ba293c29d17602"
+    },
+    {
+      "path": "evidence/033-practice-tuning.png",
+      "bytes": 143393,
+      "sha256": "ceeb42b8b7b458d5eefd0f8aaeb7d6533d58764782cf45a9d4aa783f32616f7b"
+    },
+    {
+      "path": "evidence/033-refined-atlas-1024.png",
+      "bytes": 187164,
+      "sha256": "c214bbe1b7b4862150cbba870266d35c8a8588f4571abe393fdeab8088b1323e"
+    },
+    {
+      "path": "evidence/033-refined-atlas-1280.png",
+      "bytes": 198580,
+      "sha256": "130a46a998ac496a70bcdf28aa64a8a373188255e0b9812c0fc7e120a99aaaef"
+    },
+    {
+      "path": "evidence/033-refined-atlas-1440.png",
+      "bytes": 259178,
+      "sha256": "45d4bd8168857cf83aabfccf25f7cf3886e40e40c7b24aa918c46d39cea94683"
+    },
+    {
+      "path": "evidence/033-refined-atlas-800.png",
+      "bytes": 146494,
+      "sha256": "5746c3f4d9ab676b151a1c384a5ac012c0812156e8191bc25b83ece7f88d8ff5"
+    },
+    {
+      "path": "evidence/033-refined-difficulty.png",
+      "bytes": 114822,
+      "sha256": "49ec7ff51d7dc263a5af9675f576740ed09559a728d0ed1f593e7fcf81b53346"
+    },
+    {
+      "path": "evidence/033-refined-home-1024.png",
+      "bytes": 191191,
+      "sha256": "9d13d637ac31aaf0a019fda77684bb1c4b838d728280778db26661c12959ea92"
+    },
+    {
+      "path": "evidence/033-refined-home-1280.png",
+      "bytes": 210084,
+      "sha256": "0b98d3f79f51a83fe08d79395e178f141bb7064f6fd60bda714d00f81cd7c25f"
+    },
+    {
+      "path": "evidence/033-refined-home-1440.png",
+      "bytes": 348351,
+      "sha256": "b53026ef03ec0a06b28fbe2f314a3489c9940053932a00a109935fb194c6dc0a"
+    },
+    {
+      "path": "evidence/033-refined-home-800.png",
+      "bytes": 134038,
+      "sha256": "3a41ea0f2c41643d58d7d5aec7deee46dfb43e6aa6d09f1c6b29fad568e67f3f"
+    },
+    {
+      "path": "evidence/033-refined-portal.png",
+      "bytes": 110414,
+      "sha256": "8492405b3f151ef813aa46a5fa941943d11257c97001d5266b631c4a9a952e9d"
+    },
+    {
+      "path": "evidence/033-refined-practice-clear.png",
+      "bytes": 97298,
+      "sha256": "74e8c037c06af3a83ad1b44559ce9a1777223ace0dd2b422251bac85238686d1"
+    },
+    {
+      "path": "evidence/033-refined-revive.png",
+      "bytes": 107395,
+      "sha256": "c247a1ecd8e704f39b955c2c3919039bb352f12fd5c8c3f2802885c05dc4542a"
+    },
+    {
+      "path": "evidence/033-room-unlocks.png",
+      "bytes": 187610,
+      "sha256": "3351a11558567af08bd4c64826cd87142cf8a99e8cde024d29a46a9bb634a867"
+    },
+    {
+      "path": "evidence/033-stars.png",
+      "bytes": 254623,
+      "sha256": "33ee189c26d22fdedef23fea957d6ec4ed3bce49284a9af25e128916761cdd93"
+    },
+    {
+      "path": "evidence/033-yulin-clean-progress.png",
+      "bytes": 198338,
+      "sha256": "662987b474421af97dfba1ad53cef4c022dec2b2eeaba349578ad83bb6e29987"
+    },
+    {
+      "path": "evidence/033-yulin-saved-progress.png",
+      "bytes": 197582,
+      "sha256": "31bec6f0b554a7bafafa31ed9c95fe345ea0b37be1e2867c847d0a28c1817edd"
     },
     {
       "path": "evidence/10-hero-animation.png",
@@ -204,9 +365,14 @@
       "sha256": "51dd8a2bc4774a32fb0c0a9ac34897ff7091d3fcf0af10a037b7bb6daa951ec0"
     },
     {
+      "path": "evidence/challenge-economy-report.json",
+      "bytes": 1862,
+      "sha256": "540eb81071594ee56ff67497cffc8dcd52ad8ec8d0b82f44258709401cfe9622"
+    },
+    {
       "path": "evidence/flow-report.json",
-      "bytes": 3289,
-      "sha256": "d237ab69ce2b25c9300673b00a0b6f2795f230061e9770cc24fc87f8d6d8c7cd"
+      "bytes": 3288,
+      "sha256": "8b3f2a9fb9396af1151136e46c0004809f84454761b96ad5c6a9624c3f421477"
     },
     {
       "path": "evidence/legacy-0.3.0/01-menu.png",
@@ -399,6 +565,11 @@
       "sha256": "0efff2ab9b1b1644f1d7b4308d6a748b6a09532efb1e295e25997480f83d972b"
     },
     {
+      "path": "evidence/logic-report.json",
+      "bytes": 112,
+      "sha256": "6ff244a2e5ae2096b9fef7cfcdaa4991379e856eb7afe1cd950734f55368012a"
+    },
+    {
       "path": "evidence/reference/souls-remnant-0.jpg",
       "bytes": 501362,
       "sha256": "860ab39e7293d326cce6a64b24b90deb860cceaa8a4395a26742e9b079cc5293"
@@ -424,19 +595,24 @@
       "sha256": "5f1f1b1c8dc9969aa5e7e8f101ab1f2b151971ddd44a6ca9cfc831c9fc8924ff"
     },
     {
+      "path": "evidence/release-033-report.json",
+      "bytes": 308,
+      "sha256": "e02f0ae3fa0a9870c41ae663c0b294216480e45d76684a2e8cffcfe8c6a5af52"
+    },
+    {
       "path": "evidence/submission-report.json",
-      "bytes": 393,
-      "sha256": "787e2184f9f62ddac3035d661e8a29854075ea384b78c98dea15916e97a930e4"
+      "bytes": 395,
+      "sha256": "0e310e796ae37262b29fa2d1d4e7525fc17efcde5682e188bc26bb3cdd4be0c5"
     },
     {
       "path": "evidence/update-report.json",
-      "bytes": 21881,
-      "sha256": "22e54215c08d8c3e765dab971cf9b583c2b8a35fe13faa9c99871c3474403cff"
+      "bytes": 21913,
+      "sha256": "21aec5466fd641029192b736a67a52b3a0daebb105029f3c10cb56b160d9a3bc"
     },
     {
       "path": "evidence/validation.json",
-      "bytes": 885,
-      "sha256": "3e53ac0a6f1859c55747293112b6d8aeae9907c84a2ca281e3b7840777e4f03a"
+      "bytes": 1143,
+      "sha256": "ffa149779e4c329724fbaaa9a83eaa5e45fad3860f48f42e470fbc7183eea575"
     },
     {
       "path": "icon.svg",
@@ -445,28 +621,28 @@
     },
     {
       "path": "index.html",
-      "bytes": 15522,
-      "sha256": "047a5bc0ee0d5e2d433621db49c048ae067036acf0e8f3bcfb31fc8ecbb893f3"
+      "bytes": 15519,
+      "sha256": "98dcf4d52d80840efa6eba0d0f545675a25fbb33f77bd86b2a44add7e0dba83e"
     },
     {
       "path": "package-lock.json",
       "bytes": 1186,
-      "sha256": "cd372609d532f104f4d2886fbc33af57f7e42f19407522c65779780f5f9f8f61"
+      "sha256": "4b10ed0f06592a384aedb22d1d6aebaa7dbc0b5225d2d240ddc13b6baf3067ff"
     },
     {
       "path": "package.json",
-      "bytes": 619,
-      "sha256": "93610c174a7e88e7317a8c876345f8119f6e780065d3e8d2bfe8c5cd6c960c1d"
+      "bytes": 683,
+      "sha256": "c398a611f4ca7954ff2cb94ad8584fd70c63b8fd2e7fe4f2ac59f666cd367e22"
     },
     {
       "path": "README.md",
-      "bytes": 4789,
-      "sha256": "1e0b73029712c4edadcf6f40927ce4d3c1ef7a3b478a0be3fb255fa7a74dbf27"
+      "bytes": 6695,
+      "sha256": "e986b5d40b701774470cffa57d60079a2c73ead56a7f0912e87f95c7188516f9"
     },
     {
       "path": "server.mjs",
-      "bytes": 1741,
-      "sha256": "c94a3874dac33bd6fb073908103617a9d5ed7786a0a1dcca908fa2ca862acb3b"
+      "bytes": 1739,
+      "sha256": "194d374955cb52c39ed0b0a156351f3326a66c867d210b1e2916ebc24e8e1292"
     },
     {
       "path": "src/audio.js",
@@ -475,13 +651,13 @@
     },
     {
       "path": "src/combat.js",
-      "bytes": 26130,
-      "sha256": "768617b2124206de4fc894219088fb2665b2f6f5938166c86365c9be37bae729"
+      "bytes": 26129,
+      "sha256": "64125d75b109d263116e9196c018b78ad4523d708a0e194e1b32798630823426"
     },
     {
       "path": "src/expedition.js",
-      "bytes": 6380,
-      "sha256": "58b06e0bd88784a469e92b816ebe856e846f0327bb731a220d40c2572331c809"
+      "bytes": 6763,
+      "sha256": "44ead62973793dcea53f809726b6598ddafba3421336b8a47c04cf1df24e4597"
     },
     {
       "path": "src/forest.js",
@@ -505,13 +681,13 @@
     },
     {
       "path": "src/main.js",
-      "bytes": 45855,
-      "sha256": "22a0a3716fa31fb1d1681f9ee229a79fe5b9d6a25346ff26336db7084a78f688"
+      "bytes": 50934,
+      "sha256": "7bfd75b8239a253e90ec5326bd9f4dbb2536969d5e3a5b60c0889402b18d16c5"
     },
     {
       "path": "src/modes.js",
-      "bytes": 12675,
-      "sha256": "fb121321d69590925340349ed4bfbf822e21e21dbcee90e0517159b87c5ed7f8"
+      "bytes": 15217,
+      "sha256": "d5612162bba3bdc49cb37e28e41ab6c065b15f52ae618c490aff081cfde732cf"
     },
     {
       "path": "src/practice.js",
@@ -520,8 +696,8 @@
     },
     {
       "path": "src/session.js",
-      "bytes": 2093,
-      "sha256": "dedf5d53b224475944677eea9bd2cf42586f8956ecab26baac0d8e9e1333a6e8"
+      "bytes": 2092,
+      "sha256": "b6ab2a85cc8f20124fab093f06ee948e91abc85d050a2b47cbe2effee61366ec"
     },
     {
       "path": "src/weapons.js",
@@ -530,8 +706,8 @@
     },
     {
       "path": "style.css",
-      "bytes": 45085,
-      "sha256": "cf2cea8d07c4418ddd4270b2b3e2da541f1f98cb88ab306500f881439dc68944"
+      "bytes": 45130,
+      "sha256": "5ce1d563bf13b6847daf997a719a10d005421085d9f2c9e00d4b14c60cbfd3f4"
     },
     {
       "path": "tests/animation-browser.mjs",
@@ -547,6 +723,16 @@
       "path": "tests/browser.mjs",
       "bytes": 14561,
       "sha256": "ec2751fde4049541182e4cdebc26647e72f397ec7d68e067c48ff1125da860af"
+    },
+    {
+      "path": "tests/challenge-economy-browser.mjs",
+      "bytes": 11346,
+      "sha256": "e4131624ad9c9971769bd81e0ada3e9a1f85b8c077f1feed5f96d44199e3e93b"
+    },
+    {
+      "path": "tests/challenge-economy.test.mjs",
+      "bytes": 11030,
+      "sha256": "5b045ef18103cbe8e23f487e28a3c436508c2ce6292b1c3c43cca75aa5a1a472"
     },
     {
       "path": "tests/combat.test.mjs",
@@ -565,8 +751,8 @@
     },
     {
       "path": "tests/expedition-browser.mjs",
-      "bytes": 14124,
-      "sha256": "651a80689bfba53f0cfdca09d90544720e9a44fcfc131b2abae5f7a7e4e42386"
+      "bytes": 14118,
+      "sha256": "b2162506009a47e5e012c06db37d0e2f7c78896704949f56986b8298ccc174b1"
     },
     {
       "path": "tests/expedition.test.mjs",
@@ -575,8 +761,8 @@
     },
     {
       "path": "tests/flow-browser.mjs",
-      "bytes": 18021,
-      "sha256": "97fa4d6771502618659e45751747167bae526082925e27dcc7b9ac9982483fec"
+      "bytes": 19015,
+      "sha256": "7fcddf7989deaa1c55007211118464b0cac3ccb4bb77bd2c28fccb14fe9aba5f"
     },
     {
       "path": "tests/input.test.mjs",
@@ -585,8 +771,8 @@
     },
     {
       "path": "tests/modes.test.mjs",
-      "bytes": 25760,
-      "sha256": "9dc5b34c16927f0f39cbf0180467656d22f967638942fad591ef15d3cce0f7e8"
+      "bytes": 26141,
+      "sha256": "fe8423f1c511fe4c5e89766afb1b5c2a481be11ec7c9eec4c2aa4262edb02620"
     },
     {
       "path": "tests/practice.test.mjs",
@@ -600,13 +786,13 @@
     },
     {
       "path": "tests/submission-browser.mjs",
-      "bytes": 4345,
-      "sha256": "57e73ab9dac97ee64b9b865fb31649c229e90461da8bedf297762ef53b859b43"
+      "bytes": 5004,
+      "sha256": "17ef0f1b980b25ea17d9cb710bb6bde943c932b64c3f8ec9ac3586080a8adf98"
     },
     {
       "path": "tests/update-browser.mjs",
-      "bytes": 19790,
-      "sha256": "2b7e4ba54f17da926ab66d9bdcc4df1cfa2b4b957fc20450b3df09fee9da6050"
+      "bytes": 20324,
+      "sha256": "03582f22b56cdefe9529a767a83d0a76fe532db0114bc012d3e5154740443d28"
     }
   ]
 }

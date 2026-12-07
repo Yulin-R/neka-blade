@@ -1,0 +1,84 @@
+{
+  "version": "0.33",
+  "date": "2026-12-08",
+  "checks": [
+    "远征旧收藏不解锁关卡长刀，缺失关卡点数字段从零开始",
+    "关卡长刀收藏不解锁远征，独立点数刷新后仍隔离",
+    "关卡首层三房走门整备，撤离带出100点并只解锁关卡长刀",
+    "已通关首层可重新完整挑战并再次结算，单次账本不重复发奖",
+    "选房仅重打末房仍保存星级和解锁，但不冒充本轮三房奖励",
+    "关卡免费本房复活保留未结算点数，中途返回放弃待结算且保留解锁",
+    "练习可使用未收藏长刀，清房重打与复活不改变任一正式收藏"
+  ],
+  "passed": 7,
+  "routes": [
+    {
+      "success": true,
+      "frames": 247,
+      "room": "1-1",
+      "weapon": "blade"
+    },
+    {
+      "success": true,
+      "frames": 348,
+      "room": "1-2",
+      "weapon": "blade"
+    },
+    {
+      "success": true,
+      "frames": 387,
+      "room": "1-3",
+      "weapon": "blade"
+    },
+    {
+      "success": true,
+      "frames": 304,
+      "room": "1-1",
+      "weapon": "glaive"
+    },
+    {
+      "success": true,
+      "frames": 331,
+      "room": "1-2",
+      "weapon": "glaive"
+    },
+    {
+      "success": true,
+      "frames": 473,
+      "room": "1-3",
+      "weapon": "glaive"
+    },
+    {
+      "success": true,
+      "frames": 387,
+      "room": "1-3",
+      "weapon": "blade"
+    },
+    {
+      "success": true,
+      "frames": 247,
+      "room": "1-1",
+      "weapon": "blade"
+    },
+    {
+      "success": true,
+      "frames": 348,
+      "room": "1-2",
+      "weapon": "blade"
+    },
+    {
+      "success": true,
+      "frames": 387,
+      "room": "1-3",
+      "weapon": "blade"
+    },
+    {
+      "success": true,
+      "frames": 304,
+      "room": "1-1",
+      "weapon": "glaive"
+    }
+  ],
+  "errors": [],
+  "failure": null
+}
