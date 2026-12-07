@@ -1,4 +1,5 @@
-export const defaultProfile=()=>({version:1,glaivePoints:0,maxFloor:1,roomStars:{},floorBuilds:{}});
+export const defaultProfile=()=>({version:1,glaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{}});
+const validProgressFloor=floor=>Number.isInteger(floor)&&floor>=1&&floor<=6;
 export function loadProfile(raw){
   try {
     const p=JSON.parse(raw);
@@ -7,12 +8,22 @@ export function loadProfile(raw){
     result.glaivePoints=Math.round(Math.min(p.glaivePoints,Number.MAX_SAFE_INTEGER/100)*100)/100;
     // Old saves do not know the furthest floor. An unlocked long blade proves
     // at least the first floor was completed; do not invent deeper progress.
-    result.maxFloor=Number.isInteger(p.maxFloor)&&p.maxFloor>=1&&p.maxFloor<=6?p.maxFloor:p.glaivePoints>=100?2:1;
+    result.maxFloor=validProgressFloor(p.maxFloor)?p.maxFloor:p.glaivePoints>=100?2:1;
     if(p.roomStars&&typeof p.roomStars==='object'&&!Array.isArray(p.roomStars))for(const [id,stars]of Object.entries(p.roomStars)){
       if(/^(f[1-6]-r[1-3]|f[36]-boss)$/.test(id)&&Number.isInteger(stars)&&stars>=0&&stars<=2)result.roomStars[id]=stars;
     }
     if(p.floorBuilds&&typeof p.floorBuilds==='object'&&!Array.isArray(p.floorBuilds))for(const [floor,build]of Object.entries(p.floorBuilds)){
       if(/^[2-6]$/.test(floor)&&['swift','breaker','reflector'].includes(build))result.floorBuilds[floor]=build;
+    }
+    if(validProgressFloor(p.challengeMaxFloor))result.challengeMaxFloor=p.challengeMaxFloor;
+    else {
+      // Migrate the former shared unlock once. Existing valid challenge progress
+      // never follows later expedition progress; malformed new fields fail closed.
+      result.challengeMaxFloor=Object.hasOwn(p,'challengeMaxFloor')?1:result.maxFloor;
+      for(let floor=1;floor<=6;floor++){
+        const endRoom=[3,6].includes(floor)?`f${floor}-boss`:`f${floor}-r3`;
+        if(result.roomStars[endRoom]>0)result.challengeMaxFloor=Math.max(result.challengeMaxFloor,Math.min(6,floor+1));
+      }
     }
     return result;
   } catch {}

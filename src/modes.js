@@ -20,7 +20,17 @@ export function floorStars(profile,floor){
   return {earned:rooms.reduce((n,r)=>n+(profile.roomStars?.[r.id]||0),0),total:rooms.length*2};
 }
 export const totalStars=profile=>FLOORS.reduce((n,_,i)=>n+floorStars(profile,i+1).earned,0);
-export const isFloorUnlocked=(profile,floor)=>validFloor(floor)&&floor<=(profile.maxFloor||1);
+export const isFloorUnlocked=(profile,floor)=>validFloor(floor)&&floor<=(profile.challengeMaxFloor||1);
+export function isRoomUnlocked(profile,floor,room){
+  if(!profile||!isFloorUnlocked(profile,floor))return false;
+  const current=roomsForFloor(floor).find(entry=>entry.room===room);
+  if(!current)return false;
+  if(room===1)return true;
+  const cleared=id=>[1,2].includes(profile.roomStars?.[id]);
+  // Keep earlier victories replayable, including rooms cleared before room locks
+  // were introduced. A failed attempt (zero stars) never grants a new unlock.
+  return cleared(current.id)||cleared(roomId(floor,room==='boss'?3:room-1));
+}
 
 // These three helpers mutate the supplied profile. Callers own the single save
 // operation, so cancellation can happen before any state is changed.
@@ -46,7 +56,8 @@ export class ChallengeSession {
     // Practice does not inspect, mutate, or retain the supplied collection.
     this.profile=practice?null:loadProfile(JSON.stringify(profile));
     if(!practice){
-      if(!isFloorUnlocked(this.profile,floor))throw new Error('尚未抵达该层，请先推进远征');
+      if(!isFloorUnlocked(this.profile,floor))throw new Error('关卡楼层尚未解锁，请先通关上一层末房');
+      if(!isRoomUnlocked(this.profile,floor,room))throw new Error('关卡房间尚未解锁，请先通关上一房');
       if(weapon==='glaive'&&this.profile.glaivePoints<100)throw new Error('武器尚未加入收藏');
       build=floor===1?'base':this.profile.floorBuilds[floor];
       if(floor>1&&!layerBuilds.includes(build))throw new Error('请先选择本层构筑');
@@ -67,7 +78,7 @@ export class ChallengeSession {
   get nextStatus(){
     const next=this.nextRoom;
     if(!next)return 'end';
-    if(!this.practice&&!isFloorUnlocked(this.profile,next.floor))return 'locked';
+    if(!this.practice&&!isRoomUnlocked(this.profile,next.floor,next.room))return 'locked';
     if(!this.practice&&next.floor>1&&!layerBuilds.includes(this.profile.floorBuilds[next.floor]))return 'build-required';
     return 'ready';
   }
@@ -93,7 +104,13 @@ export class ChallengeSession {
     if(this.result)return this.result;
     const stars=outcome==='clear'?Math.min(2,Math.max(0,this.game.player.guard)):0;
     this.result={outcome,stars,id:this.id,floor:this.floor,room:this.room,source};
-    if(!this.practice)recordStars(this.profile,this.id,stars);
+    if(!this.practice){
+      recordStars(this.profile,this.id,stars);
+      const next=this.nextRoom;
+      if(outcome==='clear'&&next&&next.floor>this.floor){
+        this.profile.challengeMaxFloor=Math.max(this.profile.challengeMaxFloor,next.floor);
+      }
+    }
     this.cleared=outcome==='clear';this.needsRevive=outcome==='failure';
     // 练习成功也要走到传送门才进入“等待选择”；失败立即弹窗。
     this.completed=this.needsRevive;

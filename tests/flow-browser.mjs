@@ -9,7 +9,7 @@ const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion
 const errors=[],checks=[],routes=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-const saved=(extra={})=>({version:1,glaivePoints:100,maxFloor:6,roomStars:{},floorBuilds:{2:'swift',3:'breaker',4:'reflector',5:'swift',6:'breaker'},...extra});
+const saved=(extra={})=>({version:1,glaivePoints:100,maxFloor:6,challengeMaxFloor:6,roomStars:{},floorBuilds:{2:'swift',3:'breaker',4:'reflector',5:'swift',6:'breaker'},...extra});
 async function fresh(profile=saved()){
   await page.goto(base+'/?test=1');await page.waitForFunction(()=>window.__neka);
   await page.evaluate(p=>{localStorage.clear();localStorage.setItem('forestbound-collection-v1',JSON.stringify(p));},profile);
@@ -57,21 +57,31 @@ try{
     await page.locator('#nav-practice').click();await page.locator('#expedition-practice').click();assert.equal(await page.locator('#difficulty').isVisible(),true);await page.locator('#setup-cancel').click();
     await page.locator('#room-practice').click();await page.locator('[data-floor="3"][data-room="boss"]').click();assert.equal(await page.locator('#difficulty').isVisible(),false);await page.locator('#setup-cancel').click();
   });
-  await check('已通关房间仍可走传送门连续推进完整20房且各房独立计星',async()=>{
-    await fresh(saved({roomStars:{'f1-r1':2}}));await enter(false,1,1,'glaive');
+  await check('关卡从第1层独立解锁完整20房，走门推进且远征进度始终不变',async()=>{
+    await fresh(saved({maxFloor:1,challengeMaxFloor:1,roomStars:{'f1-r1':2},floorBuilds:{}}));await enter(false,1,1,'glaive');
     for(let index=0;index<20;index++){
+      const before=await page.evaluate(()=>({floor:window.__neka.session.floor,room:window.__neka.session.room}));
       await clearRoom();assert.equal(await page.locator('#retry-dialog').isVisible(),false);
       assert.equal(await page.evaluate(()=>window.__neka.game.paused),false);
+      const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')));
+      const layerEnd=before.room==='boss'||before.room===3&&![3,6].includes(before.floor);
+      assert.equal(progress.maxFloor,1,'关卡成功不得推进远征');
+      assert.equal(progress.challengeMaxFloor,Math.min(6,before.floor+(layerEnd?1:0)));
+      if(before.floor===3&&before.room===3)assert.equal(progress.challengeMaxFloor,3,'必须先击败第3层首领才解锁第4层');
       if(index===0)await page.screenshot({path:'evidence/031-refined-portal.png'});
       await exitPortal();
+      if(await page.locator('#setup-dialog').isVisible())await setup('glaive','reflector');
       if(index<19){assert.equal(await page.evaluate(()=>window.__neka.game.player.guard),2);assert.equal(await page.evaluate(()=>window.__neka.game.player.focus),50);}
     }
     assert.equal(await page.locator('#menu').isVisible(),true);
     const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')));
-    assert.equal(Object.keys(p.roomStars).length,20);assert.equal(p.roomStars['f1-r1'],2);assert.equal(p.glaivePoints,100);assert.equal(p.maxFloor,6);
+    assert.equal(Object.keys(p.roomStars).length,20);assert.equal(p.roomStars['f1-r1'],2);assert.equal(p.glaivePoints,100);assert.equal(p.maxFloor,1);assert.equal(p.challengeMaxFloor,6);
+    await page.reload();await page.waitForFunction(()=>window.__neka);await page.locator('#nav-challenge').click();
+    assert.equal(await page.locator('[data-floor="6"][data-room="boss"]').isDisabled(),false);
+    assert.equal(await page.evaluate(()=>window.__neka.profile.maxFloor),1);
   });
   await check('关卡失败才显示本房复活，复活恢复房间且不降低最佳星',async()=>{
-    await fresh(saved({roomStars:{'f2-r2':2}}));await enter(false,2,2,'glaive');await fail();
+    await fresh(saved({roomStars:{'f2-r1':2,'f2-r2':2}}));await enter(false,2,2,'glaive');await fail();
     assert.match(await page.locator('#retry-room').textContent(),/本房复活/);assert.equal(await page.locator('#retry-next').isVisible(),false);
     assert.equal(await page.locator('#retry-unconstrained').isVisible(),false);
     await page.screenshot({path:'evidence/031-refined-revive.png'});await page.locator('#retry-room').click();
@@ -79,19 +89,35 @@ try{
     assert.deepEqual(s,{floor:2,room:2,guard:2,focus:50,weapon:'glaive',build:'swift'});
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).roomStars['f2-r2']),2);await camp();
   });
-  await check('跨层缺构筑先选择，取消安全；未解锁层不会借关卡推进',async()=>{
-    await fresh(saved({maxFloor:2,floorBuilds:{}}));await enter(false,1,3,'glaive');await clearRoom();await exitPortal();
+  await check('远征未推进时关卡末房可解锁下一层，构筑取消和刷新都保留独立进度',async()=>{
+    await fresh(saved({maxFloor:1,challengeMaxFloor:1,roomStars:{'f1-r2':1},floorBuilds:{}}));await enter(false,1,3,'glaive');await clearRoom();
+    assert.deepEqual(await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('forestbound-collection-v1'));return {expedition:p.maxFloor,challenge:p.challengeMaxFloor};}),{expedition:1,challenge:2});
+    await exitPortal();
     await page.locator('#setup-dialog').waitFor({state:'visible'});assert.equal(await page.locator('#difficulty').isVisible(),false);
     await page.locator('#setup-cancel').click();assert.equal(await page.locator('#menu').isVisible(),true);
-    assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).roomStars['f1-r3']>=0));
+    assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),false);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).floorBuilds[2]),undefined);
+    await page.reload();await page.waitForFunction(()=>window.__neka);
+    assert.deepEqual(await page.evaluate(()=>({expedition:window.__neka.profile.maxFloor,challenge:window.__neka.profile.challengeMaxFloor})),{expedition:1,challenge:2});
+    await page.locator('#nav-challenge').click();await page.screenshot({path:'evidence/031-independent-progress.png'});
     await enter(false,1,3,'glaive');await clearRoom();await exitPortal();await setup('glaive','reflector');
     assert.equal(await page.evaluate(()=>window.__neka.session.floor),2);assert.equal(await page.evaluate(()=>window.__neka.game.options.boon),'reflector');assert.equal(await page.evaluate(()=>window.__neka.game.player.weapon),'glaive');await camp();
-    await fresh(saved({maxFloor:1,floorBuilds:{}}));await enter(false,1,3);await clearRoom();await exitPortal();
-    assert.equal(await page.locator('#menu').isVisible(),true);assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),true);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).maxFloor),1);
   });
+  await check('旧存档保留原已开放层，迁移后远征高进度不会覆盖独立关卡进度',async()=>{
+    const legacy=saved({maxFloor:4,floorBuilds:{}});delete legacy.challengeMaxFloor;
+    await fresh(legacy);await page.locator('#nav-challenge').click();
+    assert.equal(await page.evaluate(()=>window.__neka.profile.challengeMaxFloor),4);
+    assert.equal(await page.locator('[data-floor="4"][data-room="1"]').isDisabled(),false);
+    assert.equal(await page.locator('[data-floor="5"][data-room="1"]').isDisabled(),true);
+    await fresh(saved({maxFloor:6,challengeMaxFloor:1,floorBuilds:{}}));await page.locator('#nav-challenge').click();
+    assert.equal(await page.locator('[data-floor="1"][data-room="1"]').isDisabled(),false);
+    assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),true);
+    assert.equal(await page.evaluate(()=>window.__neka.profile.challengeMaxFloor),1);
+    assert.doesNotMatch(await page.locator('#hub-content').textContent(),/正式远征抵达本层后解锁|先推进远征/);
+  });
   await check('关卡训练清房后走传送门才弹窗，默认下一房、次选重复本房',async()=>{
-    await fresh(saved({glaivePoints:0,maxFloor:1,floorBuilds:{}}));const before=await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1'));
+    await fresh(saved({glaivePoints:0,maxFloor:1,challengeMaxFloor:1,floorBuilds:{}}));const before=await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1'));
     await enter(true,3,3,'glaive');await clearRoom();
     assert.equal(await page.locator('#retry-dialog').isVisible(),false);await exitPortal();
     await page.locator('#retry-dialog').waitFor({state:'visible'});
@@ -112,6 +138,47 @@ try{
     assert.match(await page.locator('#retry-room').textContent(),/重复本房/);assert.equal(await page.locator('#retry-next').isVisible(),false);
     await page.locator('#retry-room').click();await fail();assert.match(await page.locator('#retry-room').textContent(),/本房复活/);await camp();
   });
+  await check('同层必须通关前房才解锁下一房，失败零星不解锁且刷新保留成功解锁',async()=>{
+    await fresh(saved({glaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{}}));
+    await page.locator('#nav-challenge').click();
+    assert.equal(await page.locator('[data-floor="1"][data-room="1"]').isDisabled(),false);
+    for(const room of [2,3])assert.equal(await page.locator('[data-floor="1"][data-room="'+room+'"]').isDisabled(),true);
+    await enter(false,1,1);await fail();await page.locator('#retry-return').click();
+    assert.equal(await page.evaluate(()=>window.__neka.profile.roomStars['f1-r1']),0);
+    assert.equal(await page.locator('[data-floor="1"][data-room="2"]').isDisabled(),true,'失败不能解锁房间2');
+    assert.equal(await page.locator('[data-floor="1"][data-room="3"]').isDisabled(),true);
+    await enter(false,1,1);await clearRoom();await camp();
+    await page.reload();await page.waitForFunction(()=>window.__neka);await page.locator('#nav-challenge').click();
+    assert.ok(await page.evaluate(()=>window.__neka.profile.roomStars['f1-r1']>0));
+    assert.equal(await page.locator('[data-floor="1"][data-room="2"]').isDisabled(),false,'房间1成功后开放房间2');
+    assert.equal(await page.locator('[data-floor="1"][data-room="3"]').isDisabled(),true,'房间2未通关不能提前开放房间3');
+    await page.screenshot({path:'evidence/031-room-unlocks.png'});
+    await enter(false,1,2);await clearRoom();await camp();
+    assert.equal(await page.locator('[data-floor="1"][data-room="3"]').isDisabled(),false);
+    assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),true);
+    const p=await page.evaluate(()=>window.__neka.profile);assert.equal(p.maxFloor,1);assert.equal(p.challengeMaxFloor,1);
+  });
+  await check('两层首领均须通关本层房间3，练习仍开放全部房间且不改正式进度',async()=>{
+    for(const floor of [3,6]){
+      const roomStars={['f'+floor+'-r1']:2,['f'+floor+'-r2']:1,['f'+floor+'-r3']:0};
+      await fresh(saved({maxFloor:1,challengeMaxFloor:floor,roomStars,floorBuilds:{[floor]:'reflector'}}));
+      await page.locator('#nav-challenge').click();
+      assert.equal(await page.locator('[data-floor="'+floor+'"][data-room="3"]').isDisabled(),false);
+      assert.equal(await page.locator('[data-floor="'+floor+'"][data-room="boss"]').isDisabled(),true,'房间3失败不开放首领');
+      await enter(false,floor,3,'glaive');await clearRoom();await camp();
+      await page.reload();await page.waitForFunction(()=>window.__neka);await page.locator('#nav-challenge').click();
+      assert.equal(await page.locator('[data-floor="'+floor+'"][data-room="boss"]').isDisabled(),false);
+      assert.equal(await page.evaluate(()=>window.__neka.profile.challengeMaxFloor),floor,'普通房3成功不能跳过首领解锁新层');
+      assert.equal(await page.evaluate(()=>window.__neka.profile.maxFloor),1);
+    }
+    await fresh(saved({glaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{}}));
+    const before=await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1'));
+    await page.locator('#nav-practice').click();await page.locator('#room-practice').click();
+    assert.equal(await page.locator('[data-room]').count(),20);
+    assert.equal(await page.locator('[data-room]:disabled').count(),0);
+    await page.locator('[data-floor="6"][data-room="boss"]').click();await setup('glaive');await camp();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('forestbound-collection-v1')),before);
+  });
   await check('森林像素前端恢复蓝绿配色、方角边框且小窗口无溢出',async()=>{
     for(const viewport of [{width:1440,height:1000},{width:1280,height:720},{width:1024,height:768},{width:800,height:650}]){
       await page.setViewportSize(viewport);await page.locator('#nav-home').click();
@@ -123,4 +190,4 @@ try{
   });
   assert.deepEqual(errors,[]);
 }catch(error){failure=error.stack||String(error);process.exitCode=1;console.error(failure);await page.screenshot({path:'evidence/031-refined-failure.png'}).catch(()=>{});}
-finally{await writeFile('evidence/flow-report.json',JSON.stringify({version:'0.3.1',date:'2026-12-07',checks,passed:checks.length,routes,errors,failure},null,2));await browser.close();console.log(JSON.stringify({passed:checks.length,routes:routes.length,errors,failure},null,2));}
+finally{await writeFile('evidence/flow-report.json',JSON.stringify({version:'0.3.1',date:'2026-12-08',checks,passed:checks.length,routes,errors,failure},null,2));await browser.close();console.log(JSON.stringify({passed:checks.length,routes:routes.length,errors,failure},null,2));}

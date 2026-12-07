@@ -9,7 +9,7 @@ const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotio
 const errors=[],checks=[],routes=[];
 page.on('pageerror',error=>errors.push(error.message));
 page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
-const profile=(extra={})=>({version:1,glaivePoints:0,maxFloor:1,roomStars:{},floorBuilds:{},...extra});
+const profile=(extra={})=>({version:1,glaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{},...extra});
 async function check(name,fn){await fn();checks.push(name);console.log('PASS '+name);}
 async function fresh(saved=null){
   await page.goto(base+'/?test=1');await page.waitForFunction(()=>!!window.__neka);
@@ -64,12 +64,14 @@ try{
   await fresh();
   await check('新版营地、三级选房和正式锁定规则',async()=>{
     assert.match(await page.title(),/0.3.1/);
-    assert.equal(await page.locator('.forest-map,.feature-top').count(),0,'已删除远征路线首图');
+    assert.equal(await page.locator('.forest-map').count(),0,'已删除远征路线首图');
     assert.equal(await page.locator('#start').isVisible(),true);
     await page.screenshot({path:'evidence/031-home.png'});
     await page.locator('#nav-challenge').click();
     assert.equal(await page.locator('[data-room]').count(),20);
     assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),true);
+    assert.equal(await page.locator('[data-floor="1"][data-room="2"]').isDisabled(),true);
+    assert.equal(await page.locator('[data-floor="1"][data-room="3"]').isDisabled(),true);
     assert.equal(await page.locator('[data-reset="1"]').count(),0);
     assert.match(await page.locator('#hub-content').textContent(),/40/);
     assert.match(await page.locator('#hub-content').textContent(),/暂未结算/);
@@ -102,7 +104,7 @@ try{
     await page.locator('#retry-return').click();await page.screenshot({path:'evidence/031-stars.png'});
   });
   await check('按层构筑选择、沿用、取消重置与确认清空',async()=>{
-    await fresh(profile({maxFloor:6,glaivePoints:100}));
+    await fresh(profile({maxFloor:1,challengeMaxFloor:6,glaivePoints:100,roomStars:{'f2-r1':2,'f2-r2':1}}));
     await room(false,2,2,'glaive','breaker');assert.equal(await page.evaluate(()=>window.__neka.game.options.boon),'breaker');
     await camp();await page.locator('#nav-challenge').click();
     await page.locator('[data-reset="2"]').click();await page.locator('#confirm-cancel').click();
@@ -116,6 +118,7 @@ try{
     assert.equal(JSON.parse(await wallet()).floorBuilds[2],'reflector');
   });
   await check('独立首领房可玩、满星统计与点数占位',async()=>{
+    await fresh(profile({maxFloor:1,challengeMaxFloor:6,glaivePoints:100,roomStars:{'f6-r3':2}}));
     await room(false,6,'boss','glaive','breaker');await fight();
     assert.equal(JSON.parse(await wallet()).roomStars['f6-boss'],2);assert.equal(JSON.parse(await wallet()).glaivePoints,100);
     await camp();await page.screenshot({path:'evidence/031-atlas.png'});
@@ -168,17 +171,21 @@ try{
     assert.match(await page.locator('#result-dialog').textContent(),/无收益/);assert.equal(await wallet(),before);
     await page.screenshot({path:'evidence/031-practice-complete.png'});await camp();
   });
-  await check('正式远征推进解锁及时存档、原收藏结算与高难死亡保留',async()=>{
+  await check('正式远征升级不改变关卡进度，原收藏结算与高难死亡保留',async()=>{
     await fresh(profile());await page.locator('#start').click();await setup();
     for(let i=0;i<3;i++)await fight(true);
     assert.equal(await page.locator('#withdraw').isVisible(),true);await page.locator('#continue-run').click();
-    assert.equal(JSON.parse(await wallet()).maxFloor,2);assert.equal(JSON.parse(await wallet()).glaivePoints,0);
+    assert.equal(JSON.parse(await wallet()).maxFloor,2);assert.equal(JSON.parse(await wallet()).challengeMaxFloor,1);assert.equal(JSON.parse(await wallet()).glaivePoints,0);
     for(let i=0;i<3;i++){await page.keyboard.press('KeyR');await page.waitForTimeout(30);}
     await page.locator('#result-dialog').waitFor({state:'visible'});assert.equal(JSON.parse(await wallet()).glaivePoints,60);await camp();
     await page.locator('#nav-home').click();await page.locator('#start').click();await page.locator('#difficulty').selectOption('hard');await setup();
     for(let i=0;i<3;i++)await fight(true);await page.locator('#continue-run').click();await page.keyboard.press('KeyR');
     await page.waitForFunction(()=>window.__neka.session.run.deaths.length===1);
     assert.equal(await page.evaluate(()=>window.__neka.session.run.pendingTotal),0);assert.equal(JSON.parse(await wallet()).glaivePoints,60);await camp();
+    await page.locator('#nav-challenge').click();assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),true);
+    await page.reload();await page.waitForFunction(()=>!!window.__neka);await page.locator('#nav-challenge').click();
+    assert.equal(await page.locator('[data-floor="2"][data-room="1"]').isDisabled(),true);
+    assert.equal(await page.evaluate(()=>window.__neka.profile.maxFloor),2);assert.equal(await page.evaluate(()=>window.__neka.profile.challengeMaxFloor),1);
   });
   await check('改键实时生效、刷新保留、冲突交换与恢复默认',async()=>{
     await page.locator('#menu-help').click();
@@ -222,7 +229,7 @@ try{
   assert.deepEqual(errors,[]);
 }catch(error){failure=error.stack||String(error);await page.screenshot({path:'evidence/031-failure.png'}).catch(()=>{});console.error(failure);process.exitCode=1;}
 finally{
-  const report={date:'2026-12-07',version:'0.3.1',browser:browser.version(),runtime:process.version,passed:checks.length,checks,routes,errors,failure};
+  const report={date:'2026-12-08',version:'0.3.1',browser:browser.version(),runtime:process.version,passed:checks.length,checks,routes,errors,failure};
   await writeFile('evidence/update-report.json',JSON.stringify(report,null,2));await browser.close();
   console.log(JSON.stringify({passed:checks.length,routes:routes.length,errors,failure},null,2));
 }
