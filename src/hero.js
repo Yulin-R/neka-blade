@@ -1,5 +1,4 @@
-import { movesFor,shotAim } from './weapons.js';
-import { CHARACTERS } from './characters.js';
+import { movesFor } from './weapons.js';
 const clamp=n=>Math.max(0,Math.min(1,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>{t=clamp(t);return t*t*(3-2*t);};
@@ -8,10 +7,9 @@ const ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 export function heroPose(p,frame){
   const long=p.weapon==='glaive',rest=long?-.45:.65;
   const speed=Math.min(1,Math.abs(p.vx||0)/7),phase=p.x*4.6*p.dir,step=Math.sin(phase);
-  const ranged=p.weapon==='bow'||p.weapon==='staff',ray=ranged?shotAim(p):null,pitch=ray?-Math.atan2(ray.dy,Math.abs(ray.dx)):0;
   const pose={bodyX:0,bodyY:Math.sin(frame/22)*.45,lean:0,head:0,
     frontFootX:3,frontFootY:0,backFootX:-3,backFootY:-1,
-    handX:8,handY:-14,backHandX:-7,backHandY:-12,sword:rest,cape:Math.sin(frame/14),swing:false,roll:0,tuck:0,weapon:p.weapon||'blade',character:p.character||'wanderer',facing:p.dir||1};
+    handX:8,handY:-14,backHandX:-7,backHandY:-12,sword:rest,cape:Math.sin(frame/14),swing:false,roll:0,tuck:0,weapon:p.weapon||'blade'};
   if(p.grounded&&speed>.08){
     Object.assign(pose,{bodyY:-Math.abs(Math.cos(phase))*1.4*speed,lean:.15*Math.sign(p.vx)*p.dir*speed,
       frontFootX:3+step*7*speed,frontFootY:-Math.max(0,Math.cos(phase))*5*speed,
@@ -26,12 +24,9 @@ export function heroPose(p,frame){
       sword:rising?-.25:.45,cape:rising?4:-2});
   }
   if(long){pose.sword=rest;pose.backHandX=pose.handX-6;pose.backHandY=pose.handY+3;}
-  if(ranged){pose.handX=4+Math.cos(pitch)*8;pose.handY=-17+Math.sin(pitch)*8;pose.sword=pitch-pose.lean;pose.backHandX=pose.handX-Math.cos(pose.sword)*8;pose.backHandY=pose.handY-Math.sin(pose.sword)*8;}
   const a=p.action,m=a&&movesFor(p.weapon)[a.kind];
-  if(!m){if(p.castTime>0){const cast=Math.sin(p.castTime/16*Math.PI);pose.handY-=10*cast;pose.backHandX=2;pose.backHandY=-20;pose.lean=-.1*cast;pose.cast=cast;}return pose;}
-  if(m.projectile){
-    const draw=clamp(a.t/m.start),release=a.t>=m.start,pull=p.weapon==='bow'?(release?2:2+7*draw):6;pose.lean=release?.1:-.08*draw;pose.sword=pitch-pose.lean;pose.backHandX=pose.handX-Math.cos(pose.sword)*pull;pose.backHandY=pose.handY-Math.sin(pose.sword)*pull;pose.cast=!release?draw:0;
-  }else if(m.range){
+  if(!m)return pose;
+  if(m.range){
     const t=a.t,raised=-2.05,down=long?.5:a.kind==='heavy'?1:.85;
     let wind=0,cut=0,recover=0;
     if(t<m.start)wind=ease(t/Math.max(1,m.start-1));
@@ -83,8 +78,6 @@ function limb(c,points,color,width=3){
   }
 }
 export function drawHero(c,p,heavy=false){
-  const palette=CHARACTERS[p.character]||CHARACTERS.wanderer,blue=palette.color,shade=palette.shade,light=palette.light;
-  const rightNear=p.facing<0;
   c.save();
   if(p.roll){c.translate(0,mix(-15,-11,p.tuck));c.rotate(p.roll);c.scale(mix(1,.85,p.tuck),mix(1,.7,p.tuck));c.translate(0,mix(15,16,p.tuck));}
   for(const [footX,footY,hip,color] of [[p.backFootX,p.backFootY,-3,'#425467'],[p.frontFootX,p.frontFootY,3,'#69798a']]){
@@ -93,32 +86,17 @@ export function drawHero(c,p,heavy=false){
   }
   c.translate(p.bodyX,p.bodyY);c.rotate(p.lean);
   poly(c,[[-5,-20],[-10-p.cape,-17],[-11-p.cape,-7+Math.sin(p.cape)*2],[-4,-6]],outline);
-  poly(c,[[-6,-19],[-9-p.cape,-16],[-9-p.cape,-8],[-4,-8]],shade);
-  poly(c,[[-6,-19],[-7-p.cape,-15],[-9-p.cape,-9],[-6,-10]],blue);
-  if(p.character==='wanderer'){poly(c,[[-5,-19],[-13-p.cape,-17],[-17-p.cape,-9],[-9-p.cape,-11]],'#bba785');rect(c,-9-p.cape,-14,4,2,'#e7d19d');}
-  // A right-handed character exposes the other arm when turning, rather than swapping hands.
-  if(rightNear)freeHand(c,p,-4,shade,heavy);else armedHand(c,p,heavy,-4,shade);
-  rect(c,-6,-19,13,12,outline);rect(c,-5,-18,11,9,blue);rect(c,-5,-17,3,8,shade);
+  poly(c,[[-6,-19],[-9-p.cape,-16],[-9-p.cape,-8],[-4,-8]],'#2a416f');
+  poly(c,[[-6,-19],[-7-p.cape,-15],[-9-p.cape,-9],[-6,-10]],'#527ab9');
+  limb(c,[[-4,-17],[-7,-15],[p.backHandX,p.backHandY]],'#2a416f');
+  rect(c,p.backHandX-1,p.backHandY-1,3,3,'#dcae8b');
+  rect(c,-6,-19,13,12,outline);rect(c,-5,-18,11,9,'#4c72bb');rect(c,-5,-17,3,8,'#2a416f');
   rect(c,-2,-16,5,7,'#b39266');rect(c,-5,-10,11,2,'#564747');rect(c,-1,-10,3,2,'#f1ce79');
-  if(p.character==='warden'){poly(c,[[-8,-20],[-3,-22],[0,-17],[-4,-13],[-9,-15]],'#afc794');rect(c,-6,-19,3,4,'#dfdab6');poly(c,[[1,-9],[7,-10],[9,-3],[2,-4]],shade);}
-  if(p.character==='mystic'){poly(c,[[-5,-12],[-7,-2],[0,-5],[7,-2],[5,-12]],blue);rect(c,-3,-7,2,2,'#d8c8ec');rect(c,4,-5,2,2,'#d8c8ec');}
   c.save();c.translate(0,-18);c.rotate(p.head);c.translate(0,18);
   poly(c,[[-7,-27],[-4,-31],[4,-31],[8,-27],[8,-17],[-7,-17]],outline);
-  poly(c,[[-6,-26],[-3,-30],[3,-30],[7,-26],[7,-18],[-6,-18]],blue);
-  rect(c,-6,-25,4,7,shade);rect(c,0,-25,7,7,outline);rect(c,1,-24,6,5,'#f0c29c');
-  rect(c,5,-23,2,2,'#29313e');rect(c,6,-24,1,1,'#fff2cc');rect(c,-3,-29,6,2,light);rect(c,-5,-18,12,2,'#c9aa7a');
-  if(p.character==='warden'){rect(c,-8,-27,4,12,'#c3d1ae');poly(c,[[-6,-29],[-10,-38],[-6,-37],[-3,-32],[0,-29]],'#a4d882');poly(c,[[3,-29],[7,-37],[10,-39],[8,-32],[6,-29]],'#c9dba3');rect(c,-5,-27,12,2,'#e1dab6');}
-  if(p.character==='mystic'){poly(c,[[-10,-29],[-4,-43],[1,-39],[4,-34],[10,-29]],outline);poly(c,[[-8,-30],[-4,-40],[3,-33],[7,-30]],blue);rect(c,-10,-30,21,3,shade);rect(c,-1,-34,3,3,'#ffe9a7');rect(c,-5,-38,2,2,'#d3c8f3');}
-  c.restore();
-  if(rightNear)armedHand(c,p,heavy,5,blue);else freeHand(c,p,5,blue,heavy);
-  c.restore();
-}
-function freeHand(c,p,shoulder,color,heavy){
-  const x=p.backHandX+(shoulder===5&&p.weapon==='blade'&&!heavy?12:0);
-  limb(c,[[shoulder,-17],[(shoulder+x)*.5,-15],[x,p.backHandY]],color);
-  rect(c,x-1,p.backHandY-1,3,3,'#dcae8b');
-}
-function armedHand(c,p,heavy,shoulder,color){
+  poly(c,[[-6,-26],[-3,-30],[3,-30],[7,-26],[7,-18],[-6,-18]],'#4c72bb');
+  rect(c,-6,-25,4,7,'#2a416f');rect(c,0,-25,7,7,outline);rect(c,1,-24,6,5,'#f0c29c');
+  rect(c,5,-23,2,2,'#29313e');rect(c,6,-24,1,1,'#fff2cc');rect(c,-3,-29,6,2,'#7294ce');rect(c,-5,-18,12,2,'#c9aa7a');c.restore();
   if(p.swing){
     const radius=p.weapon==='glaive'?(heavy?55:48):heavy?35:26,points=[],start=Math.max(-2.1,p.sword-1.7);
     for(let i=0;i<=12;i++){const a=mix(start,p.sword,i/12);points.push([p.handX+Math.cos(a)*radius,p.handY+Math.sin(a)*radius]);}
@@ -126,26 +104,15 @@ function armedHand(c,p,heavy,shoulder,color){
     poly(c,points,heavy?'#ffe29dbb':'#d7fff4bb');
     c.strokeStyle=heavy?'#fff3ca':'#f0fffa';c.lineWidth=1.5;c.beginPath();points.slice(0,13).forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.stroke();
   }
-  limb(c,[[shoulder,-17],[(shoulder+p.handX)*.5+2,(-17+p.handY)*.5+2],[p.handX,p.handY]],color);
+  limb(c,[[5,-17],[(5+p.handX)*.5+2,(-17+p.handY)*.5+2],[p.handX,p.handY]],'#6385c1');
   rect(c,p.handX-1,p.handY-1,3,3,'#f0c29c');
   c.save();c.translate(p.handX,p.handY);c.rotate(p.sword);
-  if(p.weapon==='bow'){
-    limb(c,[[0,-17],[6,-10],[8,0],[6,10],[0,17]],'#c7a571',2);c.strokeStyle='#e9ead2';c.lineWidth=1;c.beginPath();c.moveTo(0,-17);c.lineTo(-2-(p.cast||0)*7,0);c.lineTo(0,17);c.stroke();
-    poly(c,[[0,-17],[-4,-22],[4,-20],[6,-13]],'#8cbd91');poly(c,[[0,17],[-4,21],[4,20],[6,13]],'#8cbd91');rect(c,6,-3,3,6,'#e3c585');
-    rect(c,-9,-1,28,2,'#eeeaca');poly(c,[[17,-3],[22,0],[17,3]],'#a9e3ce');
-  }else if(p.weapon==='staff'){
-    c.rotate(Math.PI/2);
-    rect(c,0,-13,3,33,outline);rect(c,1,-13,1,32,'#c6aa7c');poly(c,[[-5,-16],[2,-24],[8,-16],[2,-9]],outline);poly(c,[[-3,-16],[2,-21],[6,-16],[2,-11]],'#b5b7ff');rect(c,1,-19,2,6,'#f6e9fc');
-    limb(c,[[-4,-13],[-8,-21],[-3,-25]],'#a594be',1);limb(c,[[6,-13],[11,-19],[8,-24]],'#c0afd7',1);rect(c,0,8,3,3,'#d4be85');
-    if(p.cast){c.strokeStyle='#dbcaff';c.lineWidth=1;c.strokeRect(-7-p.cast*3,-25-p.cast*3,18+p.cast*6,18+p.cast*6);}
-  }else if(p.weapon==='glaive'){
+  if(p.weapon==='glaive'){
     rect(c,-10,-2,32,4,outline);rect(c,-9,-1,31,2,'#b4976d');rect(c,16,-4,3,8,'#e1c578');
     poly(c,[[19,-4],[42,-4],[49,0],[42,4],[19,3]],outline);poly(c,[[20,-3],[41,-3],[47,0],[21,1]],'#e5f4e3');rect(c,21,2,20,1,'#72b9bd');
-    poly(c,[[25,-3],[29,-1],[25,1],[27,-1]],'#66aebb');rect(c,34,-2,2,3,'#83bdc0');rect(c,-7,-2,2,4,'#d8c18b');
   }else {
     rect(c,-3,-1,5,3,'#6b4d4b');rect(c,1,-3,2,6,'#dcb477');
     poly(c,[[3,-2],[17,-2],[21,0],[17,2],[3,2]],outline);
     poly(c,[[4,-1],[17,-1],[19,0],[4,1]],'#f2eed7');rect(c,4,1,13,1,'#9eb8b7');
-    rect(c,5,-1,2,2,'#c7ddd1');poly(c,[[-2,1],[-5,6],[-9,6],[-6,3]],'#a77167');
-  }c.restore();
+  }c.restore();c.restore();
 }

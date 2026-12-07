@@ -40,8 +40,8 @@ test('G04：背击盾卫直接造成伤害', () => {
 test('G05：弹体招架归属改变、射回发射者、专注事件去重', () => {
   const [g, e] = duel('archer'); e.x = 9; e.y = 1;
   const p = arrow(g, 5.6); p.source = e.id;
-  ticks(g, 3, { parry: true }); assert.equal(p.owner, 'player'); assert.equal(g.player.focus, 70);
-  ticks(g, 30); assert.equal(e.alive, false); assert.equal(g.player.focus, 80); assert.equal(g.log.parries.success, 1);
+  ticks(g, 3, { parry: true }); assert.equal(p.owner, 'player'); assert.equal(g.player.focus, 65);
+  ticks(g, 30); assert.equal(e.alive, false); assert.equal(g.player.focus, 75); assert.equal(g.log.parries.success, 1);
 });
 test('G06：空闪避、空招架无专注收益', () => {
   const [g] = duel(); ticks(g, 45, { dodge: true }); ticks(g, 30, { parry: true });
@@ -109,7 +109,7 @@ test('G16：零初始专注，只用基础动作清理完整六敌AI遭遇', () 
 test('同一攻击仅发一次成功闪避收益，非无敌帧仍可受击', () => {
   const [g,e]=duel();e.x=5.4;e.state='attack';e.t=27;e.attackId=g.id();
   g.begin('dodge');g.player.vx=0;g.tick();
-  assert.equal(g.player.guard,2);assert.equal(g.player.focus,70);g.damage(e.attackId,'追击者',e.x);assert.equal(g.player.focus,70);
+  assert.equal(g.player.guard,2);assert.equal(g.player.focus,65);g.damage(e.attackId,'追击者',e.x);assert.equal(g.player.focus,65);
   g.player.action.t=10;g.damage('new-attack','追击者',e.x);assert.equal(g.player.guard,1);
 });
 test('半圆招架挡前方近战、取消攻击并失衡，背面箭不可化解', () => {
@@ -183,8 +183,7 @@ test('手柄映射：摇杆死区、跳跃/攻击/防御/暂停', () => {
   const pad = { axes: [0.1, 0], buttons: Array.from({length:16}, () => ({pressed:false})) };
   assert.equal(gamepadInput(pad).move, 0); pad.axes[0] = -0.9; pad.buttons[0].pressed = true;
   pad.buttons[4].pressed = true; pad.buttons[9].pressed = true;
-  assert.deepEqual({...gamepadInput(pad)}, {move:-1,aim:0,down:false,jump:true,dodge:false,light:false,heavy:false,parry:true,focus:false,skill2:false,interact:false,map:false,pause:true});
-  pad.buttons[7].pressed=true;pad.axes[3]=-.8;assert.equal(gamepadInput(pad).skill2,true);assert.equal(gamepadInput(pad).aim,.8);
+  assert.deepEqual({...gamepadInput(pad)}, {move:-1,down:false,jump:true,dodge:false,light:false,heavy:false,parry:true,focus:false,pause:true});
 });
 test('重复固定输入产生相同模拟快照', () => {
   const run = () => { const g = new Game(); for(let i=0;i<300;i++) g.tick({move:i<100?1:0,jump:i===65,light:i%35===0,dodge:i===110}); return JSON.stringify({p:g.player,e:g.enemies,log:g.log}); };

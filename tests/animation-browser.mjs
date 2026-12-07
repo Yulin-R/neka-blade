@@ -7,7 +7,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 try{
-  await page.goto('http://127.0.0.1:4173/?test=1&debug=0');
+  await page.goto((process.env.NEKA_TEST_URL||'http://127.0.0.1:4173')+'/?test=1');
   await page.waitForFunction(()=>window.__neka);
   const result=await page.evaluate(async()=>{
     const {heroPose}=await import('/src/hero.js');
@@ -69,7 +69,7 @@ try{
   assert.deepEqual(result.failures,[]);assert.ok(result.hitstopFrozen&&result.pausedFrozen);assert.deepEqual(errors,[]);
   for(const [key,path] of [['heroSheet','evidence/10-hero-animation.png'],['hitSheet','evidence/11-impact-animation.png'],['rollSheet','evidence/13-roll-direction.png']])
     await writeFile(path,Buffer.from(result[key].split(',')[1],'base64'));
-  const report={date:'2026-12-06',browser:await browser.version(),runtime:process.version,passed:4,samples:result.samples,
+  const report={date:'2026-12-07',browser:await browser.version(),runtime:process.version,passed:4,samples:result.samples,
     checks:['关键帧重复渲染一致，且不修改模拟状态','命中停顿冻结刀斩姿态','暂停冻结刀斩姿态','左右反向翻滚取消与中途方向锁定，固定位置逐帧截图'],errors};
   await writeFile('evidence/animation-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 }finally{await browser.close();}

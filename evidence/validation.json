@@ -1,0 +1,30 @@
+{
+  "version": "0.3.1",
+  "date": "2026-12-07",
+  "logic": {
+    "passed": 85,
+    "failed": 0,
+    "command": "npm test"
+  },
+  "browser": {
+    "passed": 19,
+    "ordinaryInputRoutes": 56,
+    "errors": [],
+    "reports": [
+      "evidence/update-report.json",
+      "evidence/flow-report.json"
+    ]
+  },
+  "animation": {
+    "checks": 4,
+    "samples": 50,
+    "errors": [],
+    "report": "evidence/animation-report.json",
+    "note": "保留上一轮动画验证；本轮未改动战斗动画。"
+  },
+  "originals": {
+    "filesCompared": 83,
+    "changed": 0
+  },
+  "scopeNote": "自动验证不代表真人手感或实体手柄兼容性验收。"
+}

@@ -1,0 +1,166 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Expedition, defaultProfile, loadProfile } from '../src/expedition.js';
+import { ChallengeSession, PracticeExpeditionSession, roomsForFloor, roomId, floorStars, totalStars, isFloorUnlocked, setFloorBuild, resetFloorBuild, recordStars } from '../src/modes.js';
+import { roomRoute, bossRoute } from './demo-route.mjs';
+
+const clear=game=>{game.enemies.forEach(e=>{e.alive=false;});game.phase='combat';};
+// 走入右侧传送门：x>30 时游戏把 phase 置为 complete
+const portal=game=>{game.player.x=31;};
+const advance=run=>{for(let n=0;n<3;n++){run.clearRoom();run.advance();}run.choose('swift','continue');if(run.stage==='boss'){run.clearBoss();run.advance();if(run.stage==='checkpoint')run.continue();}};
+
+test('旧收藏迁移保留进度，最远层保守恢复；损坏星数和构筑被过滤',()=>{
+  assert.deepEqual(loadProfile(JSON.stringify({version:1,glaivePoints:99.5})),{...defaultProfile(),glaivePoints:99.5});
+  assert.equal(loadProfile(JSON.stringify({version:1,glaivePoints:100})).maxFloor,2);
+  const p=loadProfile(JSON.stringify({version:1,glaivePoints:300,maxFloor:5,roomStars:{'f1-r1':2,'f3-boss':0,'f4-boss':2,'f1-r3':9},floorBuilds:{1:'swift',2:'breaker',3:'invalid',6:'reflector'}}));
+  assert.equal(p.maxFloor,5);assert.deepEqual(p.roomStars,{'f1-r1':2,'f3-boss':0});assert.deepEqual(p.floorBuilds,{2:'breaker',6:'reflector'});
+  assert.deepEqual(loadProfile('{'),defaultProfile());
+});
+test('选房结构共20房40星，仅第3/6层各一个首领',()=>{
+  const all=Array.from({length:6},(_,n)=>roomsForFloor(n+1)).flat();
+  assert.equal(all.length,20);assert.equal(new Set(all.map(r=>r.id)).size,20);
+  assert.equal(all.filter(r=>r.room==='boss').length,2);assert.equal(roomId(6,'boss'),'f6-boss');
+  const p=defaultProfile();for(const r of all)recordStars(p,r.id,2);
+  assert.equal(totalStars(p),40);assert.deepEqual(floorStars(p,3),{earned:8,total:8});assert.deepEqual(floorStars(p,1),{earned:6,total:6});
+  assert.throws(()=>roomId(4,'boss'));assert.throws(()=>recordStars(p,'f7-r1',2));
+});
+test('星级区别未挑战和死亡零星，并始终取历史最大，构筑重置不清成绩',()=>{
+  const p=defaultProfile();assert.equal(p.roomStars['f2-r1'],undefined);
+  recordStars(p,'f2-r1',0);assert.equal(p.roomStars['f2-r1'],0);
+  recordStars(p,'f2-r1',1);recordStars(p,'f2-r1',2);recordStars(p,'f2-r1',0);assert.equal(p.roomStars['f2-r1'],2);
+  setFloorBuild(p,2,'breaker');resetFloorBuild(p,2);assert.equal(p.floorBuilds[2],undefined);assert.equal(p.roomStars['f2-r1'],2);
+  assert.throws(()=>setFloorBuild(p,1,'swift'));assert.throws(()=>setFloorBuild(p,2,'base'));
+  assert.deepEqual(loadProfile(JSON.stringify(p)),p);
+});
+test('正式远征抵达新层即记录最远层，不用等待结算，关卡胜利不能推进远征解锁',()=>{
+  const r=new Expedition();advance(r);assert.equal(r.floor,2);assert.equal(r.profile.maxFloor,2);
+  assert.equal(isFloorUnlocked(r.profile,2),true);assert.equal(isFloorUnlocked(r.profile,3),false);
+  const s=new ChallengeSession({floor:1,profile:r.profile});clear(s.game);s.tick();assert.equal(s.profile.maxFloor,2);
+});
+test('关卡锁定正式武器和楼层，第1层没有构筑，未选择层构筑不能开打',()=>{
+  assert.throws(()=>new ChallengeSession({floor:1,weapon:'glaive'}));
+  assert.throws(()=>new ChallengeSession({floor:2}));
+  assert.throws(()=>new ChallengeSession({floor:2,profile:{...defaultProfile(),maxFloor:2}}));
+  const p={...defaultProfile(),maxFloor:3};setFloorBuild(p,3,'reflector');
+  const s=new ChallengeSession({floor:3,room:'boss',build:'swift',profile:p});assert.equal(s.game.options.boon,'reflector');assert.equal(s.game.boss.name,'断碑守卫');
+  assert.equal(new ChallengeSession({floor:1,build:'breaker'}).game.options.boon,'base');
+});
+test('关卡成绩由护势决定，失败零星且不发生复起或收藏结算',()=>{
+  const original={...defaultProfile(),glaivePoints:275,maxFloor:4};const snapshot=JSON.stringify(original);
+  const s=new ChallengeSession({floor:1,profile:original});clear(s.game);s.tick();assert.equal(s.result.stars,2);
+  assert.equal(s.profile.roomStars['f1-r1'],2);assert.equal(s.profile.glaivePoints,275);assert.equal(JSON.stringify(original),snapshot);
+  s.retry();s.game.player.guard=1;clear(s.game);s.tick();assert.equal(s.result.stars,1);assert.equal(s.profile.roomStars['f1-r1'],2);
+  const failure=new ChallengeSession({floor:1,room:2,profile:s.profile});failure.game.damage('fatal','落雷',20,true);failure.tick();
+  assert.equal(failure.result.stars,0);assert.equal(failure.game.attempt,1);assert.equal(failure.game.paused,true);assert.equal(failure.profile.glaivePoints,275);
+});
+test('正式关卡主动重试记零星；结果后重开清场但不清最佳星',()=>{
+  const s=new ChallengeSession({floor:1});assert.equal(s.retry(),false);assert.equal(s.result.outcome,'failure');assert.equal(s.profile.roomStars['f1-r1'],0);
+  assert.equal(s.retry(),true);assert.equal(s.completed,false);assert.equal(s.game.player.guard,2);
+  clear(s.game);s.tick();assert.equal(s.profile.roomStars['f1-r1'],2);
+});
+test('关卡模式普通输入清房记录成绩并保留出口行走',()=>{
+  const normal=new ChallengeSession({floor:1});assert.equal(roomRoute(normal.game).success,true);normal.tick();assert.equal(normal.completed,false);assert.equal(normal.game.paused,false);assert.equal(normal.result.outcome,'clear');
+  const p={...defaultProfile(),maxFloor:6};setFloorBuild(p,6,'breaker');
+  const boss=new ChallengeSession({floor:6,room:'boss',profile:p});assert.equal(bossRoute(boss.game).success,true);boss.tick();assert.equal(boss.result.stars,2);assert.equal(boss.profile.roomStars['f6-boss'],2);
+});
+test('关卡训练任意跳房、全武器、自由构筑，胜负重开均不触碰收藏',()=>{
+  const p=defaultProfile(),snapshot=JSON.stringify(p);
+  const s=new ChallengeSession({floor:6,room:'boss',weapon:'glaive',build:'reflector',profile:p,practice:true});
+  assert.equal(s.profile,null);assert.equal(s.game.options.practiceMode,true);assert.equal(s.game.options.boon,'reflector');
+  clear(s.game);s.tick();s.retry();assert.equal(s.game.boss.maxHp,26);assert.equal(s.game.options.boon,'reflector');assert.equal(JSON.stringify(p),snapshot);
+  s.game.damage('fatal','test',5,true);s.tick();s.retry();assert.equal(s.game.phase,'observe');assert.equal(JSON.stringify(p),snapshot);
+});
+test('远征训练死亡本房无限复活，敌人和资源恢复，不消耗复起或经济',()=>{
+  const s=new PracticeExpeditionSession({weapon:'glaive',difficulty:'hard'});
+  for(let n=0;n<5;n++){
+    s.game.damage(`fatal-${n}`,'训练受击',8,true);for(let i=0;i<10;i++)s.tick();
+    assert.equal(s.needsRevive,true);assert.equal(s.run.revives,Infinity);assert.equal(s.run.pendingTotal,0);
+    assert.equal(s.revive(),true);assert.equal(s.game.player.guard,2);assert.equal(s.game.player.focus,50);assert.equal(s.run.floor,1);assert.equal(s.run.room,1);
+  }
+  assert.equal(s.run.deaths.length,5);assert.equal(s.run.profile.glaivePoints,0);assert.equal(s.withdraw(),false);
+});
+test('远征训练保留6层节点与2首领，结束无收益且不推进正式解锁',()=>{
+  const s=new PracticeExpeditionSession({weapon:'glaive'}),r=s.run;
+  let nodeCount=0,bossCount=0;
+  for(let f=1;f<=6;f++){
+    for(let room=1;room<=3;room++){
+      clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(r.stage,'exit');assert.equal(s.awaitingAdvance,true);assert.equal(s.advance(),true);
+    }
+    assert.equal(r.stage,'node');nodeCount++;assert.equal(r.pendingTotal,0);assert.equal(s.choose('swift','withdraw'),false);assert.equal(s.choose('breaker','continue'),true);
+    if(r.stage==='boss'){
+      bossCount++;clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(r.stage,'boss-exit');assert.equal(s.advance(),true);
+      if(r.stage==='checkpoint')s.continue();
+    }
+  }
+  assert.equal(nodeCount,6);assert.equal(bossCount,2);assert.equal(r.stage,'result');assert.equal(r.result.outcome,'training-complete');assert.equal(r.result.rooms,20);
+  assert.equal(r.profile.glaivePoints,0);assert.equal(r.profile.maxFloor,1);assert.deepEqual(r.pending,[]);assert.deepEqual(r.settled,[]);assert.equal(s.report().ledger.profile,undefined);
+});
+test('极端练习参数不污染之后的正式关卡和远征，练习重开保留当前设置',()=>{
+  const settings={enabled:true,invincible:true,autoRevive:true,dodgeFrames:60,parryFrames:60,focusCost:0,focusDuration:10,focusCooldown:0,bossHp:1,resonanceCount:1};
+  const practice=new ChallengeSession({floor:6,room:'boss',weapon:'glaive',practice:true,practiceOptions:settings});
+  assert.equal(practice.game.practice.enabled,true);assert.equal(practice.game.boss.maxHp,1);practice.retry();assert.equal(practice.game.boss.maxHp,1);
+  practice.setPracticeOptions({enabled:false});practice.retry();assert.equal(practice.game.boss.maxHp,26);assert.equal(practice.game.moves.parry.active,5);
+  const p={...defaultProfile(),maxFloor:6};setFloorBuild(p,6,'swift');
+  const formal=new ChallengeSession({floor:6,room:'boss',profile:p,practiceOptions:settings});
+  assert.equal(formal.game.practice.enabled,false);assert.equal(formal.game.boss.maxHp,26);assert.equal(formal.game.moves.parry.active,7);
+  assert.equal(formal.setPracticeOptions(settings),false);formal.game.damage('fatal','test',20,true);formal.tick();assert.equal(formal.result.stars,0);
+  const expedition=new Expedition({profile:p});assert.equal(expedition.revives,2);assert.equal(expedition.build,'base');assert.equal(expedition.profile.glaivePoints,0);
+});
+
+test('首次与历史通关后均须走入传送门才推进，下一房恢复资源并继承本层构筑',()=>{
+  for(const previousStars of [undefined,1,2]){
+    const p={...defaultProfile(),maxFloor:3,floorBuilds:{2:'breaker'}};
+    if(previousStars!==undefined)recordStars(p,'f2-r1',previousStars);
+    const s=new ChallengeSession({floor:2,profile:p});
+    s.game.player.guard=1;clear(s.game);s.tick();
+    assert.equal(s.game.phase,'clear');assert.equal(s.cleared,true);assert.equal(s.completed,false);assert.equal(s.game.paused,false);assert.equal(s.room,1);
+    assert.equal(s.profile.roomStars['f2-r1'],Math.max(previousStars||0,1));
+    assert.equal(s.advance(),false,'清房后不能绕过正式关卡出口');
+    const before=s.game;s.game.player.x=31;s.tick();
+    assert.notEqual(s.game,before);assert.equal(s.id,'f2-r2');assert.equal(s.game.phase,'observe');assert.equal(s.game.player.guard,2);assert.equal(s.game.player.focus,50);assert.equal(s.game.options.boon,'breaker');
+    assert.equal(s.profile.maxFloor,3);assert.equal(s.profile.glaivePoints,0);
+  }
+});
+
+test('关卡失败仅本房复活，不能进入下一房；复活重置入口且不覆盖最佳星',()=>{
+  const p=defaultProfile();recordStars(p,'f1-r2',2);
+  const s=new ChallengeSession({floor:1,room:2,profile:p});
+  s.game.damage('fatal','落雷',12,true);s.tick();
+  assert.equal(s.needsRevive,true);assert.equal(s.result.outcome,'failure');assert.equal(s.result.stars,0);assert.equal(s.profile.roomStars['f1-r2'],2);
+  assert.equal(s.advance(),false);assert.equal(s.room,2);assert.equal(s.game.paused,true);
+  assert.equal(s.revive(),true);assert.equal(s.needsRevive,false);assert.equal(s.game.player.x,2);assert.equal(s.game.player.guard,2);assert.equal(s.room,2);assert.equal(s.profile.roomStars['f1-r2'],2);
+});
+
+test('层末出口验证下一层解锁与构筑，不能跳过首领或凭关卡开启新层',()=>{
+  const locked=new ChallengeSession({floor:1,room:3});clear(locked.game);locked.tick();locked.game.player.x=31;locked.tick();
+  assert.equal(locked.awaitingAdvance,true);assert.equal(locked.nextStatus,'locked');assert.equal(locked.advance('swift'),false);assert.equal(locked.floor,1);assert.equal(locked.profile.maxFloor,1);
+  const s=new ChallengeSession({floor:1,room:3,profile:{...defaultProfile(),maxFloor:3}});clear(s.game);s.tick();s.game.player.x=31;s.tick();
+  assert.equal(s.nextStatus,'build-required');assert.equal(s.awaitingAdvance,true);assert.equal(s.advance(),false);assert.equal(s.advance('base'),false);assert.equal(s.floor,1);
+  assert.equal(s.advance('reflector'),true);assert.equal(s.floor,2);assert.equal(s.build,'reflector');assert.equal(s.profile.floorBuilds[2],'reflector');
+  const p={...defaultProfile(),maxFloor:6,floorBuilds:{3:'swift',4:'breaker',6:'reflector'}};
+  const boss=new ChallengeSession({floor:3,room:3,profile:p});clear(boss.game);boss.tick();boss.game.player.x=31;boss.tick();
+  assert.equal(boss.room,'boss');assert.equal(boss.floor,3);assert.equal(boss.game.boss.name,'断碑守卫');
+  clear(boss.game);boss.tick();boss.game.player.x=31;boss.tick();assert.equal(boss.floor,4);assert.equal(boss.room,1);assert.equal(boss.build,'breaker');
+  const final=new ChallengeSession({floor:6,room:'boss',profile:p});clear(final.game);final.tick();assert.equal(final.ended,false);final.game.player.x=31;final.tick();
+  assert.equal(final.nextRoom,null);assert.equal(final.nextStatus,'end');assert.equal(final.ended,true);assert.equal(final.awaitingAdvance,true);assert.equal(final.advance(),false);assert.equal(final.profile.roomStars['f6-boss'],2);
+});
+
+test('关卡训练成功需走传送门，弹窗默认下一房、次选重复本房，失败不能跳房',()=>{
+  const s=new ChallengeSession({floor:3,room:3,practice:true,weapon:'glaive',build:'reflector',practiceOptions:{enabled:true,invincible:true}});
+  clear(s.game);s.tick();assert.equal(s.result.outcome,'clear');assert.equal(s.awaitingAdvance,false);assert.equal(s.game.paused,false);assert.equal(s.nextRoom.room,'boss');
+  portal(s.game);s.tick();assert.equal(s.awaitingAdvance,true);assert.equal(s.game.paused,true);
+  assert.equal(s.repeatRoom(),true);assert.equal(s.room,3);assert.equal(s.game.phase,'observe');assert.equal(s.game.options.boon,'reflector');
+  clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(s.advance(),true);assert.equal(s.room,'boss');assert.equal(s.game.boss.name,'断碑守卫');assert.equal(s.game.practice.invincible,true);assert.equal(s.profile,null);
+  s.setPracticeOptions({enabled:false});s.game.damage('fatal','落雷',10,true);s.tick();assert.equal(s.advance(),false);assert.equal(s.revive(),true);assert.equal(s.room,'boss');
+});
+
+test('远征训练成功走传送门后才暂停等待按钮，重打保持房号，下一步正确进入节点或首领后检查点',()=>{
+  const s=new PracticeExpeditionSession({weapon:'glaive',build:'reflector',practiceOptions:{enabled:true,focusCost:0}});
+  clear(s.game);s.tick();assert.equal(s.awaitingAdvance,false);assert.equal(s.game.paused,false);assert.equal(s.run.room,1);
+  portal(s.game);s.tick();assert.equal(s.awaitingAdvance,true);assert.equal(s.game.paused,true);
+  assert.equal(s.repeatRoom(),true);assert.equal(s.run.stage,'combat');assert.equal(s.run.room,1);assert.equal(s.game.options.boon,'reflector');assert.equal(s.game.practice.focusCost,0);
+  clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(s.advance(),true);assert.equal(s.run.room,2);assert.equal(s.game.phase,'observe');
+  clear(s.game);s.tick();portal(s.game);s.tick();s.advance();clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(s.run.stage,'exit');s.advance();assert.equal(s.run.stage,'node');assert.equal(s.run.pendingTotal,0);
+  s.run.floor=3;s.run.stage='boss';s.loadBattle();clear(s.game);s.tick();portal(s.game);s.tick();assert.equal(s.run.stage,'boss-exit');assert.equal(s.repeatRoom(),true);assert.equal(s.run.stage,'boss');assert.equal(s.game.boss.name,'断碑守卫');
+  clear(s.game);s.tick();portal(s.game);s.tick();s.advance();assert.equal(s.run.stage,'checkpoint');assert.equal(s.run.profile.glaivePoints,0);assert.equal(s.run.profile.maxFloor,1);
+});
