@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="900" viewBox="0 0 1180 900" role="img" aria-labelledby="title desc">
+  <title id="title">断桥哨站灰盒房间布局</title>
+  <desc id="desc">32乘18单位房间。左侧出生点，两个高度不同的平台各有一名弩手。地面两名追击者与两名盾卫。中央矮墙可挡弹，右侧为清房后开启的出口。可选择上层、地面或招架反弹路线。</desc>
+  <defs>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse" x="78" y="196"><path d="M64 0H0V64" fill="none" stroke="#293545" stroke-width="1"/></pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#7dd3fc" stroke-width="1.5"/></marker>
+    <marker id="goldArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#f5c86e" stroke-width="1.5"/></marker>
+    <g id="chaser"><path d="M-13 -4V-43L0 -57L13 -43V-4Z" fill="#f08f79" stroke="#ffd5ca" stroke-width="1.5"/><text y="-20" text-anchor="middle" fill="#201d24" font-size="17" font-weight="700">追</text></g>
+    <g id="archer"><rect x="-13" y="-57" width="26" height="53" rx="5" fill="#e9bf66" stroke="#ffdf9b" stroke-width="1.5"/><path d="M-22 -44Q-34 -29 -22 -14M-22 -44V-14" stroke="#ffdf9b" stroke-width="2" fill="none"/><text y="-21" text-anchor="middle" fill="#29231c" font-size="17" font-weight="700">弩</text></g>
+    <g id="shield"><rect x="-13" y="-57" width="26" height="53" rx="5" fill="#aa9ce6" stroke="#d3c6ff" stroke-width="1.5"/><path d="M-23 -46L-13 -49V-13L-23 -20Z" fill="#d3c6ff"/><text y="-21" text-anchor="middle" fill="#242138" font-size="17" font-weight="700">盾</text></g>
+  </defs>
+  <rect width="1180" height="900" fill="#f4f6f9"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <text x="64" y="58" font-size="30" font-weight="700" fill="#172334">断桥哨站 · 单房间灰盒</text>
+    <text x="64" y="91" font-size="16" fill="#526173">1 名角色 · 1 把武器 · 3 类敌人 / 6 个实例　｜　同级一击，先创造有效命中机会</text>
+    <g font-size="15" fill="#35445a">
+      <circle cx="79" cy="131" r="7" fill="#65d8c0"/><text x="96" y="136">玩家</text>
+      <circle cx="186" cy="131" r="7" fill="#f08f79"/><text x="203" y="136">追击者 ×2</text>
+      <circle cx="350" cy="131" r="7" fill="#e9bf66"/><text x="367" y="136">弩手 ×2</text>
+      <circle cx="502" cy="131" r="7" fill="#aa9ce6"/><text x="519" y="136">盾卫 ×2</text>
+      <text x="748" y="136">参考视野：32 × 18 U</text>
+      <text x="748" y="160" font-size="13">图为布局规格，尚非可玩画面</text>
+    </g>
+    <rect x="78" y="196" width="1024" height="576" fill="#172130" stroke="#3c4b60" stroke-width="2"/>
+    <rect x="78" y="196" width="1024" height="576" fill="url(#grid)"/>
+    <g font-size="12" fill="#68798e">
+      <text x="72" y="792">0</text><text x="328" y="792">8</text><text x="581" y="792">16</text><text x="837" y="792">24</text><text x="1092" y="792">32 U</text>
+      <text x="35" y="202">18</text><text x="40" y="584">6</text><text x="40" y="744">1</text>
+    </g>
+    <g>
+      <rect x="110" y="230" width="285" height="114" rx="8" fill="#223246" stroke="#3a526d"/>
+      <text x="128" y="259" font-size="18" font-weight="700" fill="#7dd3fc">路线一：上层优先</text>
+      <text x="128" y="288" font-size="14" fill="#d7e2ee">处理近敌 → 两级平台 → 清弩手</text>
+      <text x="128" y="316" font-size="13" fill="#a5b7ca">用移动与落点攻击减少弹道压力</text>
+      <rect x="424" y="230" width="285" height="114" rx="8" fill="#223246" stroke="#3a526d"/>
+      <text x="442" y="259" font-size="18" font-weight="700" fill="#f5c86e">路线二：地面压制</text>
+      <text x="442" y="288" font-size="14" fill="#d7e2ee">掩体挡弹 → 破防 / 绕背 → 上层</text>
+      <text x="442" y="316" font-size="13" fill="#a5b7ca">引出动作，利用收招窗口反打</text>
+      <rect x="738" y="230" width="330" height="114" rx="8" fill="#223246" stroke="#3a526d"/>
+      <text x="756" y="259" font-size="18" font-weight="700" fill="#c8b7ff">路线三：防御反打</text>
+      <text x="756" y="288" font-size="14" fill="#d7e2ee">招架反弹 → 积累专注 → 凝神突进</text>
+      <text x="756" y="316" font-size="13" fill="#a5b7ca">高收益操作，失败仍有护势容错</text>
+    </g>
+    <path d="M160 674Q210 533 296 643Q370 450 450 644Q506 435 610 565Q690 467 733 565" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#arrow)" opacity="0.8"/>
+    <path d="M170 720H475Q530 548 592 720H1000" fill="none" stroke="#f5c86e" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#goldArrow)" opacity="0.7"/>
+    <rect x="78" y="740" width="1024" height="32" fill="#465469"/>
+    <rect x="302" y="660" width="192" height="9" rx="2" fill="#8192a8"/><path d="M302 660H494" stroke="#d9e2ed" stroke-width="3"/>
+    <text x="365" y="692" fill="#b5c5d5" font-size="13">P1 · y=3.5</text>
+    <rect x="590" y="580" width="224" height="9" rx="2" fill="#8192a8"/><path d="M590 580H814" stroke="#d9e2ed" stroke-width="3"/>
+    <text x="592" y="614" fill="#b5c5d5" font-size="13">P2 · y=6 · 平台不挡弹</text>
+    <rect x="526" y="676" width="32" height="64" fill="#52647c" stroke="#9fb1c7" stroke-width="2"/>
+    <path d="M542 676V634" stroke="#9fb1c7"/><text x="512" y="625" fill="#c5d2e2" font-size="13">矮墙 · 挡弹</text>
+    <path d="M206 500V740" stroke="#6fc8bb" stroke-width="1.5" stroke-dasharray="5 6"/><text x="158" y="486" fill="#8cdfd1" font-size="13">x=4 激活遭遇</text>
+    <g transform="translate(142 740)"><rect x="-11" y="-57" width="22" height="53" rx="6" fill="#65d8c0"/><text y="-21" text-anchor="middle" fill="#163b39" font-size="16" font-weight="700">我</text></g>
+    <use href="#chaser" x="334" y="740"/><use href="#chaser" x="878" y="740"/>
+    <use href="#archer" x="414" y="660"/><use href="#archer" x="718" y="580"/>
+    <use href="#shield" x="622" y="740"/><use href="#shield" x="974" y="740"/>
+    <rect x="1040" y="671" width="29" height="69" rx="3" fill="none" stroke="#82ddc0" stroke-width="2"/><text x="1039" y="653" fill="#9fe5ce" font-size="14">出口</text>
+    <text x="64" y="837" fill="#27384d" font-size="16">跳跃校核：理论高 3 U　｜　平台高差 2.5 U　｜　平台间隔 3 U　｜　预计可达余量约 1.9 U</text>
+    <text x="64" y="870" fill="#617187" font-size="14">初始测试配置：固定六敌、无限房间重试、护势两次受击死亡。路线为预期解法，仍需实机验证。</text>
+  </g>
+</svg>
