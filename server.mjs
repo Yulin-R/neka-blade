@@ -4,8 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 const root=path.dirname(fileURLToPath(import.meta.url));
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml'};
-const port=Number(process.env.PORT)||4173;
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 const server=http.createServer(async(req,res)=>{
   try {
     const url=new URL(req.url,'http://127.0.0.1');
@@ -16,11 +15,11 @@ const server=http.createServer(async(req,res)=>{
   } catch {res.writeHead(404);res.end('Not found');}
 });
 server.on('error',error=>{
-  console.error(error.code==='EADDRINUSE'?`端口 ${port} 已被占用。请关闭旧版游戏的启动窗口，再启动 0.33，以免打开旧页面。`:error.message);
+  console.error(error.code==='EADDRINUSE'?'端口 4173 已被占用。请关闭之前的游戏启动窗口，或释放该端口后重试。':error.message);
   process.exitCode=1;
 });
-server.listen(port,'127.0.0.1',()=>{
-  const url=`http://127.0.0.1:${port}`;
-  console.log(`林境远征 0.33 · 远征 / 关卡 / 练习\n${url}\n关闭此窗口即可停止游戏。`);
+server.listen(4173,'127.0.0.1',()=>{
+  const url='http://127.0.0.1:4173';
+  console.log(`林境远征 · 雾林遗迹 ${url}`);
   if(process.argv.includes('--open')&&process.platform==='win32')execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],error=>{if(error)console.log(`请手动打开 ${url}`);});
 });

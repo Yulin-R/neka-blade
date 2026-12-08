@@ -65,7 +65,7 @@ test('远征死亡150ms后仅通知控制器，快照还原无残留，已耗复
 test('18房编排均合法且组合递进，普通敌人不随深度膨胀生命',()=>{
   const signatures=new Set();for(const [f,floor]of FLOORS.entries())for(const [r,enemies]of floor.rooms.entries()){
     assert.ok(enemies.length>=3&&enemies.length<=8);signatures.add(JSON.stringify(enemies));
-    for(const [kind,x,y]of enemies){assert.ok(['chaser','archer','shield'].includes(kind));assert.ok(x>4&&x<31);assert.ok([1,3.5,6].includes(y));}
+    for(const [kind,x,y]of enemies){assert.ok(['chaser','archer','shield','lancer','boar','shaman'].includes(kind));assert.ok(x>4&&x<31);assert.ok([1,3.5,6].includes(y));}
     const run=new Expedition();run.floor=f+1;run.room=r+1;const g=new Game(battleOptions(run));assert.ok(g.enemies.every(e=>e.hp===1));
   }assert.equal(signatures.size,18);
 });

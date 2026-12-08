@@ -6,7 +6,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce'}),errors=[],checks=[],routes=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 async function check(name,fn){await fn();checks.push(name);console.log(`PASS ${name}`);}
-async function ready(){await page.goto('http://127.0.0.1:4173/?test=1');await page.waitForFunction(()=>window.__neka);}
+async function ready(){await page.addInitScript(()=>{Math.random=()=>.3;});await page.goto('http://127.0.0.1:4173/?test=1&debug=0');await page.waitForFunction(()=>window.__neka);}
 async function clearBattle(){
   const out=await page.evaluate(async()=>{
     const t=window.__neka,g=t.game,{roomRoute,bossRoute}=await import('/tests/demo-route.mjs');
@@ -19,7 +19,7 @@ async function floorRooms(){for(let n=0;n<3;n++)await clearBattle();await page.l
 try{
   await ready();
   await check('出征菜单与收藏锁定、固定画面可复现',async()=>{
-    assert.equal(await page.locator('#pick-glaive').isDisabled(),true);
+    assert.equal(await page.locator('#weapon-select option[value=glaive]').textContent(),'坠星长刀 · 未解锁');
     await page.evaluate(()=>window.__neka.render(0));await page.screenshot({path:'evidence/14-expedition-menu.png'});
     const a=await page.locator('#game').screenshot();await page.evaluate(()=>window.__neka.render(0));const b=await page.locator('#game').screenshot();
     assert.equal(createHash('sha256').update(a).digest('hex'),createHash('sha256').update(b).digest('hex'));
@@ -40,7 +40,7 @@ try{
   await check('三房实际战斗后传送至首层节点，新武器未结算且未替换当前刀',async()=>{
     await floorRooms();const s=await page.evaluate(()=>window.__neka.snapshot());
     assert.equal(s.expedition.floor,1);assert.equal(s.expedition.claimedRooms.length,3);assert.equal(s.expedition.pending[0].amount,100);
-    assert.equal(s.player.weapon,'blade');assert.equal(s.expedition.profile.glaivePoints,0);
+    assert.equal(s.player.weapon,'blade');assert.equal(s.expedition.profile.collection.glaive.common,0);
     assert.match(await page.locator('#node-risk').textContent(),/第 2 层.*40%.*60 点/);
     await page.screenshot({path:'evidence/16-first-node.png'});
     await page.locator('#help-button').click();await page.locator('#close-help').click();assert.equal(await page.locator('#node-dialog').isVisible(),true);
@@ -48,9 +48,9 @@ try{
   await check('主动撤离全额保存，刷新后收藏解锁，出征长刀且房中锁定',async()=>{
     await page.locator('#withdraw').click();assert.match(await page.locator('#result-title').textContent(),/平安归来/);
     assert.ok((await page.locator('#result-stats').textContent()).includes('+100'));
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-yulin-0.33-v1')).glaivePoints),100);
-    await ready();assert.equal(await page.locator('#pick-glaive').isDisabled(),false);
-    await page.locator('#pick-glaive').click();await page.locator('#start').click();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).collection.glaive.common),100);
+    await ready();assert.equal(await page.locator('#weapon-select option[value=glaive]').textContent(),'坠星长刀 · 已解锁');
+    await page.locator('#weapon-select').selectOption('glaive');await page.locator('#start').click();
     assert.equal(await page.evaluate(()=>window.__neka.game.player.weapon),'glaive');
   });
   await check('长刀完整六层18房、6节点、两首领，经实际输入路线胜利后全额结算',async()=>{
@@ -68,7 +68,7 @@ try{
     await page.locator('#result-dialog').waitFor({state:'visible'});
     const s=await page.evaluate(()=>window.__neka.session.run.report());
     assert.equal(s.result.outcome,'victory');assert.equal(s.claimedRooms.length,20);assert.equal(s.claimedNodes.length,6);
-    assert.equal(s.result.kept,600);assert.equal(s.profile.glaivePoints,700);assert.equal(s.temporaryBuild,'base');
+    assert.equal(s.result.kept,600);assert.equal(s.profile.collection.glaive.common,700);assert.equal(s.temporaryBuild,'base');
     await page.screenshot({path:'evidence/22-victory.png'});
     const downloadEvent=page.waitForEvent('download');await page.locator('#result-export').click();const dl=await downloadEvent;
     await dl.saveAs('evidence/full-expedition-export.json');
@@ -84,9 +84,9 @@ try{
     await page.locator('#back-title').click();await page.locator('#difficulty').selectOption('hard');await page.locator('#start').click();await floorRooms();
     assert.match(await page.locator('#node-risk').textContent(),/每次死亡/);await page.locator('#continue-run').click();
     await page.keyboard.press('KeyR');await page.waitForFunction(()=>window.__neka.session.run.deaths.length===1);
-    let r=await page.evaluate(()=>window.__neka.session.run.report());assert.equal(r.pending.length,0);assert.equal(r.revives,1);assert.equal(r.profile.glaivePoints,760);
+    let r=await page.evaluate(()=>window.__neka.session.run.report());assert.equal(r.pending.length,0);assert.equal(r.revives,1);assert.equal(r.profile.collection.glaive.common,760);
     await page.keyboard.press('KeyR');await page.waitForFunction(()=>window.__neka.session.run.deaths.length===2);await page.keyboard.press('KeyR');await page.locator('#result-dialog').waitFor({state:'visible'});
-    r=await page.evaluate(()=>window.__neka.session.run.report());assert.equal(r.result.kept,0);assert.equal(r.result.deathLoss,100);assert.equal(r.profile.glaivePoints,760);
+    r=await page.evaluate(()=>window.__neka.session.run.report());assert.equal(r.result.kept,0);assert.equal(r.result.deathLoss,100);assert.equal(r.profile.collection.glaive.common,760);
     await page.screenshot({path:'evidence/24-hard-failure.png'});
   });
   await check('1280×720出征菜单、整备与结算在画面内，键盘可选择按钮',async()=>{
@@ -135,6 +135,6 @@ try{
     });assert.equal(data.count,12);await writeFile('evidence/27-demo-keyframes.png',Buffer.from(data.png,'base64'));
   });
   assert.deepEqual(errors,[]);
-  const report={date:'2026-12-06',browser:browser.version(),runtime:process.version,passed:checks.length,checks,routes,errors};
+  const report={date:'2026-12-07',browser:browser.version(),runtime:process.version,passed:checks.length,checks,routes,errors};
   await writeFile('evidence/expedition-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:checks.length,routes:routes.length,errors},null,2));
 }finally{await browser.close();}

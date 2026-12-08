@@ -1,50 +1,16 @@
-export const defaultProfile=()=>({version:1,glaivePoints:0,challengeGlaivePoints:0,maxFloor:1,challengeMaxFloor:1,roomStars:{},floorBuilds:{}});
-const validProgressFloor=floor=>Number.isInteger(floor)&&floor>=1&&floor<=6;
-export function loadProfile(raw){
-  try {
-    const p=JSON.parse(raw);
-    if(p?.version!==1||!Number.isFinite(p.glaivePoints)||p.glaivePoints<0)return defaultProfile();
-    const result=defaultProfile();
-    result.glaivePoints=Math.round(Math.min(p.glaivePoints,Number.MAX_SAFE_INTEGER/100)*100)/100;
-    // Challenge collection is its own wallet. Older shared-collection saves do
-    // not prove that any challenge rewards were earned, so never copy them.
-    if(Number.isFinite(p.challengeGlaivePoints)&&p.challengeGlaivePoints>=0){
-      result.challengeGlaivePoints=Math.round(Math.min(p.challengeGlaivePoints,Number.MAX_SAFE_INTEGER/100)*100)/100;
-    }
-    // Old saves do not know the furthest floor. An unlocked long blade proves
-    // at least the first floor was completed; do not invent deeper progress.
-    result.maxFloor=validProgressFloor(p.maxFloor)?p.maxFloor:p.glaivePoints>=100?2:1;
-    if(p.roomStars&&typeof p.roomStars==='object'&&!Array.isArray(p.roomStars))for(const [id,stars]of Object.entries(p.roomStars)){
-      if(/^(f[1-6]-r[1-3]|f[36]-boss)$/.test(id)&&Number.isInteger(stars)&&stars>=0&&stars<=2)result.roomStars[id]=stars;
-    }
-    if(p.floorBuilds&&typeof p.floorBuilds==='object'&&!Array.isArray(p.floorBuilds))for(const [floor,build]of Object.entries(p.floorBuilds)){
-      if(/^[2-6]$/.test(floor)&&['swift','breaker','reflector'].includes(build))result.floorBuilds[floor]=build;
-    }
-    if(validProgressFloor(p.challengeMaxFloor))result.challengeMaxFloor=p.challengeMaxFloor;
-    else {
-      // Migrate the former shared unlock once. Existing valid challenge progress
-      // never follows later expedition progress; malformed new fields fail closed.
-      result.challengeMaxFloor=Object.hasOwn(p,'challengeMaxFloor')?1:result.maxFloor;
-      for(let floor=1;floor<=6;floor++){
-        const endRoom=[3,6].includes(floor)?`f${floor}-boss`:`f${floor}-r3`;
-        if(result.roomStars[endRoom]>0)result.challengeMaxFloor=Math.max(result.challengeMaxFloor,Math.min(6,floor+1));
-      }
-    }
-    return result;
-  } catch {}
-  return defaultProfile();
-}
+import { defaultProfile,loadProfile,ownedQuality,rollReward,rounded } from './progression.js';
+import { CHARACTERS } from './characters.js';
+export { defaultProfile,loadProfile } from './progression.js';
 export const failureRate=floor=>Math.max(5,50-floor*5)/100;
-const rounded=n=>Math.round(n*100)/100;
-const rewardAmounts=[100,50,75,100,125,150];
 
 // Reward and revive state deliberately lives outside combat snapshots.
 export class Expedition {
-  constructor({difficulty='normal',weapon='blade',profile=defaultProfile(),dungeonLevel=20,weaponLevel=20}={}){
+  constructor({difficulty='normal',weapon='blade',quality='common',character='wanderer',profile=defaultProfile(),dungeonLevel=20,weaponLevel=20,random=Math.random}={}){
     this.profile=loadProfile(JSON.stringify(profile));
-    if(!['blade','glaive'].includes(weapon)||weapon==='glaive'&&this.profile.glaivePoints<100)throw new Error('武器尚未加入收藏');
+    if(!ownedQuality(this.profile,weapon,quality))throw new Error('武器品质尚未加入收藏');
+    if(!CHARACTERS[character])throw new Error('未知角色');
     if(!['normal','hard'].includes(difficulty))throw new Error('未知难度');
-    this.difficulty=difficulty;this.weapon=weapon;this.dungeonLevel=dungeonLevel;this.weaponLevel=weaponLevel;
+    this.difficulty=difficulty;this.weapon=weapon;this.quality=quality;this.character=character;this.characterConfig=structuredClone(this.profile.characters[character]);this.random=random;this.dungeonLevel=dungeonLevel;this.weaponLevel=weaponLevel;
     this.floor=1;this.room=1;this.stage='combat';this.revives=2;this.build='base';
     this.claimedRooms=new Set();this.claimedNodes=new Set();this.pending=[];this.settled=[];this.deaths=[];this.result=null;
   }
@@ -65,7 +31,7 @@ export class Expedition {
         this.stage='node';
         if(!this.claimedNodes.has(this.floor)){
           this.claimedNodes.add(this.floor);
-          this.pending.push({id:`node-${this.floor}`,floor:this.floor,weapon:'glaive',amount:rewardAmounts[this.floor-1]});
+          this.pending.push(rollReward(this.floor,this.random));
         }
       }
       return true;
@@ -81,7 +47,7 @@ export class Expedition {
     if(this.floor===3||this.floor===6)this.stage='boss';else this.nextFloor();
     return true;
   }
-  nextFloor(){this.floor++;this.room=1;this.stage='combat';this.profile.maxFloor=Math.max(this.profile.maxFloor,this.floor);}
+  nextFloor(){this.floor++;this.room=1;this.stage='combat';}
   continue(){if(this.stage!=='checkpoint')return false;this.nextFloor();return true;}
   withdraw(){if(!['node','checkpoint'].includes(this.stage)||this.floor===6)return false;this.finish('withdraw');return true;}
   die(source='未知攻击'){
@@ -97,14 +63,15 @@ export class Expedition {
     const total=this.pendingTotal,failed=outcome==='failure';
     const forfeited=failed&&this.difficulty==='normal'?rounded(this.pending.filter(r=>r.floor>=this.floor).reduce((n,r)=>n+r.amount,0)):0;
     const eligible=rounded(total-forfeited),rate=failed?(this.difficulty==='hard'?1:failureRate(this.floor)):0;
-    const kept=rounded(eligible*(1-rate));
-    this.settled=kept?[{weapon:'glaive',amount:kept,outcome}]:[];
-    this.profile.glaivePoints=rounded(this.profile.glaivePoints+kept);
+    this.settled=this.pending.filter(r=>!(failed&&this.difficulty==='normal'&&r.floor>=this.floor)).map(r=>({...r,amount:rounded(r.amount*(1-rate)),outcome})).filter(r=>r.amount>0);
+    const kept=rounded(this.settled.reduce((n,r)=>n+r.amount,0));
+    for(const r of this.settled)this.profile.collection[r.weapon][r.quality]=rounded(this.profile.collection[r.weapon][r.quality]+r.amount);
+    const talentPoints=failed?0:this.settled.length;this.profile.characters[this.character].points+=talentPoints;
     this.result={outcome,floor:this.floor,difficulty:this.difficulty,total,eligible,forfeited,rate,kept,lost:rounded(total-kept),
-      deathLoss:rounded(this.deaths.reduce((sum,d)=>sum+d.lost,0)),deaths:this.deaths.length,rooms:this.claimedRooms.size,weapon:this.weapon};
+      deathLoss:rounded(this.deaths.reduce((sum,d)=>sum+d.lost,0)),deaths:this.deaths.length,rooms:this.claimedRooms.size,weapon:this.weapon,quality:this.quality,character:this.character,talentPoints};
     this.pending=[];this.build='base';this.stage='result';return this.result;
   }
-  report(){return {difficulty:this.difficulty,weapon:this.weapon,floor:this.floor,room:this.room,stage:this.stage,revives:this.revives,
+  report(){return {difficulty:this.difficulty,weapon:this.weapon,quality:this.quality,character:this.character,characterConfig:structuredClone(this.characterConfig),floor:this.floor,room:this.room,stage:this.stage,revives:this.revives,
     claimedRooms:[...this.claimedRooms],claimedNodes:[...this.claimedNodes],pending:structuredClone(this.pending),settled:structuredClone(this.settled),
-    temporaryBuild:this.build,deaths:structuredClone(this.deaths),profile:{...this.profile},result:this.result&&{...this.result}};}
+    temporaryBuild:this.build,deaths:structuredClone(this.deaths),profile:structuredClone(this.profile),result:this.result&&{...this.result}};}
 }

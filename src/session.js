@@ -4,12 +4,8 @@ import { battleOptions } from './levels.js';
 
 // The session advances only after actual combat clear and walking through the exit.
 export class Session {
-  constructor(options={}){this.mode='expedition';this.run=new Expedition(options);this.battles=[];this.loadBattle();}
-  get totalRevives(){return 2;}
-  get remainingRevives(){return this.run.revives;}
-  get revivesUsed(){return this.totalRevives-this.remainingRevives;}
-  get canRevive(){return false;}
-  loadBattle(){this.game=new Game(battleOptions(this.run));this.battleId=this.run.roomId;}
+  constructor(options={}){this.debug=options.debug??null;this.run=new Expedition(options);this.battles=[];this.loadBattle();}
+  loadBattle(){this.game=new Game({...battleOptions(this.run),debug:this.debug});this.battleId=this.run.roomId;}
   tick(input={}){
     if(this.run.stage==='result'||['node','checkpoint'].includes(this.run.stage))return;
     this.game.tick(input);
@@ -38,5 +34,5 @@ export class Session {
   choose(build,action){if(!this.run.choose(build,action))return false;if(['combat','boss'].includes(this.run.stage))this.loadBattle();return true;}
   continue(){if(!this.run.continue())return false;this.loadBattle();return true;}
   withdraw(){return this.run.withdraw();}
-  report(){return {version:'0.33',stage:'DEMO',mode:this.mode,ledger:this.run.report(),battles:[...this.battles,...(['combat','boss','exit','boss-exit'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};}
+  report(){return {version:'0.5.1',stage:'DEMO',debug:this.debug?{...this.debug}:null,ledger:this.run.report(),battles:[...this.battles,...(['combat','boss','exit','boss-exit'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};}
 }

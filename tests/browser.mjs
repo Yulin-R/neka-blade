@@ -11,7 +11,7 @@ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 const checks=[];
 async function check(name,run){await run();checks.push(name);console.log(`PASS ${name}`);}
 try {
-  await page.goto('http://127.0.0.1:4173/?test=1');
+  await page.goto('http://127.0.0.1:4173/?test=1&debug=0');
   await page.waitForFunction(()=>!!window.__neka);
   await check('初始画面与固定渲染可重复',async()=>{
     await page.evaluate(()=>window.__neka.render(0));
