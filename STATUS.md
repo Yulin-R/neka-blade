@@ -108,11 +108,11 @@ Mode: 公开发布版本；干净导出94项逻辑测试通过，浏览器启动
 
 ## 范围与边界
 
-- 实际根目录：E:/Project/ai-game/neka-blade，非Git仓库，未提交／推送。
-- 依据：E:/Project/ai-game/首个Demo-GDD.md、灰盒原型设计规格.md；实施选择DEMO_DESIGN.md、CAMP_DESIGN.md。
+- 实际根目录：E:/Project/ai-game/neka-blade；由 Git 管理，公开仓库为 kingpluginser/neka-blade。
+- 依据：[Demo-GDD.md](Demo-GDD.md)、[灰盒原型设计规格.md](灰盒原型设计规格.md) 与 [游戏体验分析与需求依据.md](游戏体验分析与需求依据.md)；实施选择见 DEMO_DESIGN.md、CAMP_DESIGN.md。
 - 禁止访问或扫描 E:/Project/ai-game/demo，整个开发未查看该目录，不递归扫描父目录。
 - 工程代码、文档、证据均在本目录；允许Node、PowerShell、浏览器测试与网络素材，运行资产均原创程序绘制与合成声音。无运行时第三方依赖。
-- 单代理执行；未创建Git、提交、推送或向他人发送消息。
+- GitHub Actions 在 push、pull request 和手动触发时运行自动化测试；权限只读，不自动提交、发布或部署。
 
 ## 验证命令与当前结果
 
