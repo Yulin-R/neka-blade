@@ -110,3 +110,4 @@ JSON 导出样例 `evidence/full-expedition-export.json`，规则追溯 `ACCEPTA
 | 完成至少一层并撤离，再回营地 | 新视觉和探索是否影响随机武器、原收藏、角色技能或天赋保存 |
 
 自动化证据：本轮137项检查通过（85逻辑、47原浏览器回归、5探索专项），浏览器错误0；探索专项包含80条四武器实际布局战斗路线与3条星泉跑跳路线。脚本通过不代表主观难度、真实手柄与首次理解已验收。见evidence/exploration-browser-report.json、exploration-routes.json、exploration-shrine-routes.json及STATUS.md。
+
