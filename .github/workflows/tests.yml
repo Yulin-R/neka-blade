@@ -1,0 +1,53 @@
+name: Automated tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Automated tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+
+      - name: Run automated tests
+        run: |
+          node server.mjs > /tmp/neka-blade-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent --show-error http://127.0.0.1:4173/ > /dev/null
+          npm test
+          npm run test:browser
+          npm run test:animation
+          npm run test:expedition
+          node tests/boss-feedback-browser.mjs
+          node tests/debug-browser.mjs
+          node tests/camp-browser.mjs
+          node tests/exploration-browser.mjs
+          node tests/pillar-jump-browser.mjs
+          node tests/mouse-aim-browser.mjs
