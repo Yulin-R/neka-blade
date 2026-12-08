@@ -34,5 +34,5 @@ export class Session {
   choose(build,action){if(!this.run.choose(build,action))return false;if(['combat','boss'].includes(this.run.stage))this.loadBattle();return true;}
   continue(){if(!this.run.continue())return false;this.loadBattle();return true;}
   withdraw(){return this.run.withdraw();}
-  report(){return {version:'0.5.0',stage:'DEMO',debug:this.debug?{...this.debug}:null,ledger:this.run.report(),battles:[...this.battles,...(['combat','boss','exit','boss-exit'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};}
+  report(){return {version:'0.5.1',stage:'DEMO',debug:this.debug?{...this.debug}:null,ledger:this.run.report(),battles:[...this.battles,...(['combat','boss','exit','boss-exit'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};}
 }
