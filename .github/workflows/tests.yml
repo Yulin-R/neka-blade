@@ -47,6 +47,9 @@ jobs:
           npm run test:browser
           npm run test:animation
           npm run test:expedition
+          npm run test:rapier
+          npm run test:hammer
+          npm run test:drop-chances
           node tests/boss-feedback-browser.mjs
           node tests/debug-browser.mjs
           node tests/camp-browser.mjs

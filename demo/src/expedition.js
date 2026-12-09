@@ -31,7 +31,7 @@ export class Expedition {
         this.stage='node';
         if(!this.claimedNodes.has(this.floor)){
           this.claimedNodes.add(this.floor);
-          this.pending.push(rollReward(this.floor,this.random));
+          this.pending.push(rollReward(this.floor,this.random,this.profile));
         }
       }
       return true;

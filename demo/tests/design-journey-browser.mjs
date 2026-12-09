@@ -47,7 +47,7 @@ async function fullRun(weapon){
   await writeFile(dir+'/'+weapon+'-journey.json',JSON.stringify({sampling:'Battle pace is deterministic 60 Hz input duration, video advances six simulation ticks per displayed frame. UI dwell is automation elapsed time; not human playtest.',route,report},null,2));runs.push({weapon,rooms:route.length,kept:600,hits:route.reduce((n,r)=>n+r.hits,0),activeSeconds:report.pace.activeSeconds});
 }
 try{
-  await page.addInitScript(()=>{let n=0;Math.random=()=>n++%2===0?.6:.3;});
+  await page.addInitScript(()=>{let n=0;Math.random=()=>n++%2===0?.32:.3;});
   await page.goto('http://127.0.0.1:4173/?test=1&debug=0');await page.waitForFunction(()=>window.__neka);
   await page.locator('#camp-open').click();await capture('camp-720');await page.locator('#camp-close').click();
   await page.locator('#start').click();
@@ -55,18 +55,18 @@ try{
   const mapStart=Date.now();await page.locator('#map-button').click();await page.waitForTimeout(180);await capture('map-720');await recordDwell(mapStart,true);await page.locator('#map-close').click();
   await check('巡行刀实际输入通过六层，六份奖励带出后首次解锁林弦弓',async()=>{
     await fullRun('blade');assert.match(await page.locator('#result-unlocks').textContent(),/新解锁.*林弦弓.*600/);assert.equal(await page.locator('#result-unlocks article').count(),1);
-    await page.locator('#back-title').click();assert.equal(await page.locator('#pick-bow').isDisabled(),false);
+    await page.locator('#back-title').click();await page.locator('#weapon-select').selectOption('bow');assert.equal(await page.locator('#start').isDisabled(),false);
   });
   await check('下一趟从营地装备新弓，第二种定位完整六层，重复收藏合并展示',async()=>{
-    await page.locator('#pick-bow').click();await page.locator('#start').click();assert.equal(await page.evaluate(()=>window.__neka.game.player.weapon),'bow');
+    await page.locator('#weapon-select').selectOption('bow');await page.locator('#start').click();assert.equal(await page.evaluate(()=>window.__neka.game.player.weapon),'bow');
     await fullRun('bow');assert.match(await page.locator('#result-unlocks').textContent(),/重复收藏.*林弦弓/);assert.doesNotMatch(await page.locator('#result-unlocks').textContent(),/新解锁/);
   });
   await check('普通第2层失败实际保留60点，未满100仍锁定，显示下一件差40点',async()=>{
-    await page.locator('#back-title').click();await page.evaluate(()=>{Math.random=()=>.3;});await page.locator('#pick-blade').click();await page.locator('#start').click();
+    await page.locator('#back-title').click();await page.evaluate(()=>{Math.random=()=>.2;});await page.locator('#weapon-select').selectOption('blade');await page.locator('#start').click();
     for(let n=0;n<3;n++)await battle(false);await page.locator('#continue-run').click();
     for(let n=1;n<=3;n++){await page.keyboard.press('KeyR');await page.waitForFunction(n=>window.__neka.session.run.deaths.length===n,n);}
     assert.equal(await page.evaluate(()=>window.__neka.session.run.result.kept),60);assert.match(await page.locator('#result-unlocks').textContent(),/收集中.*坠星长刀.*60.*还差 40/);await capture('partial-collection-720');
-    await page.locator('#back-title').click();assert.equal(await page.locator('#pick-glaive').isDisabled(),true);
+    await page.locator('#back-title').click();await page.locator('#weapon-select').selectOption('glaive');assert.equal(await page.locator('#start').isDisabled(),true);await page.locator('#weapon-select').selectOption('blade');
   });
   await check('实时时钟分开记录地图/暂停，JSON导出带节奏字段且不修改存档结构',async()=>{
     await page.locator('#start').click();await page.evaluate(()=>window.__neka.clock(false));await page.waitForTimeout(180);
