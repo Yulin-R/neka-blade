@@ -1,0 +1,2 @@
+# Keep the frozen working-tree snapshot byte-identical across checkouts.
+demo/** -text
