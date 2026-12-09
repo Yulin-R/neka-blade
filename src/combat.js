@@ -351,18 +351,20 @@ export class Game {
   enemyActive(e) { const cfg=e.kind==='boss'?e.move:ENEMY[e.kind];return !!cfg&&e.alive&&!isRanged(e)&&!['sigil','doom'].includes(e.move?.kind)&&e.state==='attack'&&e.t>=cfg.start&&e.t<cfg.start+cfg.active; }
   shielded(e) { return e.kind==='shield' && e.stun<=0 && !(e.state==='attack'&&e.t>=42); }
   stagger(e,frames) { e.stun=frames;e.stunMax=frames;e.state='stun';e.t=0; }
-  hitEnemy(e,sourceX,kind,id,power) {
+  hitEnemy(e,sourceX,kind,id,power,attack=null) {
     if(!e.alive)return false;
     e.impact={frame:this.frame,dir:e.x>=sourceX?1:-1,kind:'hit',heavy:kind==='heavy'};
     if(this.shielded(e)&&(sourceX-e.x)*e.dir>=0) {
-      e.impact.kind=kind==='heavy'?'break':'block';
-      if(kind==='heavy') {this.stagger(e,(this.options.weapon==='glaive'?120:90)+(this.options.boon==='breaker'?18:0));this.emit('break',e.x,e.y+1.3);}
+      const breaks=kind==='heavy'||attack?.breakShield;
+      e.impact.kind=breaks?'break':'block';
+      if(breaks) {this.stagger(e,(this.options.weapon==='glaive'?120:90)+(this.options.boon==='breaker'?18:0));this.emit('break',e.x,e.y+1.3);}
       else this.emit('block',e.x,e.y+1.2);
-      return false;
+      if(!attack?.executeShield)return false;
     }
     if(e.kind==='boss'&&kind==='reflect')this.resonate(e);
     if(e.kind==='boss'&&e.state==='exposed'&&kind==='heavy'&&power===undefined){e.hp=0;this.emit('execute',e.x,e.y+2);}
-    else {const base=power??(e.kind==='boss'&&kind==='heavy'?(this.options.weapon==='glaive'?3:2):1),scale=kind==='reflect'?1:(QUALITIES[this.options.quality]?.power||1);e.hp=Math.round((e.hp-base*scale)*100)/100;}
+    else if(e.kind==='shield'&&attack?.executeShield)e.hp=0;
+    else {const base=power??(e.kind==='boss'&&kind==='heavy'?(attack?.bossPower??(this.options.weapon==='glaive'?3:2)):1),scale=kind==='reflect'?1:(QUALITIES[this.options.quality]?.power||1);e.hp=Math.round((e.hp-base*scale)*100)/100;}
     e.flashUntil=this.frame+6;this.hitstop=2;this.emit('hit',e.x,e.y+1);
     if(e.hp<=0) {
       e.alive=false;e.state='dead';this.gain(10);this.log.kills.push({enemy:e.id,kind:e.kind,frame:this.frame,attack:id,method:kind});this.emit('kill',e.x,e.y+1);
@@ -373,7 +375,14 @@ export class Game {
     const p=this.player,a=p.action,m=a&&this.moves[a.kind];
     if(m?.range&&this.active(a)) {
       const box=attackBox({...p,dir:a.dir},m.range,m.low,m.high);
-      for(const e of this.enemies) if(e.alive&&!a.hits.has(e.id)&&overlap(box,hurtbox(e))&&segmentBox(p.x,p.y+.9,e.x,e.y+.9,this.wall)===null) { a.hits.add(e.id);this.hitEnemy(e,p.x,a.kind,a.id); }
+      const targets=this.enemies.filter(e=>e.alive&&!a.hits.has(e.id)&&overlap(box,hurtbox(e))&&segmentBox(p.x,p.y+.9,e.x,e.y+.9,this.wall)===null);
+      if(m.thrust||m.maxTargets)targets.sort((left,right)=>Math.abs(left.x-p.x)-Math.abs(right.x-p.x));
+      for(const e of targets){
+        if(a.hits.size>=(m.maxTargets??Infinity))break;
+        // A shield consumes a target slot too; the cap lasts for the entire action.
+        // Move traits travel only with an actual weapon strike, never a skill or reflection.
+        a.hits.add(e.id);this.hitEnemy(e,p.x,a.kind,a.id,undefined,m);
+      }
     }
     for(const shot of this.projectiles) if(shot.owner==='player'&&!shot.remove) {
       const candidates=this.enemies.filter(e=>e.alive&&!shot.hitIds?.has(e.id)).map(e=>({e,t:segmentBox(shot.px,shot.py,shot.x,shot.y,hurtbox(e),.1)})).filter(c=>c.t!==null).sort((a,b)=>a.t-b.t);
@@ -412,7 +421,7 @@ export class Game {
     }
     this.projectiles=this.projectiles.filter(a=>!a.remove&&a.wall===null&&!a.outside);
   }
-  report() { return {version:'0.5.0',stage:this.options.room?'DEMO_BATTLE':'W0',spec:'2026-12-05 v0.1',debug:this.options.debug?{...this.options.debug}:null,history:this.history,current:{...this.log,seconds:this.combatFrames/60},attempts:this.attempt}; }
+  report() { return {version:'0.5.1',stage:this.options.room?'DEMO_BATTLE':'W0',spec:'2026-12-05 v0.1',debug:this.options.debug?{...this.options.debug}:null,history:this.history,current:{...this.log,seconds:this.combatFrames/60},attempts:this.attempt}; }
 }
 
 

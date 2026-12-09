@@ -1,5 +1,5 @@
 import { Game, ENEMY, hitsForLevels } from './combat.js';
-import { WEAPONS } from './weapons.js';
+import { WEAPONS,WEAPON_GUIDES } from './weapons.js';
 import { Session } from './session.js';
 import { defaultProfile,loadProfile,failureRate } from './expedition.js';
 import { FLOORS } from './levels.js';
@@ -17,6 +17,7 @@ const debugFields=[['dev-mode','enabled'],['dev-invincible','invincible'],['dev-
 let game=new Game({debug:debugSettings}),session=null,profile=defaultProfile(),selectedWeapon='blade';
 try{profile=loadProfile(localStorage.getItem('forestbound-collection-v1'));}catch{}
 selectedWeapon=profile.loadout.weapon;let selectedCharacter=profile.loadout.character,selectedQuality=profile.loadout.quality;
+let previewWeapon=selectedWeapon;
 let started=false,helpReturn='menu',handled=new Set(),toastUntil=0,previousTime=0,accumulator=0,visualFrame=0;
 let panelStage=null,savedSession=null,shownDeaths=0,previousMenu={};
 const testMode=new URLSearchParams(location.search).has('test');
@@ -27,7 +28,19 @@ const amount=n=>Number(n.toFixed(2)).toLocaleString('zh-CN',{maximumFractionDigi
 function toast(text,duration=1800){$('toast').textContent=text;$('toast').classList.add('show');toastUntil=performance.now()+duration;}
 function focusCanvas(){input.clear();canvas.focus({preventScroll:true});audio.unlock();}
 function refreshCollection(){
-  for(const [id,w]of Object.entries(WEAPONS)){const el=$(`pick-${id}`);el.disabled=collectionCount(profile,id)===0;el.classList.toggle('selected',id===selectedWeapon);el.setAttribute('aria-pressed',String(id===selectedWeapon));el.querySelector('small').textContent=el.disabled?'随机带出后解锁':w.description;}
+  const picker=$('weapon-select');
+  picker.innerHTML=Object.entries(WEAPONS).map(([id,w])=>`<option value="${id}">${w.name} · ${collectionCount(profile,id)>0?'已解锁':'未解锁'}</option>`).join('');
+  picker.value=previewWeapon;
+  const weapon=WEAPONS[previewWeapon],guide=WEAPON_GUIDES[previewWeapon],moves=weapon.moves,owned=collectionCount(profile,previewWeapon)>0;
+  const seconds=frames=>Number((frames/60).toFixed(2));
+  $('weapon-role').textContent=weapon.description;
+  $('weapon-light').textContent=`${guide.light} · 起手${seconds(moves.light1.start)}秒${weapon.ranged?'':` · 距离${moves.light1.range}／${moves.light2.range}`}`;
+  $('weapon-heavy').textContent=`${guide.heavy} · 起手${seconds(moves.heavy.start)}秒 · 总时长${seconds(moves.heavy.end)}秒${weapon.ranged?'':` · 距离${moves.heavy.range}`}`;
+  $('weapon-boss').textContent=guide.boss;
+  const progress=Math.max(...Object.values(profile.collection[previewWeapon]));
+  $('weapon-status').textContent=owned?`已装备：${QUALITIES[selectedQuality].name} · 伤害×${QUALITIES[selectedQuality].power}；品质可在营地切换。`:`未解锁 · 单一品质最高进度${amount(progress)}/100点；随机带出后可装备。`;
+  $('weapon-status').classList.toggle('locked',!owned);
+  $('start').disabled=!owned;$('training-start').disabled=!owned;
   $('collection-title').textContent=Object.keys(WEAPONS).map(w=>`${WEAPONS[w].name} ×${collectionCount(profile,w)}`).join(' · ');
   $('collection-progress').textContent=Object.keys(WEAPONS).map(w=>`${WEAPONS[w].name} ${amount(collectionPoints(profile,w))}点`).join(' / ');
   const c=profile.characters[selectedCharacter];$('loadout-summary').textContent=`${CHARACTERS[selectedCharacter].name} · ${QUALITIES[selectedQuality].name}${WEAPONS[selectedWeapon].name} · ${c.skills.map(s=>SKILLS[s].name).join(' / ')}`;
@@ -48,7 +61,7 @@ function renderCamp(){
   refreshCollection();
 }
 function openCamp(){if(started)return;$('menu').classList.add('hidden');$('camp-dialog').classList.remove('hidden');game.paused=true;renderCamp();$('camp-close').focus();input.clear();}
-function closeCamp(){saveCamp();$('camp-dialog').classList.add('hidden');$('menu').classList.remove('hidden');game.paused=false;refreshCollection();$('camp-open').focus();input.clear();}
+function closeCamp(){saveCamp();$('camp-dialog').classList.add('hidden');$('menu').classList.remove('hidden');game.paused=false;previewWeapon=selectedWeapon;refreshCollection();$('camp-open').focus();input.clear();}
 let mapReturn=null,mapPaused=false;
 function openMap(){
   if(!started){toast('出征后可查看远征地图');return;}
@@ -73,6 +86,7 @@ function renderAtlas(){
 }
 $('map-button').onclick=()=>{if(!$('map-dialog').classList.contains('hidden'))closeMap();else openMap();};$('map-close').onclick=closeMap;
 function begin(training=false){
+  if(!ownedQuality(profile,previewWeapon,selectedQuality)||previewWeapon!==selectedWeapon){toast('先带出对应武器收藏，达到100点后可装备');return;}
   const loadout={weapon:selectedWeapon,quality:selectedQuality,character:selectedCharacter,characterConfig:profile.characters[selectedCharacter],debug:debugSettings};
   session=training?null:new Session({...loadout,difficulty:$('difficulty').value,profile});
   game=session?session.game:new Game(loadout);panelStage=null;shownDeaths=0;handled.clear();
@@ -129,7 +143,7 @@ function showNode(){
   const loot=r.pending.find(item=>item.floor===r.floor),q=loot&&QUALITIES[loot.quality];
   $('node-flavor').textContent=checkpoint?'断碑守卫已倒下。第 4 层以后，守阵将更加密集。':'守卫留下了一份武器收藏。带回守望营地，下一趟便可使用。';
   $('node-reward').textContent=checkpoint?'首领已击败 · 本层进度继续保持未结算':loot?`本层抽取：${q.name} · ${WEAPONS[loot.weapon].name} +100点`:'本层奖励已在高难死亡中丢失';$('node-reward').style.color=q?.color||'';
-  $('node-loot').classList.toggle('hidden',checkpoint||!loot);if(loot){$('node-loot').style.setProperty('--quality',q.color);$('node-loot').innerHTML=`<span class="loot-icon">${{blade:'╱',glaive:'⚔',bow:'➶',staff:'✦'}[loot.weapon]}</span><div><small>${q.name} · 随机武器收藏</small><b>${WEAPONS[loot.weapon].name}</b><span>${WEAPONS[loot.weapon].description}</span></div><strong>+1<small>100 点 · 尚未带出</small></strong>`;}
+  $('node-loot').classList.toggle('hidden',checkpoint||!loot);if(loot){$('node-loot').style.setProperty('--quality',q.color);$('node-loot').innerHTML=`<span class="loot-icon">${{blade:'╱',glaive:'⚔',bow:'➶',staff:'✦',rapier:'➝',hammer:'⚒'}[loot.weapon]}</span><div><small>${q.name} · 随机武器收藏</small><b>${WEAPONS[loot.weapon].name}</b><span>${WEAPONS[loot.weapon].description}</span></div><strong>+1<small>100 点 · 尚未带出</small></strong>`;}
   $('node-total').textContent=`未结算合计 ${amount(r.pendingTotal)} 点`;
   $('node-total').title=r.pending.map(item=>`${QUALITIES[item.quality].name}${WEAPONS[item.weapon].name} ${amount(item.amount)}`).join(' / ');
   $('build-picker').classList.toggle('hidden',checkpoint);
@@ -166,13 +180,20 @@ function exportReport(){
 }
 $('start').onclick=()=>begin();$('training-start').onclick=()=>begin(true);$('back-title').onclick=toCamp;$('training-camp').onclick=toCamp;
 $('continue-run').onclick=continueRun;$('withdraw').onclick=()=>{session.withdraw();syncSession();};
-for(const weapon of Object.keys(WEAPONS))$(`pick-${weapon}`).onclick=()=>{selectedWeapon=weapon;selectedQuality=Object.keys(QUALITIES).reverse().find(q=>ownedQuality(profile,weapon,q));saveCamp();refreshCollection();};
+$('weapon-select').onchange=e=>{
+  previewWeapon=e.target.value;
+  if(collectionCount(profile,previewWeapon)>0){
+    if(selectedWeapon!==previewWeapon)selectedQuality=Object.keys(QUALITIES).reverse().find(q=>ownedQuality(profile,previewWeapon,q));
+    selectedWeapon=previewWeapon;saveCamp();
+  }
+  refreshCollection();
+};
 $('camp-open').onclick=openCamp;$('camp-close').onclick=closeCamp;
 $('character-picker').onclick=e=>{const button=e.target.closest('[data-character]');if(!button)return;selectedCharacter=button.dataset.character;saveCamp();renderCamp();};
 for(let slot=0;slot<2;slot++)$(`skill-slot-${slot}`).onchange=e=>{const skills=profile.characters[selectedCharacter].skills,id=e.target.value;if(skills[1-slot]===id)skills[1-slot]=skills[slot];skills[slot]=id;saveCamp();renderCamp();};
 $('talent-tree').onclick=e=>{const button=e.target.closest('[data-talent]');if(button&&learnTalent(profile,selectedCharacter,button.dataset.talent)){saveCamp();renderCamp();}};
 $('talent-reset').onclick=()=>{resetTalents(profile,selectedCharacter);saveCamp();renderCamp();};
-$('camp-weapons').onclick=e=>{const button=e.target.closest('[data-weapon]');if(!button||button.disabled)return;selectedWeapon=button.dataset.weapon;selectedQuality=button.dataset.quality;saveCamp();renderCamp();};
+$('camp-weapons').onclick=e=>{const button=e.target.closest('[data-weapon]');if(!button||button.disabled)return;selectedWeapon=button.dataset.weapon;previewWeapon=selectedWeapon;selectedQuality=button.dataset.quality;saveCamp();renderCamp();};
 $('difficulty').onchange=()=>{$('departure-risk').textContent=$('difficulty').value==='hard'?'高难：每次死亡清空全部未结算奖励，复起时也会丢失。':'普通：复起不扣奖励；最终失败按失败层扣除此前收获。';};
 $('pause-button').onclick=()=>{if(!$('map-dialog').classList.contains('hidden'))closeMap();else pause(!game.paused);};$('resume').onclick=()=>pause(false);
 for(const id of ['help-button','menu-help','show-help'])$(id).onclick=showHelp;
@@ -222,11 +243,11 @@ function updateHud(){
   $('map-geometry').setAttribute('d',mapGeometry(game));
   $('map-shrine').innerHTML=game.shrine?'<path d="M'+game.shrine.x*10+' '+(180-game.shrine.y*10-13)+'l5 6-5 6-5-6Z" fill="'+(game.shrine.used?'#678d8c':'#baf5e1')+'"/>':'';
   $('map-enemies').innerHTML=game.enemies.filter(e=>e.alive).map(e=>`<rect x="${e.x*10-2}" y="${180-(e.y+.9)*10-2}" width="4" height="4" fill="#f7c590"/>`).join('');
-  $('action-state').textContent=p.action?(WEAPONS[p.weapon].ranged?({light1:'普通射击',light2:'连续射击',air:'空中射击',heavy:'蓄力射击'}[p.action.kind]||names[p.action.kind]):p.weapon==='glaive'&&p.action.kind==='heavy'?'踏步重劈':names[p.action.kind]):p.castTime?'施展战技':p.grounded?Math.abs(p.vx)>.1?'移动':'待机':'腾空';
+  $('action-state').textContent=p.action?(WEAPONS[p.weapon].ranged?({light1:'普通射击',light2:'连续射击',air:'空中射击',heavy:'蓄力射击'}[p.action.kind]||names[p.action.kind]):p.action.kind==='heavy'?(p.weapon==='rapier'?'贯穿直刺':p.weapon==='glaive'?'踏步重劈':p.weapon==='hammer'?'碎盾重砸':names.heavy):names[p.action.kind]):p.castTime?'施展战技':p.grounded?Math.abs(p.vx)>.1?'移动':'待机':'腾空';
   $('attempt').textContent=r?`${{base:'基础',swift:'迅步',breaker:'破阵',reflector:'返照'}[r.build]} · 锁定武器`:`尝试 ${String(game.attempt).padStart(2,'0')}`;
   $('dodge-cd').textContent=p.dodgeCd?`${(p.dodgeCd/60).toFixed(1)}s`:'就绪';
   for(let slot=0;slot<2;slot++){const id=game.build.skills[slot],s=SKILLS[id],cd=p.skillCds[id]||0,cost=game.skillCost(id);$(`skill${slot+1}-name`).textContent=s.name;$(slot?'skill2-cd':'focus-cd').textContent=cd?`${(cd/60).toFixed(1)}s`:p.focus<cost?'专注不足':`${cost} 专注`;$(slot?'second-ability':'focus-ability').classList.toggle('unready',cd>0||p.focus<cost);}
-  const ranged=WEAPONS[p.weapon].ranged;document.querySelector('.sword-icon').nextElementSibling.innerHTML=`${ranged?'射击':'轻斩'}<small>左键</small>`;document.querySelector('.heavy-icon').nextElementSibling.innerHTML=`${ranged?'蓄力':'重斩'}<small>右键</small>`;
+  const ranged=WEAPONS[p.weapon].ranged;document.querySelector('.sword-icon').nextElementSibling.innerHTML=`${ranged?'射击':p.weapon==='hammer'?'轻砸':'轻斩'}<small>左键</small>`;document.querySelector('.heavy-icon').nextElementSibling.innerHTML=`${ranged?'蓄力':p.weapon==='rapier'?'直刺':p.weapon==='hammer'?'重砸':'重斩'}<small>右键</small>`;
   $('focus-border').classList.toggle('active',p.slow>0);
   $('focus-border').firstElementChild.textContent='时流减缓 · ENEMY TIME × 0.4';
   $('d-level').textContent=game.options.dungeonLevel;$('w-level').textContent=game.options.weaponLevel;

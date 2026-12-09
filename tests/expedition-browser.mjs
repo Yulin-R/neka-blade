@@ -6,7 +6,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce'}),errors=[],checks=[],routes=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 async function check(name,fn){await fn();checks.push(name);console.log(`PASS ${name}`);}
-async function ready(){await page.addInitScript(()=>{Math.random=()=>.3;});await page.goto('http://127.0.0.1:4173/?test=1&debug=0');await page.waitForFunction(()=>window.__neka);}
+async function ready(){await page.addInitScript(()=>{Math.random=()=>.125;});await page.goto('http://127.0.0.1:4173/?test=1&debug=0');await page.waitForFunction(()=>window.__neka);}
 async function clearBattle(){
   const out=await page.evaluate(async()=>{
     const t=window.__neka,g=t.game,{roomRoute,bossRoute}=await import('/tests/demo-route.mjs');
@@ -19,7 +19,7 @@ async function floorRooms(){for(let n=0;n<3;n++)await clearBattle();await page.l
 try{
   await ready();
   await check('出征菜单与收藏锁定、固定画面可复现',async()=>{
-    assert.equal(await page.locator('#pick-glaive').isDisabled(),true);
+    assert.equal(await page.locator('#weapon-select option[value=glaive]').textContent(),'坠星长刀 · 未解锁');
     await page.evaluate(()=>window.__neka.render(0));await page.screenshot({path:'evidence/14-expedition-menu.png'});
     const a=await page.locator('#game').screenshot();await page.evaluate(()=>window.__neka.render(0));const b=await page.locator('#game').screenshot();
     assert.equal(createHash('sha256').update(a).digest('hex'),createHash('sha256').update(b).digest('hex'));
@@ -49,8 +49,8 @@ try{
     await page.locator('#withdraw').click();assert.match(await page.locator('#result-title').textContent(),/平安归来/);
     assert.ok((await page.locator('#result-stats').textContent()).includes('+100'));
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('forestbound-collection-v1')).collection.glaive.common),100);
-    await ready();assert.equal(await page.locator('#pick-glaive').isDisabled(),false);
-    await page.locator('#pick-glaive').click();await page.locator('#start').click();
+    await ready();assert.equal(await page.locator('#weapon-select option[value=glaive]').textContent(),'坠星长刀 · 已解锁');
+    await page.locator('#weapon-select').selectOption('glaive');await page.locator('#start').click();
     assert.equal(await page.evaluate(()=>window.__neka.game.player.weapon),'glaive');
   });
   await check('长刀完整六层18房、6节点、两首领，经实际输入路线胜利后全额结算',async()=>{
