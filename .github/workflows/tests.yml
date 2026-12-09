@@ -30,6 +30,7 @@ jobs:
         run: npx playwright install --with-deps chrome
 
       - name: Run automated tests
+        working-directory: demo
         run: |
           node server.mjs > /tmp/neka-blade-server.log 2>&1 &
           server_pid=$!
@@ -41,6 +42,7 @@ jobs:
             sleep 1
           done
           curl --fail --silent --show-error http://127.0.0.1:4173/ > /dev/null
+          node ../scripts/verify-demo.mjs
           npm test
           npm run test:browser
           npm run test:animation
@@ -51,3 +53,5 @@ jobs:
           node tests/exploration-browser.mjs
           node tests/pillar-jump-browser.mjs
           node tests/mouse-aim-browser.mjs
+          node tests/presentation-browser.mjs
+          node tests/design-journey-browser.mjs
