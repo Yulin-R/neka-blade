@@ -1,0 +1,382 @@
+{
+  "version": "0.5.0",
+  "snapshotDate": "2026-12-09",
+  "source": {
+    "kind": "working-tree",
+    "branch": "docs/ci-and-gdd-migration",
+    "baseCommit": "8f2f4598a96cdb1c7d4e722e3734a96624976c29",
+    "includesUncommittedChanges": true,
+    "note": "Base commit identifies history only. This snapshot includes the current unstaged and untracked implementation; it is not an export of that commit."
+  },
+  "verificationCommand": "node scripts/verify-demo.mjs (from repository root)",
+  "unchangedRuntimeFiles": 18,
+  "unchangedTestFiles": 25,
+  "unchangedAssetFiles": 5,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 18689,
+      "sha256": "1d3e3c478d0d544132ec9fb8fd9ed7eb59e55dd95793b88bf85ec132970a56ee",
+      "originalPath": "index.html",
+      "originalSha256": "1d3e3c478d0d544132ec9fb8fd9ed7eb59e55dd95793b88bf85ec132970a56ee"
+    },
+    {
+      "path": "style.css",
+      "bytes": 32243,
+      "sha256": "cb1cf26b271c7ebc192e96462fbac6a57f5fdd9f45fefa85ecc39679cbb68a34",
+      "originalPath": "style.css",
+      "originalSha256": "cb1cf26b271c7ebc192e96462fbac6a57f5fdd9f45fefa85ecc39679cbb68a34"
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 370,
+      "sha256": "2d7b347fde548b45a8eea1253e5cb11072af5d48fe7762ba7b5b99d3466062a2",
+      "originalPath": "icon.svg",
+      "originalSha256": "2d7b347fde548b45a8eea1253e5cb11072af5d48fe7762ba7b5b99d3466062a2"
+    },
+    {
+      "path": "src/audio.js",
+      "bytes": 1734,
+      "sha256": "72ee1b7518d44f1d3a684be835bbab6475c2cd319bb3a0c1ae919a4a521d6e27",
+      "originalPath": "src/audio.js",
+      "originalSha256": "72ee1b7518d44f1d3a684be835bbab6475c2cd319bb3a0c1ae919a4a521d6e27"
+    },
+    {
+      "path": "src/characters.js",
+      "bytes": 3058,
+      "sha256": "086aa1593b6b43a6ffbb6c66adf9d2102d73297bd74c5dd5c4d31210c29bc647",
+      "originalPath": "src/characters.js",
+      "originalSha256": "086aa1593b6b43a6ffbb6c66adf9d2102d73297bd74c5dd5c4d31210c29bc647"
+    },
+    {
+      "path": "src/combat.js",
+      "bytes": 28033,
+      "sha256": "bccd7a05ba7e86fc26b71b406cd4eae9bc72c14a7da784a1636d8951cf482aad",
+      "originalPath": "src/combat.js",
+      "originalSha256": "bccd7a05ba7e86fc26b71b406cd4eae9bc72c14a7da784a1636d8951cf482aad"
+    },
+    {
+      "path": "src/debug.js",
+      "bytes": 200,
+      "sha256": "5e1b57856e230bf523ff47d8b760bff0f0e8034c484264631824ceca664b2bca",
+      "originalPath": "src/debug.js",
+      "originalSha256": "5e1b57856e230bf523ff47d8b760bff0f0e8034c484264631824ceca664b2bca"
+    },
+    {
+      "path": "src/expedition.js",
+      "bytes": 5229,
+      "sha256": "60d6a9001900540cc1bf912d89690ef5d65faa5a73063488eb6c8b497bf0ef85",
+      "originalPath": "src/expedition.js",
+      "originalSha256": "60d6a9001900540cc1bf912d89690ef5d65faa5a73063488eb6c8b497bf0ef85"
+    },
+    {
+      "path": "src/forest.js",
+      "bytes": 33105,
+      "sha256": "0e2f9d82b6be2ab6796465df3fa48a39a856c7b4b5d8d02f553197250e9404c5",
+      "originalPath": "src/forest.js",
+      "originalSha256": "0e2f9d82b6be2ab6796465df3fa48a39a856c7b4b5d8d02f553197250e9404c5"
+    },
+    {
+      "path": "src/hero.js",
+      "bytes": 11519,
+      "sha256": "549cd03a68727005bde0bff9f6ad6267cb433bcaad112dc839bb8450404298ee",
+      "originalPath": "src/hero.js",
+      "originalSha256": "549cd03a68727005bde0bff9f6ad6267cb433bcaad112dc839bb8450404298ee"
+    },
+    {
+      "path": "src/input.js",
+      "bytes": 3892,
+      "sha256": "0fe96648650b1cd735df805c90924fca3ba310996b3f8d96acfcc97192ff3ac1",
+      "originalPath": "src/input.js",
+      "originalSha256": "0fe96648650b1cd735df805c90924fca3ba310996b3f8d96acfcc97192ff3ac1"
+    },
+    {
+      "path": "src/levels.js",
+      "bytes": 3322,
+      "sha256": "629be071a3854a3e6aeb89154064dde986f96851789145493c09f9679193cfc8",
+      "originalPath": "src/levels.js",
+      "originalSha256": "629be071a3854a3e6aeb89154064dde986f96851789145493c09f9679193cfc8"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 35987,
+      "sha256": "cdbefaf00d198ee33e8c064f0a51a2e63dfd0623fc2fd01109c21c41aba1c921",
+      "originalPath": "src/main.js",
+      "originalSha256": "cdbefaf00d198ee33e8c064f0a51a2e63dfd0623fc2fd01109c21c41aba1c921"
+    },
+    {
+      "path": "src/maps.js",
+      "bytes": 928,
+      "sha256": "a69148913289bf357310b38aaa91a423c7e7ff60022b291bc7128674f5bbdfd9",
+      "originalPath": "src/maps.js",
+      "originalSha256": "a69148913289bf357310b38aaa91a423c7e7ff60022b291bc7128674f5bbdfd9"
+    },
+    {
+      "path": "src/presentation.js",
+      "bytes": 3959,
+      "sha256": "e2470235bc6d81cc87d91e5697855b90f822de6b03e5ac389ead3e5ceaed8522",
+      "originalPath": "src/presentation.js",
+      "originalSha256": "e2470235bc6d81cc87d91e5697855b90f822de6b03e5ac389ead3e5ceaed8522"
+    },
+    {
+      "path": "src/progression.js",
+      "bytes": 3211,
+      "sha256": "3fcce42c16d26995787bae1d911a473a59eecc1bfe7f017e0a6dc216da6ca225",
+      "originalPath": "src/progression.js",
+      "originalSha256": "3fcce42c16d26995787bae1d911a473a59eecc1bfe7f017e0a6dc216da6ca225"
+    },
+    {
+      "path": "src/session.js",
+      "bytes": 3179,
+      "sha256": "2c4ca2c1109425a6c6f76130bf54fdee30da202918ecf39836bd7a92435078d3",
+      "originalPath": "src/session.js",
+      "originalSha256": "2c4ca2c1109425a6c6f76130bf54fdee30da202918ecf39836bd7a92435078d3"
+    },
+    {
+      "path": "src/weapons.js",
+      "bytes": 2496,
+      "sha256": "f817cfe5055a1e0326c7ccec73ced1518e573945698a675be6da663057666fe1",
+      "originalPath": "src/weapons.js",
+      "originalSha256": "f817cfe5055a1e0326c7ccec73ced1518e573945698a675be6da663057666fe1"
+    },
+    {
+      "path": "tests/animation-browser.mjs",
+      "bytes": 5762,
+      "sha256": "9f11d5c579817d3f0ad425e049c54441d5c9b0c9070b72d59d7800d186f97981",
+      "originalPath": "tests/animation-browser.mjs",
+      "originalSha256": "9f11d5c579817d3f0ad425e049c54441d5c9b0c9070b72d59d7800d186f97981"
+    },
+    {
+      "path": "tests/animation.test.mjs",
+      "bytes": 3051,
+      "sha256": "3b65c031a7b4386269bf05f709103e8d61fd4397f900f221f4eeffee287c788a",
+      "originalPath": "tests/animation.test.mjs",
+      "originalSha256": "3b65c031a7b4386269bf05f709103e8d61fd4397f900f221f4eeffee287c788a"
+    },
+    {
+      "path": "tests/boss-feedback-browser.mjs",
+      "bytes": 7622,
+      "sha256": "e15f67942e2c259a64cf76290c39b0e333b7a4e2f6a023b218e064764260f8dd",
+      "originalPath": "tests/boss-feedback-browser.mjs",
+      "originalSha256": "e15f67942e2c259a64cf76290c39b0e333b7a4e2f6a023b218e064764260f8dd"
+    },
+    {
+      "path": "tests/boss-feedback.test.mjs",
+      "bytes": 2735,
+      "sha256": "d5e1702ae458988b6e1b284e7c8e8043141ce00985ddfc56f161c983886ac67f",
+      "originalPath": "tests/boss-feedback.test.mjs",
+      "originalSha256": "d5e1702ae458988b6e1b284e7c8e8043141ce00985ddfc56f161c983886ac67f"
+    },
+    {
+      "path": "tests/browser.mjs",
+      "bytes": 14756,
+      "sha256": "265b98926e0eab563fc086d5f2a3daa4c3ab9d9a92e4e5385df214754aeaf90a",
+      "originalPath": "tests/browser.mjs",
+      "originalSha256": "265b98926e0eab563fc086d5f2a3daa4c3ab9d9a92e4e5385df214754aeaf90a"
+    },
+    {
+      "path": "tests/camp-browser.mjs",
+      "bytes": 13508,
+      "sha256": "2633ea463d2592cb9b3d907c467311137e27d2f47749b4733f282be4e305aa48",
+      "originalPath": "tests/camp-browser.mjs",
+      "originalSha256": "2633ea463d2592cb9b3d907c467311137e27d2f47749b4733f282be4e305aa48"
+    },
+    {
+      "path": "tests/combat.test.mjs",
+      "bytes": 12362,
+      "sha256": "c56e1664754388eafadf5b9e6f091f3afef3f9355df136f4ab13d5c1844bc9d2",
+      "originalPath": "tests/combat.test.mjs",
+      "originalSha256": "c56e1664754388eafadf5b9e6f091f3afef3f9355df136f4ab13d5c1844bc9d2"
+    },
+    {
+      "path": "tests/debug-browser.mjs",
+      "bytes": 5573,
+      "sha256": "f59b17b6531a526d2f2c462ccd645fddd58bcb7c0cb5da0e8b50bc0d49bbc595",
+      "originalPath": "tests/debug-browser.mjs",
+      "originalSha256": "f59b17b6531a526d2f2c462ccd645fddd58bcb7c0cb5da0e8b50bc0d49bbc595"
+    },
+    {
+      "path": "tests/debug.test.mjs",
+      "bytes": 3864,
+      "sha256": "e053b9164ce051363377dd9fd473608a24b9b2b969aebc23d26e22a138274f1b",
+      "originalPath": "tests/debug.test.mjs",
+      "originalSha256": "e053b9164ce051363377dd9fd473608a24b9b2b969aebc23d26e22a138274f1b"
+    },
+    {
+      "path": "tests/demo-combat.test.mjs",
+      "bytes": 7450,
+      "sha256": "345be9bcc5c88f0e7ecbbb5572874469467aebba806f20cad49f6e12678dbc30",
+      "originalPath": "tests/demo-combat.test.mjs",
+      "originalSha256": "345be9bcc5c88f0e7ecbbb5572874469467aebba806f20cad49f6e12678dbc30"
+    },
+    {
+      "path": "tests/demo-route.mjs",
+      "bytes": 6270,
+      "sha256": "a2aa7cfea6846956ddd67d8b2ce09e9f98783ba28ab9cc89081433e7f47f6cea",
+      "originalPath": "tests/demo-route.mjs",
+      "originalSha256": "a2aa7cfea6846956ddd67d8b2ce09e9f98783ba28ab9cc89081433e7f47f6cea"
+    },
+    {
+      "path": "tests/design-journey-browser.mjs",
+      "bytes": 8254,
+      "sha256": "b5cc0bce4e9a844634b51ed46f2618b301e5ad535fb10db48c0d6e4d00eed83a",
+      "originalPath": "tests/design-journey-browser.mjs",
+      "originalSha256": "b5cc0bce4e9a844634b51ed46f2618b301e5ad535fb10db48c0d6e4d00eed83a"
+    },
+    {
+      "path": "tests/expedition-browser.mjs",
+      "bytes": 14378,
+      "sha256": "cf0b3c4b8fbe8eb97fc44c4bbb4b2fe07c28de872cda36529d04479cf83d9d70",
+      "originalPath": "tests/expedition-browser.mjs",
+      "originalSha256": "cf0b3c4b8fbe8eb97fc44c4bbb4b2fe07c28de872cda36529d04479cf83d9d70"
+    },
+    {
+      "path": "tests/expedition.test.mjs",
+      "bytes": 5043,
+      "sha256": "85025f9ac0bc31c398495e9d5a5119749b0f18bb0107529ce46d1989596703b3",
+      "originalPath": "tests/expedition.test.mjs",
+      "originalSha256": "85025f9ac0bc31c398495e9d5a5119749b0f18bb0107529ce46d1989596703b3"
+    },
+    {
+      "path": "tests/exploration-browser.mjs",
+      "bytes": 7113,
+      "sha256": "057257b5edc94a85f236b2dfd4a97f098eb86f407b9f378436dd9eb88ab84be1",
+      "originalPath": "tests/exploration-browser.mjs",
+      "originalSha256": "057257b5edc94a85f236b2dfd4a97f098eb86f407b9f378436dd9eb88ab84be1"
+    },
+    {
+      "path": "tests/exploration-route.mjs",
+      "bytes": 2402,
+      "sha256": "6f79be50800c0bd0caee939a2a7d2e34563f493a3c55ee95061fab1f18ffc06b",
+      "originalPath": "tests/exploration-route.mjs",
+      "originalSha256": "6f79be50800c0bd0caee939a2a7d2e34563f493a3c55ee95061fab1f18ffc06b"
+    },
+    {
+      "path": "tests/exploration.test.mjs",
+      "bytes": 5591,
+      "sha256": "318b6d73b46951c3cf21c7967ddb02fa672943db5049b2b936b1422a517db8a6",
+      "originalPath": "tests/exploration.test.mjs",
+      "originalSha256": "318b6d73b46951c3cf21c7967ddb02fa672943db5049b2b936b1422a517db8a6"
+    },
+    {
+      "path": "tests/mouse-aim-browser.mjs",
+      "bytes": 9468,
+      "sha256": "34b0904415397bd0369d6bc5d3504925bde69c2dffe5372903e6e32ae305f55c",
+      "originalPath": "tests/mouse-aim-browser.mjs",
+      "originalSha256": "34b0904415397bd0369d6bc5d3504925bde69c2dffe5372903e6e32ae305f55c"
+    },
+    {
+      "path": "tests/mouse-aim.test.mjs",
+      "bytes": 4017,
+      "sha256": "61f30a363427281f9b8bc67c426ebce706eb52fbc5cba037673aaf25f55e6b1e",
+      "originalPath": "tests/mouse-aim.test.mjs",
+      "originalSha256": "61f30a363427281f9b8bc67c426ebce706eb52fbc5cba037673aaf25f55e6b1e"
+    },
+    {
+      "path": "tests/pillar-jump-browser.mjs",
+      "bytes": 4139,
+      "sha256": "9dd16e49bb4b121f064a503d24c087e78ffeca8da4f272957a6686af165f502e",
+      "originalPath": "tests/pillar-jump-browser.mjs",
+      "originalSha256": "9dd16e49bb4b121f064a503d24c087e78ffeca8da4f272957a6686af165f502e"
+    },
+    {
+      "path": "tests/pillar-jump.test.mjs",
+      "bytes": 989,
+      "sha256": "ec354122f2bd93bef23aae8be3c9ce445c9e42d8d972b40d41af0db9ccc399a3",
+      "originalPath": "tests/pillar-jump.test.mjs",
+      "originalSha256": "ec354122f2bd93bef23aae8be3c9ce445c9e42d8d972b40d41af0db9ccc399a3"
+    },
+    {
+      "path": "tests/presentation-browser.mjs",
+      "bytes": 8650,
+      "sha256": "2e72a908324aba0cf109eb4b5b1cc7008681720925e1b0a36f0b305d05638081",
+      "originalPath": "tests/presentation-browser.mjs",
+      "originalSha256": "2e72a908324aba0cf109eb4b5b1cc7008681720925e1b0a36f0b305d05638081"
+    },
+    {
+      "path": "tests/presentation.test.mjs",
+      "bytes": 6560,
+      "sha256": "7818470d7d2f995cf1d76f91bdc757883bf0d6b44874b6d52cab22bcd050d784",
+      "originalPath": "tests/presentation.test.mjs",
+      "originalSha256": "7818470d7d2f995cf1d76f91bdc757883bf0d6b44874b6d52cab22bcd050d784"
+    },
+    {
+      "path": "tests/progression.test.mjs",
+      "bytes": 10372,
+      "sha256": "077154567ea98a03bd093f168e14d0219f4a52221c4a4b530c7e75d14f0c37fa",
+      "originalPath": "tests/progression.test.mjs",
+      "originalSha256": "077154567ea98a03bd093f168e14d0219f4a52221c4a4b530c7e75d14f0c37fa"
+    },
+    {
+      "path": "tests/route.mjs",
+      "bytes": 2297,
+      "sha256": "fc4e3640ba86ba51d695c13a024155e4c188e442d2c4c7ce85d2a5e247e7d1b2",
+      "originalPath": "tests/route.mjs",
+      "originalSha256": "fc4e3640ba86ba51d695c13a024155e4c188e442d2c4c7ce85d2a5e247e7d1b2"
+    },
+    {
+      "path": "assets/vendor/kenney-pixel-platformer/License.txt",
+      "bytes": 710,
+      "sha256": "79ab2b701fe8047758bec141b4613084de4b96581279cbfd3d927414430e3dc1",
+      "originalPath": "assets/vendor/kenney-pixel-platformer/License.txt",
+      "originalSha256": "79ab2b701fe8047758bec141b4613084de4b96581279cbfd3d927414430e3dc1"
+    },
+    {
+      "path": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0088.png",
+      "bytes": 197,
+      "sha256": "d7042f91d413ef6ac644bd120d78ab2370ef188388500a09800f80fff3b0f988",
+      "originalPath": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0088.png",
+      "originalSha256": "d7042f91d413ef6ac644bd120d78ab2370ef188388500a09800f80fff3b0f988"
+    },
+    {
+      "path": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0124.png",
+      "bytes": 169,
+      "sha256": "608e6628f4346b511b14fa36b4aacf5b1346f73b388fcf06ad6a8906e5d13957",
+      "originalPath": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0124.png",
+      "originalSha256": "608e6628f4346b511b14fa36b4aacf5b1346f73b388fcf06ad6a8906e5d13957"
+    },
+    {
+      "path": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0128.png",
+      "bytes": 202,
+      "sha256": "ce129bcdb5223265e21acb08a2ddbf0cbbd88c4f8336e004721112268624efc4",
+      "originalPath": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0128.png",
+      "originalSha256": "ce129bcdb5223265e21acb08a2ddbf0cbbd88c4f8336e004721112268624efc4"
+    },
+    {
+      "path": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0130.png",
+      "bytes": 171,
+      "sha256": "0a74b35d1ee8b37c6af3c8086cf040ac7cfa796e508c45f456aa16e5f391d2b1",
+      "originalPath": "assets/vendor/kenney-pixel-platformer/Tiles/tile_0130.png",
+      "originalSha256": "0a74b35d1ee8b37c6af3c8086cf040ac7cfa796e508c45f456aa16e5f391d2b1"
+    },
+    {
+      "path": "package.json",
+      "bytes": 421,
+      "sha256": "b18d8085e29163441096355e2a052685ad50a30ea88f0c38d9d8c06594c44f02",
+      "originalPath": "package.json",
+      "originalSha256": "b18d8085e29163441096355e2a052685ad50a30ea88f0c38d9d8c06594c44f02"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 1232,
+      "sha256": "a46ea035655032a132453d88a497ab35bb95c678fedb12791b51b8331377464b",
+      "originalPath": "package-lock.json",
+      "originalSha256": "a46ea035655032a132453d88a497ab35bb95c678fedb12791b51b8331377464b"
+    },
+    {
+      "path": "启动试玩.cmd",
+      "bytes": 50,
+      "sha256": "0e6f33dfc8cca04ad8db9112af179d2e7d9ffb087f888afbed7ed60e09b2f657",
+      "originalPath": "启动试玩.cmd",
+      "originalSha256": "0e6f33dfc8cca04ad8db9112af179d2e7d9ffb087f888afbed7ed60e09b2f657"
+    },
+    {
+      "path": "server.mjs",
+      "bytes": 1213,
+      "sha256": "343b934c3405df8e7ad805d89e5c6b8df2877c7ae1acbb85729fead337158b26",
+      "originalPath": "server.mjs",
+      "originalSha256": "d4a01ed6d2bf83375e42989791db15567fba4fa7c71b16aca9abb997d08298d6",
+      "adjustment": "Only PORT env support added; default port remains 4173"
+    }
+  ]
+}
