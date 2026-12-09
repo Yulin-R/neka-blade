@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs",
-    "test:animation": "node tests/animation-browser.mjs",
-    "test:expedition": "node tests/expedition-browser.mjs",
-    "test:rapier": "node tests/rapier-browser.mjs",
-    "test:hammer": "node tests/hammer-browser.mjs"
+    "start:demo": "npm --prefix demo start",
+    "verify:demo": "node scripts/verify-demo.mjs",
+    "test": "npm --prefix demo test",
+    "test:browser": "npm --prefix demo run test:browser",
+    "test:animation": "npm --prefix demo run test:animation",
+    "test:expedition": "npm --prefix demo run test:expedition",
+    "test:rapier": "npm --prefix demo run test:rapier",
+    "test:hammer": "npm --prefix demo run test:hammer",
+    "test:drop-chances": "npm --prefix demo run test:drop-chances"
   },
   "devDependencies": {
     "playwright": "^1.65.2"

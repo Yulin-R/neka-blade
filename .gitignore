@@ -11,6 +11,8 @@ node_modules/
 # Generated test evidence and downloaded visual research stay local
 /evidence/*
 !/evidence/.gitkeep
+/demo/evidence/*
+!/demo/evidence/.gitkeep
 
 # Publish only the CC0 tiles used by the game and their license
 /assets/vendor/*
@@ -23,6 +25,18 @@ node_modules/
 !/assets/vendor/kenney-pixel-platformer/Tiles/tile_0124.png
 !/assets/vendor/kenney-pixel-platformer/Tiles/tile_0128.png
 !/assets/vendor/kenney-pixel-platformer/Tiles/tile_0130.png
+
+# The frozen Demo publishes the same runtime-only CC0 subset
+/demo/assets/vendor/*
+!/demo/assets/vendor/kenney-pixel-platformer/
+/demo/assets/vendor/kenney-pixel-platformer/*
+!/demo/assets/vendor/kenney-pixel-platformer/License.txt
+!/demo/assets/vendor/kenney-pixel-platformer/Tiles/
+/demo/assets/vendor/kenney-pixel-platformer/Tiles/*
+!/demo/assets/vendor/kenney-pixel-platformer/Tiles/tile_0088.png
+!/demo/assets/vendor/kenney-pixel-platformer/Tiles/tile_0124.png
+!/demo/assets/vendor/kenney-pixel-platformer/Tiles/tile_0128.png
+!/demo/assets/vendor/kenney-pixel-platformer/Tiles/tile_0130.png
 
 # Local publishing helper; keep it off GitHub.
 提交到GitHub.cmd
