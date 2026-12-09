@@ -1,6 +1,6 @@
 {
   "name": "neka-blade",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,10 +10,12 @@
     "test": "npm --prefix demo test",
     "test:browser": "npm --prefix demo run test:browser",
     "test:animation": "npm --prefix demo run test:animation",
-    "test:expedition": "npm --prefix demo run test:expedition"
+    "test:expedition": "npm --prefix demo run test:expedition",
+    "test:rapier": "npm --prefix demo run test:rapier",
+    "test:hammer": "npm --prefix demo run test:hammer",
+    "test:drop-chances": "npm --prefix demo run test:drop-chances"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
   }
 }
-

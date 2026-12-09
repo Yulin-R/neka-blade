@@ -11,8 +11,8 @@ try{
  await page.goto('http://127.0.0.1:4173/?test=1&debug=0');await page.waitForFunction(()=>window.__neka);await page.evaluate(()=>window.__neka.renderer.assetsReady);await page.locator('#training-start').click();
  const sheets=await page.evaluate(async()=>{
    const {Game}=await import('/src/combat.js'),{drawHero,heroPose}=await import('/src/hero.js'),shots=[];
-   for(const active of [false,true]){const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=570;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#203d49';c.fillRect(0,0,1600,570);
-     for(const [row,character]of ['wanderer','warden','mystic'].entries())for(const [wi,weapon]of ['blade','glaive','bow','staff'].entries())for(const [di,dir]of [1,-1].entries()){
+   for(const active of [false,true]){const canvas=document.createElement('canvas');canvas.width=2400;canvas.height=570;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#203d49';c.fillRect(0,0,2400,570);
+     for(const [row,character]of ['wanderer','warden','mystic'].entries())for(const [wi,weapon]of ['blade','glaive','bow','staff','rapier','hammer'].entries())for(const [di,dir]of [1,-1].entries()){
        const g=new Game({character,weapon,room:{enemies:[]}}),p=g.player;p.dir=dir;p.x=16;p.y=6;if(active){p.aimTarget={x:16+dir*8,y:11};g.begin('light1');p.action.t=g.moves.light1.start;}
        const pose=heroPose(p,120),before=JSON.stringify(p),x=(wi*2+di)*200,y=row*190;
        c.save();c.translate(x+100,y+151);c.scale(dir*3,3);drawHero(c,pose);c.restore();if(JSON.stringify(p)!==before)throw Error('pose mutated player');

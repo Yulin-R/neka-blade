@@ -38,8 +38,8 @@ test('法杖蓄力散射以鼠标方向为中轴，仍为三发且每次按键�
   const g=make('staff'),target={x:.1,y:8};for(let i=0;i<=g.moves.heavy.start;i++)g.tick({heavy:true,aimTarget:target});
   assert.equal(g.projectiles.length,3);parallel(g.projectiles[1],target);assert.equal(g.events.filter(e=>e.type==='shot').length,1);
 });
-test('三角色四武器左右朝向均由右手主握，右臂随身体远近改变遮挡',()=>{
-  for(const character of ['wanderer','warden','mystic'])for(const weapon of ['blade','glaive','bow','staff'])for(const dir of [1,-1]){
+test('三角色六武器左右朝向均由右手主握，右臂随身体远近改变遮挡',()=>{
+  for(const character of ['wanderer','warden','mystic'])for(const weapon of ['blade','glaive','bow','staff','rapier','hammer'])for(const dir of [1,-1]){
     const g=make(weapon);g.player.character=character;g.player.dir=dir;const p=heroPose(g.player,60),events=[];let points=[];
     const c=new Proxy({beginPath(){points=[];},moveTo(x,y){points.push([x,y]);},lineTo(x,y){points.push([x,y]);},stroke(){events.push({type:'stroke',points:[...points]});},fillRect(x,y,w,h){events.push({type:'rect',x,y,w,h});}},{get:(o,k)=>k in o?o[k]:()=>{}});
     drawHero(c,p);const body=events.findIndex(e=>e.type==='rect'&&e.x===-6&&e.y===-19&&e.w===13&&e.h===12);

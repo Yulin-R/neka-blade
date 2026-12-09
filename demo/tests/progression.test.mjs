@@ -14,9 +14,9 @@ test('旧1150点长刀无损迁移；巡行刀为真正收藏，读写重载幂�
   assert.equal(p.collection.glaive.common,1150);assert.equal(collectionCount(p,'glaive'),11);assert.equal(collectionCount(p,'blade'),1);
   assert.deepEqual(loadProfile(JSON.stringify(p)),p);assert.deepEqual(loadProfile('{'),defaultProfile());
 });
-test('四武器四品质均可抽到，边界概率明确；各品质独立积累',()=>{
-  const weapons=['blade','glaive','bow','staff'],qualities=['common','fine','rare','epic'];
-  for(let w=0;w<4;w++)for(let q=0;q<4;q++){let n=0;const r=rollReward(1,()=>n++?[0,.6,.85,.97][q]:w/4);assert.equal(r.weapon,weapons[w]);assert.equal(r.quality,qualities[q]);}
+test('六武器四品质均可抽到，边界概率明确；各品质独立积累',()=>{
+  const weapons=['blade','glaive','bow','staff','rapier','hammer'],qualities=['common','fine','rare','epic'];
+  for(let w=0;w<weapons.length;w++)for(let q=0;q<4;q++){let n=0;const r=rollReward(1,()=>n++?[0,.6,.85,.97][q]:(w+.5)/weapons.length);assert.equal(r.weapon,weapons[w]);assert.equal(r.quality,qualities[q]);}
   const p=defaultProfile();p.collection.bow.rare=99;assert.equal(ownedQuality(p,'bow','rare'),false);p.collection.bow.rare=100;assert.equal(ownedQuality(p,'bow','rare'),true);
 });
 test('节点只抽一次；撤离按武器品质结算，巡行刀数量增长且不会重复发奖',()=>{

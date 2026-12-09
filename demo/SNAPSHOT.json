@@ -1,29 +1,30 @@
 {
-  "version": "0.5.0",
-  "snapshotDate": "2026-12-09",
+  "version": "0.5.1",
+  "snapshotDate": "2026-12-10",
   "source": {
-    "kind": "working-tree",
-    "branch": "docs/ci-and-gdd-migration",
-    "baseCommit": "8f2f4598a96cdb1c7d4e722e3734a96624976c29",
-    "includesUncommittedChanges": true,
-    "note": "Base commit identifies history only. This snapshot includes the current unstaged and untracked implementation; it is not an export of that commit."
+    "kind": "merge",
+    "branch": "codex/demo-sync",
+    "localCommit": "4c1f7157025cc5b4533bcc88668b6eddf3b7a79d",
+    "upstreamRef": "origin/main",
+    "upstreamCommit": "452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+    "note": "Merged upstream 0.5.1 into the locally migrated Demo, retaining local presentation changes. Existing original hashes refer to the pre-migration working tree; new files refer to upstream main. The demo branch remains the earlier remote snapshot."
   },
   "verificationCommand": "node scripts/verify-demo.mjs (from repository root)",
-  "unchangedRuntimeFiles": 18,
-  "unchangedTestFiles": 25,
-  "unchangedAssetFiles": 5,
+  "unchangedRuntimeFiles": 9,
+  "unchangedTestFiles": 22,
+  "unchangedAssetFiles": 8,
   "files": [
     {
       "path": "index.html",
-      "bytes": 18689,
-      "sha256": "1d3e3c478d0d544132ec9fb8fd9ed7eb59e55dd95793b88bf85ec132970a56ee",
+      "bytes": 18958,
+      "sha256": "c716a52bcbd49a6fee03991b02f379b1c99606d79f027f81fdcf2f82b37bafcb",
       "originalPath": "index.html",
       "originalSha256": "1d3e3c478d0d544132ec9fb8fd9ed7eb59e55dd95793b88bf85ec132970a56ee"
     },
     {
       "path": "style.css",
-      "bytes": 32243,
-      "sha256": "cb1cf26b271c7ebc192e96462fbac6a57f5fdd9f45fefa85ecc39679cbb68a34",
+      "bytes": 32640,
+      "sha256": "2e15190c35fe738dcb92fefbe7ac90d762d823492e037d696fef51a986596966",
       "originalPath": "style.css",
       "originalSha256": "cb1cf26b271c7ebc192e96462fbac6a57f5fdd9f45fefa85ecc39679cbb68a34"
     },
@@ -50,8 +51,8 @@
     },
     {
       "path": "src/combat.js",
-      "bytes": 28033,
-      "sha256": "bccd7a05ba7e86fc26b71b406cd4eae9bc72c14a7da784a1636d8951cf482aad",
+      "bytes": 28602,
+      "sha256": "b2f247dd3f6f42e401f15e6f06683085c29773bad8852ba88d89f41abc8a3531",
       "originalPath": "src/combat.js",
       "originalSha256": "bccd7a05ba7e86fc26b71b406cd4eae9bc72c14a7da784a1636d8951cf482aad"
     },
@@ -64,8 +65,8 @@
     },
     {
       "path": "src/expedition.js",
-      "bytes": 5229,
-      "sha256": "60d6a9001900540cc1bf912d89690ef5d65faa5a73063488eb6c8b497bf0ef85",
+      "bytes": 5242,
+      "sha256": "8d632f03d5af2d88ae5290748b420f0017dd625f0e14fd76cf6a635e96d65c71",
       "originalPath": "src/expedition.js",
       "originalSha256": "60d6a9001900540cc1bf912d89690ef5d65faa5a73063488eb6c8b497bf0ef85"
     },
@@ -78,8 +79,8 @@
     },
     {
       "path": "src/hero.js",
-      "bytes": 11519,
-      "sha256": "549cd03a68727005bde0bff9f6ad6267cb433bcaad112dc839bb8450404298ee",
+      "bytes": 13754,
+      "sha256": "4dcbcfdcb3e84ecee53b771c4aeecfa78b0b9a34d78904c180241e7c33a4468e",
       "originalPath": "src/hero.js",
       "originalSha256": "549cd03a68727005bde0bff9f6ad6267cb433bcaad112dc839bb8450404298ee"
     },
@@ -99,8 +100,8 @@
     },
     {
       "path": "src/main.js",
-      "bytes": 35987,
-      "sha256": "cdbefaf00d198ee33e8c064f0a51a2e63dfd0623fc2fd01109c21c41aba1c921",
+      "bytes": 37608,
+      "sha256": "7b49173ea747d2bc3c8c7c5d149065c2c95bccb513d75128102d433c10a71b47",
       "originalPath": "src/main.js",
       "originalSha256": "cdbefaf00d198ee33e8c064f0a51a2e63dfd0623fc2fd01109c21c41aba1c921"
     },
@@ -120,22 +121,22 @@
     },
     {
       "path": "src/progression.js",
-      "bytes": 3211,
-      "sha256": "3fcce42c16d26995787bae1d911a473a59eecc1bfe7f017e0a6dc216da6ca225",
+      "bytes": 3944,
+      "sha256": "acd2f8e00cc1b833b64179f072f47b6f43e3b6e938e0dc18bb4aac4a81fccef1",
       "originalPath": "src/progression.js",
       "originalSha256": "3fcce42c16d26995787bae1d911a473a59eecc1bfe7f017e0a6dc216da6ca225"
     },
     {
       "path": "src/session.js",
       "bytes": 3179,
-      "sha256": "2c4ca2c1109425a6c6f76130bf54fdee30da202918ecf39836bd7a92435078d3",
+      "sha256": "d981717a264a816d8c8969dc10f817409ce691de04d91b9d808e4174b791edc0",
       "originalPath": "src/session.js",
       "originalSha256": "2c4ca2c1109425a6c6f76130bf54fdee30da202918ecf39836bd7a92435078d3"
     },
     {
       "path": "src/weapons.js",
-      "bytes": 2496,
-      "sha256": "f817cfe5055a1e0326c7ccec73ced1518e573945698a675be6da663057666fe1",
+      "bytes": 4691,
+      "sha256": "4fe928891f48b9d5990e542e8c815b9e575e8bef4071a4211befe0b22b43178f",
       "originalPath": "src/weapons.js",
       "originalSha256": "f817cfe5055a1e0326c7ccec73ced1518e573945698a675be6da663057666fe1"
     },
@@ -176,8 +177,8 @@
     },
     {
       "path": "tests/camp-browser.mjs",
-      "bytes": 13508,
-      "sha256": "2633ea463d2592cb9b3d907c467311137e27d2f47749b4733f282be4e305aa48",
+      "bytes": 13520,
+      "sha256": "324fd67e4b63ca4542cc6b1b301134b551c15ebf35e0d2dc7ef4e7a9a31d068b",
       "originalPath": "tests/camp-browser.mjs",
       "originalSha256": "2633ea463d2592cb9b3d907c467311137e27d2f47749b4733f282be4e305aa48"
     },
@@ -211,36 +212,36 @@
     },
     {
       "path": "tests/demo-route.mjs",
-      "bytes": 6270,
-      "sha256": "a2aa7cfea6846956ddd67d8b2ce09e9f98783ba28ab9cc89081433e7f47f6cea",
+      "bytes": 6904,
+      "sha256": "32fee212d50fd426698af49661e0af0ca984d3ba3f62a047689f94a9f2d29cd3",
       "originalPath": "tests/demo-route.mjs",
       "originalSha256": "a2aa7cfea6846956ddd67d8b2ce09e9f98783ba28ab9cc89081433e7f47f6cea"
     },
     {
       "path": "tests/design-journey-browser.mjs",
-      "bytes": 8254,
-      "sha256": "b5cc0bce4e9a844634b51ed46f2618b301e5ad535fb10db48c0d6e4d00eed83a",
+      "bytes": 8456,
+      "sha256": "55d5bc9eda4e362510c8daef5e54358b9620610f071ccae1906737d64008b451",
       "originalPath": "tests/design-journey-browser.mjs",
       "originalSha256": "b5cc0bce4e9a844634b51ed46f2618b301e5ad535fb10db48c0d6e4d00eed83a"
     },
     {
       "path": "tests/expedition-browser.mjs",
-      "bytes": 14378,
-      "sha256": "cf0b3c4b8fbe8eb97fc44c4bbb4b2fe07c28de872cda36529d04479cf83d9d70",
+      "bytes": 14490,
+      "sha256": "1825a5376148ddee3f377189a3d0ff7f7d9f3bd4e199a9fe0dec2e06b61af0d6",
       "originalPath": "tests/expedition-browser.mjs",
       "originalSha256": "cf0b3c4b8fbe8eb97fc44c4bbb4b2fe07c28de872cda36529d04479cf83d9d70"
     },
     {
       "path": "tests/expedition.test.mjs",
-      "bytes": 5043,
-      "sha256": "85025f9ac0bc31c398495e9d5a5119749b0f18bb0107529ce46d1989596703b3",
+      "bytes": 5061,
+      "sha256": "515d9e7ac014ae645b32f4ee0991631923daf1f446d20a11baf946a372d32167",
       "originalPath": "tests/expedition.test.mjs",
       "originalSha256": "85025f9ac0bc31c398495e9d5a5119749b0f18bb0107529ce46d1989596703b3"
     },
     {
       "path": "tests/exploration-browser.mjs",
-      "bytes": 7113,
-      "sha256": "057257b5edc94a85f236b2dfd4a97f098eb86f407b9f378436dd9eb88ab84be1",
+      "bytes": 7169,
+      "sha256": "d38d3c9fb3bd3302b15a0bdac0c14dff6a3b46fa4d1e5e6a0f72c1d092088692",
       "originalPath": "tests/exploration-browser.mjs",
       "originalSha256": "057257b5edc94a85f236b2dfd4a97f098eb86f407b9f378436dd9eb88ab84be1"
     },
@@ -260,15 +261,15 @@
     },
     {
       "path": "tests/mouse-aim-browser.mjs",
-      "bytes": 9468,
-      "sha256": "34b0904415397bd0369d6bc5d3504925bde69c2dffe5372903e6e32ae305f55c",
+      "bytes": 9486,
+      "sha256": "0002c70195e7ccf8643d0457a3bc3cad538ac79b013d25a407d86a5fd3689df0",
       "originalPath": "tests/mouse-aim-browser.mjs",
       "originalSha256": "34b0904415397bd0369d6bc5d3504925bde69c2dffe5372903e6e32ae305f55c"
     },
     {
       "path": "tests/mouse-aim.test.mjs",
-      "bytes": 4017,
-      "sha256": "61f30a363427281f9b8bc67c426ebce706eb52fbc5cba037673aaf25f55e6b1e",
+      "bytes": 4035,
+      "sha256": "18bbb1cbcc5c8da0d53f7907d1ffc9a19cff8f28ccbaa3e1928b26027bba34b5",
       "originalPath": "tests/mouse-aim.test.mjs",
       "originalSha256": "61f30a363427281f9b8bc67c426ebce706eb52fbc5cba037673aaf25f55e6b1e"
     },
@@ -302,8 +303,8 @@
     },
     {
       "path": "tests/progression.test.mjs",
-      "bytes": 10372,
-      "sha256": "077154567ea98a03bd093f168e14d0219f4a52221c4a4b530c7e75d14f0c37fa",
+      "bytes": 10421,
+      "sha256": "453334ad1d1fa3380b3e22eeb8176ef852c510bc2b5a3ac072b14d1b84bf3871",
       "originalPath": "tests/progression.test.mjs",
       "originalSha256": "077154567ea98a03bd093f168e14d0219f4a52221c4a4b530c7e75d14f0c37fa"
     },
@@ -351,32 +352,120 @@
     },
     {
       "path": "package.json",
-      "bytes": 421,
-      "sha256": "b18d8085e29163441096355e2a052685ad50a30ea88f0c38d9d8c06594c44f02",
+      "bytes": 590,
+      "sha256": "12ee7b6dd67ba26cef6ae7fa04030a8b44726309b546af9191258f8ddf64ec24",
       "originalPath": "package.json",
       "originalSha256": "b18d8085e29163441096355e2a052685ad50a30ea88f0c38d9d8c06594c44f02"
     },
     {
       "path": "package-lock.json",
-      "bytes": 1232,
-      "sha256": "a46ea035655032a132453d88a497ab35bb95c678fedb12791b51b8331377464b",
+      "bytes": 1230,
+      "sha256": "fa54427f90a29cb49650cd4adf15f4b47b99423d1b1f4e69c9935fce6314622b",
       "originalPath": "package-lock.json",
       "originalSha256": "a46ea035655032a132453d88a497ab35bb95c678fedb12791b51b8331377464b"
     },
     {
       "path": "启动试玩.cmd",
-      "bytes": 50,
-      "sha256": "0e6f33dfc8cca04ad8db9112af179d2e7d9ffb087f888afbed7ed60e09b2f657",
+      "bytes": 57,
+      "sha256": "a9d5462430f4fd1becf5beb6924e6c881be0e77477ee3d865c84af0a1c2a78cc",
       "originalPath": "启动试玩.cmd",
       "originalSha256": "0e6f33dfc8cca04ad8db9112af179d2e7d9ffb087f888afbed7ed60e09b2f657"
     },
     {
       "path": "server.mjs",
-      "bytes": 1213,
-      "sha256": "343b934c3405df8e7ad805d89e5c6b8df2877c7ae1acbb85729fead337158b26",
+      "bytes": 1717,
+      "sha256": "62b6c0e6379ad25966f798a2827a00bb4e2a8ff2e3cb00990cf78eb4fb789a7d",
       "originalPath": "server.mjs",
       "originalSha256": "d4a01ed6d2bf83375e42989791db15567fba4fa7c71b16aca9abb997d08298d6",
-      "adjustment": "Only PORT env support added; default port remains 4173"
+      "adjustment": "Keep PORT env support and the demo web root; merge upstream --open and port-in-use error handling."
+    },
+    {
+      "path": "assets/武器介绍/5.1版新增武器.md",
+      "originalPath": "assets/武器介绍/5.1版新增武器.md",
+      "originalSha256": "e9d45524d58d016d072a9722174f85450860ccdc77f1543167d026491296fd8e",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 15258,
+      "sha256": "e9d45524d58d016d072a9722174f85450860ccdc77f1543167d026491296fd8e"
+    },
+    {
+      "path": "assets/武器介绍/原有四把武器.md",
+      "originalPath": "assets/武器介绍/原有四把武器.md",
+      "originalSha256": "78f5c3614ddbfc516e9f4c4baa7afbe6b9c23ae0f75b46d1887ba655fa44be82",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 7239,
+      "sha256": "78f5c3614ddbfc516e9f4c4baa7afbe6b9c23ae0f75b46d1887ba655fa44be82"
+    },
+    {
+      "path": "assets/武器获取概率.md",
+      "originalPath": "assets/武器获取概率.md",
+      "originalSha256": "b13f0205e5715559c54d7b68f30040e68191945e734729dd90f8e03b6cae5600",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 4143,
+      "sha256": "b13f0205e5715559c54d7b68f30040e68191945e734729dd90f8e03b6cae5600"
+    },
+    {
+      "path": "tests/rapier.test.mjs",
+      "originalPath": "tests/rapier.test.mjs",
+      "originalSha256": "83bfaaa1d26a2ade479a80940b6ce4950de38e6454da7d1e751fd3890c1a3221",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 8389,
+      "sha256": "83bfaaa1d26a2ade479a80940b6ce4950de38e6454da7d1e751fd3890c1a3221"
+    },
+    {
+      "path": "tests/rapier-browser.mjs",
+      "originalPath": "tests/rapier-browser.mjs",
+      "originalSha256": "e5dc8bba3eb409e6eb4a9003509547bc5850ae35f4805fb80f3a07f99c487962",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 8812,
+      "sha256": "e5dc8bba3eb409e6eb4a9003509547bc5850ae35f4805fb80f3a07f99c487962"
+    },
+    {
+      "path": "tests/hammer.test.mjs",
+      "originalPath": "tests/hammer.test.mjs",
+      "originalSha256": "443c70bc8c9bd0ce4b9a43d029ba364e88f5621289803b9f0af4300536d21e1a",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 8005,
+      "sha256": "443c70bc8c9bd0ce4b9a43d029ba364e88f5621289803b9f0af4300536d21e1a"
+    },
+    {
+      "path": "tests/hammer-browser.mjs",
+      "originalPath": "tests/hammer-browser.mjs",
+      "originalSha256": "52fd8437c31e424a60511466423d891a7cb220914509bf8d1ed55c484911f271",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 9234,
+      "sha256": "52fd8437c31e424a60511466423d891a7cb220914509bf8d1ed55c484911f271"
+    },
+    {
+      "path": "tests/drop-chances.test.mjs",
+      "originalPath": "tests/drop-chances.test.mjs",
+      "originalSha256": "03993becd910cb663f663d9741080380efab5ac267cb877121d67133f9fb8c3b",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 5706,
+      "sha256": "03993becd910cb663f663d9741080380efab5ac267cb877121d67133f9fb8c3b"
+    },
+    {
+      "path": "tests/drop-chances-browser.mjs",
+      "originalPath": "tests/drop-chances-browser.mjs",
+      "originalSha256": "5fb9b4fca73d105b9571136d29038e2dd0d88f73c5a28cf6e6ca99d9dd30513b",
+      "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
+      "bytes": 3766,
+      "sha256": "5fb9b4fca73d105b9571136d29038e2dd0d88f73c5a28cf6e6ca99d9dd30513b"
     }
-  ]
+  ],
+  "previousSnapshot": {
+    "version": "0.5.0",
+    "snapshotDate": "2026-12-09",
+    "source": {
+      "kind": "working-tree",
+      "branch": "docs/ci-and-gdd-migration",
+      "baseCommit": "8f2f4598a96cdb1c7d4e722e3734a96624976c29",
+      "includesUncommittedChanges": true,
+      "note": "Base commit identifies history only. This snapshot includes the current unstaged and untracked implementation; it is not an export of that commit."
+    },
+    "unchangedRuntimeFiles": 18,
+    "unchangedTestFiles": 25,
+    "unchangedAssetFiles": 5,
+    "commit": "4c1f7157025cc5b4533bcc88668b6eddf3b7a79d",
+    "manifestPath": "demo/SNAPSHOT.json"
+  }
 }

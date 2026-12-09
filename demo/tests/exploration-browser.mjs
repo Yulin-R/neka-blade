@@ -13,18 +13,18 @@ try{
    await page.screenshot({path:'evidence/exploration-atlas.png'});await page.keyboard.press('Escape');await page.waitForSelector('#map-dialog',{state:'hidden'});assert.equal(await page.evaluate(()=>window.__neka.game.paused),false);
    await page.keyboard.press('Escape');await page.locator('#map-button').click();await page.locator('#map-close').click();assert.equal(await page.locator('#pause-dialog').evaluate(e=>e.classList.contains('hidden')),false);await page.locator('#resume').click();
  });
- await check('四武器正常模式通过实际三种地图的18房和两首领，零状态覆盖',async()=>{
+ await check('六武器正常模式通过实际三种地图的18房和两首领，零状态覆盖',async()=>{
    const results=await page.evaluate(async()=>{const {Game}=await import('/src/combat.js'),{Expedition}=await import('/src/expedition.js'),{battleOptions}=await import('/src/levels.js'),{roomRoute,bossRoute}=await import('/tests/demo-route.mjs');const results=[];
-     for(const weapon of ['blade','glaive','bow','staff'])for(let floor=1;floor<=6;floor++)for(let room=1;room<=3;room++){const r=new Expedition();Object.assign(r,{floor,room});const g=new Game({...battleOptions(r),weapon});const out=roomRoute(g);results.push({weapon,floor,room,layout:g.options.room.layout,success:out.success,frames:out.frames.length,hits:g.log.hits});}
-     for(const weapon of ['blade','glaive','bow','staff'])for(const floor of [3,6]){const g=new Game({weapon,room:{boss:floor},autoRetry:false}),out=bossRoute(g);results.push({weapon,boss:floor,success:out.success,frames:out.frames.length});}return results;
-   });await writeFile('evidence/exploration-routes.json',JSON.stringify(results,null,2));assert.deepEqual(results.filter(r=>!r.success),[]);assert.equal(results.length,80);
+     for(const weapon of ['blade','glaive','bow','staff','rapier','hammer'])for(let floor=1;floor<=6;floor++)for(let room=1;room<=3;room++){const r=new Expedition();Object.assign(r,{floor,room});const g=new Game({...battleOptions(r),weapon});const out=roomRoute(g);results.push({weapon,floor,room,layout:g.options.room.layout,success:out.success,frames:out.frames.length,hits:g.log.hits});}
+     for(const weapon of ['blade','glaive','bow','staff','rapier','hammer'])for(const floor of [3,6]){const g=new Game({weapon,room:{boss:floor},autoRetry:false}),out=bossRoute(g);results.push({weapon,boss:floor,success:out.success,frames:out.frames.length});}return results;
+   });await writeFile('evidence/exploration-routes.json',JSON.stringify(results,null,2));assert.deepEqual(results.filter(r=>!r.success),[]);assert.equal(results.length,120);
  });
  await check('三套地图、三种新敌人预警与角色武器固定画面可重复且渲染不改模拟',async()=>{
    const frames=await page.evaluate(async()=>{const t=window.__neka,{Game}=await import('/src/combat.js'),{MAPS}=await import('/src/maps.js');const shots=[];
      for(const layout of Object.keys(MAPS)){const g=new Game({room:{layout,enemies:[['lancer',8,1],['shaman',20,6],['boar',26,1]]},weapon:'glaive'});g.enemies.forEach(e=>{e.state='attack';e.t=20;e.aim={x:6,y:2};});const before=JSON.stringify(g);t.renderer.draw(g,80);const a=t.renderer.canvas.toDataURL();t.renderer.draw(g,80);if(a!==t.renderer.canvas.toDataURL()||JSON.stringify(g)!==before)throw Error('non deterministic '+layout);shots.push({layout,data:a});}t.render(0);return shots;});
    for(const f of frames)await writeFile('evidence/exploration-'+f.layout+'.png',Buffer.from(f.data.split(',')[1],'base64'));
-   const image=await page.evaluate(async()=>{const {drawHero,heroPose}=await import('/src/hero.js'),canvas=document.createElement('canvas');canvas.width=1120;canvas.height=600;const c=canvas.getContext('2d');c.fillStyle='#203d49';c.fillRect(0,0,1120,600);c.imageSmoothingEnabled=false;
-     for(const [r,character]of ['wanderer','warden','mystic'].entries())for(const [col,weapon]of ['blade','glaive','bow','staff'].entries()){c.save();c.translate(col*280+90,r*200+157);c.scale(3.5,3.5);drawHero(c,heroPose({character,weapon,grounded:true,x:0,vx:0,dir:1},60));c.restore();c.fillStyle='#e9d7ac';c.font='14px monospace';c.fillText(character+' / '+weapon,col*280+13,r*200+187);}return canvas.toDataURL();});await writeFile('evidence/exploration-heroes.png',Buffer.from(image.split(',')[1],'base64'));
+   const image=await page.evaluate(async()=>{const {drawHero,heroPose}=await import('/src/hero.js'),canvas=document.createElement('canvas');canvas.width=1680;canvas.height=600;const c=canvas.getContext('2d');c.fillStyle='#203d49';c.fillRect(0,0,1680,600);c.imageSmoothingEnabled=false;
+     for(const [r,character]of ['wanderer','warden','mystic'].entries())for(const [col,weapon]of ['blade','glaive','bow','staff','rapier','hammer'].entries()){c.save();c.translate(col*280+90,r*200+157);c.scale(3.5,3.5);drawHero(c,heroPose({character,weapon,grounded:true,x:0,vx:0,dir:1},60));c.restore();c.fillStyle='#e9d7ac';c.font='14px monospace';c.fillText(character+' / '+weapon,col*280+13,r*200+187);}return canvas.toDataURL();});await writeFile('evidence/exploration-heroes.png',Buffer.from(image.split(',')[1],'base64'));
  });
  await check('三套地图星泉用普通跑跳抵达；键盘G进入输入层，领取只有一次',async()=>{
    await page.keyboard.down('g');const shot=await page.evaluate(async()=>{const t=window.__neka,{Game}=await import('/src/combat.js'),{MAPS}=await import('/src/maps.js'),{shrineRoute}=await import('/tests/exploration-route.mjs');const results=[];
@@ -38,5 +38,5 @@ try{
    assert.deepEqual(await page.evaluate(()=>window.__neka.game.enemies.filter(e=>e.alive).map(e=>e.kind)),['shaman','shaman']);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  });
- assert.deepEqual(errors,[]);const report={version:'0.5.0',browser:browser.version(),runtime:process.version,checks,passed:checks.length,routes:80,traversalRoutes:3,errors};await writeFile('evidence/exploration-browser-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ assert.deepEqual(errors,[]);const report={version:'0.5.1',browser:browser.version(),runtime:process.version,checks,passed:checks.length,routes:120,traversalRoutes:3,errors};await writeFile('evidence/exploration-browser-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser.close();}

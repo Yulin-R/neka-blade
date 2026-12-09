@@ -37,3 +37,6 @@ node_modules/
 !/demo/assets/vendor/kenney-pixel-platformer/Tiles/tile_0124.png
 !/demo/assets/vendor/kenney-pixel-platformer/Tiles/tile_0128.png
 !/demo/assets/vendor/kenney-pixel-platformer/Tiles/tile_0130.png
+
+# Local publishing helper; keep it off GitHub.
+提交到GitHub.cmd

@@ -1,6 +1,6 @@
-# Canvas Demo 0.5.0 · 冻结参考
+# Canvas Demo 0.5.1 · 冻结参考
 
-此目录保存 2026-12-09 整理时的可玩工作区版本，包括此前尚未提交的表现改进。它是正式版的规则、操作、素材与回归参考；正式设计入口为 [GDD](../GDD.md)，实施顺序见 [Phaser 迁移说明](../docs/PHASER_MIGRATION.md)。
+此目录在 2026-12-09 本地整理版本上合入远端 `main` 的 0.5.1，包括刺剑、战锤、武器下拉选择和收藏掉落概率；本地表现改进继续保留。合并前的本地状态保存在提交 `4c1f715`，远端 `demo` 分支保留原代码提交 `452fafe`。它是正式版的规则、操作、素材与回归参考；正式设计入口为 [GDD](../GDD.md)，实施顺序见 [Phaser 迁移说明](../docs/PHASER_MIGRATION.md)。
 
 ## 启动
 
@@ -29,6 +29,9 @@ npm test
 npm run test:browser
 npm run test:animation
 npm run test:expedition
+npm run test:rapier
+npm run test:hammer
+npm run test:drop-chances
 ```
 
 浏览器脚本固定连接 4173，需保持服务器运行并准备好 Playwright 使用的 Chrome。专项脚本从本目录运行，例如 `node tests/camp-browser.mjs`；输出位于本目录的 `evidence/`，由 Git 忽略。
@@ -37,10 +40,10 @@ npm run test:expedition
 
 ## 参考边界
 
-- `src/`：15 个原版模块；`tests/`：25 个原版回归与路线脚本。
+- `src/`：15 个原版模块；`tests/`：31 个回归与路线脚本。
 - `assets/`：实际运行的四张 Kenney CC0 图片和原始许可；研究下载和参考游戏截图不随目录发布。
-- `SNAPSHOT.json`：工作区来源、原始基准哈希与冻结文件的 SHA256。它不是某个已提交版本的导出，来源提交只用于溯源。
+- `SNAPSHOT.json`：本地与远端合并来源、上次快照来源、原始基准哈希和当前冻结文件的 SHA256。
 - 仓库 `.gitattributes` 对 demo 保留原始字节，避免 Windows／Linux 自动换行转换使快照校验失效。
-- 游戏源码、入口、样式、素材和原测试保持迁移前字节一致；服务脚本仅增加 `PORT` 环境变量，默认仍为 4173。
+- 本次仅同步远端 `main` 的既有功能；快照已重新计算。服务脚本保留 `PORT` 环境变量和默认 4173，并接入 `--open` 与端口占用提示。
 
 后续正式版在仓库根目录建立自己的 `src/` 与测试；移植时复制或拆出所需规则，正式代码不跨目录导入 Demo 模块。Demo 用于对照，不继续承载新功能；必要修复应注明原因并重新验证快照。历史设计保留在 [docs/archive](../docs/archive/README.md)，专题与验收集中在 [Demo 文档](../docs/demo/README.md)，用户已提交的 [PLAYTEST 原始记录](../docs/demo/PLAYTEST.md) 也位于该目录。

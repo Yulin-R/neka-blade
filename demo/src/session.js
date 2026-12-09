@@ -42,5 +42,5 @@ export class Session {
     if(!room){room={room:this.battleId,seconds:{...this.pace.seconds}};for(const k of Object.keys(room.seconds))room.seconds[k]=0;this.pace.rooms.push(room);}
     room.seconds[key]+=seconds;
   }
-  report(){return {version:'0.5.0',stage:'DEMO',debug:this.debug?{...this.debug}:null,pace:{...structuredClone(this.pace),activeSeconds:Object.entries(this.pace.seconds).reduce((sum,[key,n])=>sum+(key==='pause'?0:n),0)},ledger:this.run.report(),battles:[...this.battles,...(['combat','boss','exit','boss-exit'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};}
+  report(){return {version:'0.5.1',stage:'DEMO',debug:this.debug?{...this.debug}:null,pace:{...structuredClone(this.pace),activeSeconds:Object.entries(this.pace.seconds).reduce((sum,[key,n])=>sum+(key==='pause'?0:n),0)},ledger:this.run.report(),battles:[...this.battles,...(['combat','boss','exit','boss-exit'].includes(this.run.stage)?[{room:this.battleId,...this.game.report()}]:[])]};}
 }

@@ -1,6 +1,6 @@
 {
   "name": "neka-blade",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,10 +8,12 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:animation": "node tests/animation-browser.mjs",
-    "test:expedition": "node tests/expedition-browser.mjs"
+    "test:expedition": "node tests/expedition-browser.mjs",
+    "test:rapier": "node tests/rapier-browser.mjs",
+    "test:hammer": "node tests/hammer-browser.mjs",
+    "test:drop-chances": "node tests/drop-chances-browser.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
   }
 }
-
