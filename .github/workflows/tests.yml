@@ -35,6 +35,9 @@ jobs:
       - name: Test Phaser technical probe
         run: npm run test:phaser-probe
 
+      - name: Test formal Phaser entry
+        run: npm run test:formal-app
+
       - name: Run automated tests
         working-directory: demo
         run: |

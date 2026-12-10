@@ -8,6 +8,7 @@ const files = new Map([
   ["/styles.css", [new URL("styles.css", probeDirectory), "text/css; charset=utf-8"]],
   ["/main.js", [new URL("main.js", probeDirectory), "text/javascript; charset=utf-8"]],
   ["/simulation.js", [new URL("simulation.js", probeDirectory), "text/javascript; charset=utf-8"]],
+  ["/src/runtime/fixed-step.js", [new URL("../src/runtime/fixed-step.js", probeDirectory), "text/javascript; charset=utf-8"]],
   [
     "/phaser.js",
     [new URL("../node_modules/phaser/dist/phaser.js", probeDirectory), "text/javascript; charset=utf-8"],
