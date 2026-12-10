@@ -1,0 +1,1025 @@
+{
+  "name": "forest-court",
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 48,
+  "columns": 8,
+  "margin": 0,
+  "spacing": 0,
+  "image": "terrain.png",
+  "imagewidth": 256,
+  "imageheight": 192,
+  "tiles": [
+    {
+      "id": 0,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-top-a"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-top-b"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-top-c"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-top-d"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-left"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-right"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-inner-left"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "grass-inner-right"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-a"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-b"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-c"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-root"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-left"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-right"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-bottom-left"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-bottom-right"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-bottom-a"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-bottom-b"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-bottom-c"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "grass-soil",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "soil-bottom-d"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-top-a"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-top-b"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-top-left"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-top-right"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-a"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-b"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-left"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-right"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-bottom-left"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-bottom"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-bottom-right"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-carved"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "wood-left"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "wood-a"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "wood-b"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "wood-right"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "wood-post"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "wood-junction"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "root-left"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "type": "rootwood",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "root-right"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "moss-top-a"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "moss-top-b"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "moss-left"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "moss-right"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-inner-left"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-inner-right"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-step-left"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "type": "limestone",
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneWay",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "value": "stone-step-right"
+        }
+      ]
+    }
+  ]
+}

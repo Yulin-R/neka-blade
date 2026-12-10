@@ -1,0 +1,554 @@
+{
+  "round": 1,
+  "at": 1796893068,
+  "elapsedMin": 13.08,
+  "budgetMin": 45,
+  "pct": 29,
+  "phase": "build",
+  "verdict": "NOT DONE at 29 %: nothing measured is open; 23 min of look rounds left, capture from min 36",
+  "nextRoundAt": 18,
+  "clock": "E:\\Project\\ai-game\\neka-blade\\art\\world-map\\.t0",
+  "kind": "ui",
+  "kindFrom": "--kind",
+  "open": [],
+  "shares": {},
+  "look": {
+    "rows": [
+      {
+        "id": "lone-px",
+        "ok": true,
+        "measure": "0.1 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "lone-px",
+        "state": "ok",
+        "measure": "0.1 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": null,
+  "converged": null,
+  "change": null,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "plain",
+      "light",
+      "motion",
+      "sound",
+      "states"
+    ],
+    "spent": [],
+    "worked": {},
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 16.782,
+      "text": "one flat region of 44.5 % of the frame",
+      "region": "box 16,46 607x243 #d0be96, the centre"
+    },
+    "framing": {
+      "gap": -1,
+      "text": "dead dark 8×8 blocks 0 %"
+    },
+    "light": {
+      "gap": 2.051,
+      "text": "play: its light spans 0.0 stops but its albedo 3.8: the shade looks painted in (darkened albedo, not light)",
+      "region": "the play plane"
+    },
+    "focal": {
+      "gap": -0.49,
+      "text": "region ruin: reads as planned (markSize 6.9)",
+      "region": "the region ruin"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 0.27,
+      "p5": 33.1,
+      "p50": 64.4,
+      "p95": 80.7,
+      "edge": 13.18
+    },
+    "ref": null,
+    "against": "no reference",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": [
+    {
+      "name": "play",
+      "px": 230400,
+      "share": 100,
+      "sky": false,
+      "normals": 5.910776295896093,
+      "light": 0.03307819321050288,
+      "albedo": 3.8262521324867107,
+      "shadow": 0.016121091180020305,
+      "shadowFrom": "shadow",
+      "unlit": 0.3849826388888889,
+      "judged": 99.61501736111111
+    }
+  ],
+  "planeHints": [
+    {
+      "id": "painted",
+      "plane": "play",
+      "gap": 2.0508347549911408,
+      "text": "play: its light spans 0.0 stops but its albedo 3.8: the shade looks painted in (darkened albedo, not light)"
+    },
+    {
+      "id": "shadow",
+      "plane": "play",
+      "gap": 1,
+      "text": "play: 0.0 % of it lies in the key's cast shadow (shadow view): nothing casts"
+    },
+    {
+      "id": "normals",
+      "plane": "play",
+      "gap": 0.7635689481641563,
+      "text": "play: 6 % of its px carry a normal (under 25 %) (0 % of the plane is unlit: not counted), its light spans 0.0 stops: the flat parts take one light value"
+    }
+  ],
+  "cover": null,
+  "palettes": [
+    {
+      "name": "watch-chart",
+      "count": 43
+    }
+  ],
+  "rows": {
+    "repetition": {
+      "on": "albedo",
+      "cells": 6,
+      "share": 28.3,
+      "shapes": 46,
+      "rows": 0,
+      "ref": null,
+      "limit": 14,
+      "gap": 2.6,
+      "planes": [
+        {
+          "name": "play",
+          "frame": 100,
+          "shapes": 46,
+          "repeated": 13,
+          "share": 28.3,
+          "rows": 0,
+          "region": "middle-left"
+        }
+      ],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 20,
+          "repeated": 8,
+          "share": 40
+        },
+        {
+          "name": "centre",
+          "shapes": 15,
+          "repeated": 3,
+          "share": 20
+        },
+        {
+          "name": "middle-right",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-left",
+          "shapes": 7,
+          "repeated": 2,
+          "share": 28.6
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-right",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        }
+      ],
+      "items": [
+        {
+          "where": "the middle-left",
+          "share": 40,
+          "shapes": 20,
+          "rows": 0,
+          "gap": 2.6,
+          "text": "the middle-left: 40 % of its 20 shapes are one silhouette repeated 4 times or more"
+        },
+        {
+          "where": "the frame",
+          "share": 28.3,
+          "shapes": 46,
+          "rows": 0,
+          "gap": 1.43,
+          "text": "the frame: 28 % of its 46 shapes are one silhouette repeated 4 times or more"
+        },
+        {
+          "where": "the play plane (middle-left)",
+          "share": 28.3,
+          "shapes": 46,
+          "rows": 0,
+          "gap": 1.43,
+          "text": "the play plane (middle-left): 28 % of its 46 shapes are one silhouette repeated 4 times or more"
+        }
+      ],
+      "ruled": []
+    },
+    "objects": {
+      "share": 0,
+      "ref": null,
+      "offsets": 0,
+      "copies": 0,
+      "flagged": false,
+      "gap": -1,
+      "text": "",
+      "where": "",
+      "groups": []
+    },
+    "regions": {
+      "plan": "E:\\Project\\ai-game\\neka-blade\\art\\world-map\\plan.json",
+      "against": "the plan plan.json (no reference picture: tone and pattern size only)",
+      "view": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "viewWhy": "the scene is one frame",
+      "n": 4,
+      "off": 0,
+      "sheet": "E:\\Project\\ai-game\\neka-blade\\art\\world-map\\shots\\rounds\\r01\\regions.png",
+      "skipped": [],
+      "rows": [
+        {
+          "name": "ruin",
+          "shape": "ruin",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.51,
+          "now": 6.9,
+          "ref": 10.8,
+          "hint": "marks read 6.9 units, the plan's cell makes 10.8 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0.37,
+            0.38,
+            0.085,
+            0.14
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "paper",
+          "shape": "paper",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 80.5,
+          "ref": 71.6,
+          "hint": "it reads 80.5 L, inside what the plan's light gives its material (48.2 in full shade to 82.5 turned to the key)",
+          "box": [
+            0.55,
+            0.24,
+            0.3,
+            0.4
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "forest",
+          "shape": "forest",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 62.1,
+          "ref": 54.9,
+          "hint": "it reads 62.1 L, inside what the plan's light gives its material (34.4 in full shade to 63.7 turned to the key)",
+          "box": [
+            0.12,
+            0.32,
+            0.27,
+            0.27
+          ],
+          "shadow": 0
+        },
+        {
+          "name": "camp",
+          "shape": "camp",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0,
+          "now": 65.9,
+          "ref": 70.6,
+          "hint": "it reads 65.9 L, inside what the plan's light gives its material (44.1 in full shade to 82.3 turned to the key)",
+          "box": [
+            0.15,
+            0.56,
+            0.09,
+            0.13
+          ],
+          "shadow": 0
+        }
+      ]
+    },
+    "layout": null,
+    "farBand": {
+      "px": 0,
+      "share": 0,
+      "now": null,
+      "ref": null,
+      "gap": -1,
+      "text": ""
+    },
+    "mid": null,
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": true,
+  "anchor": {
+    "file": null,
+    "name": "none",
+    "why": "the Anchor line of DECISIONS.md says none",
+    "auto": false,
+    "scale": null,
+    "width": null,
+    "height": null
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 640,
+    "height": 360
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @40,308",
+      "x": 40,
+      "y": 308,
+      "w": 80,
+      "h": 45,
+      "edges": 0.3597222222222222,
+      "lum": 0.2748866058513522,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @120,308",
+      "x": 120,
+      "y": 308,
+      "w": 80,
+      "h": 45,
+      "edges": 0.35,
+      "lum": 0.27035712113396987,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now calm @40,66",
+      "x": 40,
+      "y": 66,
+      "w": 80,
+      "h": 45,
+      "edges": 0,
+      "lum": 0.7487795948982239,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now flat @16,46 607x243",
+      "x": 200,
+      "y": 123,
+      "w": 240,
+      "h": 90
+    },
+    {
+      "label": "now world",
+      "x": 16,
+      "y": 12,
+      "w": 120,
+      "h": 19
+    },
+    {
+      "label": "now forest",
+      "x": 144,
+      "y": 12,
+      "w": 120,
+      "h": 19
+    }
+  ],
+  "anchorCrops": [],
+  "boxes": [
+    {
+      "name": "world",
+      "x": 16,
+      "y": 12,
+      "w": 120,
+      "h": 19,
+      "vx": 16,
+      "vy": 12,
+      "state": "idle"
+    },
+    {
+      "name": "forest",
+      "x": 144,
+      "y": 12,
+      "w": 120,
+      "h": 19,
+      "vx": 144,
+      "vy": 12,
+      "state": "idle"
+    },
+    {
+      "name": "camp",
+      "x": 74,
+      "y": 257,
+      "w": 100,
+      "h": 17,
+      "vx": 74,
+      "vy": 257,
+      "state": "idle"
+    },
+    {
+      "name": "forest-court",
+      "x": 216,
+      "y": 196,
+      "w": 100,
+      "h": 17,
+      "vx": 216,
+      "vy": 196,
+      "state": "idle"
+    }
+  ],
+  "figures": [],
+  "lightStats": {
+    "dropped": 0,
+    "candidates": 0,
+    "budget": 12,
+    "inSolid": 0,
+    "ceiling": 0,
+    "cookie": 0,
+    "drift": 0
+  },
+  "lightRange": {
+    "range": 0.03307819321050288,
+    "share": 0.9773327941209216,
+    "p10": 0.9993916749954224,
+    "p90": 1.0225704908370972,
+    "n": 230400,
+    "clipped": 0.054253472222222224
+  },
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 63.624195065480066,
+      "anchor": null
+    },
+    "contrast": {
+      "now": 0,
+      "anchor": null
+    },
+    "palette": {
+      "now": 48,
+      "anchor": null
+    },
+    "planeDark": {
+      "now": 0.2886284722222222,
+      "anchor": null
+    },
+    "planeMid": {
+      "now": 37.904513888888886,
+      "anchor": null
+    },
+    "planeLight": {
+      "now": 61.806857638888886,
+      "anchor": null
+    },
+    "lumP50": {
+      "now": 0.5538995862007141,
+      "anchor": null
+    },
+    "satP50": {
+      "now": 0.2788461446762085,
+      "anchor": null
+    }
+  },
+  "sheet": "E:\\Project\\ai-game\\neka-blade\\art\\world-map\\shots\\rounds\\r01\\sheet.png",
+  "warnings": [
+    "MORE THAN ONE CLOCK: this run reads E:\\Project\\ai-game\\neka-blade\\art\\world-map\\.t0 (started 16:41, budget 45 min); also in reach: E:\\Project\\ai-game\\neka-blade\\.t0 (started 16:41, budget 45 min). Two clocks print two totals: delete the stale .t0, or run every command from the folder of the one you mean.",
+    "flat light: 0.0 stops, floor 98 % of the key (play-band light p10 1.00, p90 1.02): the ambient does the key's job. Lower the ambient, raise the key or add a pool, until the light view alone shows the picture (light.md).",
+    "PAINTED SHADE? — play: its light spans 0.0 stops but its albedo 3.8: the shade looks painted in (darkened albedo, not light). Keep the local colour in the albedo and let the form's normals, the key and cast shade make the dark side (light.md).",
+    "NO CAST SHADOW — play: 0.0 % of it lies in the key's cast shadow (shadow view): nothing casts. Surfaces that should cast take material cast 'slab' (occ 255) or 'form'; set the key with keyLight so its direction, length and cast distance agree (light.md).",
+    "FLAT PLANE — play: 6 % of its px carry a normal (under 25 %) (0 % of the plane is unlit: not counted), its light spans 0.0 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "REPETITION — the middle-left: 40 % of its 20 shapes are one silhouette repeated 4 times or more; the frame: 28 % of its 46 shapes are one silhouette repeated 4 times or more; the play plane (middle-left): 28 % of its 46 shapes are one silhouette repeated 4 times or more. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md)."
+  ],
+  "advice": [
+    "MORE THAN ONE CLOCK: this run reads E:\\Project\\ai-game\\neka-blade\\art\\world-map\\.t0 (started 16:41, budget 45 min); also in reach: E:\\Project\\ai-game\\neka-blade\\.t0 (started 16:41, budget 45 min). Two clocks print two totals: delete the stale .t0, or run every command from the folder of the one you mean.",
+    "flat light: 0.0 stops, floor 98 % of the key (play-band light p10 1.00, p90 1.02): the ambient does the key's job. Lower the ambient, raise the key or add a pool, until the light view alone shows the picture (light.md).",
+    "PAINTED SHADE? — play: its light spans 0.0 stops but its albedo 3.8: the shade looks painted in (darkened albedo, not light). Keep the local colour in the albedo and let the form's normals, the key and cast shade make the dark side (light.md).",
+    "NO CAST SHADOW — play: 0.0 % of it lies in the key's cast shadow (shadow view): nothing casts. Surfaces that should cast take material cast 'slab' (occ 255) or 'form'; set the key with keyLight so its direction, length and cast distance agree (light.md).",
+    "FLAT PLANE — play: 6 % of its px carry a normal (under 25 %) (0 % of the plane is unlit: not counted), its light spans 0.0 stops: the flat parts take one light value. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).",
+    "REPETITION — the middle-left: 40 % of its 20 shapes are one silhouette repeated 4 times or more; the frame: 28 % of its 46 shapes are one silhouette repeated 4 times or more; the play plane (middle-left): 28 % of its 46 shapes are one silhouette repeated 4 times or more. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md)."
+  ],
+  "notes": [],
+  "next": [
+    "LOOK at shots\\rounds\\r01\\sheet.png and shots\\rounds\\r01\\regions.png (the plan's regions at 4x), then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the spec and the plan, biggest first, each with where and its lever; they go under round 1 in shots\\LOG.md)",
+    "DO: big shapes and light first (process.md §4–5). First working version by min 16–20; then round.mjs --complete.",
+    "TIME: next round ~min 18; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 16:41, read from E:\\Project\\ai-game\\neka-blade\\art\\world-map\\.t0. Hand over only through round.mjs --handover."
+  ]
+}

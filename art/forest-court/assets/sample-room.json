@@ -1,0 +1,2636 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 32,
+  "height": 18,
+  "tilewidth": 32,
+  "tileheight": 32,
+  "nextlayerid": 4,
+  "nextobjectid": 24,
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "forest-court",
+      "type": "tileset",
+      "version": "1.10",
+      "tiledversion": "1.11.2",
+      "tilewidth": 32,
+      "tileheight": 32,
+      "tilecount": 48,
+      "columns": 8,
+      "margin": 0,
+      "spacing": 0,
+      "image": "terrain.png",
+      "imagewidth": 256,
+      "imageheight": 192,
+      "tiles": [
+        {
+          "id": 0,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-top-a"
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-top-b"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-top-c"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-top-d"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-left"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-right"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-inner-left"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "grass-inner-right"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-a"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-b"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-c"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-root"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-left"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-right"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-bottom-left"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-bottom-right"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-bottom-a"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-bottom-b"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-bottom-c"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "type": "grass-soil",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "soil-bottom-d"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-top-a"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-top-b"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-top-left"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-top-right"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-a"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-b"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-left"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-right"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-bottom-left"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-bottom"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-bottom-right"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-carved"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "wood-left"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "wood-a"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "wood-b"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "wood-right"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "wood-post"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "wood-junction"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "root-left"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "type": "rootwood",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "root-right"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "moss-top-a"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "moss-top-b"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "moss-left"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "moss-right"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-inner-left"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-inner-right"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-step-left"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "type": "limestone",
+          "properties": [
+            {
+              "name": "collides",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "oneWay",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "stone-step-right"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "Solid",
+      "type": "tilelayer",
+      "width": 32,
+      "height": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        23,
+        21,
+        22,
+        21,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        29,
+        30,
+        30,
+        30,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        23,
+        21,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        29,
+        30,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        2,
+        3,
+        4,
+        1,
+        2,
+        3,
+        6,
+        5,
+        2,
+        3,
+        4,
+        1,
+        2,
+        3,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        4,
+        1,
+        2,
+        3,
+        4,
+        6,
+        0,
+        0,
+        0,
+        0,
+        13,
+        11,
+        12,
+        9,
+        10,
+        11,
+        12,
+        14,
+        13,
+        11,
+        12,
+        9,
+        10,
+        11,
+        12,
+        14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        11,
+        12,
+        9,
+        10,
+        11,
+        14,
+        0,
+        0,
+        0,
+        0,
+        13,
+        12,
+        9,
+        10,
+        11,
+        12,
+        9,
+        14,
+        15,
+        18,
+        19,
+        20,
+        17,
+        18,
+        19,
+        16,
+        0,
+        0,
+        0,
+        0,
+        0,
+        15,
+        18,
+        19,
+        20,
+        17,
+        18,
+        16,
+        0,
+        0,
+        0,
+        0,
+        15,
+        18,
+        19,
+        20,
+        17,
+        18,
+        19,
+        16
+      ]
+    },
+    {
+      "id": 2,
+      "name": "OneWay",
+      "type": "tilelayer",
+      "width": 32,
+      "height": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33,
+        34,
+        35,
+        36,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33,
+        34,
+        35,
+        34,
+        35,
+        36,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Props",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "canopy-left",
+          "type": "decoration",
+          "x": 100,
+          "y": 176,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "canopy-left"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "canopy-right",
+          "type": "decoration",
+          "x": 950,
+          "y": 160,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "canopy-right"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "root-tree",
+          "type": "decoration",
+          "x": 76,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "root-tree"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "court-arch",
+          "type": "decoration",
+          "x": 526,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "court-arch"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "column-tall",
+          "type": "decoration",
+          "x": 918,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "column-tall"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "column-broken",
+          "type": "decoration",
+          "x": 462,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "column-broken"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "crown-stele",
+          "type": "decoration",
+          "x": 784,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "crown-stele"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "court-banner",
+          "type": "decoration",
+          "x": 154,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "court-banner"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "fern-a",
+          "type": "decoration",
+          "x": 50,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "fern-a"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "fern-b",
+          "type": "decoration",
+          "x": 745,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "fern-b"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "bush-a",
+          "type": "decoration",
+          "x": 220,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "bush-a"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "bush-b",
+          "type": "decoration",
+          "x": 960,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "bush-b"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "boulder-a",
+          "type": "decoration",
+          "x": 130,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "boulder-a"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "boulder-b",
+          "type": "decoration",
+          "x": 602,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "boulder-b"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "grass-a",
+          "type": "decoration",
+          "x": 12,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "grass-a"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "grass-b",
+          "type": "decoration",
+          "x": 552,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "grass-b"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "mushrooms",
+          "type": "decoration",
+          "x": 415,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "mushrooms"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "flowers",
+          "type": "decoration",
+          "x": 860,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "flowers"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "root-fan",
+          "type": "decoration",
+          "x": 766,
+          "y": 576,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "root-fan"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "spring",
+          "type": "decoration",
+          "x": 710,
+          "y": 288,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "spring"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "vine-long",
+          "type": "decoration",
+          "x": 406,
+          "y": 416,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "vine-long"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "vine-short",
+          "type": "decoration",
+          "x": 540,
+          "y": 352,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "vine-short"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "lantern",
+          "type": "decoration",
+          "x": 306,
+          "y": 416,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "frame",
+              "type": "string",
+              "value": "lantern"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "region",
+      "type": "string",
+      "value": "森之王庭"
+    },
+    {
+      "name": "role",
+      "type": "string",
+      "value": "art-and-collision-sample"
+    }
+  ]
+}

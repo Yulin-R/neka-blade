@@ -1,0 +1,164 @@
+{
+  "pass": 31,
+  "zip": "world-map-phaser.zip",
+  "sha256": "6602c7e1f1c47109ddb905e92ea5c3e585c28bad34786ac14f0625f787a33572",
+  "bytes": 86280,
+  "extracted": "E:\\Project\\ai-game\\neka-blade\\art\\world-map\\evidence\\unpacked-phaser",
+  "entries": [
+    {
+      "file": "README.md",
+      "sha256": "c033a6cecacc29920dd91af5e736af41804c1a19e95990d23634d0b0ddc63c7a",
+      "bytes": 4692
+    },
+    {
+      "file": "NOTES.md",
+      "sha256": "d998fbb07548bb3965731e596faa5d4c9caedb4d40558cb12947d243fe9b926f",
+      "bytes": 3205
+    },
+    {
+      "file": "DECISIONS.md",
+      "sha256": "390f9773d4eacf0149045071ba9858560948598d49e85378d88761ba59d37fb4",
+      "bytes": 2311
+    },
+    {
+      "file": "art.js",
+      "sha256": "19ad8f0d91f69631155ad61d695aba4782db3b8a4e94c740049bc5708c4b1034",
+      "bytes": 12060
+    },
+    {
+      "file": "build.mjs",
+      "sha256": "334748774531b95c1aac6c4eed624fd7609cc6663b3261fd8a2d7ea401c7fc1d",
+      "bytes": 3172
+    },
+    {
+      "file": "access.mjs",
+      "sha256": "065c2f6aa401e25a30fbc6627ecfdfd0aa2f7143ce72650932f8be6946efbbdb",
+      "bytes": 715
+    },
+    {
+      "file": "verify.mjs",
+      "sha256": "47f62d61e688b12c10f4f580db5ba5c36f0a943cf7eef65caecf1fc94eb2ecad",
+      "bytes": 4454
+    },
+    {
+      "file": "browser-check.mjs",
+      "sha256": "6809efad3433553cf26cdee5fbccab50e1186f5b7bfb55e41cd4780b9bacf9be",
+      "bytes": 6510
+    },
+    {
+      "file": "server.mjs",
+      "sha256": "cfd374848a7bce96b49fb058d0c5d846fb37f8817a5fb28ab4cc26f54acea05e",
+      "bytes": 1683
+    },
+    {
+      "file": "index.html",
+      "sha256": "cd7195f8ddc7215b2fad9a264292aa09dc25bbdd58d336b26b074328d9d3647c",
+      "bytes": 1260
+    },
+    {
+      "file": "main.js",
+      "sha256": "1bd148e7764889effe2ef462f080d693dab72d1bcaf8388731e1e171fddd169b",
+      "bytes": 2933
+    },
+    {
+      "file": "brief.json",
+      "sha256": "926697e790151f37d17a6f18fe38fcc503150fefcde79e46ff90feb40e9a6328",
+      "bytes": 1465
+    },
+    {
+      "file": "plan.json",
+      "sha256": "01586e6cac6cb0ee4988bb8436ce0a2f079febb208d8ac453049dc3fa00b868e",
+      "bytes": 4206
+    },
+    {
+      "file": "world-preview.png",
+      "sha256": "4d7832e85ec9269105a6f4d64c523f887b804e534823a7bcb547f88b5be523e5",
+      "bytes": 11470
+    },
+    {
+      "file": "forest-preview.png",
+      "sha256": "22d7a07bbbe13a33cbd5e75c8c5e0e18c4733ae73ed403da5ce8b53c95037be0",
+      "bytes": 14292
+    },
+    {
+      "file": "assets/forest-base.png",
+      "sha256": "c7c08a8c03122e840ddf6a6e316d2f5c9b61c5bcc31daea7b723b2ad1fca23a7",
+      "bytes": 11032
+    },
+    {
+      "file": "assets/forest-routes.png",
+      "sha256": "f635ba0bbaf63af45e2a0f01e72db6d2757438f2390243caee31d279806b933d",
+      "bytes": 2086
+    },
+    {
+      "file": "assets/landmark-camp.png",
+      "sha256": "f4bd58a3d041174deff316972b90a26345b00aa04fc73d8f7cca120b9d089f50",
+      "bytes": 690
+    },
+    {
+      "file": "assets/landmark-court.png",
+      "sha256": "46ac5c59737dde2ce597927e9eeef3dbe458527b83133fd49d11de2fa111872a",
+      "bytes": 1212
+    },
+    {
+      "file": "assets/landmark-stele.png",
+      "sha256": "d1049268457d61ef23f8ba1eda226ff37d9079b600608b4a16ccfa7c2768d32c",
+      "bytes": 1293
+    },
+    {
+      "file": "assets/landmark-unknown.png",
+      "sha256": "820b761270a3598e14c904b8d90b6e890d4402b2c5b583f4f51ce50f81b296fc",
+      "bytes": 886
+    },
+    {
+      "file": "assets/manifest.json",
+      "sha256": "2a7026df57976f01a775c52779e1cd01c31c5a0be15aa155f52a21b2c8e4b010",
+      "bytes": 1448
+    },
+    {
+      "file": "assets/map-data.json",
+      "sha256": "c1aa3e0e4da7ddbeec91ccd2db4dddf4658f7249de31c105b4573764f25e97c3",
+      "bytes": 6735
+    },
+    {
+      "file": "assets/world-base.png",
+      "sha256": "85d1c1f6cc0021e9490567a67b8278398aec039d5667cc4fde2293e2efe6a763",
+      "bytes": 9369
+    },
+    {
+      "file": "assets/world-routes.png",
+      "sha256": "9bfdea81480a3813a38726a1858fdad2e06b6f26fdf48d1f649f93da1a034b0c",
+      "bytes": 1574
+    },
+    {
+      "file": "phaser/index.html",
+      "sha256": "f5cec6fdcbae9bfcd578cea8ca2446c9f8e358d043d9a425c41b9890f9e9a065",
+      "bytes": 3084
+    },
+    {
+      "file": "phaser/preview.js",
+      "sha256": "f8d07b0f65b8c46aae9ce746ded2b748cd9ebd95b34e4bacd505067a11252c98",
+      "bytes": 1837
+    },
+    {
+      "file": "phaser/WorldMapScene.js",
+      "sha256": "50da60eaf0436e4265c95ecfa83aa65c48d65e511ee2c784429d7cc75b563a19",
+      "bytes": 9507
+    },
+    {
+      "file": "ui/states.json",
+      "sha256": "f74d1de93abbfd9a82fb6c0ca37175a31069913b2670bead9982b53b964635e7",
+      "bytes": 131
+    },
+    {
+      "file": "evidence/assets-check.json",
+      "sha256": "104fddab52edcc0e08c6ce6f9f6434393691b813621d2c76965d1d9f1537a1b4",
+      "bytes": 2420
+    },
+    {
+      "file": "evidence/browser-check.json",
+      "sha256": "cf33eacf1a5f60dbe0ebbbe4dd59b49a768f1ee74eb38354be3702e51a599b9e",
+      "bytes": 1656
+    }
+  ]
+}

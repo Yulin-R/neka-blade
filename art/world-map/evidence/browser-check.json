@@ -1,0 +1,79 @@
+{
+  "pass": 16,
+  "checks": [
+    {
+      "name": "real Phaser loaded all textures",
+      "pass": true
+    },
+    {
+      "name": "pointer enters regional map",
+      "pass": true
+    },
+    {
+      "name": "unreleased direction gives correct reason",
+      "pass": true
+    },
+    {
+      "name": "disabled action never launches",
+      "pass": true
+    },
+    {
+      "name": "rapid keyboard sequence selects V1 route exactly once",
+      "pass": true
+    },
+    {
+      "name": "whitebox shares same coordinates",
+      "pass": true
+    },
+    {
+      "name": "integer 1× size",
+      "pass": true
+    },
+    {
+      "name": "integer 3× size",
+      "pass": true
+    },
+    {
+      "name": "Escape returns to world",
+      "pass": true
+    },
+    {
+      "name": "fixture shows both unmet conditions",
+      "pass": true
+    },
+    {
+      "name": "fixture admits only after both conditions",
+      "pass": true
+    },
+    {
+      "name": "district gate still applies to dungeon entry",
+      "pass": true
+    },
+    {
+      "name": "reload restores production data without fixture",
+      "pass": true
+    },
+    {
+      "name": "stationary Phaser frame is byte-identical",
+      "pass": true
+    },
+    {
+      "name": "narrow page contains map scroll inside viewer",
+      "pass": true
+    },
+    {
+      "name": "no browser errors or failed requests",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "failed": [],
+  "browser": "154.0.8037.98",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "initialCanvas": {
+    "x": 33,
+    "y": 191.53125,
+    "width": 1280,
+    "height": 720
+  }
+}
