@@ -1,12 +1,12 @@
 # 从 Canvas Demo 迁移到 Phaser
 
-更新：2026-12-11。当前阶段：T01 Phaser 技术探针已在锁定的4.2.1环境通过F01/F02边界验收；尚未接入正式玩法。Phaser 4.3.0已发布但依当前不安装依赖的约束，升级单独评估。问题与方案见[开发决策记录](DEVELOPMENT_DECISIONS.md)，进度与本轮证据见[STATUS](../STATUS.md)。产品规则以 [GDD](../GDD.md) 为准，本文件只定义代码迁移顺序与验收边界。
+更新：2026-12-11。当前阶段：T01 技术探针及 T02 纯规则已完成；T03 已接入正式营地／远征走跳、暂停和恢复，真实战斗与成长闭环仍待完成。Phaser 继续锁4.2.1，升级单独评估。问题与方案见[开发决策记录](DEVELOPMENT_DECISIONS.md)，进度与本轮证据见[STATUS](../STATUS.md)。产品规则以 [GDD](../GDD.md) 为准，本文件只定义代码迁移顺序与验收边界。
 
 ## 建议
 
 在当前仓库分阶段重构。保留已验证规则与测试作为基础，再按 Phaser 的职责适配输入、物理和表现。直接给现有 main.js 套一层 Phaser 会继续耦合 DOM、菜单、时钟和绘制，难以验证谁负责更新状态。
 
-`demo/` 是旧版唯一代码位置，冻结为运行参考，历史文档副本集中在其 `docs/` 与 `archive/`。根目录保存正式文档、兼容命令和 CI；`phaser-probe/` 通过固定步进、Arcade单步、平台与自定义判定探针。根 `src/`、`tests/` 已建立独立武器定义、附带主动空槽和纯装配测试；正式战斗与玩法入口仍待接入。
+`demo/` 是旧版唯一代码位置，冻结为运行参考，历史文档副本集中在其 `docs/` 与 `archive/`。根目录保存正式应用、文档、兼容命令和 CI；`phaser-probe/` 通过固定步进、Arcade单步、平台与自定义判定探针。根 `src/`、`tests/` 已建立正式场景、存档服务、领域规则和独立武器定义；正式战斗仍待接入。场景边界见[接入说明](design/PHASER_SCENES.md)。
 
 ```text
 neka-blade/
@@ -15,8 +15,8 @@ neka-blade/
 │  ├─ PHASER_MIGRATION.md
 │  └─ design/（体验依据、武器数值、地图与角色参考）
 ├─ phaser-probe/（F01/F02 技术探针已验收）
-├─ src/（正式武器内容、纯装配与占位组合入口）
-├─ tests/weapon-loadout.test.mjs
+├─ src/（正式场景、存档服务、固定时钟、领域和武器内容）
+├─ tests/（正式逻辑与入口浏览器验收）
 ├─ demo/
 │  ├─ src/ / tests/ / assets/
 │  ├─ index.html / style.css / server.mjs
@@ -24,11 +24,12 @@ neka-blade/
 │  ├─ docs/ / archive/（冻结专题、试玩与历史日志）
 │  └─ SNAPSHOT.json / README.md
 ├─ scripts/verify-demo.mjs
-├─ package.json / package-lock.json / server.mjs（兼容 Demo 命令）
+├─ index.html / styles.css / server.mjs（正式入口）
+├─ package.json / package-lock.json（保留 Demo 命令）
 └─ .github/workflows/tests.yml
 ```
 
-根目录 `npm start` 目前仍启动 Demo，`npm test` 等命令转发到 Demo；`npm run test:formal`运行正式配置与占位测试。CI先检查正式模块，再在demo工作目录运行原测试并校验快照，只测试，不自动提交。正式入口落地后再把默认启动切到正式版，同时保留 `npm run start:demo` 和对应回归。
+根目录 `npm start` 启动正式入口（4174），`npm run start:demo` 启动冻结 Demo（4173）；`npm test` 保留 Demo 逻辑回归。`npm run test:formal`验证正式规则和存档服务，`npm run test:formal-app`验证入口／场景／恢复。CI检查正式模块和浏览器入口，并在demo工作目录运行原测试及快照校验，只测试，不自动提交。
 
 旧文档源目录和根试玩启动器已按用户要求集中到 `待删除-2026-12-10/`，由用户整体处理；现行文档引用已统一到冻结副本，当前状态见 [STATUS](../STATUS.md)。
 
@@ -79,6 +80,6 @@ neka-blade/
 
 仓库 `.gitattributes` 为 demo 设置 `-text`，Git 入库与检出均保留原始字节；正式版目录沿用自身文本规范。这保证本机与 Linux CI 对冻结快照使用相同哈希，不依赖个人 core.autocrlf 设置。
 
-旧版逻辑与浏览器测试位于demo；正式模块测试位于根tests。Demo浏览器脚本固定使用4173和网站根路径 `/src/`、`/tests/`。因此独立Demo服务仍将demo作为网站根目录；将它作为普通 `/demo/` 子网页挂载不在此次保证内。根入口与独立入口默认同地址，浏览器收藏键未改；改端口会自然使用独立存档。
+旧版逻辑与浏览器测试位于demo；正式模块测试位于根tests。Demo浏览器脚本固定使用4173和网站根路径 `/src/`、`/tests/`。因此独立Demo服务仍将demo作为网站根目录；将它作为普通 `/demo/` 子网页挂载不在此次保证内。正式入口改用4174及独立存档键，旧Demo地址与收藏键保持。
 
 冻结目录不包含 node_modules、研究下载、旧证据或凭据。运行所需 CC0 许可随素材保留。后续若正式版需要新素材，记录其来源与许可，避免把研究参考图当作可发布资源。

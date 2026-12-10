@@ -2,7 +2,7 @@
 
 单人横版动作与刷取成长游戏。战斗强调读招、快速执行和护势容错；成长围绕角色专属构筑、武器动作差异、装备收集与定向制作。正式规则以 [GDD](GDD.md) 为准，技术目标为 Phaser 4。
 
-当前进入正式开发阶段。Phaser 技术探针已在锁定的 4.2.1 环境完成 F01/F02 边界验收；正式玩法入口待建立。首个切片为浪客、刀／弓起步、固定三房各一次抽取／升阶、段末撤离或首领、经验与风险材料结算、天赋及制作后再次出征。T02 纯规则与版本化存档已建立，覆盖终局经验、天赋点数、起步解锁、准入、掉落与奖励账本；营地和战斗接入继续按 T03 实施。
+当前进入正式开发阶段。Phaser 技术探针已在锁定的 4.2.1 环境完成 F01/F02 边界验收；正式入口已接入营地、远征走跳、暂停和存档恢复，战斗及成长面板仍在 T03 开发中。首个切片为浪客、刀／弓起步、固定三房各一次抽取／升阶、段末撤离或首领、经验与风险材料结算、天赋及制作后再次出征。T02 纯规则与版本化存档已建立，覆盖终局经验、天赋点数、起步解锁、准入、掉落与奖励账本。
 
 ## 正式开发文档
 
@@ -13,6 +13,7 @@
 | 开发取舍、问题与解决方案 | [开发决策记录](docs/DEVELOPMENT_DECISIONS.md) |
 | 正式版验收条款 | [ACCEPTANCE](ACCEPTANCE.md) |
 | 技术探针、迁移顺序与复用边界 | [Phaser 迁移说明](docs/PHASER_MIGRATION.md) |
+| 正式入口、场景生命周期与存档服务 | [Phaser 场景接入](docs/design/PHASER_SCENES.md) |
 | 首次发现与制作门槛、永久起步、局内武器及成长准入 | [角色成长与地区准入](docs/design/PROGRESSION_DESIGN.md) |
 | 森之王庭营地、功能NPC与成长／剧情动线 | [营地设计](docs/design/CAMP_DESIGN.md) |
 | 最新武器参数及用户确认规则 | [武器数值与平衡验证](docs/design/WEAPON_BALANCE.md) |
@@ -36,8 +37,8 @@ neka-blade/
 │  ├─ PHASER_MIGRATION.md
 │  └─ design/         正式设计、武器数值、地图与角色参考
 ├─ phaser-probe/      已通过 F01/F02 边界验收的技术探针
-├─ src/               正式武器定义、空技能注册表与纯装配模块
-├─ tests/             正式模块的独立逻辑测试
+├─ src/               正式场景、存档服务、固定时钟与领域／武器模块
+├─ tests/             正式逻辑与浏览器验收
 ├─ art/               美术试制工作
 ├─ demo/              冻结的 Canvas 0.5.1
 │  ├─ src/ / tests/ / assets/
@@ -49,10 +50,12 @@ neka-blade/
 
 旧 Demo 的运行、操作和测试统一见 [冻结目录说明](demo/README.md)，旧文档入口见 [Demo 指南](demo/docs/README.md) 与 [历史归档](demo/archive/README.md)。原始试玩与武器汇总保留原件；正式实现采用武器专题确认的最新参数。
 
-根 package 的启动和测试命令目前仍兼容转发到 Demo；正式应用入口完成后再切换。回归可运行 `npm run verify:demo` 和 `npm test`。旧试玩启动器及重复文档源已集中到 `待删除-2026-12-10/`，由用户整体处理；当前状态见 [STATUS](STATUS.md)。
+`npm start` 启动正式入口，地址为 `http://127.0.0.1:4174`。当前可出征、走跳、暂停和刷新恢复，尚无真实敌人或奖励闭环。`npm run start:demo` 保留冻结 Demo，默认4173；`npm test` 继续运行 Demo 逻辑回归，`npm run verify:demo` 校验冻结字节。旧试玩启动器及重复文档源已集中到 `待删除-2026-12-10/`，由用户整体处理；当前状态见 [STATUS](STATUS.md)。
 
 `npm run test:formal`验证正式武器模块、主动占位及成长／远征／存档规则，CI已加入该命令。六武器定义按最新5.1稿拆分；主动注册表为空、默认未绑定，调用明确返回不可施放。该测试不代表已实现正式战斗或Phaser玩法，代码入口为[src/weapons.js](src/weapons.js)。
 
 `npm run test:phaser-probe`验证Phaser技术探针的固定步进与浏览器物理场景；CI运行真实浏览器检查。
+
+`npm run test:formal-app`运行正式入口的浏览器验收：营地／远征场景切换、走跳、两种暂停、刷新恢复、素材失败重试和静态文件公开范围。使用已有 Chrome 时，PowerShell 先设置 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`；它不代表三房或战斗验收。
 
 本地研究下载、依赖、测试证据和已有未提交工作按现状保留。

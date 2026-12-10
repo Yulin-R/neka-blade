@@ -1,0 +1,46 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "deviceScaleFactor": 1
+  },
+  "phaserVersion": "4.2.1",
+  "initialCamp": {
+    "scene": "Camp",
+    "screenshot": "t03-formal-camp.png"
+  },
+  "expedition": {
+    "room": 1,
+    "weapon": "blade",
+    "xAfterMove": 109.6666666666667,
+    "yAfterJump": 441.75,
+    "screenshot": "t03-formal-expedition.png"
+  },
+  "sceneLifecycle": {
+    "campRunning": [
+      "Camp"
+    ],
+    "expeditionRunning": [
+      "Expedition"
+    ],
+    "pauseRunning": [
+      "Pause"
+    ],
+    "expeditionPausedDuringPauseScene": true,
+    "refreshedRunRecovered": true
+  },
+  "pauseResume": {
+    "manualPauseTick": 29,
+    "manualPauseSurvivedFocusReturn": true,
+    "focusPauseTick": 30,
+    "focusPauseStoppedSimulation": true,
+    "focusPauseAutomaticallyResumed": true
+  },
+  "resourceRetry": {
+    "failedAssetRequests": 3,
+    "recoveredToCamp": true,
+    "screenshot": "t03-formal-resource-retry.png"
+  },
+  "pageErrors": []
+}

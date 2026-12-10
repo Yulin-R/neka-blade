@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 04:45 (+08:00)
-Current task: T03 固定可玩切片（入口与场景架构盘点）
+Updated: 2026-12-11 06:06 (+08:00)
+Current task: T03 固定可玩切片（进行中；正式入口子项完成，战斗闭环待做）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -22,25 +22,54 @@ Mode: spec
 - 分派记录：T02 / t02_rules_audit / 写集为空 / 规则覆盖审查已完成并回传 / 续接0次。
 - 分派记录：T02 / t02_final_audit / 写集为空、报告写 evidence/dev-loop-20261211/t02-final-review.md / 完成46项独立测试与两项缺陷复现；修复后续接请求未能送达，主线程自行整合并复验 / 续接1次。
 - 分派记录：T02 / t02_release_review / 写集为空 / 独立检查修复、存档状态机及成长账本；未发现新增问题，48/48 / 续接0次。
+- 分派记录：T03 / t03_architecture_inventory、t03_spec_mapping / 写集为空 / 正式入口、场景职责和F条款缺口盘点已完成 / 续接0次。
+- 分派记录：T03 / t03_session_service / 仅src/application/game-session.js及tests/game-session.test.mjs / 已完成，主线程验收7项 / 续接0次。
+- 分派记录：T03 / t03_shell_audit / 写集为空 / 接管与提交范围只读核对已完成 / 续接0次。
+- 分派记录：T03 / t03_lifecycle_review / 写集为空 / 已完成只读审查；主线程补充生命周期断言后修复Boot退出与素材错误事件 / 续接0次。
 
 ## 本轮验证命令
 
-- `npm run verify:demo` — 2026-12-11 04:38 (+08:00)：pass，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t02-demo-freeze.txt`。
-- `npm run test:formal` — 2026-12-11 04:37 (+08:00)：pass，48 tests / 0 fail；日志 `evidence/dev-loop-20261211/t02-formal-tests.txt`。
-- `npm test` — 2026-12-11 04:38 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t02-demo-tests.txt`。
-- `git diff --check` — 2026-12-11 04:38 (+08:00)：pass。
-- `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe npm run test:phaser-probe`（PowerShell中先设环境变量）— 上轮 pass；模拟 2/2，真实 Phaser 4.2.1 浏览器检查通过，覆盖 30/60/120Hz、平台、判定框、单次命中、Hit Stop、暂停／失焦、过载与场景重启；T02 不修改探针。
+- `npm run verify:demo` — 2026-12-11 06:05 (+08:00)：pass，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t03-demo-freeze.txt`。
+- `npm run test:formal` — 2026-12-11 06:05 (+08:00)：pass，55 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-formal-tests.txt`。
+- `npm test` — 2026-12-11 06:05 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-demo-tests.txt`。
+- PowerShell先设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`，再运行以下浏览器命令。
+- `npm run test:phaser-probe` — 2026-12-11 06:05 (+08:00)：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；日志 `evidence/dev-loop-20261211/t03-probe-log.txt`。
+- `npm run test:formal-app` — 2026-12-11 06:05 (+08:00)：pass，场景唯一性、键盘走跳、手动/失焦暂停、刷新恢复、素材失败重试和静态文件边界；Chrome 154，截图已查看；报告 `evidence/dev-loop-20261211/t03-formal-app.json`。
+- `git diff --check` — 最终改动后复跑，pass。
 
 ## 本轮进度与证据
 
 - T00 基线保存：本地提交 `bfc6ab2264567aced6f002b906e8c2661b209287`，未推送；包含已有设计、美术交付、Demo 文档归档、正式武器定义与未验收探针；不宣称已有完整 Phaser 游戏。临时 `.t0`、根 shots、地图冗余解压副本保留在磁盘且不提交。
 - T01 已完成：Phaser 4.2.1 技术探针对应 F01/F02 边界验收通过；本地提交 `d778246f06029f5a2325febdc6cef397c14187b5`；报告 evidence/dev-loop-20261211/t01-phaser-probe.json，截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png。
 - T02 已完成：成长／准入、远征奖励与风险账本、独立版本存档；本地提交 `dd6a680f3fc63cc382995d0fdcf9795db7545cbe`。独立审查的两个P2已修复，48项正式、132项冻结Demo、77项快照和Phaser探针回归通过。纯规则覆盖不代表正式玩法验收。
-- T03 进行中：按迁移顺序盘点正式入口与场景职责，先确定首个可运行游戏路径，再接营地、浪客刀弓、三房／首领、奖励、成长和恢复。
+- T03 正式入口／场景生命周期子项已完成并准备本地提交：正式Phaser应用、4场景、素材重试、GameSession与刷新恢复已验证；仍是无敌人、无奖励的走跳原型。
+- T03 下一任务：实现浪客刀／弓最小战斗闭环（动作状态、敌人预警／出手、护势伤害与反制），再进入四敌、三房、首领与实际奖励；逐项对照GDD与ACCEPTANCE验证。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
 ## 本轮变更记录
+
+### 2026-12-11 T03 正式入口与场景生命周期（子项完成）
+
+- Commit：未提交，按用户授权准备本地提交；提交后另记具体哈希，不推送。
+- Files：`index.html`、`styles.css`、`server.mjs`、`src/application/game-session.js`、`src/runtime/fixed-step.js`、`src/scenes/`、`src/main.js`、对应浏览器／状态服务测试、共享时钟探针接线、CI、README／迁移／验收／场景／开发决策文档及 `evidence/dev-loop-20261211/t03-*`。`.t0`、`shots/`、地图解压材料保留且不提交。
+- Diff stat：新增正式入口、4场景、状态服务、共享时钟和浏览器验收；提交前核对暂存区清单，完整统计以该提交的 `git show --stat` 为准。
+- 验证：正式55/55、Demo132/132、冻结77项SHA256、探针模拟2/2与真实浏览器、正式入口浏览器、diff检查通过。
+- Artifacts：`t03-formal-app.json`、`t03-formal-camp.png`、`t03-formal-expedition.png`、`t03-formal-resource-retry.png`与`t03-*-log.txt`等门禁日志；三张正式截图均已查看。
+- 风险／缺口：没有敌人、攻击伤害、技能、奖励或撤离；本子项不等于固定三房切片，没有真人手感证据。依赖锁4.2.1，远端CI未运行。
+- 下一步：本地提交后实现刀／弓战斗执行层与可读敌人预警。
+
+#### 条款追溯矩阵：T03入口子集
+
+| 条款／边界 | 实现位置 | 验证证据与限制 |
+|---|---|---|
+| F01：固定步进共用及暂停清积压 | `src/runtime/fixed-step.js`、`src/scenes/expedition-scene.js` | `t03-probe-log.txt`与正式浏览器暂停；尚无正式伤害结算 |
+| F02：Arcade走跳权威位置、平台阻挡 | `src/scenes/expedition-scene.js` | `t03-formal-app.json`、Expedition截图；攻击判定与敌人碰撞待做 |
+| F05/F07/F08/F19：存档启动／恢复和失败保护子集 | `src/application/game-session.js`、`src/main.js` | 7项GameSession和浏览器刷新恢复；结算、制作面板和实际拾取待做 |
+| F09：1280×720键鼠入口子集 | `index.html`、`styles.css`、场景 | 正式浏览器报告与截图；手柄、鼠标世界坐标、整数缩放仍待验 |
+| 生命周期：营地只运行Camp、远征只运行Expedition、暂停只运行Pause | `src/main.js`、`src/scenes/` | 浏览器活动／暂停场景断言与素材重试路径 |
+| 静态文件仅公开清单中的运行文件 | `server.mjs` | 浏览器对文档、测试、证据和Demo请求404；游戏素材实际加载 |
+| 素材失败可见并可重试 | `src/scenes/boot-scene.js`、`src/main.js` | 路由持续阻断地形图后点击重试，恢复Camp；浏览器错误0 |
 
 ### 2026-12-11 T02 成长规则与版本化存档（已完成）
 
