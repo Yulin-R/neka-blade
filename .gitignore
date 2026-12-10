@@ -11,6 +11,8 @@ node_modules/
 # Generated test evidence and downloaded visual research stay local
 /evidence/*
 !/evidence/.gitkeep
+!/evidence/dev-loop-20261211/
+!/evidence/dev-loop-20261211/**
 /demo/evidence/*
 !/demo/evidence/.gitkeep
 

@@ -29,8 +29,11 @@ jobs:
       - name: Test formal weapon modules
         run: npm run test:formal
 
-      - name: Install Chrome for Playwright
-        run: npx playwright install --with-deps chrome
+      - name: Install browsers for Playwright
+        run: npx playwright install --with-deps chrome chromium
+
+      - name: Test Phaser technical probe
+        run: npm run test:phaser-probe
 
       - name: Run automated tests
         working-directory: demo
