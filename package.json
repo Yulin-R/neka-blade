@@ -8,6 +8,7 @@
     "start:demo": "npm --prefix demo start",
     "verify:demo": "node scripts/verify-demo.mjs",
     "test": "npm --prefix demo test",
+    "test:formal": "node --test tests/weapon-loadout.test.mjs",
     "test:browser": "npm --prefix demo run test:browser",
     "test:animation": "npm --prefix demo run test:animation",
     "test:expedition": "npm --prefix demo run test:expedition",
@@ -17,5 +18,8 @@
   },
   "devDependencies": {
     "playwright": "^1.65.2"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
   }
 }

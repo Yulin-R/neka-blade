@@ -1,0 +1,15 @@
+{
+  "size": [640, 360], "scene": [1, 1], "seed": 20261210,
+  "planes": ["paper", "desk"], "backdrop": false,
+  "shapes": [
+    {"id":"desk","plane":"desk","box":[0,0,1,1],"tone":"#3d4b3c","form":{"kind":"plane","pitch":15},"pattern":{"kind":"boards","cell":0.1},"cast":"none"},
+    {"id":"paper","plane":"paper","box":[0.025,0.128,0.95,0.672],"tone":"#ada17f","form":"relief","pattern":{"kind":"streaks","cell":0.035},"cast":"none"},
+    {"id":"survey","plane":"play","outline":[[0.055,0.75],[0.068,0.52],[0.17,0.31],[0.34,0.28],[0.52,0.45],[0.48,0.67],[0.31,0.75]],"tone":"#747550","form":"relief","cast":"none"},
+    {"id":"forest","plane":"play","box":[0.12,0.32,0.27,0.27],"tone":"#478555","form":{"kind":"round","of":"dome"},"cast":"none"},
+    {"id":"camp","plane":"play","box":[0.15,0.56,0.09,0.13],"tone":"#b0a578","form":"relief","cast":"none"},
+    {"id":"ruin","plane":"play","box":[0.37,0.38,0.085,0.14],"tone":"#93a293","form":"relief","pattern":{"kind":"courses","cell":0.02},"cast":"none"}
+  ],
+  "light":{"key":{"azimuth":135,"elevation":42,"intensity":1,"color":"#fff2d7"},"fill":{"near":0.52,"far":0.6},"haze":{"color":"#b7c1ab","from":0,"to":0.04},"lamps":[],"mirrors":[]},
+  "motion":[],
+  "regions":[{"name":"paper","box":[0.55,0.24,0.3,0.4],"shape":"paper"},{"name":"forest","box":[0.12,0.32,0.27,0.27],"shape":"forest"},{"name":"camp","box":[0.15,0.56,0.09,0.13],"shape":"camp"},{"name":"ruin","box":[0.37,0.38,0.085,0.14],"shape":"ruin"}]
+}

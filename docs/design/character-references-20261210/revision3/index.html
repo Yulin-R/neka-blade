@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>林境远征 · 第三版角色参考</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17222a; color: #e2ddd1; font: 15px/1.7 "Microsoft YaHei", system-ui, sans-serif; }
+  main { width: min(100%, 1200px); margin: auto; padding: 32px 24px 48px; }
+  h1 { margin: 0 0 8px; font-size: 28px; }
+  h2 { margin: 0 0 8px; font-size: 20px; }
+  p { margin: 0 0 16px; color: #a8b9bf; }
+  a { color: #a8dce1; text-underline-offset: 4px; }
+  section { margin-top: 28px; }
+  .eyebrow { color: #a8dce1; font-size: 12px; letter-spacing: 3px; }
+  .board { overflow-x: auto; border: 1px solid #3c505a; border-radius: 8px; background: #222c35; }
+  .board img { display: block; width: 1152px; height: 720px; max-width: none; }
+  .scale-buttons { display: flex; gap: 8px; margin: 16px 0; }
+  button { border: 1px solid #65828d; border-radius: 5px; padding: 6px 20px; color: #e2ddd1; background: #263944; cursor: pointer; font: inherit; }
+  button[aria-pressed="true"] { background: #a8dce1; color: #17222a; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #d6b279; outline-offset: 4px; }
+  .native-scroll { overflow-x: auto; padding: 12px 0; }
+  .native-art { display: block; max-width: none; image-rendering: pixelated; }
+  .label { margin: 12px 0 0; color: #c7d3d6; font-size: 13px; }
+  small { color: #a8b9bf; }
+  @media (max-width: 600px) { main { padding: 24px 16px; } h1 { font-size: 23px; } }
+</style>
+<main>
+  <p class="eyebrow">NEKA BLADE / CHARACTER STUDY 03</p>
+  <h1>小尺寸像素角色参考</h1>
+  <p>浪客增加局部钢制肩胸轻甲；林卫穿藤纤维交错编织的布甲，并保留加宽头环。当前是造型提案，供评审轮廓与像素簇。</p>
+  <p><a href="../README.md">版本与制作说明</a> · <a href="lineup.png">总览 PNG</a> · <a href="mystic-views.png">星术师三视图 PNG</a></p>
+  <section aria-labelledby="lineup-heading">
+    <h2 id="lineup-heading">三角色总览</h2>
+    <p>主角色按 6× 整数放大；图底保留 1× 对照。窄屏可横向滚动。</p>
+    <div class="board"><img src="lineup.svg" width="1152" height="720" alt="浪客、林卫和星术师第三版总览，蓝绿紫三色族与原生尺寸对照"></div>
+  </section>
+  <section aria-labelledby="mystic-heading">
+    <h2 id="mystic-heading">星术师 · 三视图</h2>
+    <p>正面、朝右侧面、背面分别绘制，共用衣料、腰封、短尾与兽耳。背面以衣结和后脑辨识方向。</p>
+    <div class="board"><img src="mystic-views.svg" width="1152" height="720" alt="星术师的正面、侧面和背面，统一脚底线与六倍像素放大"></div>
+  </section>
+  <section id="pixel-scale" aria-labelledby="scale-heading">
+    <h2 id="scale-heading">原生像素检查</h2>
+    <p>每个视角使用 72×72 单元；三人轮廓实际高 47–54px。倍率同时作用于下方两组图。</p>
+    <div class="scale-buttons" role="group" aria-label="像素倍率">
+      <button type="button" data-scale="1" aria-pressed="false">1×</button>
+      <button type="button" data-scale="3" aria-pressed="true">3×</button>
+      <button type="button" data-scale="6" aria-pressed="false">6×</button>
+    </div>
+    <output id="scale-status" aria-live="polite">3× 整数显示</output>
+    <p class="label">三角色正面</p>
+    <div class="native-scroll"><img class="native-art" src="native-scale.svg" width="648" height="216" alt="三角色原生像素并排对照"></div>
+    <p class="label">星术师正面／侧面／背面</p>
+    <div class="native-scroll"><img class="native-art" src="mystic-native.svg" width="648" height="216" alt="星术师三视角原生像素对照"></div>
+    <small>浏览器缩放保持 100% 时检查像素格；原始 SVG 与 PNG 均可独立打开。</small>
+  </section>
+  <section>
+    <h2>参考边界</h2>
+    <p>从《Soul’s Remnant》官方实机观察小轮廓、暗面部和少量亮眼特征；几何、配色与穿搭为本项目原创。尚未验收动画、游戏内战斗可读性或 Phaser 资源接入。前两版保留在上级目录，已被本版替代。</p>
+  </section>
+</main>
+<script>
+  const buttons = [...document.querySelectorAll('[data-scale]')];
+  for (const button of buttons) button.addEventListener('click', () => {
+    const scale = Number(button.dataset.scale);
+    for (const image of document.querySelectorAll('.native-art')) {
+      image.width = 216 * scale;
+      image.height = 72 * scale;
+    }
+    for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+    document.querySelector('#scale-status').textContent = scale + '× 整数显示';
+  });
+</script>
+</html>

@@ -1,34 +1,30 @@
 # 林境远征
 
-单人横版动作与刷取成长游戏。战斗强调读招、快速执行和护势容错；成长围绕角色专属构筑、武器动作差异、装备收集与定向制作。正式设计以 [GDD](GDD.md) 为准，技术目标为 Phaser 4。
+单人横版动作与刷取成长游戏。战斗强调读招、快速执行和护势容错；成长围绕角色专属构筑、武器动作差异、装备收集与定向制作。正式规则以 [GDD](GDD.md) 为准，技术目标为 Phaser 4。
 
-当前 0.5.1 Canvas Demo 已完成并冻结在 [demo/](demo/README.md)：3 名角色、6 把武器、6 层、18 个普通战斗房、6 个节点和 2 场首领。Phaser 正式实现尚未开始；现有 Demo 是规则与体验对照基线。
+当前进入正式开发准备阶段。已有 Phaser 技术探针保留在 `phaser-probe/`，尚未完成验收；正式玩法入口待建立。首个切片为浪客、刀／弓起步、固定三房各一次抽取／升阶、段末撤离或首领、经验与风险材料结算、天赋及制作后再次出征。营地功能与成长规则已整理为设计，尚未实现。
 
-## 文档入口
+## 正式开发文档
 
 | 用途 | 入口 |
 |---|---|
-| 正式规则与切片范围 | [GDD](GDD.md) |
-| 当前进度与下一步 | [STATUS](STATUS.md) |
-| Phaser 待验条款 | [ACCEPTANCE](ACCEPTANCE.md) |
-| 技术迁移顺序与复用边界 | [Phaser 迁移说明](docs/PHASER_MIGRATION.md) |
-| 体验设计依据与地图生成 | [体验方向](docs/design/游戏体验分析与需求依据.md) · [地图设计](docs/design/MAP_GENERATION_DESIGN.md) |
-| Demo 操作、专题、试玩和历史验收 | [Demo 指南](docs/demo/README.md) · [原始 PLAYTEST](docs/demo/PLAYTEST.md) · [Demo 验收](docs/demo/ACCEPTANCE.md) |
-| 历史基线与开发日志 | [归档目录](docs/archive/README.md) |
+| 产品规则与切片范围 | [GDD](GDD.md) |
+| 当前事实、验证与下一步 | [STATUS](STATUS.md) |
+| 正式版验收条款 | [ACCEPTANCE](ACCEPTANCE.md) |
+| 技术探针、迁移顺序与复用边界 | [Phaser 迁移说明](docs/PHASER_MIGRATION.md) |
+| 首次发现与制作门槛、永久起步、局内武器及成长准入 | [角色成长与地区准入](docs/design/PROGRESSION_DESIGN.md) |
+| 森之王庭营地、功能NPC与成长／剧情动线 | [营地设计](docs/design/CAMP_DESIGN.md) |
+| 最新武器参数及用户确认规则 | [武器数值与平衡验证](docs/design/WEAPON_BALANCE.md) |
+| 人物技能、配装与待补规则 | [角色技能设计与验证](docs/design/CHARACTER_SKILLS.md) |
+| 武器模块、附带主动空槽与替换边界 | [战斗架构](docs/design/COMBAT_ARCHITECTURE.md) |
+| 武器数值词条、远程词条与首轮测试档位 | [武器词条设计](docs/design/WEAPON_AFFIXES.md) |
+| 体验支柱与设计依据 | [体验方向](docs/design/游戏体验分析与需求依据.md) |
+| 房间与地图生成方案 | [地图设计](docs/design/MAP_GENERATION_DESIGN.md) |
+| 两层出征地图、留白白模与 Phaser 素材预览 | [巡守旧图](art/world-map/README.md) |
+| V1 地区关系、首段任务与关键短文本草案 | [世界与故事](docs/design/WORLD_AND_STORY_V1.md) |
+| 当前静态角色提案 | [角色参考第三版](docs/design/character-references-20261210/README.md) |
 
-用户已提交 Demo 试玩记录；正式切片优先验证长刀差异、撤离风险理解与敌人组合学习。原始记录按填写保留。《设计参考与提示词.md》按用户要求继续留在仓库外。
-
-## 启动 Demo
-
-需要 Node.js。游戏运行无需安装依赖或联网；从仓库根目录执行：
-
-```powershell
-npm start
-```
-
-浏览器访问 `http://127.0.0.1:4173/`，也可双击 `启动试玩.cmd`。`npm run start:demo` 或在 `demo/` 内执行 `node server.mjs` 可启动同一版本。默认开发调试开启；正常试玩使用 `http://127.0.0.1:4173/?debug=0`。
-
-清房后走入最右侧传送门推进；整备点选择继续或撤离。收藏保存在同一浏览器与地址，刷新会放弃当前远征。完整键鼠／手柄操作、武器、营地、奖励与结算规则见 [Demo 指南](docs/demo/README.md)。
+开发顺序：技术探针 → 纯规则与存档迁移 → 固定三房闭环 → 内容基线 → 地图生成。各阶段按迁移说明的退出条件和 ACCEPTANCE 验收。
 
 ## 目录分工
 
@@ -37,29 +33,23 @@ neka-blade/
 ├─ README.md / GDD.md / STATUS.md / ACCEPTANCE.md
 ├─ docs/
 │  ├─ PHASER_MIGRATION.md
-│  ├─ design/       体验依据、地图设计与生成方案
-│  ├─ demo/         Demo 专题、原始试玩、历史验收与灰盒布局
-│  └─ archive/      历史 GDD、体验依据与旧开发日志
-├─ demo/            冻结的 Canvas 源码、运行素材、测试与启动器
-├─ scripts/         快照校验
-├─ .github/         自动测试工作流
-└─ package.json / package-lock.json / server.mjs / 启动试玩.cmd
+│  └─ design/         正式设计、武器数值、地图与角色参考
+├─ phaser-probe/      尚未验收的技术探针
+├─ src/               正式武器定义、空技能注册表与纯装配模块
+├─ tests/             正式模块的独立逻辑测试
+├─ art/               美术试制工作
+├─ demo/              冻结的 Canvas 0.5.1
+│  ├─ src/ / tests/ / assets/
+│  ├─ docs/           Demo 专题、原始试玩、历史验收与灰盒
+│  └─ archive/        历史 GDD、体验依据与开发日志
+├─ scripts/           冻结快照校验
+└─ .github/           自动测试工作流
 ```
 
-正式源码在启动 Phaser 开发时再建立根 `src/`、`tests/` 和正式入口。运行素材与原许可在 `demo/assets/`；本地根 `assets/` 为研究下载，`evidence/` 与 `demo/evidence/` 为测试证据，`node_modules/` 为开发依赖，均按原位置保留。生成证据与研究下载不随源码发布。
+旧 Demo 的运行、操作和测试统一见 [冻结目录说明](demo/README.md)，旧文档入口见 [Demo 指南](demo/docs/README.md) 与 [历史归档](demo/archive/README.md)。原始试玩与武器汇总保留原件；正式实现采用武器专题确认的最新参数。
 
-## 自动测试与正式开发
+根 package 的启动和测试命令目前仍兼容转发到 Demo；正式应用入口完成后再切换。回归可运行 `npm run verify:demo` 和 `npm test`。旧试玩启动器及重复文档源已集中到 `待删除-2026-12-10/`，由用户整体处理；当前状态见 [STATUS](STATUS.md)。
 
-```powershell
-npm run verify:demo
-npm test
-# 浏览器测试需安装开发依赖、准备 Chrome，并保持 npm start 运行
-npm ci
-npm run test:browser
-npm run test:animation
-npm run test:expedition
-```
+`npm run test:formal`验证正式武器模块与主动占位，CI已加入该命令。六武器定义按最新5.1稿拆分；主动注册表为空、默认未绑定，调用明确返回不可施放。该测试不代表已实现正式战斗或Phaser玩法，代码入口为[src/weapons.js](src/weapons.js)。
 
-专项脚本和证据说明见 [Demo 指南](docs/demo/README.md)。CI 校验冻结快照并运行自动测试，只执行检查。验证结果按轮次记录在 [STATUS](STATUS.md)，历史结果见 Demo 验收与归档。
-
-正式开发按技术探针 → 纯规则与存档迁移 → 固定三房首领／材料制作闭环 → 现有内容最低基线 → 地图生成推进。先按 [迁移说明](docs/PHASER_MIGRATION.md) 验证每阶段退出条件，再扩充内容。
+本地研究下载、依赖、测试证据和已有未提交工作按现状保留。

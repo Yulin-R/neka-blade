@@ -1,0 +1,625 @@
+{
+ "version": 1,
+ "size": [
+  1024,
+  576
+ ],
+ "scene": [
+  1024,
+  576
+ ],
+ "seed": 20261210,
+ "tones": "local",
+ "source": {
+  "kind": "brief"
+ },
+ "palette": {
+  "colors": [
+   4481375,
+   7837589,
+   11391695,
+   14614526,
+   14745598,
+   5005900,
+   8362368,
+   12047543,
+   15138790,
+   15204327,
+   2707778,
+   5406317,
+   8302491,
+   11723213,
+   14221297,
+   8985,
+   604717,
+   2184004,
+   4090717,
+   5997942,
+   2304018,
+   4014890,
+   5857348,
+   7831139,
+   9870723,
+   4016189,
+   6780007,
+   9675411,
+   12899012,
+   15728111,
+   1843478,
+   3356716,
+   4936003,
+   6646621,
+   8488569,
+   4341529,
+   6907452,
+   9670753,
+   12565647,
+   15526591,
+   2712403,
+   6003335,
+   9360574,
+   13107187,
+   13369332
+  ],
+  "ramps": {
+   "r1": [
+    4481375,
+    7837589,
+    11391695,
+    14614526,
+    14745598
+   ],
+   "r2": [
+    5005900,
+    8362368,
+    12047543,
+    15138790,
+    15204327
+   ],
+   "r3": [
+    2707778,
+    5406317,
+    8302491,
+    11723213,
+    14221297
+   ],
+   "r4": [
+    8985,
+    604717,
+    2184004,
+    4090717,
+    5997942
+   ],
+   "r5": [
+    2304018,
+    4014890,
+    5857348,
+    7831139,
+    9870723
+   ],
+   "r6": [
+    4016189,
+    6780007,
+    9675411,
+    12899012,
+    15728111
+   ],
+   "r7": [
+    1843478,
+    3356716,
+    4936003,
+    6646621,
+    8488569
+   ],
+   "r8": [
+    4341529,
+    6907452,
+    9670753,
+    12565647,
+    15526591
+   ],
+   "r9": [
+    2712403,
+    6003335,
+    9360574,
+    13107187,
+    13369332
+   ]
+  }
+ },
+ "planes": [
+  {
+   "name": "fore",
+   "depth": -1,
+   "value": [
+    32,
+    48
+   ]
+  },
+  {
+   "name": "play",
+   "depth": 0,
+   "value": [
+    35,
+    90
+   ]
+  },
+  {
+   "name": "mid",
+   "depth": 0.5,
+   "value": [
+    63,
+    79
+   ]
+  },
+  {
+   "name": "far",
+   "depth": 1,
+   "value": [
+    76,
+    92
+   ]
+  },
+  {
+   "name": "sky",
+   "depth": 1,
+   "value": [
+    76,
+    92
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     1,
+     0.72
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r1",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 11391695
+  },
+  {
+   "id": "far-forest",
+   "plane": "far",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0,
+      0.62
+     ],
+     [
+      0.14,
+      0.48
+     ],
+     [
+      0.3,
+      0.64
+     ],
+     [
+      0.5,
+      0.57
+     ],
+     [
+      0.74,
+      0.51
+     ],
+     [
+      1,
+      0.6
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r2",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 12047543
+  },
+  {
+   "id": "mid-left",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0.22,
+     0.24,
+     0.78
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r3",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 8302491
+  },
+  {
+   "id": "mid-middle",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.37,
+     0.27,
+     0.23,
+     0.73
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r3",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 8302491
+  },
+  {
+   "id": "mid-right",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.81,
+     0.23,
+     0.19,
+     0.77
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r3",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 8302491
+  },
+  {
+   "id": "canopy-left",
+   "plane": "fore",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     0.25,
+     0.25
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 2184004
+  },
+  {
+   "id": "canopy-right",
+   "plane": "fore",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.8,
+     0,
+     0.2,
+     0.22
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 2184004
+  },
+  {
+   "id": "root-tree",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0.22,
+     0.18,
+     0.61
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r5",
+    "body": 2,
+    "pattern": {
+     "cell": 0.02,
+     "kind": "streaks"
+    },
+    "cast": "none"
+   },
+   "tone": 5857348
+  },
+  {
+   "id": "crown-arch",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.39,
+     0.36,
+     0.24,
+     0.47
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r6",
+    "body": 2,
+    "pattern": {
+     "cell": 0.025,
+     "kind": "courses"
+    },
+    "cast": "none"
+   },
+   "tone": 9675411
+  },
+  {
+   "id": "grass-soil-left",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0.833,
+     0.25,
+     0.167
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r7",
+    "body": 2,
+    "pattern": {
+     "cell": 0.025,
+     "kind": "grain"
+    },
+    "cast": "none"
+   },
+   "tone": 4936003
+  },
+  {
+   "id": "grass-soil-middle",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.406,
+     0.833,
+     0.219,
+     0.167
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r7",
+    "body": 2,
+    "pattern": {
+     "cell": 0.025,
+     "kind": "grain"
+    },
+    "cast": "none"
+   },
+   "tone": 4936003
+  },
+  {
+   "id": "grass-soil-right",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.75,
+     0.778,
+     0.25,
+     0.222
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r7",
+    "body": 2,
+    "pattern": {
+     "cell": 0.025,
+     "kind": "grain"
+    },
+    "cast": "none"
+   },
+   "tone": 4936003
+  },
+  {
+   "id": "rootwood",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.25,
+     0.722,
+     0.188,
+     0.028
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinderX"
+   },
+   "material": {
+    "ramp": "r8",
+    "body": 2,
+    "pattern": {
+     "kind": "streaks",
+     "cell": 0.03
+    },
+    "cast": "none"
+   },
+   "tone": 9670753
+  },
+  {
+   "id": "stone-platform",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.5,
+     0.611,
+     0.156,
+     0.111
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r6",
+    "body": 2,
+    "pattern": {
+     "cell": 0.02,
+     "kind": "courses"
+    },
+    "cast": "none"
+   },
+   "tone": 9675411
+  },
+  {
+   "id": "spring",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.65,
+     0.361,
+     0.09,
+     0.139
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r9",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 9360574
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 135,
+   "elevation": 25,
+   "behind": false,
+   "color": 16772302,
+   "intensity": 1.05
+  },
+  "fill": {
+   "near": 0.47,
+   "far": 0.58
+  },
+  "haze": {
+   "color": 12705233,
+   "from": 0.1,
+   "to": 0.3
+  },
+  "lamps": [],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "bark-trunk",
+   "box": [
+    0.05,
+    0.49,
+    0.05,
+    0.3
+   ],
+   "shape": "root-tree"
+  },
+  {
+   "name": "crown-arch",
+   "box": [
+    0.39,
+    0.36,
+    0.24,
+    0.47
+   ],
+   "shape": "crown-arch"
+  },
+  {
+   "name": "grass-soil",
+   "box": [
+    0,
+    0.833,
+    0.25,
+    0.167
+   ],
+   "shape": "grass-soil-left"
+  },
+  {
+   "name": "stone-platform",
+   "box": [
+    0.5,
+    0.611,
+    0.156,
+    0.111
+   ],
+   "shape": "stone-platform"
+  }
+ ]
+}

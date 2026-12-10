@@ -1,0 +1,79 @@
+{
+  "generated": [
+    "lineup.svg",
+    "mystic-views.svg",
+    "native-scale.svg",
+    "mystic-native.svg"
+  ],
+  "shapes": [
+    {
+      "id": "wanderer:front",
+      "colors": 15,
+      "bounds": [
+        11,
+        18,
+        41,
+        47
+      ],
+      "rects": 219
+    },
+    {
+      "id": "warden:front",
+      "colors": 16,
+      "bounds": [
+        20,
+        14,
+        33,
+        51
+      ],
+      "rects": 203
+    },
+    {
+      "id": "mystic:front",
+      "colors": 15,
+      "bounds": [
+        14,
+        12,
+        50,
+        53
+      ],
+      "rects": 227
+    },
+    {
+      "id": "mystic:front",
+      "colors": 15,
+      "bounds": [
+        14,
+        12,
+        50,
+        53
+      ],
+      "rects": 227
+    },
+    {
+      "id": "mystic:side",
+      "colors": 12,
+      "bounds": [
+        19,
+        11,
+        29,
+        54
+      ],
+      "rects": 155
+    },
+    {
+      "id": "mystic:back",
+      "colors": 11,
+      "bounds": [
+        16,
+        12,
+        38,
+        53
+      ],
+      "rects": 171
+    }
+  ],
+  "vectorOnly": true,
+  "integerCoordinates": true,
+  "digest": "bd0efb8f0e8bbfabc3ab18f0b4f2517fa0360e285d801230e3d2049747fd65cf"
+}

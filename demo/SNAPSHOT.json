@@ -450,6 +450,118 @@
       "originalRef": "origin/main@452fafe9cd288f2c94bc46dbdb68184cfadbc55c",
       "bytes": 3766,
       "sha256": "5fb9b4fca73d105b9571136d29038e2dd0d88f73c5a28cf6e6ca99d9dd30513b"
+    },
+    {
+      "path": "assets/武器介绍/武器数据汇总（5.1版）.md",
+      "bytes": 11498,
+      "sha256": "8a9a62f6880114653426f5dfa18f9c1c40b83b25cb6faae42e9a253eaf409d52",
+      "originalPath": "E:/Project/ai-game/武器数据汇总（5.1版）.md",
+      "note": "User-provided latest 5.1 numerical reference. Preserved document only; newer parameters and planned attack values are not applied to the frozen runtime."
+    },
+    {
+      "path": "archive/DEMO_DESIGN.md",
+      "bytes": 3477,
+      "sha256": "13838f396701d577487352faedcbd17f6093702ebbfa75a2e629de97180b4785",
+      "originalPath": "docs/archive/DEMO_DESIGN.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "archive/Demo-GDD-0.5.0.md",
+      "bytes": 26815,
+      "sha256": "9cdd7b5c4cc844f765ba071c5cdd37c703477de0d528447d754a86953a4f0ae1",
+      "originalPath": "docs/archive/Demo-GDD-0.5.0.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "archive/README.md",
+      "bytes": 1812,
+      "sha256": "f9b708c0df3060f2407cc2038fa505601de3fe2e6093ecc278b1aedbee135d8c",
+      "originalPath": "docs/archive/README.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "archive/STATUS-2026-12-09.md",
+      "bytes": 39888,
+      "sha256": "6d336d09bfb51f61daeb9c4d37566f594eaee8867d20f6cae1f9fa4ef1aad8ed",
+      "originalPath": "docs/archive/STATUS-2026-12-09.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "archive/STATUS-2026-12-10-before-cleanup.md",
+      "bytes": 9202,
+      "sha256": "c7a1392eaaa2baa273cbc3298be4bfd0fe40c322019509ae45d69d580ca171c1",
+      "originalPath": "STATUS.md (before cleanup on 2026-12-10)",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "archive/游戏体验分析与需求依据-2026-12-05.md",
+      "bytes": 33541,
+      "sha256": "12f0cf9b7cc66e251ff62d28b9c4db62fe5c039d343978e9aebed4fb87e10f12",
+      "originalPath": "docs/archive/游戏体验分析与需求依据-2026-12-05.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/ACCEPTANCE.md",
+      "bytes": 16111,
+      "sha256": "95be97d1b432ecec3b3303c385d928ae9bad0a1257aeb489e90a6d5f1b4c50f0",
+      "originalPath": "docs/demo/ACCEPTANCE.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/CAMP_DESIGN.md",
+      "bytes": 6044,
+      "sha256": "9250432d556aba4c7f42d30c3ff71962e4c774ee4969626cb7be764daa2614c2",
+      "originalPath": "docs/demo/CAMP_DESIGN.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/EXPLORATION_DESIGN.md",
+      "bytes": 6839,
+      "sha256": "10a4f0c80ea4adcd44c62aa98cee78bb62dd9cc615932b8516776754495b49b5",
+      "originalPath": "docs/demo/EXPLORATION_DESIGN.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/PLAYTEST.md",
+      "bytes": 14435,
+      "sha256": "9159cc0b2780216b0757404fba24d5a4011acc183f6da6a054c951ea149df037",
+      "originalPath": "docs/demo/PLAYTEST.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 14581,
+      "sha256": "d9b2a87f1cf14a26ef36e8a872fa659c4e0fa292048995543248da028732a790",
+      "originalPath": "docs/demo/README.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/STATUS.md",
+      "bytes": 263,
+      "sha256": "c487ccb65f90311fa0d21cccfc01d31ed3d96e245a2e8ce6413bd8c578c104be",
+      "originalPath": "docs/demo/STATUS.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/VISUAL_DESIGN.md",
+      "bytes": 8067,
+      "sha256": "47278eb125bb82a67ec6100228c3f879515790eb2d09660fed7f903b05772867",
+      "originalPath": "docs/demo/VISUAL_DESIGN.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/灰盒原型设计规格.md",
+      "bytes": 56951,
+      "sha256": "dc037bbd645320c05d24e674b758f0353188c3f5093ab92cd723ac8d2d9f8ed1",
+      "originalPath": "docs/demo/灰盒原型设计规格.md",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
+    },
+    {
+      "path": "docs/灰盒房间布局.svg",
+      "bytes": 6741,
+      "sha256": "8083c352dda60d2f5daab49b85506adc1f68e0d817613c669b818b4b1f65cb46",
+      "originalPath": "docs/demo/灰盒房间布局.svg",
+      "note": "Frozen development history on 2026-12-10; relative links rebased. PLAYTEST bytes preserved. Current formal rules remain in root GDD.md."
     }
   ],
   "previousSnapshot": {
@@ -467,5 +579,14 @@
     "unchangedAssetFiles": 5,
     "commit": "4c1f7157025cc5b4533bcc88668b6eddf3b7a79d",
     "manifestPath": "demo/SNAPSHOT.json"
+  },
+  "documentationFreeze": {
+    "date": "2026-12-10",
+    "directories": [
+      "docs/",
+      "archive/"
+    ],
+    "filesAdded": 15,
+    "note": "Frozen copies of legacy documentation. Original directories and root launcher remain because the deletion/move command was rejected by policy. Original runtime snapshot entries were preserved."
   }
 }
