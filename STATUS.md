@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 04:42 (+08:00)
-Current task: T02 成长规则与纯规则存档（已完成并待本地提交）
+Updated: 2026-12-11 04:45 (+08:00)
+Current task: T03 固定可玩切片（入口与场景架构盘点）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -35,8 +35,8 @@ Mode: spec
 
 - T00 基线保存：本地提交 `bfc6ab2264567aced6f002b906e8c2661b209287`，未推送；包含已有设计、美术交付、Demo 文档归档、正式武器定义与未验收探针；不宣称已有完整 Phaser 游戏。临时 `.t0`、根 shots、地图冗余解压副本保留在磁盘且不提交。
 - T01 已完成：Phaser 4.2.1 技术探针对应 F01/F02 边界验收通过；本地提交 `d778246f06029f5a2325febdc6cef397c14187b5`；报告 evidence/dev-loop-20261211/t01-phaser-probe.json，截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png。
-- T02 已完成：成长／准入、远征奖励与风险账本、独立版本存档；独立审查的两个P2已修复，48项正式、132项冻结Demo、77项快照和Phaser探针回归通过。纯规则覆盖不代表正式玩法验收。
-- T03 待办：正式营地、刀弓三房与首领、回营制作加点再出征；浏览器验证与可玩体验迭代。
+- T02 已完成：成长／准入、远征奖励与风险账本、独立版本存档；本地提交 `dd6a680f3fc63cc382995d0fdcf9795db7545cbe`。独立审查的两个P2已修复，48项正式、132项冻结Demo、77项快照和Phaser探针回归通过。纯规则覆盖不代表正式玩法验收。
+- T03 进行中：按迁移顺序盘点正式入口与场景职责，先确定首个可运行游戏路径，再接营地、浪客刀弓、三房／首领、奖励、成长和恢复。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
@@ -44,7 +44,7 @@ Mode: spec
 
 ### 2026-12-11 T02 成长规则与版本化存档（已完成）
 
-- Commit：待本轮交付提交；用户已授权本地提交，不推送。
+- Commit：`dd6a680f3fc63cc382995d0fdcf9795db7545cbe`（本地，未推送）。
 - Files：`src/domain/progression.js`、`src/domain/expedition.js`、`src/domain/save-store.js`、`tests/progression.test.mjs`、`tests/save-store.test.mjs`、`package.json`、成长／营地／技能设计文档、GDD、ACCEPTANCE、README、迁移说明、开发决策、CI、`evidence/dev-loop-20261211/t02-*`。`.t0`、`shots/`、`art/world-map/evidence/unpacked-phaser/`及无关已存在改动不属于本任务。
 - 验证：`npm run test:formal` → 48/48；`npm test` → 132/132；`npm run verify:demo` → 77 SHA256；`npm run test:phaser-probe` → 模拟2/2与浏览器通过；`git diff --check` → 通过。
 - Artifacts：`evidence/dev-loop-20261211/t02-formal-tests.txt`、`t02-demo-tests.txt`、`t02-demo-freeze.txt`、`t02-final-review.md`。
@@ -228,4 +228,4 @@ Mode: spec
 
 1. 用户处理 `待删除-2026-12-10/` 文件夹。
 2. T01 技术探针已通过 F01/F02；保留 Phaser 4.2.1 作为当前锁定基线，三房玩法前评估 4.3.0 升级。
-3. T02最终回归、更新证据与本地提交；随后进入T03固定切片，按迁移顺序先核实玩法接入缺口，再实现营地回路、浪客刀弓战斗、三房／首领、实际奖励拾取、成长配置和存档恢复。
+3. T03固定切片：先确认 Phaser 正式入口、更新时钟、输入与表现边界；随后按可验证小闭环接入营地、浪客刀弓战斗、三房／首领、实际奖励拾取、成长配置和存档恢复。
