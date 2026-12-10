@@ -1,7 +1,7 @@
 # 开发状态
 Updated: 2026-12-11 (+08:00)
-Current task: T00 保存已有开发基线（验证通过，准备本地提交）
-Mode: backlog
+Current task: T02 成长规则与纯规则存档（设计闭合后按依赖实现）
+Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
 
@@ -17,7 +17,9 @@ Mode: backlog
 - 循环编号与原始目标：20261211-playable-slice，见上。
 - 模式：on；默认主线程加一名活动子代理。
 - 用户开启依据：2026-12-11 用户明确“启用子代理模式开发”。本次循环及上下文续接有效。
-- 分派记录：尚未分派；接下来对 T01 技术探针做只读缺口审查（写集为空）。
+- 分派记录：T01 / probe_audit / 写集为空 / 已完成缺口审查 / 续接0次。发现 main.js 缺失及真实物理、暂停恢复覆盖不足。
+- 分派记录：T01 / probe_implementation / phaser-probe/** / 中断后由主线程接管并完成实现与浏览器验证 / 续接0次；已确认无残留写入。
+- 分派记录：T02 / t02_rules_audit / 写集为空 / 规则覆盖审查已完成并回传 / 续接0次。
 
 ## 本轮验证命令
 
@@ -25,24 +27,50 @@ Mode: backlog
 - `npm run test:formal` — 2026-12-11：pass，10 tests / 0 fail。
 - `npm test` — 2026-12-11：pass，132 tests / 0 fail。
 - `git diff --check` — 2026-12-11：pass。
+- npm run test:phaser-probe — 2026-12-11：pass；模拟 2/2，真实 Phaser 4.2.1 浏览器检查通过，覆盖 30/60/120Hz、平台、判定框、单次命中、Hit Stop、暂停／失焦、过载与场景重启。
 
 ## 本轮进度与证据
 
-- T00 基线保存：以上三类验证通过；提交包含已有设计、美术交付、Demo 文档归档、正式武器定义与未验收探针；不宣称已有完整 Phaser 游戏。临时 `.t0`、根 shots、地图冗余解压副本保留在磁盘且不提交。
-- T01 待办：完成并验收已有 Phaser 技术探针，对应 F01/F02。
-- T02 待办：先补齐首切片未定规则，再实现成长、风险账本、发现、制作与安全存档。
+- T00 基线保存：本地提交 `bfc6ab2264567aced6f002b906e8c2661b209287`，未推送；包含已有设计、美术交付、Demo 文档归档、正式武器定义与未验收探针；不宣称已有完整 Phaser 游戏。临时 `.t0`、根 shots、地图冗余解压副本保留在磁盘且不提交。
+- T01 已完成：Phaser 4.2.1 技术探针对应 F01/F02 边界验收通过；报告 evidence/dev-loop-20261211/t01-phaser-probe.json，截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png。
+- T02 进行中：先闭合经验、天赋、阶段、迁移与中断口径，再实现纯规则与安全存档。
 - T03 待办：正式营地、刀弓三房与首领、回营制作加点再出征；浏览器验证与可玩体验迭代。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
 ## 本轮变更记录
 
+### 2026-12-11 T01 Phaser 技术探针（已完成）
+
+- Commit：未提交；当前基线 `bfc6ab2264567aced6f002b906e8c2661b209287`。
+- Files：phaser-probe/**、.gitignore、package.json、.github/workflows/tests.yml、README.md、ACCEPTANCE.md、docs/PHASER_MIGRATION.md、STATUS.md、docs/DEVELOPMENT_DECISIONS.md。另有 .t0、shots/、地图解压副本为本任务外保留项。
+- 验证：真实 Phaser 4.2.1 探针通过 30/60/120Hz 状态一致、平台跳跃、独立实体／hurtbox／hitbox、每挥一次命中、Hit Stop 自解、同帧击杀优先级、暂停／失焦恢复、过载限步、Scene 重启监听器；最终文档编辑后重跑全量门禁。
+- Artifacts：evidence/dev-loop-20261211/t01-phaser-probe.json、evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png；截图已目视检查。
+- 风险：远端 CI 尚未执行；Phaser 4.3.0 已发布但本轮依约不安装依赖，三房玩法前单独评估升级与 Arcade 物理回归。
+
+## 条款追溯矩阵：T01（F01/F02 已验收）
+
+| 条款 | 实现位置 | 验证证据 |
+|---|---|---|
+| F01：相同 tick 输入在 30Hz 渲染下状态一致 | phaser-probe/main.js、phaser-probe/tests/browser.mjs | npm run test:phaser-probe；报告 renderRateScenarios 的 30Hz 结果与基准一致 |
+| F01：相同 tick 输入在 60Hz 渲染下状态一致 | phaser-probe/main.js、phaser-probe/tests/browser.mjs | 同上；60Hz 结果一致 |
+| F01：相同 tick 输入在 120Hz 渲染下状态一致 | phaser-probe/main.js、phaser-probe/tests/browser.mjs | 同上；120Hz 结果一致 |
+| F01：手动暂停和恢复不重放积压 | phaser-probe/main.js | 报告 hitStopPause：暂停 0 步、恢复屏障 0 步，下一帧仅 1 tick |
+| F01：失焦恢复清除陈旧输入／积压 | phaser-probe/main.js | 报告 focusRecovery：blur 期间不前进，恢复屏障后下一帧仅 1 tick |
+| F01：过载限步、记录丢弃时间且不补发命中 | phaser-probe/fixed-step.mjs、浏览器探针 | 报告 overload：5 步上限、丢弃 116.67ms、物理步数 5 |
+| F01：Hit Stop 可自行解除且命中不重复 | phaser-probe/main.js | renderRateScenarios 与 heldAttack：停顿归零，每挥一次仅1 hit |
+| F02：Arcade Body 是权威位置 | phaser-probe/main.js | 真实 Phaser 4.2.1/Arcade 浏览器回放，位置跨 30/60/120Hz 一致 |
+| F02：每个模拟 tick 只积分一次 | phaser-probe/main.js | physicsSteps 与 Hit Stop tick 关系稳定；过载场景 5 tick=5 physics steps |
+| F02：平台阻挡与落地有效 | phaser-probe/main.js | grounded=true、platformLandings=1；截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png |
+| F02：实体碰撞、hurtbox 与 hitbox 独立 | phaser-probe/main.js | hitboxBoundaries三项通过；截图已目视确认三类框分离 |
+| F02：同帧攻击／受击优先级显式并可重放 | phaser-probe/main.js | sameTickKill：目标0 HP时玩家receivedHits=0，三渲染率结果一致 |
+
 ### 2026-12-11 T00 当前成果基线
 
-- Commit：准备提交；父提交 c98d4e4。
+- Commit：`bfc6ab2264567aced6f002b906e8c2661b209287`；父提交 c98d4e4，未推送。
 - Files：现有工作区设计文档、正式武器源码与测试、Phaser 探针、美术交付、冻结文档迁移、依赖与 CI；完整清单可用该基线提交的 git show --stat 复查。
 - 验证：verify:demo 77/77、test:formal 10/10、Demo test 132/132、diff --check 全通过。
-- 风险：phaser-probe 的 main.js 当前缺失，下一任务修复；本基线仅保存已有进度，不表示探针或正式玩法通过。
+- 风险（已修复）：基线时 phaser-probe/main.js 缺失；T01 已补齐并通过真实浏览器验收。本基线提交本身只代表当时保存点。
 
 ---
 
@@ -174,5 +202,5 @@ Mode: backlog
 ## 下一步
 
 1. 用户处理 `待删除-2026-12-10/` 文件夹。
-2. 完成并验收已有 Phaser 技术探针：单一 60 Hz 模拟、权威位置、三类判定框、输入、暂停与 Hit Stop。
-3. 先补齐首切片的角色资源／动作、六天赋、刀／弓史诗主动、阶段／经验表、抽取权重、怪物来源／掉落槽／线索与发现存档，以及中断／旧档映射；后续地区门槛随内容另配。再实现纯规则与存档、营地白模／服务及三房抽升→结算→加点／制作→再出征闭环，按F15–F19记录实际证据。
+2. T01 技术探针已通过 F01/F02；保留 Phaser 4.2.1 作为当前锁定基线，三房玩法前评估 4.3.0 升级。
+3. 当前进入 T02：闭合六天赋、阶段／经验表、抽取权重、怪物来源／掉落／线索与发现存档、中断／主动放弃／满级及旧档映射，再实现纯规则与安全存档；随后进入营地及三房闭环。
