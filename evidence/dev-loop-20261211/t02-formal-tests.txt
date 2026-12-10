@@ -1,0 +1,58 @@
+npm notice run neka-blade@0.5.1 test:formal
+npm notice run node --test tests/*.test.mjs
+✔ zero material start has a free ordinary blade; unlocked bow also starts ordinary (1.8358ms)
+✔ crafting requires discovery, recipe and materials independently and never mutates on rejection (0.1629ms)
+✔ experience waits for terminal settlement; first room reaches level two and repeat settlement is idempotent (0.9006ms)
+✔ no-hit experience is once per encounter and reviving cannot erase hit history (0.4572ms)
+✔ failed unfinished encounter earns zero while full victory grants 550 and no-hit victory grants 595 (2.2353ms)
+✔ level thresholds cap at five with four earned points and six single-point talents reset free (0.3517ms)
+✔ configuration locks in expedition and character snapshot remains independent (0.1988ms)
+✔ normal-clear prerequisite is shared and recommendation does not become a hard gate (0.1571ms)
+✔ victory alone records shared main quest, normal clear and brought-out recipe (1.5846ms)
+✔ spawn and preview reveal nothing; actual pickup reveals all materials in that slot once (0.6861ms)
+✔ draw choice persists candidates, blocks upgrade immediately and reveals only the actual chosen weapon (0.6368ms)
+✔ keeping a drawn offer consumes the opportunity and cannot upgrade later (0.2506ms)
+✔ three upgrades guarantee epic with no fourth room reward; a new run resets to ordinary (0.4006ms)
+✔ early epic offers at most two later material substitutes and both remain at risk (0.4892ms)
+✔ epic material substitute records iron discovery, while a living boss cannot spawn or claim its core (0.7184ms)
+✔ fixed drops total 12 iron, 3 crystal, 1 core with no automatic room materials (1.4696ms)
+✔ one risk segment loses all pending materials on final failure, but discovery and experience stay (0.2862ms)
+✔ hard death clears materials but never refunds claimed slots or earned experience (0.2484ms)
+✔ two revives keep room rewards independent; third death settles once (0.1998ms)
+✔ interruption keeps earned/picked rewards and revive count while restoring room entry resources (0.3581ms)
+✔ cross-room resources carry forward instead of refilling (0.2971ms)
+✔ saving a settlement failure cannot change the previously saved run; reload can settle once (1.2382ms)
+✔ same inputs and fixed random produce byte-identical envelopes without mutating inputs (0.2609ms)
+✔ normal failure discards failed segment then aggregates each material before rounding (0.0973ms)
+✔ quality weights honor every boundary in all three rooms and invalid rolls are atomic (1.9655ms)
+✔ every legal transition survives complete save and reload without changing the envelope (8.2733ms)
+✔ out-of-order commands and stale abandon confirmations cannot settle another run (0.3142ms)
+✔ a second character shares discoveries and access while experience and talent points remain independent (0.3931ms)
+✔ new save uses the formal key and leaves the legacy Demo key untouched (2.2851ms)
+✔ malformed and unsupported saves fail without being replaced (0.3425ms)
+✔ a save is validated and written with one setItem call (0.7654ms)
+✔ incomplete envelopes cannot load or overwrite an existing save (0.291ms)
+✔ write or serialization failure preserves stored bytes and input state (0.3403ms)
+✔ corrupt progress and collections are rejected before any write (0.7015ms)
+✔ corrupt expedition fields and phase relationships cannot turn into rewardable state (4.5077ms)
+✔ a live boss snapshot cannot contain the core drop before defeat (1.2807ms)
+✔ read permission failures remain failures and never create a replacement save (0.2815ms)
+✔ a cyclic runtime snapshot is rejected without a write or uncaught serialization error (0.3745ms)
+✔ six independent weapon definitions and nested values are immutable (2.1259ms)
+✔ all 24 base attacks match the adopted 5.1 source timing, range and cancellation (4.3244ms)
+✔ projectile lifetime and target memory belong to the base attack definition (0.7951ms)
+✔ production skill registry is empty; every default slot denies casting without mutation (0.3709ms)
+✔ replacing a weapon active changes only the selected instance binding (0.2622ms)
+✔ unknown or incompatible replacement fails atomically, including prototype names (0.1554ms)
+✔ only camp permits replacing or clearing bindings; missing phase does not bypass the lock (0.181ms)
+✔ unknown saved skill bindings stay unavailable without a silent fallback (0.0964ms)
+✔ a binding sample cannot run effects or inherit hammer rules as a skill (0.1309ms)
+✔ formal modules have no Demo/Phaser dependency and the domain imports no content (5.4533ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.5684
