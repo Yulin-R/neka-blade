@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 (+08:00)
-Current task: T02 成长规则与纯规则存档（设计闭合后按依赖实现）
+Updated: 2026-12-11 04:42 (+08:00)
+Current task: T02 成长规则与纯规则存档（已完成并待本地提交）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -20,29 +20,54 @@ Mode: spec
 - 分派记录：T01 / probe_audit / 写集为空 / 已完成缺口审查 / 续接0次。发现 main.js 缺失及真实物理、暂停恢复覆盖不足。
 - 分派记录：T01 / probe_implementation / phaser-probe/** / 中断后由主线程接管并完成实现与浏览器验证 / 续接0次；已确认无残留写入。
 - 分派记录：T02 / t02_rules_audit / 写集为空 / 规则覆盖审查已完成并回传 / 续接0次。
+- 分派记录：T02 / t02_final_audit / 写集为空、报告写 evidence/dev-loop-20261211/t02-final-review.md / 完成46项独立测试与两项缺陷复现；修复后续接请求未能送达，主线程自行整合并复验 / 续接1次。
+- 分派记录：T02 / t02_release_review / 写集为空 / 独立检查修复、存档状态机及成长账本；未发现新增问题，48/48 / 续接0次。
 
 ## 本轮验证命令
 
-- `npm run verify:demo` — 2026-12-11：pass，77个冻结文件 SHA256 一致。
-- `npm run test:formal` — 2026-12-11：pass，10 tests / 0 fail。
-- `npm test` — 2026-12-11：pass，132 tests / 0 fail。
-- `git diff --check` — 2026-12-11：pass。
-- npm run test:phaser-probe — 2026-12-11：pass；模拟 2/2，真实 Phaser 4.2.1 浏览器检查通过，覆盖 30/60/120Hz、平台、判定框、单次命中、Hit Stop、暂停／失焦、过载与场景重启。
+- `npm run verify:demo` — 2026-12-11 04:38 (+08:00)：pass，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t02-demo-freeze.txt`。
+- `npm run test:formal` — 2026-12-11 04:37 (+08:00)：pass，48 tests / 0 fail；日志 `evidence/dev-loop-20261211/t02-formal-tests.txt`。
+- `npm test` — 2026-12-11 04:38 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t02-demo-tests.txt`。
+- `git diff --check` — 2026-12-11 04:38 (+08:00)：pass。
+- `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe npm run test:phaser-probe`（PowerShell中先设环境变量）— 上轮 pass；模拟 2/2，真实 Phaser 4.2.1 浏览器检查通过，覆盖 30/60/120Hz、平台、判定框、单次命中、Hit Stop、暂停／失焦、过载与场景重启；T02 不修改探针。
 
 ## 本轮进度与证据
 
 - T00 基线保存：本地提交 `bfc6ab2264567aced6f002b906e8c2661b209287`，未推送；包含已有设计、美术交付、Demo 文档归档、正式武器定义与未验收探针；不宣称已有完整 Phaser 游戏。临时 `.t0`、根 shots、地图冗余解压副本保留在磁盘且不提交。
-- T01 已完成：Phaser 4.2.1 技术探针对应 F01/F02 边界验收通过；报告 evidence/dev-loop-20261211/t01-phaser-probe.json，截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png。
-- T02 进行中：先闭合经验、天赋、阶段、迁移与中断口径，再实现纯规则与安全存档。
+- T01 已完成：Phaser 4.2.1 技术探针对应 F01/F02 边界验收通过；本地提交 `d778246f06029f5a2325febdc6cef397c14187b5`；报告 evidence/dev-loop-20261211/t01-phaser-probe.json，截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png。
+- T02 已完成：成长／准入、远征奖励与风险账本、独立版本存档；独立审查的两个P2已修复，48项正式、132项冻结Demo、77项快照和Phaser探针回归通过。纯规则覆盖不代表正式玩法验收。
 - T03 待办：正式营地、刀弓三房与首领、回营制作加点再出征；浏览器验证与可玩体验迭代。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
 ## 本轮变更记录
 
+### 2026-12-11 T02 成长规则与版本化存档（已完成）
+
+- Commit：待本轮交付提交；用户已授权本地提交，不推送。
+- Files：`src/domain/progression.js`、`src/domain/expedition.js`、`src/domain/save-store.js`、`tests/progression.test.mjs`、`tests/save-store.test.mjs`、`package.json`、成长／营地／技能设计文档、GDD、ACCEPTANCE、README、迁移说明、开发决策、CI、`evidence/dev-loop-20261211/t02-*`。`.t0`、`shots/`、`art/world-map/evidence/unpacked-phaser/`及无关已存在改动不属于本任务。
+- 验证：`npm run test:formal` → 48/48；`npm test` → 132/132；`npm run verify:demo` → 77 SHA256；`npm run test:phaser-probe` → 模拟2/2与浏览器通过；`git diff --check` → 通过。
+- Artifacts：`evidence/dev-loop-20261211/t02-formal-tests.txt`、`t02-demo-tests.txt`、`t02-demo-freeze.txt`、`t02-final-review.md`。
+- 风险：T02只实现纯规则和保存契约；游戏内真实战斗事件、拾取、史诗主动、营地与UI、真人效率仍未验收。
+
+#### 条款追溯矩阵：T02（纯规则子集）
+
+| 条款 | 实现位置 | 验证证据 |
+|---|---|---|
+| F05：终局经验、失败经验保留、去重结算 | `src/domain/expedition.js` | `npm run test:formal` 中经验、失败、胜利与 settlementId 用例；F05完整循环待T03 |
+| F06：普通／高难材料风险、失败段和唯一领取 | `src/domain/expedition.js` | `tests/progression.test.mjs` 风险结算、复起／高难领取用例；T02 48项正式测试 |
+| F07：正式存档与旧收藏隔离、局内武器结算重置 | `src/domain/save-store.js`、`src/domain/expedition.js` | 旧 Demo 键隔离及胜利／撤离局内状态测试；48/48 |
+| F08：弓发现／配方／材料门槛、单次扣料、存档失败保护 | `src/domain/progression.js`、`src/domain/save-store.js` | 制作门槛、原子写入、损坏与失败写入用例；48/48 |
+| F15：唯一抽升、两候选、三升史诗、替代铁屑计入风险 | `src/domain/expedition.js` | 固定随机、候选锁定、提前史诗及失败损失／发现用例；48/48；真实主动与阶段伤害待T03 |
+| F16：经验阈值、四点预算、六节点、洗点和配置锁定 | `src/domain/progression.js` | 阈值／封顶／角色隔离／洗点用例；48/48；战斗触发和训练隔离待T03 |
+| F17：共用最低／推荐等级与普通通关前置 | `src/domain/progression.js` | 准入函数普通／高难及共享通关用例；48/48；地图入口接入待T03 |
+| F19：首次武器／素材发现、怪物掉落槽、制作门槛 | `src/domain/expedition.js`、`src/domain/progression.js` | 预览不发现、实际拾取、史诗铁屑发现与失败保留；48/48；图鉴／NPC／游戏内拾取待T03 |
+
+独立复核：`evidence/dev-loop-20261211/t02-final-review.md`；修复后另一只读复核 `t02_release_review` 未发现新增缺陷，48/48。
+
 ### 2026-12-11 T01 Phaser 技术探针（已完成）
 
-- Commit：未提交；当前基线 `bfc6ab2264567aced6f002b906e8c2661b209287`。
+- Commit：`d778246f06029f5a2325febdc6cef397c14187b5`（本地，未推送）；基线为 `bfc6ab2264567aced6f002b906e8c2661b209287`。
 - Files：phaser-probe/**、.gitignore、package.json、.github/workflows/tests.yml、README.md、ACCEPTANCE.md、docs/PHASER_MIGRATION.md、STATUS.md、docs/DEVELOPMENT_DECISIONS.md。另有 .t0、shots/、地图解压副本为本任务外保留项。
 - 验证：真实 Phaser 4.2.1 探针通过 30/60/120Hz 状态一致、平台跳跃、独立实体／hurtbox／hitbox、每挥一次命中、Hit Stop 自解、同帧击杀优先级、暂停／失焦恢复、过载限步、Scene 重启监听器；最终文档编辑后重跑全量门禁。
 - Artifacts：evidence/dev-loop-20261211/t01-phaser-probe.json、evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png；截图已目视检查。
@@ -203,4 +228,4 @@ Mode: spec
 
 1. 用户处理 `待删除-2026-12-10/` 文件夹。
 2. T01 技术探针已通过 F01/F02；保留 Phaser 4.2.1 作为当前锁定基线，三房玩法前评估 4.3.0 升级。
-3. 当前进入 T02：闭合六天赋、阶段／经验表、抽取权重、怪物来源／掉落／线索与发现存档、中断／主动放弃／满级及旧档映射，再实现纯规则与安全存档；随后进入营地及三房闭环。
+3. T02最终回归、更新证据与本地提交；随后进入T03固定切片，按迁移顺序先核实玩法接入缺口，再实现营地回路、浪客刀弓战斗、三房／首领、实际奖励拾取、成长配置和存档恢复。
