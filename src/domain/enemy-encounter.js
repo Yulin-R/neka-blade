@@ -17,6 +17,15 @@ const ENEMY_DEFINITIONS = Object.freeze({
       bow: Object.freeze({ light1: 1, light2: 1, air: 1, heavy: 2 }),
     }),
   }),
+  shieldbearer: Object.freeze({
+    id: 'shieldbearer', name: '盾卫', lane: 'melee', health: 2, attackRange: 1.8,
+    telegraphTicks: 30, activeTicks: 3, recoveryTicks: 42, damage: 1, approachSpeed: 2.8,
+    parryable: true, attackKind: 'melee', shielded: true,
+    playerDamage: Object.freeze({
+      blade: Object.freeze({ light1: 1, light2: 1, air: 1, heavy: 2 }),
+      bow: Object.freeze({ light1: 1, light2: 1, air: 1, heavy: 2 }),
+    }),
+  }),
 });
 
 export function getEnemyDefinition(typeId) {

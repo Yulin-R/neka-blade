@@ -4,6 +4,8 @@ import {
   createEnemyEncounter, defeatEnemyEncounter, getEnemyAttackRequest, getEnemyDefinition, getPlayerAttackDamage,
   interruptEnemyEncounter, stepEnemyEncounter,
 } from '../src/domain/enemy-encounter.js';
+import { createEnemyCombatState, resolveEnemyHit } from '../src/domain/combat-resolution.js';
+import { WEAPONS } from '../src/content/weapons/index.js';
 
 function beginAttack(typeId = 'pursuer', targetX = 10) {
   const initial = createEnemyEncounter('enemy-a', typeId, { x: 5 });
@@ -40,6 +42,72 @@ test('the first slice configures target-specific blade and bow damage explicitly
   assert.equal(getPlayerAttackDamage('crossbowman', 'blade', 'heavy'), 2);
   assert.equal(getPlayerAttackDamage('crossbowman', 'bow', 'light1'), 1);
   assert.equal(getPlayerAttackDamage('crossbowman', 'bow', 'heavy'), 2);
+  assert.equal(getPlayerAttackDamage('shieldbearer', 'blade', 'light1'), 1);
+  assert.equal(getPlayerAttackDamage('shieldbearer', 'blade', 'heavy'), 2);
+  assert.equal(getPlayerAttackDamage('shieldbearer', 'bow', 'light1'), 1);
+  assert.equal(getPlayerAttackDamage('shieldbearer', 'bow', 'heavy'), 2);
+});
+
+test('shieldbearer locks its slower telegraph, uses the shared melee lane, and is interruptible', () => {
+  const definition = getEnemyDefinition('shieldbearer');
+  assert.equal(definition.shielded, true);
+  assert.equal(definition.health, 2);
+  assert.equal(definition.approachSpeed, 2.8);
+  assert.equal(definition.attackRange, 1.8);
+  assert.equal(definition.telegraphTicks, 30);
+  assert.equal(definition.activeTicks, 3);
+  assert.equal(definition.recoveryTicks, 42);
+  const initial = createEnemyEncounter('shield-a', 'shieldbearer', { x: 5 });
+  assert.equal(getEnemyAttackRequest(initial, { inRange: true }).lane, 'melee');
+  const started = stepEnemyEncounter(initial, { inRange: true, slotGranted: true, targetX: -10 });
+  const active = advanceToActive(started.state, 30);
+  assert.equal(active.events.attack.direction, -1);
+  assert.equal(active.events.attack.parryable, true);
+  assert.equal(active.events.attack.damage, 1);
+  const broken = interruptEnemyEncounter(active.state, { staggerTicks: 90 });
+  assert.equal(broken.releasedSlot, true);
+  let state = broken.state;
+  for (let tick = 1; tick < 90; tick += 1) {
+    const result = stepEnemyEncounter(state, { inRange: true, slotGranted: true });
+    assert.equal(result.events.attack, null);
+    assert.equal(result.state.phase, 'staggered');
+    state = result.state;
+  }
+  assert.equal(stepEnemyEncounter(state).state.phase, 'approach');
+});
+
+test('blade and bow use their own shield rules without damaging the body on a shield break', () => {
+  for (const weaponId of ['blade', 'bow']) {
+    const weapon = WEAPONS[weaponId];
+    const attack = (id, kind) => ({ id, damage: getPlayerAttackDamage('shieldbearer', weaponId, kind),
+      shield: weapon.moves[kind].shield, shieldStaggerTicks: weapon.moves[kind].shieldStaggerTicks });
+    const initial = createEnemyCombatState({ health: 2, shielded: true });
+    let blockedState = initial;
+    for (const [index, moveId] of ['light1', 'light2', 'air'].entries()) {
+      const block = resolveEnemyHit(blockedState, attack('light-' + index, moveId), { tick: index + 1, fromFront: true });
+      assert.equal(block.outcome, 'blocked', weaponId + ' ' + moveId);
+      assert.equal(block.state.health, 2);
+      blockedState = block.state;
+    }
+    const broken = resolveEnemyHit(blockedState, attack('heavy', 'heavy'), { tick: 10, fromFront: true });
+    assert.equal(broken.outcome, 'shield_broken');
+    assert.equal(broken.state.health, 2);
+    assert.equal(broken.state.shieldBrokenUntil, 100);
+    const repeated = resolveEnemyHit(broken.state, attack('heavy', 'heavy'), { tick: 11, fromFront: true });
+    assert.equal(repeated.outcome, 'already_resolved');
+    assert.equal(repeated.state.health, 2);
+    const exposed = resolveEnemyHit(broken.state, attack('follow-up', 'light1'), { tick: 99, fromFront: true });
+    assert.equal(exposed.state.health, 1);
+    const restored = resolveEnemyHit(exposed.state, attack('restored', 'light1'), { tick: 100, fromFront: true });
+    assert.equal(restored.outcome, 'blocked');
+    assert.equal(restored.state.health, 1);
+    const rear = resolveEnemyHit(initial, attack('back', 'light1'), { tick: 1, fromFront: false });
+    assert.equal(rear.outcome, 'hit');
+    assert.equal(rear.state.health, 1);
+    const rearHeavy = resolveEnemyHit(initial, attack('back-heavy', 'heavy'), { tick: 1, fromFront: false });
+    assert.equal(rearHeavy.outcome, 'killed');
+    assert.equal(rearHeavy.state.health, 0);
+  }
 });
 
 test('out-of-range enemies do not reserve slots and denied attackers age deterministically', () => {

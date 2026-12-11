@@ -9,7 +9,7 @@
     "verify:demo": "node scripts/verify-demo.mjs",
     "test": "npm --prefix demo test",
     "test:formal": "node --test tests/*.test.mjs",
-    "test:formal-app": "node tests/formal-game.browser.mjs",
+    "test:formal-app": "node tests/formal-game.browser.mjs && node tests/shield-encounter.browser.mjs",
     "test:phaser-probe": "node --test phaser-probe/tests/simulation.test.mjs && node phaser-probe/tests/browser.mjs",
     "test:browser": "npm --prefix demo run test:browser",
     "test:animation": "npm --prefix demo run test:animation",

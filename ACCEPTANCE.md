@@ -10,7 +10,7 @@
 |---|---|---|---|
 | F01 | 第 8 节固定模拟 | 30/60/120Hz 渲染的同 tick 输入关键状态一致；暂停、失焦、过载和停顿解除无重复命中 | 已通过技术探针边界验收：npm run test:phaser-probe；证据 evidence/dev-loop-20261211/t01-phaser-probe.json |
 | F02 | Arcade＋自定义战斗 | Body 是权威位置，单 tick 不重复积分；平台／hurtbox／hitbox 分开验证，同帧优先级明确 | 已通过技术探针边界验收：真实 Phaser/Arcade 浏览器检查；截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png |
-| F03 | 第 4 节读招与执行 | 四敌各两种基础反制，出手名额受控；致命招有独立预警，刀／弓均可完成首领 | 部分覆盖：R1追击者×2＋弩手×1已在正式Phaser场景运行；melee/ranged各一名额并行、弹体实际命中、同tick多来源只扣1护势、第二追击者按enemyId招架及刀弓对弩手伤害已验。盾卫／棘枪卫／首领、四敌反制、高低平台寻路、致命招和真人读招仍未完成。证据 `evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json`；详见[首切片战斗执行](docs/design/SLICE_COMBAT.md) |
+| F03 | 第 4 节读招与执行 | 四敌各两种基础反制，出手名额受控；致命招有独立预警，刀／弓均可完成首领 | 部分覆盖：R1追击者×2＋弩手×1及R2盾卫×1＋追击者×1＋弩手×1已在正式Phaser场景运行。R1已验melee/ranged并行名额、同tick多来源只扣1护势、按enemyId招架与刀弓伤害；R2已验刀弓正面格挡、重击破盾不伤本体、90tick窗口与到期恢复、背击、盾卫招架、破盾释放名额及箭矢按飞行来向判正背。R3棘枪卫、四敌各两种完整反制、致命招、首领、高低平台通用寻路和真人读招仍未完成。证据：`evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json`、`evidence/dev-loop-20261211/t03-shield-encounter/acceptance.json`；详见[首切片战斗执行](docs/design/SLICE_COMBAT.md) |
 | F04 | 第 5 节专属构筑 | 浪客被动2选1＋主动3选1、出征锁定，基础技能不花天赋点；按[技能专题C01–C08](docs/design/CHARACTER_SKILLS.md)核验槽位、费用、控制及跨房资源；六个新天赋替换旧公共天赋，效果与叠加先补齐；同一触发不返还两次或自循环 | 待切片 |
 | F05 | 第 7 节三房闭环 | 营地→三房各一次抽／升→段末撤离或首领→经验与材料结算→加点／制作→再出征；复起不结算，最终失败结算已挣经验 | 待切片 |
 | F06 | 第 3/6 节材料风险 | 普通／高难损失、失败层剔除、按材料汇总后取整、领取墓碑及重复结算均有逻辑测试；史诗替代材料同受风险，经验不按材料损失扣除 | T02 材料风险、领取去重及重复结算纯规则已覆盖；墓碑 UI／引擎拾取待 T03，整项未验收 |
