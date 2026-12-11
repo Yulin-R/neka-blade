@@ -17,6 +17,7 @@ function victory(save = checkpoint()) {
   save = chooseCheckpoint(save, 'continue').save;
   save = recordEncounterHit(save).save;
   save = defeatBoss(save).save;
+  save = pickup(save, 'boss/guardian/core');
   return finishVictory(save);
 }
 
@@ -75,7 +76,18 @@ test('failed unfinished encounter earns zero while full victory grants 550 and n
   for (let i = 0; i < 3; i++) save = clear(save, { hit: false });
   save = chooseCheckpoint(save, 'continue').save;
   save = defeatBoss(save).save;
+  save = pickup(save, 'boss/guardian/core');
   assert.equal(finishVictory(save).save.profile.characters.wanderer.experience, 595);
+});
+
+test('victory settlement requires the boss core to be spawned and actually picked up', () => {
+  let save = chooseCheckpoint(checkpoint(), 'continue').save;
+  save = defeatBoss(save).save;
+  const pending = JSON.stringify(save);
+  assert.equal(finishVictory(save).reason, 'boss_core_unclaimed');
+  assert.equal(JSON.stringify(save), pending);
+  save = pickup(save, 'boss/guardian/core');
+  assert.equal(finishVictory(save).ok, true);
 });
 
 test('level thresholds cap at five with four earned points and six single-point talents reset free', () => {
@@ -209,6 +221,18 @@ test('fixed drops total 12 iron, 3 crystal, 1 core with no automatic room materi
   save = pickup(save, 'boss/guardian/core');
   const win = finishVictory(save);
   assert.deepEqual(win.save.profile.materials, { ironScrap: 12, forestCrystal: 3, brokenTabletCore: 1 });
+});
+
+test('boss defeat preserves final combat resources and rejects invalid snapshots atomically', () => {
+  const save = chooseCheckpoint(checkpoint(start()), 'continue').save;
+  const resources = { guard: 1, focus: 21, cooldowns: { dodge: 13 } };
+  const defeated = defeatBoss(save, resources);
+  assert.deepEqual(defeated.save.expedition.resources, resources);
+  assert.equal(defeated.save.expedition.phase, 'boss-loot');
+  assert.equal(save.expedition.phase, 'boss');
+  for (const invalid of [null, false, { ...resources, guard: -1 }]) {
+    assert.equal(defeatBoss(save, invalid).reason, 'invalid_resources');
+  }
 });
 
 test('one risk segment loses all pending materials on final failure, but discovery and experience stay', () => {

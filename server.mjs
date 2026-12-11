@@ -17,6 +17,7 @@ const files = new Map([
   ['/src/domain/expedition.js', ['src/domain/expedition.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/combat-resolution.js', ['src/domain/combat-resolution.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/enemy-encounter.js', ['src/domain/enemy-encounter.js', 'text/javascript; charset=utf-8']],
+  ['/src/domain/guardian-encounter.js', ['src/domain/guardian-encounter.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/player-actions.js', ['src/domain/player-actions.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/player-movement.js', ['src/domain/player-movement.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/progression.js', ['src/domain/progression.js', 'text/javascript; charset=utf-8']],

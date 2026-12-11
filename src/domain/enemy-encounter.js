@@ -126,7 +126,7 @@ export function stepEnemyEncounter(state, { inRange = false, slotGranted = false
     events.attack = {
       id: state.attackId, enemyId: state.enemyId, lane: definition.lane,
       kind: definition.attackKind, damage: definition.damage,
-      direction: state.direction, parryable: definition.parryable, fatal: false,
+      direction: state.direction, parryable: definition.parryable,
       ...(definition.attackKind === 'projectile' ? {
         speed: definition.projectileSpeed, lifetimeTicks: definition.projectileLifetimeTicks,
       } : {}),

@@ -86,23 +86,36 @@ test('a valid parry consumes only one incoming attack and dodge avoids colliding
   assert.equal(parried.outcomes[1].kind, 'hit');
 
   const dodged = resolvePlayerAttacks(createPlayerCombatState(), [
-    { id: 'fatal-sweep', damage: 2, fatal: true, parryable: false },
+    { id: 'marked-strike', damage: 2, bypassProtection: true, parryable: false },
   ], { tick: 3, dodgeActive: true });
   assert.equal(dodged.state.guard, 2);
   assert.equal(dodged.outcomes[0].kind, 'dodged');
 });
 
-test('a fatal attack bypasses guard and ordinary hit protection but is still dodgeable', () => {
+test('a protection-piercing hit spends its damage normally and is still dodgeable', () => {
   const state = { ...createPlayerCombatState(), protectedUntil: 50 };
-  const hit = resolvePlayerAttacks(state, [{ id: 'boss-fatal', damage: 1, fatal: true, parryable: false }], { tick: 10 });
-  assert.equal(hit.state.guard, 0);
-  assert.equal(hit.state.dead, true);
-  assert.equal(hit.outcomes[0].kind, 'fatal');
+  const hit = resolvePlayerAttacks(state, [{ id: 'boss-thunder', damage: 1, bypassProtection: true, parryable: false }], { tick: 10 });
+  assert.equal(hit.state.guard, 1);
+  assert.equal(hit.state.dead, false);
+  assert.equal(hit.outcomes[0].kind, 'hit');
+  assert.equal(hit.state.protectedUntil, 55);
+  const sameTick = resolvePlayerAttacks({ ...createPlayerCombatState(), lastDamageTick: 10, protectedUntil: 50 }, [
+    { id: 'same-tick-thunder', damage: 1, bypassProtection: true, parryable: false },
+  ], { tick: 10 });
+  assert.equal(sameTick.state.guard, 2, 'protection piercing does not bypass the per-tick guard cap');
+  assert.equal(sameTick.outcomes[0].kind, 'same_tick');
   const parryAttempt = resolvePlayerAttacks(createPlayerCombatState(), [
-    { id: 'fatal-parry-test', damage: 1, fatal: true },
-  ], { tick: 10, parryActive: true, parryableAttackIds: ['fatal-parry-test'] });
+    { id: 'thunder-parry-test', damage: 1, bypassProtection: true, parryable: false },
+  ], { tick: 10, parryActive: true, parryableAttackIds: ['thunder-parry-test'] });
   assert.equal(parryAttempt.parryConsumed, false);
-  assert.equal(parryAttempt.state.dead, true);
+  assert.equal(parryAttempt.state.guard, 1);
+  assert.equal(parryAttempt.state.dead, false);
+  const lowGuard = resolvePlayerAttacks({ ...createPlayerCombatState(), guard: 1, protectedUntil: 50 }, [
+    { id: 'low-guard-thunder', damage: 1, bypassProtection: true, parryable: false },
+  ], { tick: 10 });
+  assert.equal(lowGuard.state.guard, 0);
+  assert.equal(lowGuard.state.dead, true);
+  assert.equal(lowGuard.outcomes[0].kind, 'killed');
 });
 
 test('parry resolution precedes incoming damage independently of attack id order', () => {

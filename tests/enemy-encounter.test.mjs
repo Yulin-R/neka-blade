@@ -227,7 +227,7 @@ test('pursuer locks its telegraph direction and emits one stable, parryable atta
   assert.equal(active.state.phase, 'active');
   assert.deepEqual(active.events.attack, {
     id: 'enemy-a:attack:1', enemyId: 'enemy-a', lane: 'melee', kind: 'melee',
-    damage: 1, direction: 1, parryable: true, fatal: false,
+    damage: 1, direction: 1, parryable: true,
   });
   let state = active.state;
   const second = stepEnemyEncounter(state, { inRange: false, targetX: -20 });

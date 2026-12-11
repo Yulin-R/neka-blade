@@ -72,11 +72,9 @@ export function resolvePlayerAttacks(state, attacks, {
   let protectedUntil = state.protectedUntil;
   let lastDamageTick = state.lastDamageTick;
   const parryable = new Set(parryableAttackIds);
-  const candidates = [...attacks].sort((a, b) =>
-    Number(Boolean(b.fatal)) - Number(Boolean(a.fatal)) || compareIds(String(a.id), String(b.id)));
+  const candidates = [...attacks].sort((a, b) => compareIds(String(a.id), String(b.id)));
   const parriedAttack = !dead && !dodgeActive && parryActive
-    ? candidates.find(attack => !resolved.has(attack.id) && !attack.fatal
-      && attack.parryable !== false && parryable.has(attack.id))
+    ? candidates.find(attack => !resolved.has(attack.id) && attack.parryable !== false && parryable.has(attack.id))
     : undefined;
   const parryConsumed = Boolean(parriedAttack);
   if (parriedAttack) candidates.sort((a, b) =>
@@ -100,13 +98,8 @@ export function resolvePlayerAttacks(state, attacks, {
     if (attack.id === parriedAttack?.id) kind = 'parried';
     else if (dead) kind = 'ignored_dead';
     else if (dodgeActive) kind = 'dodged';
-    else if (attack.fatal) {
-      guard = 0;
-      dead = true;
-      lastDamageTick = tick;
-      kind = 'fatal';
-    } else if (lastDamageTick === tick) kind = 'same_tick';
-    else if (tick < protectedUntil) kind = 'protected';
+    else if (lastDamageTick === tick) kind = 'same_tick';
+    else if (tick < protectedUntil && !attack.bypassProtection) kind = 'protected';
     else {
       guard = Math.max(0, guard - attack.damage);
       protectedUntil = tick + HIT_PROTECTION_TICKS;
