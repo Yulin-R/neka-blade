@@ -1,6 +1,6 @@
 # 开发状态
 Updated: 2026-12-11 12:35 (+08:00)
-Current task: T03 固定可玩切片（进行中；追击者单敌战斗闭环已验证，下一步扩展敌人职责与协同）
+Current task: T03 固定可玩切片（进行中；追击者单敌闭环已提交，开始扩展敌人职责与攻击协同）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -54,11 +54,11 @@ Mode: spec
 
 ## 本轮变更记录
 
-### 2026-12-11 T03 追击者单敌战斗闭环（待提交）
+### 2026-12-11 T03 追击者单敌战斗闭环
 
-- Commit：待本地提交；不推送。
+- Commit：`4f74761`（本地，未推送）。
 - Files：`index.html`、`server.mjs`、`src/main.js`、`src/scenes/expedition-scene.js`、`src/domain/combat-resolution.js`、`src/domain/enemy-encounter.js`、`tests/formal-game.browser.mjs`、`tests/combat-resolution.test.mjs`、`tests/enemy-encounter.test.mjs`、`ACCEPTANCE.md`、`docs/design/SLICE_COMBAT.md`、`docs/DEVELOPMENT_DECISIONS.md`及 `evidence/dev-loop-20261211/t03-combat-*`。保留提交外 `.t0`、`shots/`、地图解包材料及无关的 `t01-phaser-probe-hitboxes.png`。
-- Diff stat：提交前以 `git show --stat`为准；仅暂存本条所列任务路径。
+- Diff stat：34 files changed, 1581 insertions(+), 52 deletions(-)；详见 `git show --stat 4f74761`。
 - 验证：正式94/94，冻结Demo132/132，77项Demo SHA256，Phaser探针模拟2/2与真实浏览器，正式浏览器全场景通过，`git diff --check`通过；运行时间见上方命令。
 - Artifacts：`t03-combat-formal-tests.txt`、`t03-combat-demo-tests.txt`、`t03-combat-demo-freeze.txt`、`t03-combat-probe-log.txt`、`t03-combat-browser-log.txt`、`t03-actions-formal-app.json`、`t03-combat-*.png`。刀／弓命中、招架、受击、倒下与复起截图已目视检查。
 - 风险／备注：只生成追击者单敌同层遭遇；弩手正式场景命中、盾卫、棘枪卫、敌群协同、首领、三房奖励和成长UI未完成。未做真人手感／趣味验证。
