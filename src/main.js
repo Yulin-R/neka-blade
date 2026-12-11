@@ -151,6 +151,9 @@ window.__nekaFormal = {
         y: expeditionScene.player.y,
         grounded: Boolean(expeditionScene.player.body.blocked.down || expeditionScene.player.body.touching.down),
       } : { x: 0, y: 0, grounded: false },
+      combat: expeditionScene?.lastAction ?? { kind: 'idle', frame: 0, active: false },
+      projectiles: expeditionScene?.projectiles?.map(({ x, y, angle, ticks }) => ({ x, y, angle, ticks })) ?? [],
+      attackArcVisible: Boolean(expeditionScene?.attackArc?.visible),
       error: app.session.error,
     };
   },
@@ -171,7 +174,7 @@ app.game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', width: 1024, height: 576,
   backgroundColor: '#18322c', pixelArt: true, antialias: false, roundPixels: true, banner: false,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  physics: { default: 'arcade', arcade: { customUpdate: true, fixedStep: false, gravity: { x: 0, y: 900 }, debug: false } },
+  physics: { default: 'arcade', arcade: { customUpdate: true, fixedStep: false, gravity: { x: 0, y: 768 }, debug: false } },
   scene: [BootScene, CampScene, ExpeditionScene, PauseScene],
 });
 byId('phaser-version').textContent = 'Phaser ' + Phaser.VERSION;

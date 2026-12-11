@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 06:06 (+08:00)
-Current task: T03 固定可玩切片（进行中；正式入口子项完成，战斗闭环待做）
+Updated: 2026-12-11 07:31 (+08:00)
+Current task: T03 固定可玩切片（进行中；入口、刀弓动作与移动基础完成，敌人与命中待接入）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -26,6 +26,8 @@ Mode: spec
 - 分派记录：T03 / t03_session_service / 仅src/application/game-session.js及tests/game-session.test.mjs / 已完成，主线程验收7项 / 续接0次。
 - 分派记录：T03 / t03_shell_audit / 写集为空 / 接管与提交范围只读核对已完成 / 续接0次。
 - 分派记录：T03 / t03_lifecycle_review / 写集为空 / 已完成只读审查；主线程补充生命周期断言后修复Boot退出与素材错误事件 / 续接0次。
+- 分派记录：T03 / t03_action_audit / 写集为空 / 已完成；弓招架锁向、动作中跳跃、弓刀弧三个问题均在当前实现修正并补测试 / 续接0次。
+- 分派记录：T03 / t03_combat_scope / 写集为空 / 已独立确认动作15/15，续接审查敌人／命中最小闭环，主线程等待只读结论 / 续接1次。
 
 ## 本轮验证命令
 
@@ -42,8 +44,9 @@ Mode: spec
 - T00 基线保存：本地提交 `bfc6ab2264567aced6f002b906e8c2661b209287`，未推送；包含已有设计、美术交付、Demo 文档归档、正式武器定义与未验收探针；不宣称已有完整 Phaser 游戏。临时 `.t0`、根 shots、地图冗余解压副本保留在磁盘且不提交。
 - T01 已完成：Phaser 4.2.1 技术探针对应 F01/F02 边界验收通过；本地提交 `d778246f06029f5a2325febdc6cef397c14187b5`；报告 evidence/dev-loop-20261211/t01-phaser-probe.json，截图 evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png。
 - T02 已完成：成长／准入、远征奖励与风险账本、独立版本存档；本地提交 `dd6a680f3fc63cc382995d0fdcf9795db7545cbe`。独立审查的两个P2已修复，48项正式、132项冻结Demo、77项快照和Phaser探针回归通过。纯规则覆盖不代表正式玩法验收。
-- T03 正式入口／场景生命周期子项已完成并准备本地提交：正式Phaser应用、4场景、素材重试、GameSession与刷新恢复已验证；仍是无敌人、无奖励的走跳原型。
-- T03 下一任务：实现浪客刀／弓最小战斗闭环（动作状态、敌人预警／出手、护势伤害与反制），再进入四敌、三房、首领与实际奖励；逐项对照GDD与ACCEPTANCE验证。
+- T03 正式入口／场景生命周期子项已本地提交 2d432c1，未推送；正式Phaser应用、4场景、素材重试、GameSession与刷新恢复已验证。
+- T03 刀／弓动作与横版移动基础子项已完成当前验证，准备本地提交：固定tick动作、跳跃容错、加减速、招架／翻滚状态、近战弧与弓弹道已接入；仍无敌人、命中伤害、护势变化或奖励。
+- T03 下一任务：接入可读敌方招式与攻击名额、真实命中／护势受击保护及招架反制，形成可回放的单敌战斗闭环；之后按GDD进入职责组合、三房、首领和奖励。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
@@ -51,9 +54,9 @@ Mode: spec
 
 ### 2026-12-11 T03 正式入口与场景生命周期（子项完成）
 
-- Commit：未提交，按用户授权准备本地提交；提交后另记具体哈希，不推送。
+- Commit：`2d432c1cb8772aedcb28d63bc6a530c8250d2800`（本地，未推送）。
 - Files：`index.html`、`styles.css`、`server.mjs`、`src/application/game-session.js`、`src/runtime/fixed-step.js`、`src/scenes/`、`src/main.js`、对应浏览器／状态服务测试、共享时钟探针接线、CI、README／迁移／验收／场景／开发决策文档及 `evidence/dev-loop-20261211/t03-*`。`.t0`、`shots/`、地图解压材料保留且不提交。
-- Diff stat：新增正式入口、4场景、状态服务、共享时钟和浏览器验收；提交前核对暂存区清单，完整统计以该提交的 `git show --stat` 为准。
+- Diff stat：32 files changed, 1426 insertions(+), 95 deletions(-)；详情见 `git show --stat 2d432c1`。
 - 验证：正式55/55、Demo132/132、冻结77项SHA256、探针模拟2/2与真实浏览器、正式入口浏览器、diff检查通过。
 - Artifacts：`t03-formal-app.json`、`t03-formal-camp.png`、`t03-formal-expedition.png`、`t03-formal-resource-retry.png`与`t03-*-log.txt`等门禁日志；三张正式截图均已查看。
 - 风险／缺口：没有敌人、攻击伤害、技能、奖励或撤离；本子项不等于固定三房切片，没有真人手感证据。依赖锁4.2.1，远端CI未运行。
@@ -70,6 +73,25 @@ Mode: spec
 | 生命周期：营地只运行Camp、远征只运行Expedition、暂停只运行Pause | `src/main.js`、`src/scenes/` | 浏览器活动／暂停场景断言与素材重试路径 |
 | 静态文件仅公开清单中的运行文件 | `server.mjs` | 浏览器对文档、测试、证据和Demo请求404；游戏素材实际加载 |
 | 素材失败可见并可重试 | `src/scenes/boot-scene.js`、`src/main.js` | 路由持续阻断地形图后点击重试，恢复Camp；浏览器错误0 |
+
+### 2026-12-11 T03 刀／弓动作与横版移动基础（子项完成）
+
+- Commit：待本轮本地提交；不推送。
+- Files：src/domain/player-actions.js、player-movement.js、src/scenes/expedition-scene.js、src/main.js、server.mjs、index.html、tests/player-actions.test.mjs、player-movement.test.mjs、formal-game.browser.mjs、docs/design/SLICE_COMBAT.md、docs/DEVELOPMENT_DECISIONS.md、STATUS.md、evidence/dev-loop-20261211/t03-actions-*。提交外保留.t0、shots/、地图解包材料和已有t03-formal-*变更。
+- Diff stat：暂存审计23文件，1095行新增／39行删除；含日志、浏览器证据与动作规则测试，不含提交外既有文件。最终统计以本地提交git show --stat为准。
+- 验证：npm run test:formal → 73/73；npm test → 132/132；npm run verify:demo → 77 SHA256；npm run test:phaser-probe → 模拟2/2及真实浏览器通过；npm run test:formal-app → Chrome 154、1280×720真实浏览器通过；git diff --check → 通过。命令在2026-12-11 07:28–07:31 (+08:00)本轮实跑。
+- Artifacts：t03-actions-formal-tests.txt、t03-actions-demo-tests.txt、t03-actions-demo-freeze.txt、t03-actions-probe-log.txt、t03-actions-browser-log.txt、t03-actions-formal-app.json；动作、弹道和场景截图共5张，均已目视检查，重点为t03-actions-combat.png与t03-actions-bow-shot.png。
+- 风险／备注：动作窗口沿用已记录基线；移动的7U/s、60/80U加速度、跳跃和宽容参数仍待真人试玩调校。当前无敌人伤害，弓箭只做发射和墙体阻挡。没有手柄、三房闭环或真人手感证据。
+- 下一步：实现单敌可读预警、受控出手、命中护势结算和招架反制。
+
+#### 条款追溯矩阵：T03动作与移动子集
+
+| 条款／边界 | 实现位置 | 验证证据与限制 |
+|---|---|---|
+| F01：动作按唯一60Hz推进、暂停清理陈旧输入 | player-actions.js、ExpeditionScene、固定时钟 | 动作规则测试、正式浏览器暂停与Phaser探针；真实命中待接入 |
+| F02：Arcade权威位置、加减速和跳跃容错 | player-movement.js、ExpeditionScene | 规则测试、正式浏览器走跳；尚无敌方碰撞或hurtbox |
+| F03：刀弓起手／有效／收招、取消与防御方向子集 | player-actions.js、武器定义 | 15项动作测试；四敌、真实招架与护势伤害仍待实现，整项未通过 |
+| F09：键鼠输入与弓瞄准子集 | ExpeditionScene、formal-game.browser.mjs | t03-actions-formal-app.json；左右和双轴瞄准、攻击表现截图；真实手柄及整数缩放待验 |
 
 ### 2026-12-11 T02 成长规则与版本化存档（已完成）
 
