@@ -9,6 +9,7 @@ export const TALENTS = Object.freeze({
 });
 export const TALENT_IDS = Object.freeze(Object.keys(TALENTS));
 export const MATERIAL_IDS = Object.freeze(['ironScrap', 'forestCrystal', 'brokenTabletCore']);
+export const SOURCE_CLUE_IDS = Object.freeze(['bow', ...MATERIAL_IDS]);
 const copy = value => structuredClone(value);
 
 export function createInitialSave() {
@@ -17,6 +18,7 @@ export function createInitialSave() {
     profile: {
       materials: { ironScrap: 0, forestCrystal: 0, brokenTabletCore: 0 },
       discoveredWeapons: ['blade'], discoveredMaterials: [],
+      knownClues: [],
       knownRecipes: ['blade', 'bow'], unlockedStartingWeapons: ['blade'],
       completedNormalDungeons: [], discoveredRegions: ['forest-court'], completedMainQuests: [],
       characters: { wanderer: { experience: 0, level: 1, availableTalentPoints: 0, talents: [] } },
@@ -67,6 +69,16 @@ export function resetTalents(save, characterId) {
   const character = next.profile.characters[characterId];
   character.talents = [];
   character.availableTalentPoints = getLevelProgress(character).availableTalentPoints;
+  return { ok: true, save: next };
+}
+
+export function recordSourceClue(save, clueId) {
+  if (save.expedition) return { ok: false, reason: 'configuration_locked' };
+  if (!SOURCE_CLUE_IDS.includes(clueId)) return { ok: false, reason: 'unknown_source_clue' };
+  if ((save.profile.knownClues ?? []).includes(clueId)) return { ok: true, save: copy(save), duplicate: true };
+  const next = copy(save);
+  next.profile.knownClues ??= [];
+  next.profile.knownClues.push(clueId);
   return { ok: true, save: next };
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createInitialSave, getLevelProgress, applyExperience, learnTalent, resetTalents, craftStartingBow, checkDungeonAccess } from '../src/domain/progression.js';
+import { createInitialSave, getLevelProgress, applyExperience, learnTalent, resetTalents, recordSourceClue, craftStartingBow, checkDungeonAccess } from '../src/domain/progression.js';
 import { startExpedition, recordDropSpawn, recordDropPickup, recordEncounterHit, recordRoomClear, prepareRewardOffers, resolveRoomReward, advanceRoom, chooseCheckpoint, defeatBoss, finishVictory, die, abandonExpedition, recoverExpedition, DROP_SLOTS, calculateMaterialSettlement } from '../src/domain/expedition.js';
 import { readSave, saveAtomically, persistTransition, SAVE_KEY } from '../src/domain/save-store.js';
 
@@ -44,6 +44,53 @@ test('crafting requires discovery, recipe and materials independently and never 
   const before = JSON.stringify(save);
   assert.equal(craftStartingBow(save).reason, 'insufficient_materials');
   assert.equal(JSON.stringify(save), before);
+});
+
+test('source clues record knowledge alone for every supported source and are idempotent', () => {
+  const initial = createInitialSave();
+  assert.deepEqual(initial.profile.knownClues, []);
+  assert.ok(initial.profile.knownRecipes.includes('bow'));
+  let save = initial;
+  for (const id of ['bow', 'ironScrap', 'forestCrystal', 'brokenTabletCore']) {
+    const before = structuredClone(save);
+    const result = recordSourceClue(save, id);
+    assert.equal(result.ok, true);
+    assert.deepEqual(save, before);
+    save = result.save;
+    assert.deepEqual(save, { ...before, profile: { ...before.profile, knownClues: [...before.profile.knownClues, id] } });
+    const duplicate = recordSourceClue(save, id);
+    assert.equal(duplicate.ok, true);
+    assert.deepEqual(duplicate.save, save);
+  }
+  assert.deepEqual(initial.profile.knownClues, []);
+  assert.equal(craftStartingBow(save).reason, 'weapon_not_discovered');
+});
+
+test('source clues reject unknown IDs and camp interactions during an expedition without mutation', () => {
+  const save = createInitialSave();
+  const before = structuredClone(save);
+  for (const id of ['blade', 'unknown', '__proto__', '', null, undefined]) {
+    assert.deepEqual(recordSourceClue(save, id), { ok: false, reason: 'unknown_source_clue' });
+    assert.deepEqual(save, before);
+  }
+  const active = startExpedition(save, { runId: 'clue-lock' }).save;
+  const activeBefore = structuredClone(active);
+  assert.deepEqual(recordSourceClue(active, 'bow'), { ok: false, reason: 'configuration_locked' });
+  assert.deepEqual(active, activeBefore);
+});
+
+test('old version-one saves gain a clue only on interaction and keep it after expedition failure', () => {
+  const legacy = createInitialSave();
+  delete legacy.profile.knownClues;
+  const result = recordSourceClue(legacy, 'bow');
+  assert.equal(result.ok, true);
+  assert.equal(Object.hasOwn(legacy.profile, 'knownClues'), false);
+  assert.deepEqual(result.save.profile.knownClues, ['bow']);
+  const active = startExpedition(result.save, { runId: 'keep-clue' }).save;
+  const failed = abandonExpedition(active).save;
+  assert.deepEqual(failed.profile.knownClues, ['bow']);
+  assert.deepEqual(failed.profile.discoveredWeapons, ['blade']);
+  assert.deepEqual(failed.profile.materials, { ironScrap: 0, forestCrystal: 0, brokenTabletCore: 0 });
 });
 
 test('experience waits for terminal settlement; first room reaches level two and repeat settlement is idempotent', () => {

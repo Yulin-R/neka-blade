@@ -39,10 +39,25 @@
             <div class="section-title"><h2>出征整备</h2><span class="mini-label">断碑外缘</span></div>
             <fieldset class="weapon-choice"><legend>起步武器</legend>
               <label><input type="radio" name="weapon" value="blade" checked><span>巡行刀</span></label>
-              <label id="bow-option"><input type="radio" name="weapon" value="bow" disabled><span>林弦弓</span><small>制作解锁</small></label>
+              <label id="bow-option"><input type="radio" name="weapon" value="bow" disabled><i class="weapon-silhouette is-undiscovered" aria-hidden="true"></i><span id="bow-discovery-state" data-discovered="false">？？</span><small id="bow-start-state">待发现</small></label>
             </fieldset>
             <button id="launch-button" class="primary-button" type="button"><span>出征</span><kbd>Enter</kbd></button>
             <button id="continue-button" class="secondary-button" type="button" hidden>继续未结束的远征</button>
+          </section>
+
+          <section id="workshop-panel" class="panel-section workshop-section" hidden>
+            <div class="section-title"><h2>工坊</h2><span class="mini-label">工匠 · 布洛</span></div>
+            <p id="bow-recipe-state" class="flow-status">起步配方已知 · 尚未实际取得</p>
+            <p id="bow-recipe-cost" class="flow-status">所需：？？ × 8 · ？？ × 2</p>
+            <button id="craft-bow-button" class="secondary-button" type="button" disabled>制作起步武器</button>
+            <p id="craft-status" class="flow-status workshop-status" role="status">实际取得后可制作，永久解锁普通 Lv.1 起步版本。</p>
+            <div class="source-clue-actions">
+              <button id="ask-bow-clue" class="secondary-button" type="button">问武器来源</button>
+              <button id="ask-iron-clue" class="secondary-button" type="button">问素材一来源</button>
+              <button id="ask-crystal-clue" class="secondary-button" type="button">问素材二来源</button>
+              <button id="ask-core-clue" class="secondary-button" type="button">问素材三来源</button>
+            </div>
+            <p id="source-clue-status" class="flow-status workshop-status" role="status">向布洛询问来源，实际拿取后才会揭示。</p>
           </section>
 
           <section id="field-panel" class="panel-section action-section" hidden>
@@ -86,7 +101,11 @@
 
           <section class="panel-section account-section">
             <div class="section-title"><h2>营地物资</h2><span class="mini-label">安全保管</span></div>
-            <dl class="materials"><div><dt><i class="material iron"></i>铁屑</dt><dd id="iron-value">0</dd></div><div><dt><i class="material crystal"></i>林晶</dt><dd id="crystal-value">0</dd></div><div><dt><i class="material core"></i>断碑核心</dt><dd id="core-value">0</dd></div></dl>
+            <dl class="materials">
+              <div id="iron-discovery-state" data-discovered="false"><dt><i class="material iron is-undiscovered" aria-hidden="true"></i><span class="item-name">？？</span></dt><dd id="iron-value">？？</dd></div>
+              <div id="crystal-discovery-state" data-discovered="false"><dt><i class="material crystal is-undiscovered" aria-hidden="true"></i><span class="item-name">？？</span></dt><dd id="crystal-value">？？</dd></div>
+              <div id="core-discovery-state" data-discovered="false"><dt><i class="material core is-undiscovered" aria-hidden="true"></i><span class="item-name">？？</span></dt><dd id="core-value">？？</dd></div>
+            </dl>
             <div class="route-progress"><span>巡守令</span><strong id="quest-state">未结束的巡守令</strong></div>
           </section>
 

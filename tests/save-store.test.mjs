@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readSave, saveAtomically, SAVE_KEY } from '../src/domain/save-store.js';
-import { createInitialSave } from '../src/domain/progression.js';
+import { createInitialSave, recordSourceClue } from '../src/domain/progression.js';
 import { startExpedition, recordRoomClear, resolveRoomReward, advanceRoom, chooseCheckpoint } from '../src/domain/expedition.js';
 
 test('new save uses the formal key and leaves the legacy Demo key untouched', () => {
@@ -35,6 +35,58 @@ test('a save is validated and written with one setItem call', () => {
   assert.deepEqual(saveAtomically(storage, save), { ok: true });
   assert.equal(storage.writes, 1);
   assert.deepEqual(JSON.parse(storage.getItem(SAVE_KEY)), save);
+});
+
+test('version-one saves without source clues load unchanged without an automatic write', () => {
+  const storage = new MemoryStorage();
+  const save = createInitialSave();
+  delete save.profile.knownClues;
+  const contents = JSON.stringify(save);
+  storage.values.set(SAVE_KEY, contents);
+
+  const result = readSave(storage);
+
+  assert.equal(result.ok, true);
+  assert.equal(result.isNew, false);
+  assert.deepEqual(result.save, save);
+  assert.equal(Object.hasOwn(result.save.profile, 'knownClues'), false);
+  assert.equal(storage.writes, 0);
+  assert.equal(storage.getItem(SAVE_KEY), contents);
+  assert.deepEqual(saveAtomically(storage, result.save), { ok: true });
+  assert.equal(storage.getItem(SAVE_KEY), contents);
+});
+
+test('supported source clues round trip independently of discovery and collection state', () => {
+  const storage = new MemoryStorage();
+  let save = createInitialSave();
+  for (const id of ['bow', 'ironScrap', 'forestCrystal', 'brokenTabletCore']) save = recordSourceClue(save, id).save;
+
+  assert.deepEqual(saveAtomically(storage, save), { ok: true });
+  const restored = readSave(storage);
+  assert.equal(restored.ok, true);
+  assert.deepEqual(restored.save, save);
+  assert.deepEqual(restored.save.profile.discoveredWeapons, ['blade']);
+  assert.deepEqual(restored.save.profile.discoveredMaterials, []);
+  assert.deepEqual(restored.save.profile.unlockedStartingWeapons, ['blade']);
+});
+
+test('present source clues must be a unique array of supported IDs before load or write', () => {
+  for (const clues of [null, 'bow', {}, ['blade'], ['unknown'], ['bow', 'bow'], [42]]) {
+    const storage = new MemoryStorage();
+    const save = createInitialSave();
+    save.profile.knownClues = clues;
+    const contents = JSON.stringify(save);
+    storage.values.set(SAVE_KEY, contents);
+    assert.deepEqual(readSave(storage), { ok: false, reason: 'corrupt_save' });
+    assert.deepEqual(saveAtomically(storage, save), { ok: false, reason: 'invalid_save' });
+    assert.equal(storage.writes, 0);
+    assert.equal(storage.getItem(SAVE_KEY), contents);
+  }
+  const save = createInitialSave();
+  save.profile.knownClues = undefined;
+  const storage = new MemoryStorage();
+  assert.deepEqual(saveAtomically(storage, save), { ok: false, reason: 'invalid_save' });
+  assert.equal(storage.writes, 0);
 });
 
 test('incomplete envelopes cannot load or overwrite an existing save', () => {
