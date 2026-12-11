@@ -16,6 +16,8 @@ node_modules/
 !/evidence/dev-loop-20261212/
 !/evidence/dev-loop-20261212/t03-camp-workshop/
 !/evidence/dev-loop-20261212/t03-camp-workshop/**
+!/evidence/dev-loop-20261212/t04-map-access/
+!/evidence/dev-loop-20261212/t04-map-access/**
 /demo/evidence/*
 !/demo/evidence/.gitkeep
 

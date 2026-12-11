@@ -40,6 +40,7 @@ const files = new Map([
   ['/art/forest-court/assets/background-mid.png', ['art/forest-court/assets/background-mid.png', 'image/png']],
   ['/art/forest-court/assets/reference-hero.png', ['art/forest-court/assets/reference-hero.png', 'image/png']],
   ['/art/forest-court/assets/sample-room.json', ['art/forest-court/assets/sample-room.json', 'application/json; charset=utf-8']],
+  ['/art/world-map/forest-preview.png', ['art/world-map/forest-preview.png', 'image/png']],
 ]);
 
 const requestedPort = Number(process.env.PORT ?? 4174);

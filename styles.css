@@ -60,6 +60,21 @@ button:focus-visible, input:focus-visible + span { outline: 2px solid #e4c272; o
 .focus-track { margin-top: 7px; }
 .focus-track span { background: #66b6b5; }
 .action-section { padding-top: 1px; }
+.dungeon-card { margin: 0 0 16px; padding: 10px; border: 1px solid #34443b; border-radius: 3px; background: #17211c; }
+.dungeon-card .section-title { margin-bottom: 8px; }
+.dungeon-card h3 { margin: 0; font-size: 12px; font-weight: 650; }
+.dungeon-map { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border: 1px solid #43564a; }
+.dungeon-name { margin: 8px 0 10px; color: #e1e7d9; font-size: 12px; font-weight: 600; }
+.difficulty-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; padding: 0; border: 0; }
+.difficulty-choice legend { grid-column: 1 / -1; margin-bottom: 3px; padding: 0; color: var(--muted); font-size: 10px; }
+.difficulty-choice label { min-height: 30px; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid #34443b; border-radius: 3px; color: #d8dfd2; font-size: 11px; }
+.difficulty-choice input { accent-color: var(--green); margin: 0; }
+.dungeon-requirements { margin: 0; display: grid; gap: 6px; }
+.dungeon-requirements > div { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
+.dungeon-requirements dd { margin: 0; color: #e1e7d9; font-variant-numeric: tabular-nums; text-align: right; }
+.access-status { margin: 9px 0 0; color: var(--green); font-size: 10px; line-height: 1.45; }
+.access-status.is-locked { color: var(--gold); }
+.dungeon-fact-note { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.4; }
 .weapon-choice { border: 0; margin: 0 0 14px; padding: 0; }
 .weapon-choice legend { margin-bottom: 8px; padding: 0; color: var(--muted); font-size: 11px; }
 .weapon-choice label { min-height: 34px; padding: 5px 0; display: flex; align-items: center; gap: 8px; color: #d8dfd2; font-size: 12px; }

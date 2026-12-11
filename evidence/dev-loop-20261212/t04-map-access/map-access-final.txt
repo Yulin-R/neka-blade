@@ -1,0 +1,4 @@
+npm notice run neka-blade@0.5.1 test:map-access
+npm notice run node tests/map-access.browser.mjs
+F17 map access acceptance passed: fresh normal entry, shared normal-clear gate, advisory Lv.2 recommendation, persisted difficulty, and saved quest-state display.
+Evidence: evidence\dev-loop-20261212\t04-map-access

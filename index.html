@@ -37,6 +37,24 @@
 
           <section id="camp-panel" class="panel-section action-section" hidden>
             <div class="section-title"><h2>出征整备</h2><span class="mini-label">断碑外缘</span></div>
+            <section class="dungeon-card" aria-labelledby="dungeon-region-name">
+              <div class="section-title"><h3 id="dungeon-region-name">森之王庭</h3><span class="mini-label">已开放地区</span></div>
+              <img class="dungeon-map" src="/art/world-map/forest-preview.png" alt="森之王庭地图预览">
+              <p class="dungeon-name">断碑外缘</p>
+              <fieldset class="difficulty-choice">
+                <legend>副本难度</legend>
+                <label><input type="radio" name="difficulty" value="normal" checked><span>普通</span></label>
+                <label><input type="radio" name="difficulty" value="hard"><span>高难</span></label>
+              </fieldset>
+              <dl class="dungeon-requirements">
+                <div><dt>最低等级</dt><dd id="dungeon-minimum-level">Lv.1</dd></div>
+                <div><dt>推荐等级</dt><dd id="dungeon-recommended-level">Lv.1</dd></div>
+                <div><dt>当前角色等级</dt><dd id="dungeon-current-level">Lv.1</dd></div>
+                <div><dt>巡守主线结算</dt><dd id="dungeon-quest-state">尚未完成</dd></div>
+              </dl>
+              <p id="dungeon-access-status" class="access-status" role="status"></p>
+              <p class="dungeon-fact-note">巡守主线仅显示已结算事实，不作为本副本前置。</p>
+            </section>
             <fieldset class="weapon-choice"><legend>起步武器</legend>
               <label><input type="radio" name="weapon" value="blade" checked><span>巡行刀</span></label>
               <label id="bow-option"><input type="radio" name="weapon" value="bow" disabled><i class="weapon-silhouette is-undiscovered" aria-hidden="true"></i><span id="bow-discovery-state" data-discovered="false">？？</span><small id="bow-start-state">待发现</small></label>

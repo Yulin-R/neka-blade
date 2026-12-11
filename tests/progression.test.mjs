@@ -174,14 +174,22 @@ test('guarded-start adds one guard once to both expedition entry snapshots', () 
   assert.equal(save.expedition, null, 'starting an expedition does not mutate the profile save');
 });
 
-test('normal-clear prerequisite is shared and recommendation does not become a hard gate', () => {
+test('P07 access metadata distinguishes level recommendation from the shared hard-mode gate', () => {
   const save = createInitialSave();
-  assert.equal(checkDungeonAccess(save, 'normal').ok, true);
-  assert.equal(startExpedition(save, { runId: 'hard', difficulty: 'hard' }).reason, 'normal_clear_required');
+  const normal = checkDungeonAccess(save, 'normal');
+  assert.deepEqual(normal, { ok: true, minimumLevel: 1, recommendedLevel: 1, level: 1, recommended: true });
+  assert.equal(startExpedition(save, { runId: 'normal', difficulty: 'normal' }).ok, true);
+
+  const hard = checkDungeonAccess(save, 'hard');
+  assert.equal(hard.reason, 'normal_clear_required');
+  assert.equal(startExpedition(save, { runId: 'blocked-hard', difficulty: 'hard' }).reason, hard.reason);
+
   save.profile.completedNormalDungeons.push('forest-court-outer-edge');
-  assert.equal(checkDungeonAccess(save, 'hard').ok, true);
-  assert.equal(checkDungeonAccess(save, 'hard').recommended, false);
-  assert.equal(startExpedition(save, { runId: 'hard', difficulty: 'hard' }).ok, true);
+  const recommended = checkDungeonAccess(save, 'hard');
+  assert.deepEqual(recommended, { ok: true, minimumLevel: 1, recommendedLevel: 2, level: 1, recommended: false });
+  const launch = startExpedition(save, { runId: 'hard', difficulty: 'hard' });
+  assert.equal(launch.ok, true);
+  assert.equal(launch.save.expedition.difficulty, 'hard');
 });
 
 test('victory alone records shared main quest, normal clear and brought-out recipe', () => {
