@@ -148,6 +148,7 @@ window.__nekaFormal = {
       x: enemy.state.x, y: enemy.state.y, phase: enemy.state.phase, phaseTick: enemy.state.phaseTick,
       direction: enemy.state.direction, attackId: enemy.state.attackId,
       health: enemy.combat.health, maxHealth: enemy.definition.health,
+      shielded: enemy.combat.shielded, shieldBrokenUntil: enemy.combat.shieldBrokenUntil,
     })) ?? [];
     const primaryEnemy = enemies.find(enemy => enemy.id === 'pursuer-a');
     return {

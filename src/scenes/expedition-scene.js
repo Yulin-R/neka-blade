@@ -22,6 +22,11 @@ const ROOM_ONE_ENEMIES = Object.freeze([
   Object.freeze({ enemyId: 'pursuer-b', typeId: 'pursuer', x: 450, minX: 426, maxX: 630, y: 454 }),
   Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422 }),
 ]);
+const ROOM_TWO_ENEMIES = Object.freeze([
+  Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 230, minX: 24, maxX: 248, y: 454 }),
+  ROOM_ONE_ENEMIES[1],
+  ROOM_ONE_ENEMIES[2],
+]);
 
 export class ExpeditionScene extends Phaser.Scene {
   constructor() { super('Expedition'); }
@@ -34,6 +39,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.lastAction = null;
     this.projectiles = [];
     const run = window.__nekaApp.session.snapshot()?.expedition;
+    this.roomNumber = run?.roomNumber ?? 1;
     const weaponId = run?.weapon?.weaponId ?? 'blade';
     this.weaponId = weaponId;
     this.weapon = WEAPONS[weaponId] ?? WEAPONS.blade;
@@ -217,12 +223,13 @@ export class ExpeditionScene extends Phaser.Scene {
   }
 
   createEncounterEnemies() {
-    return ROOM_ONE_ENEMIES.map(({ enemyId, typeId, x, minX, maxX, y }) => {
+    const roster = this.roomNumber === 2 ? ROOM_TWO_ENEMIES : ROOM_ONE_ENEMIES;
+    return roster.map(({ enemyId, typeId, x, minX, maxX, y }) => {
       const definition = getEnemyDefinition(typeId);
       return {
         typeId, definition, minX, maxX,
         state: createEnemyEncounter(enemyId, typeId, { x, y }),
-        combat: createEnemyCombatState({ health: definition.health }),
+        combat: createEnemyCombatState({ health: definition.health, shielded: definition.shielded === true }),
         hitUntil: 0, lastAttackStartedId: null,
       };
     });
@@ -243,7 +250,7 @@ export class ExpeditionScene extends Phaser.Scene {
       }
       const stopDistance = enemy.definition.attackRange * UNIT * 0.7;
       if (Math.abs(distance) > stopDistance) {
-        const step = Math.min(4.2 * UNIT / 60, Math.abs(distance) - stopDistance);
+        const step = Math.min((enemy.definition.approachSpeed ?? 4.2) * UNIT / 60, Math.abs(distance) - stopDistance);
         enemy.state = { ...enemy.state, x: Math.max(enemy.minX, Math.min(enemy.maxX, enemy.state.x + direction * step)), direction };
       } else if (direction !== enemy.state.direction) {
         enemy.state = { ...enemy.state, direction };
@@ -267,13 +274,28 @@ export class ExpeditionScene extends Phaser.Scene {
       const distance = Math.hypot(dx, dy);
       const angle = Math.atan2(Math.abs(dy), Math.max(0.001, dx * action.direction));
       if (dx * action.direction < 0 || distance > range || angle > 0.95) continue;
-      this.applyEnemyHit(enemy, 'player-action:' + action.id, damage);
+      this.applyEnemyHit(enemy, 'player-action:' + action.id, action.kind,
+        (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0);
     }
   }
 
-  applyEnemyHit(enemy, id, damage) {
-    const result = resolveEnemyHit(enemy.combat, { id, damage }, { tick: this.metrics.simulationTicks });
+  applyEnemyHit(enemy, id, moveId, fromFront) {
+    const damage = getPlayerAttackDamage(enemy.typeId, this.weaponId, moveId);
+    const move = this.weapon.moves[moveId];
+    const result = resolveEnemyHit(enemy.combat, { id, damage, shield: move.shield, shieldStaggerTicks: move.shieldStaggerTicks },
+      { tick: this.metrics.simulationTicks, fromFront });
     enemy.combat = result.state;
+    if (result.outcome === 'blocked' || result.outcome === 'shield_broken') {
+      this.recordCombatEvent('enemy_shield', { enemyId: enemy.state.enemyId, attackId: id, outcome: result.outcome,
+        health: enemy.combat.health, brokenUntil: enemy.combat.shieldBrokenUntil });
+      this.showCombatFeedback(result.outcome === 'blocked' ? '正面格挡 · 重击或绕背' : '破盾 · 反击窗口',
+        result.outcome === 'blocked' ? '#b8c8ce' : '#a8ead7');
+      if (result.outcome === 'shield_broken') {
+        const interrupted = interruptEnemyEncounter(enemy.state, { staggerTicks: move.shieldStaggerTicks });
+        enemy.state = interrupted.state;
+        if (interrupted.releasedSlot) this.releaseEnemySlot(enemy.state.enemyId);
+      }
+    }
     if (result.outcome === 'hit' || result.outcome === 'killed') {
       enemy.hitUntil = this.metrics.simulationTicks + 7;
       this.recordCombatEvent('enemy_hit', { enemyId: enemy.state.enemyId, attackId: id, damage, health: enemy.combat.health });
@@ -477,6 +499,17 @@ export class ExpeditionScene extends Phaser.Scene {
       graphics.fillRect(x + 2, top + 25, 5, 8 - stride);
       graphics.fillStyle(definition.lane === 'ranged' ? 0xc2aa76 : 0x9a8061, 1)
         .fillRect(x + facing * 7, top + 15, facing * (definition.lane === 'ranged' ? 18 : 15), 3);
+      const shieldBroken = combat.shielded && this.metrics.simulationTicks < combat.shieldBrokenUntil;
+      if (combat.shielded) {
+        const shieldX = x + facing * 14 - 4;
+        graphics.fillStyle(shieldBroken ? 0x565f58 : 0x788a80, 1);
+        if (shieldBroken) {
+          graphics.fillRect(shieldX, top + 8, 8, 8).fillRect(shieldX + facing * 3, top + 20, 8, 10);
+        } else {
+          graphics.fillRect(shieldX, top + 6, 8, 26);
+          graphics.lineStyle(2, 0xd0ba83, 1).strokeRect(shieldX, top + 6, 8, 26);
+        }
+      }
       for (let i = 0; i < definition.health; i += 1) {
         graphics.fillStyle(i < combat.health ? 0xe7c184 : 0x4a4941, 1)
           .fillRect(x - 10 + i * 12, top - 8, 8, 3);
@@ -490,7 +523,8 @@ export class ExpeditionScene extends Phaser.Scene {
         warning.lineStyle(4, 0xf3a276, 0.95).beginPath().moveTo(x, y + 4)
           .lineTo(x + facing * definition.attackRange * UNIT, y + 4).strokePath();
       }
-      label.setText(definition.name + ' ' + combat.health + ' · ' + phases[state.phase])
+      label.setText(definition.name + ' ' + combat.health + ' · ' + (shieldBroken
+        ? '破盾 ' + Math.ceil((combat.shieldBrokenUntil - this.metrics.simulationTicks) / 60) + 's' : phases[state.phase]))
         .setPosition(x, top - 11);
     }
   }
@@ -612,7 +646,7 @@ export class ExpeditionScene extends Phaser.Scene {
       if (blocked || hitEnemy) {
         if (hitEnemy) {
           const damage = getPlayerAttackDamage(hitEnemy.typeId, this.weaponId, projectile.moveId);
-          if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, damage);
+          if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, projectile.moveId, dx * hitEnemy.state.direction <= 0);
         }
         projectile.graphics.destroy();
         this.projectiles.splice(this.projectiles.indexOf(projectile), 1);
