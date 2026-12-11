@@ -13,6 +13,9 @@ node_modules/
 !/evidence/.gitkeep
 !/evidence/dev-loop-20261211/
 !/evidence/dev-loop-20261211/**
+!/evidence/dev-loop-20261212/
+!/evidence/dev-loop-20261212/t03-camp-workshop/
+!/evidence/dev-loop-20261212/t03-camp-workshop/**
 /demo/evidence/*
 !/demo/evidence/.gitkeep
 

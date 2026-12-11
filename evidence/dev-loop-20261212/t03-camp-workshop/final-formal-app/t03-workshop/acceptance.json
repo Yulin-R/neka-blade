@@ -1,0 +1,109 @@
+{
+  "browser": "154.0.8037.98",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "validationMode": "Fresh browser context and default save; actual input/UI for every game transition; one injected storage-write failure.",
+  "seededSave": false,
+  "playerOrEnemyMutations": 0,
+  "inputOnlyGameplay": true,
+  "clues": {
+    "persisted": [
+      "bow",
+      "ironScrap",
+      "forestCrystal",
+      "brokenTabletCore"
+    ],
+    "sourceContractsMatched": true,
+    "maskedAfterCluesAndRefresh": true
+  },
+  "discovery": {
+    "offerPreviewDoesNotDiscover": true,
+    "selectedBowDiscovers": true,
+    "actualPickupDiscoversMaterials": true,
+    "coreStillUnknown": true
+  },
+  "rooms": [
+    {
+      "room": 1,
+      "guard": 2,
+      "revivesRemaining": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal"
+      ],
+      "materials": {
+        "ironScrap": 3,
+        "forestCrystal": 1,
+        "brokenTabletCore": 0
+      }
+    },
+    {
+      "room": 2,
+      "guard": 2,
+      "revivesRemaining": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal"
+      ],
+      "materials": {
+        "ironScrap": 6,
+        "forestCrystal": 2,
+        "brokenTabletCore": 0
+      }
+    },
+    {
+      "room": 3,
+      "guard": 2,
+      "revivesRemaining": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal",
+        "r3/thorn/iron",
+        "r3/shield/iron-crystal",
+        "r3/archer/iron"
+      ],
+      "materials": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      }
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "ironScrap": 9,
+      "forestCrystal": 3,
+      "brokenTabletCore": 0
+    },
+    "settlementCount": 1
+  },
+  "craft": {
+    "failedWriteNotAdopted": true,
+    "duplicateNotCharged": true,
+    "survivesRefresh": true,
+    "materials": {
+      "ironScrap": 1,
+      "forestCrystal": 1,
+      "brokenTabletCore": 0
+    }
+  },
+  "nextExpedition": {
+    "weapon": {
+      "weaponId": "bow",
+      "stage": 1
+    },
+    "difficulty": "normal"
+  },
+  "errors": []
+}

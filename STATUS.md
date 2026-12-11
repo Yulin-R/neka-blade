@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-12 02:25 (+08:00)
-Current task: T03 固定可玩切片（进行中；当前工作包：远征发现并带回弓与材料、营地制作普通起步弓、再次出征选弓）
+Updated: 2026-12-12 03:10 (+08:00)
+Current task: T03 固定可玩切片（进行中；F18工坊子集与F19/P10–P12闭环已验证，待本地提交后继续修习／技能与完整营地服务）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -15,9 +15,9 @@ Mode: spec
 ## 协作模式
 
 - 循环编号与原始目标：20261211-playable-slice，见上。
-- 模式：on；默认主线程加一名活动子代理。
-- 并发容量：当前工具16个总槽位，最多15名子代理；本循环默认只启用1名活动实现代理，其他代理只在写集独立时并行。
-- 用户开启依据：2026-12-11 用户明确“启用子代理模式开发”。本次循环及上下文续接有效。
+- 模式：on；当前循环跨目标有效；本包3名实现代理和1名只读审查代理均已完成，主线程整合验收。
+- 并发容量：当前工具16个总槽位，最多15名子代理；仅按本目标互不重叠的写集使用，端口／浏览器／证据由主线程统一管理。
+- 用户开启依据：用户明确“启用子代理模式开发”并调用`$subagent-dev`。本次循环及上下文续接有效。
 - 分派记录：T01 / probe_audit / 写集为空 / 已完成缺口审查 / 续接0次。发现 main.js 缺失及真实物理、暂停恢复覆盖不足。
 - 分派记录：T01 / probe_implementation / phaser-probe/** / 中断后由主线程接管并完成实现与浏览器验证 / 续接0次；已确认无残留写入。
 - 分派记录：T02 / t02_rules_audit / 写集为空 / 规则覆盖审查已完成并回传 / 续接0次。
@@ -44,16 +44,33 @@ Mode: spec
 - 分派记录：T03守卫复核 / guardian_guard_review / 写集为空 / 复核保护穿透、护势1／2／3、翻滚与招架边界，无阻断项 / 续接0次。
 - 分派记录：T03守卫重试验收审查 / guardian_retry_review / 写集为空 / 复核存档失败后重建场景的等待条件与诊断数据，无阻断项 / 续接0次。
 - 分派记录：F18/F19工坊缺口审查 / camp_gap_audit / 写集为空 / 两次只读审查；确认成长规则已存在，缺营地发现／制作展示与真实带回后再出征路线 / 续接1次。
+- 分派记录：T03工坊线索规则 / clue_rules / `src/domain/progression.js`、`src/domain/save-store.js`、`tests/progression.test.mjs`、`tests/save-store.test.mjs` / 已完成；定向46/46，主线程正式规则123/123及完整浏览器通过 / 模型与思考档位继承原分派，恢复时无法核实更细配置 / 续接0次。
+- 分派记录：T03工坊界面 / camp_ui / `src/main.js`、`index.html`、`styles.css` / 已完成；主线程整合验证遮挡、线索、制作和存储失败反馈 / 模型与思考档位继承原分派，恢复时无法核实更细配置 / 续接0次。
+- 分派记录：T03工坊浏览器 / camp_browser / `tests/camp-workshop.browser.mjs` / 已完成；主线程全新存档真实输入闭环通过，errors=[] / 模型与思考档位继承原分派，恢复时无法核实更细配置 / 续接0次。
+- 分派记录：T03工坊审查 / camp_review / 写集为空 / 已完成；无阻断项，保留1280×720侧栏滚动可达性待整营地验证 / 模型与思考档位继承原分派，恢复时无法核实更细配置 / 续接0次。
+
+### 当前工坊条款追溯（本包已验证，完整F18/F19未完成）
+
+| 条款 | 实现位置／写集 | 验证与当前边界 |
+|---|---|---|
+| F05：回营制作后再次出征 | `main.js`、工坊HTML；既有`craftStartingBow`／`startExpedition` | 新档真实三房带回9／3、制作后1／1，再选普通Lv.1弓通过；工坊acceptance.json |
+| F08：制作事务及重复确认 | `GameSession.commit`、`craftStartingBow`、`camp-workshop.browser.mjs` | 写入失败不采用、恢复后制作仅扣8／2、重复点击与刷新保持解锁通过 |
+| F18：工坊服务子集 | `index.html`、`styles.css`、`main.js` | 布洛工坊UI与动作通过；四类服务、实体NPC与连续动线仍未完成 |
+| F19／P10：未知遮挡与线索独立 | 工坊UI、`recordSourceClue`、可选`profile.knownClues` | 线索规则与旧v1缺字段原字节兼容；UI询问与刷新后仍遮挡通过 |
+| F19／P11：可选线索、发现／配方／材料门槛 | `progression.js`及工坊动作 | 默认已知普通起步弓配方；实际发现仍必要，其它远征配方须成功带出 |
+| F19／P12：线索对应真实来源与预算 | `DROP_SLOTS`、工坊来源展示、既有房间阵容 | 来源逐项匹配掉落槽，三房实际拾取并带回9／3，清房不双发通过 |
+
+本轮最终验证（03:02–03:07 +08:00）：正式规则123/123、冻结Demo132/132、77项冻结SHA256、Phaser探针模拟2/2与真实浏览器、正式入口到工坊串行浏览器全套通过；Chrome154／Phaser4.2.1／1280×720，工坊新鲜存档真实输入、零角色／敌人运行态修改且errors=[]。日志为`evidence/dev-loop-20261212/t03-camp-workshop/final-*.txt`，最终报告及截图在`final-formal-app/`。
 
 ## 最近验证命令（2026-12-12）
 
-- `npm run test:formal` — 02:14 (+08:00)：pass，117 tests / 0 fail；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-formal-tests.txt`。
-- `npm test` — 02:14 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-demo-tests.txt`；冻结 Demo 仅作回归。
-- `npm run verify:demo` — 02:14 (+08:00)：pass，77 个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-demo-freeze.txt`。
-- `npm run test:phaser-probe` — 02:14 (+08:00)：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-phaser-probe.txt`。
-- `npm run test:formal-app` — 02:14–02:24 (+08:00)：pass，正式入口、R1–R3、三房与守卫串行浏览器套件；Chrome 154、Phaser 4.2.1、1280×720。刀／弓完整输入路线、核心领取、失败复起与安全胜利通过；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-formal-app.txt`，详细报告及截图见同目录 `t03-room-flow/`、`t03-guardian/`。
-- `git diff --cached --check` — T03 提交前 pass；后续 STATUS 更新仍需再跑 `git diff --check`。
-- 浏览器命令前设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`、`$env:NEKA_EVIDENCE_ROOT = 'evidence/dev-loop-20261212/t03-guardian-guard-tolerance'`。
+- `npm run test:formal` — 2026-12-12 03:02 (+08:00)：pass，123/123；`evidence/dev-loop-20261212/t03-camp-workshop/final-formal.txt`。
+- `npm test` — 2026-12-12 03:02 (+08:00)：pass，132/132；`evidence/dev-loop-20261212/t03-camp-workshop/final-demo-tests.txt`；冻结 Demo 仅作回归。
+- `npm run verify:demo` — 2026-12-12 03:02 (+08:00)：pass，77个冻结文件SHA256一致；`final-demo-freeze.txt`。
+- `npm run test:phaser-probe` — 2026-12-12 03:03 (+08:00)：pass，模拟2/2及真实Phaser4.2.1浏览器通过；`final-phaser-probe.txt`与`final-phaser-probe/`。
+- `npm run test:formal-app` — 2026-12-12 03:03–03:07 (+08:00)：pass，正式入口、R1–R3、三房、守卫与工坊串行浏览器路线；Chrome154／Phaser4.2.1／1280×720。工坊9铁屑／3林晶带回、制作后1／1、写入失败恢复、刷新与普通弓再出征通过；`final-formal-app.txt`及`final-formal-app/t03-workshop/`。
+- `node --check src/main.js`、`node --check src/domain/progression.js`、`node --check tests/camp-workshop.browser.mjs`与`git diff --check` — 2026-12-12 03:07 (+08:00)：全部通过。
+- 浏览器命令前设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`、`$env:NEKA_EVIDENCE_ROOT = 'evidence/dev-loop-20261212/t03-camp-workshop/final-formal-app'`。
 
 ## 本轮进度与证据
 
@@ -67,11 +84,22 @@ Mode: spec
 - T03 R3棘枪前庭：本地提交 `cb25647`，实现与正式浏览器验收已通过，F03保持部分覆盖；详细变更记录和追溯矩阵见下方。
 - T03三房流程已完成并本地提交 `c27a3c4518606b22f993cb2425fbe8e4ab32cb72`：实际击杀／唯一掉落／拾取、每房一次抽升、reward／exit／checkpoint刷新、右侧距离门禁、护势继承与第三房撤离；组件存储失败验收及无运行态修改的纯键盘刀路线均通过，证据见下方记录。
 - T03断碑守卫与安全胜利结算已完成并本地提交 `57a4be5`：刀／弓全输入路线、落雷护势容错、核心实际拾取及原子胜利结算通过；守卫实施决定与问题方案记录见下方变更记录及 `docs/DEVELOPMENT_DECISIONS.md`。
-- 当前工作包：F18工坊子集与F19/P10–P12可玩闭环——从真实远征发现并带回弓及材料，营地制作普通起步弓，再次出征选择弓；完整四类营地服务、技能和NPC档案继续按条款分步验收。
+- F18工坊子集与F19/P10–P12发现—制作—再出征闭环：已完成本轮全套验收，待本地提交；完整四类营地、修习／技能和NPC档案仍按条款分步验收。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
-- 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
+- 当前 blocker：无。下一交付目标先完成F18修习服务及F16/P06天赋配置与效果；实现前核验 `CHARACTER_SKILLS.md` 的技能槽、资源与F04出征锁定边界。
+- 当前风险／边界：1280×720营地侧栏需要滚动；NPC仍为静态视觉标记。未完完整四类服务、实体动线、F04技能构筑、F16天赋效果、F17地图、档案、真人手感和手柄。
 
 ## 本轮变更记录
+
+### 2026-12-12 T03 F18工坊子集与F19/P10–P12发现—制作—再出征闭环
+
+- Commit：待本地提交；未推送。
+- Files：`index.html`、`styles.css`、`src/main.js`、`src/domain/progression.js`、`src/domain/save-store.js`、`tests/progression.test.mjs`、`tests/save-store.test.mjs`、`tests/camp-workshop.browser.mjs`、`package.json`、`README.md`、`ACCEPTANCE.md`、`docs/DEVELOPMENT_DECISIONS.md`、`docs/design/CAMP_DESIGN.md`、`docs/design/PROGRESSION_DESIGN.md`、`.gitignore`及本状态；本包固定证据目录。未纳入旧截图变动、历史调试日志、`.t0`、`shots/`或地图解包材料。
+- 决定：线索只保存知识，不揭示未知条目或触发发现；旧v1无`knownClues`字段按原字节兼容读取且不自动迁移；工坊制作复用既有领域门槛与原子提交。普通起步弓须实际发现、已知配方、8铁屑／2林晶，制作后永久解锁并以普通Lv.1出征。
+- 验证：`npm run test:formal` 123/123；`npm test` 132/132；`npm run verify:demo` 77 SHA256；`npm run test:phaser-probe` 模拟2/2与真实浏览器；`npm run test:formal-app` 正式入口、R1–R3、三房、守卫、工坊全套通过；语法与diff检查通过。
+- Evidence：`evidence/dev-loop-20261212/t03-camp-workshop/final-formal-app/t03-workshop/acceptance.json`及对应截图；最终浏览器Chrome154／Phaser4.2.1／1280×720，错误0。
+- 追溯：F05/F08/F18工坊子集/F19与P10–P12 → 工坊UI、线索存档兼容、真实新档输入路线 → 正式规则、冻结、探针及浏览器报告。完整F18、F04真实技能、F16天赋实效、F17地图、NPC档案、手柄与真人手感仍待后续工作包。
+- 下一步：提交本包后进入F18修习服务与F16/P06天赋配置的依赖盘点和最小实现；F04技能构筑与跨房效果保持独立追溯。
 
 ### 2026-12-12 T03 断碑守卫与护势容错
 

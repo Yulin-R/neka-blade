@@ -1,4 +1,4 @@
-import { createInitialSave, getLevelProgress, MATERIAL_IDS, TALENT_IDS } from './progression.js';
+import { createInitialSave, getLevelProgress, MATERIAL_IDS, SOURCE_CLUE_IDS, TALENT_IDS } from './progression.js';
 import { isValidExpedition } from './expedition.js';
 
 export const SAVE_KEY = 'neka-blade-save-v1';
@@ -19,6 +19,8 @@ function hasValidProfile(profile) {
   const collectionFields = ['discoveredWeapons', 'discoveredMaterials', 'knownRecipes',
     'unlockedStartingWeapons', 'completedNormalDungeons', 'discoveredRegions', 'completedMainQuests'];
   if (!collectionFields.every(field => isStringSet(profile[field]))) return false;
+  if (Object.hasOwn(profile, 'knownClues')
+    && (!isStringSet(profile.knownClues) || !profile.knownClues.every(id => SOURCE_CLUE_IDS.includes(id)))) return false;
   if (!profile.discoveredWeapons.every(id => ['blade', 'bow'].includes(id))
     || !profile.unlockedStartingWeapons.every(id => profile.discoveredWeapons.includes(id))
     || !profile.discoveredMaterials.every(id => MATERIAL_IDS.includes(id))) return false;

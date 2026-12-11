@@ -4,7 +4,7 @@ import {
   DROP_SLOTS, defeatBoss, finishVictory, prepareRewardOffers, recordDropPickup, recordDropSpawn, recordRoomClear,
   resolveRoomReward as resolveRoomRewardChoice,
 } from './domain/expedition.js';
-import { getLevelProgress } from './domain/progression.js';
+import { craftStartingBow, getLevelProgress, recordSourceClue } from './domain/progression.js';
 import { BootScene } from './scenes/boot-scene.js';
 import { CampScene } from './scenes/camp-scene.js';
 import { ExpeditionScene } from './scenes/expedition-scene.js';
@@ -18,6 +18,21 @@ const errorText = {
   write_failed: '本机存储写入失败，本次状态没有采用。',
   asset_load_failed: '场景素材加载失败。存档未变更，请重试。',
 };
+const sourceClues = {
+  bow: '布洛：断碑外缘每房清理后选“抽取武器”，实际选中远程候选即可发现；预览不算取得。',
+  ironScrap: '布洛：断碑外缘的追击者、弩手、盾卫与棘枪卫都会留下这种素材；靠近死亡掉落才算拿到。',
+  forestCrystal: '布洛：去拾取第 1、2 房弩手与第 3 房盾卫的掉落。',
+  brokenTabletCore: '布洛：整备节点选择继续，击败断碑守卫后拾取其掉落，再从安全出口带回。',
+};
+const craftText = {
+  crafted: '已解锁林弦弓 · 每趟从普通 Lv.1 开始。',
+  configuration_locked: '远征结束后可在营地制作。',
+  already_unlocked: '已永久解锁，无需再次制作。',
+  weapon_not_discovered: '尚未实际取得这件武器，请在清房武器抽取中选择它。',
+  recipe_unknown: '尚未掌握这份起步配方。',
+  insufficient_materials: '营地材料不足；先拾取并安全带回所需物资。',
+  write_failed: '存档写入失败，材料与解锁未改变；重新读取后可重试。',
+};
 let session;
 try { session = new GameSession(window.localStorage); } catch { session = null; }
 
@@ -28,6 +43,8 @@ const app = {
   ready: false,
   resourceError: false,
   pauseReason: null,
+  craftResult: null,
+  activeSourceClue: null,
   setReady(value) { this.ready = value; this.render(); },
   showStorageError() { this.currentScene = 'Boot'; this.render(); },
   showResourceError() { this.resourceError = true; this.currentScene = 'Boot'; this.render(); },
@@ -48,6 +65,20 @@ const app = {
     const selected = document.querySelector('input[name="weapon"]:checked')?.value ?? 'blade';
     const result = this.session.commit(save => startExpedition(save, { runId: 'run-' + crypto.randomUUID(), weaponId: selected }));
     if (result.ok) this.navigate('Expedition');
+    this.render();
+    return result;
+  },
+  askSourceClue(clueId) {
+    const result = this.session.commit(save => recordSourceClue(save, clueId));
+    if (result.ok) this.activeSourceClue = clueId;
+    this.render();
+    return result;
+  },
+  craftBow() {
+    const save = this.session.snapshot();
+    const checked = save ? craftStartingBow(save) : { ok: false, reason: this.session.error ?? 'read_failed' };
+    const result = checked.ok ? this.session.commit(craftStartingBow) : checked;
+    this.craftResult = result.ok ? 'crafted' : result.reason;
     this.render();
     return result;
   },
@@ -195,6 +226,7 @@ const app = {
     byId('error-message').textContent = errorText[error] ?? '本机存档不可用，请检查浏览器存储后重试。';
     byId('retry-button').textContent = this.resourceError ? '重新加载素材' : '重新读取';
     byId('camp-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
+    byId('workshop-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
     byId('pause-panel').hidden = Boolean(error) || !paused;
     byId('launch-button').disabled = Boolean(error || run);
@@ -258,13 +290,43 @@ const app = {
     byId('victory-button').disabled = drops.remaining > 0 || !nearExit;
     byId('abandon-button').hidden = run?.phase === 'boss-loot';
     const materials = save?.profile.materials ?? {};
-    byId('iron-value').textContent = String(materials.ironScrap ?? 0);
-    byId('crystal-value').textContent = String(materials.forestCrystal ?? 0);
-    byId('core-value').textContent = String(materials.brokenTabletCore ?? 0);
+    const discoveredMaterials = save?.profile.discoveredMaterials ?? [];
+    for (const [prefix, id, name] of [['iron', 'ironScrap', '铁屑'], ['crystal', 'forestCrystal', '林晶'], ['core', 'brokenTabletCore', '断碑核心']]) {
+      const discovered = discoveredMaterials.includes(id);
+      const row = byId(prefix + '-discovery-state');
+      row.dataset.discovered = String(discovered);
+      row.querySelector('.item-name').textContent = discovered ? name : '？？';
+      row.querySelector('.material').classList.toggle('is-undiscovered', !discovered);
+      byId(prefix + '-value').textContent = discovered ? String(materials[id] ?? 0) : '？？';
+      byId('ask-' + prefix + '-clue').textContent = discovered ? '问' + name + '来源' : '问素材' + { iron: '一', crystal: '二', core: '三' }[prefix] + '来源';
+    }
     byId('quest-state').textContent = save?.profile.completedMainQuests.includes('outer-edge-survey') ? '调查已完成' : '未结束的巡守令';
     const bowUnlocked = save?.profile.unlockedStartingWeapons.includes('bow') ?? false;
-    document.querySelector('input[name="weapon"][value="bow"]').disabled = !bowUnlocked || Boolean(run);
-    document.querySelector('input[name="weapon"][value="blade"]').disabled = Boolean(run);
+    const bowDiscovered = save?.profile.discoveredWeapons.includes('bow') ?? false;
+    byId('bow-discovery-state').textContent = bowDiscovered ? '林弦弓' : '？？';
+    byId('bow-discovery-state').dataset.discovered = String(bowDiscovered);
+    byId('bow-option').querySelector('.weapon-silhouette').classList.toggle('is-undiscovered', !bowDiscovered);
+    byId('bow-start-state').textContent = bowUnlocked ? '普通 Lv.1' : bowDiscovered ? '制作解锁' : '待发现';
+    const bowChoice = document.querySelector('input[name="weapon"][value="bow"]');
+    const bladeChoice = document.querySelector('input[name="weapon"][value="blade"]');
+    bowChoice.disabled = !bowUnlocked || Boolean(error || run);
+    bladeChoice.disabled = Boolean(error || run);
+    if (!bowUnlocked && bowChoice.checked) bladeChoice.checked = true;
+    const craftCheck = save ? craftStartingBow(save) : { ok: false, reason: 'read_failed' };
+    byId('bow-recipe-state').textContent = (save?.profile.knownRecipes.includes('bow') ? '起步配方已知' : '起步配方未知')
+      + ' · ' + (bowUnlocked ? '已永久解锁' : bowDiscovered ? '已发现林弦弓' : '尚未实际取得');
+    byId('bow-recipe-cost').textContent = '所需：' + (discoveredMaterials.includes('ironScrap') ? '铁屑' : '？？')
+      + ' × 8 · ' + (discoveredMaterials.includes('forestCrystal') ? '林晶' : '？？') + ' × 2';
+    byId('craft-bow-button').disabled = Boolean(error) || !craftCheck.ok;
+    byId('craft-bow-button').textContent = bowUnlocked ? '已永久解锁' : bowDiscovered ? '制作普通起步弓' : '制作起步武器';
+    byId('craft-status').textContent = craftText[this.craftResult ?? craftCheck.reason]
+      ?? '一次制作永久解锁；每趟出征仍从普通 Lv.1 开始。';
+    const knownClues = save?.profile.knownClues ?? [];
+    const clueId = knownClues.includes(this.activeSourceClue) ? this.activeSourceClue : knownClues.at(-1);
+    byId('source-clue-status').textContent = sourceClues[clueId] ?? '向布洛询问来源，实际拿取后才会揭示。';
+    for (const prefix of ['bow', 'iron', 'crystal', 'core']) {
+      byId('ask-' + prefix + '-clue').disabled = Boolean(error || run);
+    }
     if (window.__nekaFormal) window.__nekaFormal.ready = this.ready;
   },
 };
@@ -330,6 +392,11 @@ window.__nekaFormal = {
 };
 
 byId('launch-button').addEventListener('click', () => app.launch());
+byId('craft-bow-button').addEventListener('click', () => app.craftBow());
+byId('ask-bow-clue').addEventListener('click', () => app.askSourceClue('bow'));
+byId('ask-iron-clue').addEventListener('click', () => app.askSourceClue('ironScrap'));
+byId('ask-crystal-clue').addEventListener('click', () => app.askSourceClue('forestCrystal'));
+byId('ask-core-clue').addEventListener('click', () => app.askSourceClue('brokenTabletCore'));
 byId('continue-button').addEventListener('click', () => app.resumeSavedRun());
 byId('pause-button').addEventListener('click', () => app.pause());
 byId('resume-button').addEventListener('click', () => app.resume());
