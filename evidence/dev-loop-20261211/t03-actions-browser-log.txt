@@ -1,0 +1,5 @@
+npm notice run neka-blade@0.5.1 test:formal-app
+npm notice run node tests/formal-game.browser.mjs
+Formal Phaser app browser acceptance passed.
+Verified: camp/expedition lifecycle, movement/jump, light/dodge/parry input, manual/focus pause, save recovery, asset retry, and public-file boundaries at 1280x720.
+Evidence: evidence/dev-loop-20261211/t03-actions-formal-app.json and t03-actions-*.png

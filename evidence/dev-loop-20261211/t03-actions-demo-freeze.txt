@@ -1,0 +1,3 @@
+npm notice run neka-blade@0.5.1 verify:demo
+npm notice run node scripts/verify-demo.mjs
+Demo 0.5.1: 77 frozen files verified (SHA256).
