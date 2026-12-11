@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 12:35 (+08:00)
-Current task: T03 固定可玩切片（进行中；追击者单敌闭环已提交，开始扩展敌人职责与攻击协同）
+Updated: 2026-12-11 17:16 (+08:00)
+Current task: T03 固定可玩切片（进行中；R1多敌协同已通过自动验收，准备本地提交，下一任务R2盾卫反制遭遇）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -8,7 +8,7 @@ Mode: spec
 - 原始目标：按 GDD 与目录文档开发；高速读招执行、护势容错、武器动作差异、单人成长与撤离风险；问题由开发方决策并记录解决方案。
 - 任务来源：GDD 第7/8节、docs/PHASER_MIGRATION.md 的开发顺序、ACCEPTANCE.md 的 F01–F19；先探针，再纯规则与存档，再固定三房闭环，最后扩展与生成。
 - 工程门禁：pragmatic-software-engineering；根 test:formal、Demo test、verify:demo、git diff --check；Phaser 新行为另跑真实浏览器验收。现有项目无单独 lint/typecheck 命令。
-- 提交习惯：沿现有 feat/fix/chore/docs 前缀；用户本轮明确允许先提交当前工作区再开发，先做本地基线提交。
+- 提交习惯：沿现有 feat/fix/chore/docs 前缀；用户明确允许本地提交代码后继续开发，不推送。
 - 交付状态唯一入口：本 STATUS.md；问题与方案汇总将写 docs/DEVELOPMENT_DECISIONS.md，验收按 F 编号追溯。
 - 约束：允许改仓库正式源码、测试、脚本、文档和固定证据；只读冻结 demo、现有美术来源；不回退既有改动，不删除用户暂存材料，不安装依赖，不访问其他仓库，不推送。使用已有 Node/Phaser/Playwright 与本机浏览器；测试服务器仅绑定本机，按自己启动的 PID 清理。若需要外部技术资料，只查官方主源。
 
@@ -32,13 +32,13 @@ Mode: spec
 
 ## 本轮验证命令
 
-- `npm run verify:demo` — 2026-12-11 12:34 (+08:00)：pass，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t03-combat-demo-freeze.txt`。
-- `npm run test:formal` — 2026-12-11 12:34 (+08:00)：pass，94 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-combat-formal-tests.txt`。
-- `npm test` — 2026-12-11 12:34 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-combat-demo-tests.txt`。
+- `npm run test:formal` — 2026-12-11 17:14 (+08:00)：pass，94 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-multi-enemy/t03-r1-formal-tests.txt`。
+- `npm test` — 2026-12-11 17:14 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-multi-enemy/t03-r1-demo-tests.txt`。
+- `npm run verify:demo` — 2026-12-11 17:14 (+08:00)：pass，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t03-multi-enemy/t03-r1-demo-freeze.txt`。
 - PowerShell先设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`，再运行以下浏览器命令。
-- `npm run test:phaser-probe` — 2026-12-11 12:34 (+08:00)：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；日志 `evidence/dev-loop-20261211/t03-combat-probe-log.txt`。
-- `npm run test:formal-app` — 2026-12-11 12:35 (+08:00)：pass，Chrome 154、Phaser 4.2.1、1280×720；刀弓命中、追击者招架、护势保护、受击闪色恢复、两次复起和最终失败回营均通过；报告 `evidence/dev-loop-20261211/t03-actions-formal-app.json`，截图已目视检查。
-- `git diff --check` — 2026-12-11 12:35 (+08:00)：pass。
+- `npm run test:phaser-probe` — 2026-12-11 17:13 (+08:00)：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；T01既存截图按测试前哈希备份并原样恢复。
+- `npm run test:formal-app` — 2026-12-11 17:13 (+08:00)：pass，Chrome 154、Phaser 4.2.1、1280×720；R1三敌站位、双名额并行、弩箭命中、刀弓击中弩手、按身份招架及同tick护势保护均通过；报告 `evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json`，截图已目视检查。
+- `git diff --check` — 2026-12-11 17:16 (+08:00)：pass。
 
 ## 本轮进度与证据
 
@@ -47,12 +47,30 @@ Mode: spec
 - T02 已完成：成长／准入、远征奖励与风险账本、独立版本存档；本地提交 `dd6a680f3fc63cc382995d0fdcf9795db7545cbe`。独立审查的两个P2已修复，48项正式、132项冻结Demo、77项快照和Phaser探针回归通过。纯规则覆盖不代表正式玩法验收。
 - T03 正式入口／场景生命周期子项已本地提交 2d432c1，未推送；正式Phaser应用、4场景、素材重试、GameSession与刷新恢复已验证。
 - T03 刀／弓动作与横版移动基础子项已由 `af8c98b` 本地提交。
-- T03 追击者战斗闭环已通过本轮规则和真实浏览器验收，待本地提交：刀／弓命中、24tick读招、招架打断、护势与45tick保护、8tick受击染色、两次复起和耗尽失败回营；F03仍仅部分覆盖。
-- T03 下一任务：扩展到多个敌人职责与实际攻击名额协同，随后完成固定三房、首领、奖励、成长制作与再次出征闭环。高低平台敌人路径暂未实现。
+- T03 R1多敌协同已通过规则和正式浏览器验收，待本地提交；在追击者×2＋弩手×1中验证近战／远程各一个并行名额、实际弹体命中、同tick最多扣一点护势、第二追击者按enemyId招架，以及刀／弓分别击中弩手。
+- T03下一任务：R2盾卫反制遭遇，接入正面防御与破盾窗口并验收背击；其后依迁移顺序完成R3棘枪卫、三房推进、首领、奖励拾取、成长制作与再次出征。高低平台通用寻路、真人体验仍未验。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
 ## 本轮变更记录
+
+### 2026-12-11 T03 R1 多敌名额协同
+
+- 状态：规则与正式浏览器验收通过，准备本地提交；不推送。
+- 范围：固定追击者×2＋弩手×1；各敌人独立阶段、生命与身份；按等待时间及稳定ID分配近战／远程各一个出手名额；同tick近战和弹体命中批量结算，普通攻击最多扣一点护势；招架按实际攻击者ID打断。刀／弓伤害对追击者与弩手显式定义。
+- 平台边界：追击者出生于x=230/450、y=454并限制在各自平台；弩手出生于x=820、y=422，留在高台。此为固定R1锚点，不实现通用垂直寻路。
+- 文件：`src/domain/enemy-encounter.js`、`src/scenes/expedition-scene.js`、`src/main.js`、`tests/enemy-encounter.test.mjs`、`tests/formal-game.browser.mjs`、`ACCEPTANCE.md`、`docs/design/SLICE_COMBAT.md`、`docs/DEVELOPMENT_DECISIONS.md`及R1证据目录。
+- 验证：正式94/94、冻结Demo132/132、冻结清单77项SHA256、Phaser探针模拟2/2与真实浏览器、正式应用Chrome 154浏览器通过，`git diff --check`通过。
+- 证据：`evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json`及截图；关键阵容、名额协同、弩箭命中、刀／弓击中弩手、第二追击者招架和同tick保护截图已目视检查。
+- 边界：F03仍仅部分覆盖；盾卫、棘枪卫、首领、四敌两种反制、致命攻击、通用高低平台寻路、完整三房结算与真人手感待后续完成。
+
+#### 条款追溯矩阵：R1
+
+| 条款 | 实现位置 | 验证证据与边界 |
+|---|---|---|
+| F02：真实位置与攻击命中 | `src/scenes/expedition-scene.js`、`src/domain/enemy-encounter.js` | 浏览器验证R1出生平台tile、弩箭扣护势、刀／弓命中弩手；未覆盖通用跨高度路线 |
+| F03：读招与攻击协同 | `src/domain/enemy-encounter.js`、`src/scenes/expedition-scene.js` | 正式浏览器验证近战／远程名额并行、按身份招架、同tick多来源只扣一点护势；四敌反制和首领仍缺 |
+| F09：正式战斗HUD子集 | `src/main.js`、`tests/formal-game.browser.mjs` | 三敌快照、攻击槽和事件账本用于可复核验收；手柄和真人操作未验 |
 
 ### 2026-12-11 T03 追击者单敌战斗闭环
 
@@ -72,8 +90,6 @@ Mode: spec
 | F03：读招与执行 | `src/domain/enemy-encounter.js`、`src/scenes/expedition-scene.js` | 追击者预警、单名额、招架打断、受击保护和失败复起浏览器证据；仅单敌，不满足四类敌人、致命技、首领与协同条件 |
 | F09：键鼠与HUD子集 | `index.html`、`src/main.js`、`tests/formal-game.browser.mjs` | 1280×720刀／弓、复起和护势浏览器证据；手柄、缩放验收及真人操作仍待做 |
 
-
-### 2026-12-11 T03 正式入口与场景生命周期（子项完成）
 
 ### 2026-12-11 T03 正式入口与场景生命周期（子项完成）
 
@@ -99,7 +115,7 @@ Mode: spec
 
 ### 2026-12-11 T03 刀／弓动作与横版移动基础（子项完成）
 
-- Commit：待本轮本地提交；不推送。
+- Commit：`af8c98b`（本地，未推送）。
 - Files：src/domain/player-actions.js、player-movement.js、src/scenes/expedition-scene.js、src/main.js、server.mjs、index.html、tests/player-actions.test.mjs、player-movement.test.mjs、formal-game.browser.mjs、docs/design/SLICE_COMBAT.md、docs/DEVELOPMENT_DECISIONS.md、STATUS.md、evidence/dev-loop-20261211/t03-actions-*。提交外保留.t0、shots/、地图解包材料和已有t03-formal-*变更。
 - Diff stat：暂存审计23文件，1095行新增／39行删除；含日志、浏览器证据与动作规则测试，不含提交外既有文件。最终统计以本地提交git show --stat为准。
 - 验证：npm run test:formal → 73/73；npm test → 132/132；npm run verify:demo → 77 SHA256；npm run test:phaser-probe → 模拟2/2及真实浏览器通过；npm run test:formal-app → Chrome 154、1280×720真实浏览器通过；git diff --check → 通过。命令在2026-12-11 07:28–07:31 (+08:00)本轮实跑。

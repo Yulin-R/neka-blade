@@ -17,6 +17,11 @@ const HEIGHT = 576;
 const UNIT = 32;
 const JUMP_SPEED = 12 * UNIT;
 const GRAVITY = 24 * UNIT;
+const ROOM_ONE_ENEMIES = Object.freeze([
+  Object.freeze({ enemyId: 'pursuer-a', typeId: 'pursuer', x: 230, minX: 24, maxX: 248, y: 454 }),
+  Object.freeze({ enemyId: 'pursuer-b', typeId: 'pursuer', x: 450, minX: 426, maxX: 630, y: 454 }),
+  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422 }),
+]);
 
 export class ExpeditionScene extends Phaser.Scene {
   constructor() { super('Expedition'); }
@@ -39,12 +44,8 @@ export class ExpeditionScene extends Phaser.Scene {
     this.combatEvents = [];
     this.reviveCount = 0;
     this.attackSlots = { melee: null, ranged: null };
-    this.enemyType = 'pursuer';
-    this.enemyDefinition = getEnemyDefinition(this.enemyType);
-    this.enemyStartX = 250;
     this.encounterStarted = false;
-    this.enemyState = createEnemyEncounter('pursuer-a', this.enemyType, { x: this.enemyStartX, y: 454 });
-    this.enemyCombat = createEnemyCombatState({ health: this.enemyDefinition.health });
+    this.enemies = this.createEncounterEnemies();
     this.enemyProjectiles = [];
     this.combatFeedbackUntil = 0;
     this.pointerAim = null;
@@ -76,10 +77,10 @@ export class ExpeditionScene extends Phaser.Scene {
     this.lastAction = this.actions.snapshot();
     this.enemyArt = this.add.graphics().setDepth(13);
     this.enemyWarning = this.add.graphics().setDepth(14);
-    this.enemyLabel = this.add.text(0, 0, '', {
+    this.enemyLabels = new Map(this.enemies.map(enemy => [enemy.state.enemyId, this.add.text(0, 0, '', {
       color: '#f0d7bb', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '11px',
       backgroundColor: '#17201c', padding: { x: 5, y: 3 },
-    }).setOrigin(0.5, 1).setDepth(15);
+    }).setOrigin(0.5, 1).setDepth(15)]));
     this.playerFeedback = this.add.text(0, 0, '', {
       color: '#f0d7bb', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '13px',
       stroke: '#14201b', strokeThickness: 3,
@@ -202,8 +203,9 @@ export class ExpeditionScene extends Phaser.Scene {
     this.updateEnemyApproach();
     this.resolveMeleeHit();
     this.updateProjectiles();
-    this.stepEnemy();
-    this.updateEnemyProjectiles();
+    const meleeAttacks = this.stepEnemies();
+    const projectileAttacks = this.updateEnemyProjectiles();
+    this.resolveIncomingAttacks([...meleeAttacks, ...projectileAttacks]);
     this.drawEnemy();
     if (this.combatFeedbackUntil <= this.metrics.simulationTicks) this.playerFeedback.setVisible(false);
   }
@@ -214,85 +216,123 @@ export class ExpeditionScene extends Phaser.Scene {
     this.physics.world.postUpdate();
   }
 
+  createEncounterEnemies() {
+    return ROOM_ONE_ENEMIES.map(({ enemyId, typeId, x, minX, maxX, y }) => {
+      const definition = getEnemyDefinition(typeId);
+      return {
+        typeId, definition, minX, maxX,
+        state: createEnemyEncounter(enemyId, typeId, { x, y }),
+        combat: createEnemyCombatState({ health: definition.health }),
+        hitUntil: 0, lastAttackStartedId: null,
+      };
+    });
+  }
+
   updateEnemyApproach() {
-    if (!this.enemyCombat.alive || this.enemyState.phase !== 'approach') return;
     const targetX = this.player.body.center.x;
-    let distance = targetX - this.enemyState.x;
-    if (!this.encounterStarted && Math.abs(distance) > 3.5 * UNIT) return;
+    if (!this.encounterStarted && !this.enemies.some(enemy => enemy.combat.alive
+      && Math.abs(targetX - enemy.state.x) <= 3.5 * UNIT)) return;
     this.encounterStarted = true;
-    const direction = Math.sign(distance) || this.enemyState.direction;
-    const stopDistance = this.enemyDefinition.attackRange * UNIT * 0.7;
-    if (Math.abs(distance) > stopDistance) {
-      const step = Math.min(4.2 * UNIT / 60, Math.abs(distance) - stopDistance);
-      this.enemyState = { ...this.enemyState, x: this.enemyState.x + direction * step, direction };
-    } else if (direction !== this.enemyState.direction) {
-      this.enemyState = { ...this.enemyState, direction };
+    for (const enemy of this.enemies) {
+      if (!enemy.combat.alive || enemy.state.phase !== 'approach') continue;
+      const distance = targetX - enemy.state.x;
+      const direction = Math.sign(distance) || enemy.state.direction;
+      if (enemy.definition.lane === 'ranged') {
+        enemy.state = { ...enemy.state, direction };
+        continue;
+      }
+      const stopDistance = enemy.definition.attackRange * UNIT * 0.7;
+      if (Math.abs(distance) > stopDistance) {
+        const step = Math.min(4.2 * UNIT / 60, Math.abs(distance) - stopDistance);
+        enemy.state = { ...enemy.state, x: Math.max(enemy.minX, Math.min(enemy.maxX, enemy.state.x + direction * step)), direction };
+      } else if (direction !== enemy.state.direction) {
+        enemy.state = { ...enemy.state, direction };
+      }
     }
   }
 
   resolveMeleeHit() {
     const action = this.lastAction;
-    if (this.weapon.kind !== 'melee' || !action?.active || !this.enemyCombat.alive
+    if (this.weapon.kind !== 'melee' || !action?.active
       || !['light1', 'light2', 'heavy', 'air'].includes(action.kind)) return;
-    const damage = getPlayerAttackDamage(this.enemyType, this.weaponId, action.kind);
-    if (damage === null) return;
     const originX = this.player.body.center.x + action.direction * 22;
     const originY = this.player.y - 2;
-    const dx = this.enemyState.x - originX;
-    const dy = this.enemyState.y - originY;
-    const distance = Math.hypot(dx, dy);
-    const angle = Math.atan2(Math.abs(dy), Math.max(0.001, dx * action.direction));
     const range = (this.weapon.moves[action.kind]?.range ?? 1.8) * UNIT;
-    if (dx * action.direction < 0 || distance > range || angle > 0.95) return;
-    this.applyEnemyHit('player-action:' + action.id, damage);
+    for (const enemy of this.enemies) {
+      if (!enemy.combat.alive) continue;
+      const damage = getPlayerAttackDamage(enemy.typeId, this.weaponId, action.kind);
+      if (damage === null) continue;
+      const dx = enemy.state.x - originX;
+      const dy = enemy.state.y - originY;
+      const distance = Math.hypot(dx, dy);
+      const angle = Math.atan2(Math.abs(dy), Math.max(0.001, dx * action.direction));
+      if (dx * action.direction < 0 || distance > range || angle > 0.95) continue;
+      this.applyEnemyHit(enemy, 'player-action:' + action.id, damage);
+    }
   }
 
-  applyEnemyHit(id, damage) {
-    const result = resolveEnemyHit(this.enemyCombat, { id, damage }, { tick: this.metrics.simulationTicks });
-    this.enemyCombat = result.state;
+  applyEnemyHit(enemy, id, damage) {
+    const result = resolveEnemyHit(enemy.combat, { id, damage }, { tick: this.metrics.simulationTicks });
+    enemy.combat = result.state;
     if (result.outcome === 'hit' || result.outcome === 'killed') {
-      this.enemyHitUntil = this.metrics.simulationTicks + 7;
-      this.recordCombatEvent('enemy_hit', { attackId: id, damage, health: this.enemyCombat.health });
+      enemy.hitUntil = this.metrics.simulationTicks + 7;
+      this.recordCombatEvent('enemy_hit', { enemyId: enemy.state.enemyId, attackId: id, damage, health: enemy.combat.health });
       this.showCombatFeedback(result.outcome === 'killed' ? '威胁清除' : '命中', '#f3d18d');
-      if (result.outcome === 'killed') {
-        const defeated = defeatEnemyEncounter(this.enemyState);
-        this.enemyState = defeated.state;
-        if (defeated.releasedSlot) this.releaseEnemySlot();
-      }
+    }
+    if (result.outcome === 'killed') {
+      const defeated = defeatEnemyEncounter(enemy.state);
+      enemy.state = defeated.state;
+      if (defeated.releasedSlot) this.releaseEnemySlot(enemy.state.enemyId);
     }
     return result.outcome;
   }
 
-  stepEnemy() {
-    if (!this.enemyCombat.alive) return;
-    const dx = this.player.body.center.x - this.enemyState.x;
-    const dy = this.player.body.center.y - this.enemyState.y;
-    const inRange = this.encounterStarted && Math.abs(dx) <= this.enemyDefinition.attackRange * UNIT
-      && Math.abs(dy) <= UNIT;
-    const request = getEnemyAttackRequest(this.enemyState, { inRange });
-    const allocation = allocateAttackSlots(this.attackSlots, request ? [request] : []);
-    this.attackSlots = allocation.slots;
-    const result = stepEnemyEncounter(this.enemyState, {
-      inRange, slotGranted: allocation.granted.includes(this.enemyState.enemyId), targetX: this.player.body.center.x,
+  stepEnemies() {
+    const targetX = this.player.body.center.x;
+    const requests = this.enemies.map(enemy => {
+      const dx = targetX - enemy.state.x;
+      const dy = this.player.body.center.y - enemy.state.y;
+      const inRange = this.encounterStarted && Math.abs(dx) <= enemy.definition.attackRange * UNIT
+        && Math.abs(dy) <= UNIT;
+      return { enemy, inRange, request: getEnemyAttackRequest(enemy.state, { inRange }) };
     });
-    this.enemyState = result.state;
-    if (result.events.attackEnded) this.recordCombatEvent('enemy_swing', { attackId: this.enemyState.attackId });
-    if (result.events.releaseSlot) this.releaseEnemySlot();
-    const attack = result.events.attack;
-    if (!attack) return;
-    if (attack.kind === 'projectile') {
-      this.enemyProjectiles.push({
-        ...attack, x: this.enemyState.x + attack.direction * 12, y: this.enemyState.y - 4,
-        ticks: attack.lifetimeTicks, speed: attack.speed * UNIT,
-        graphics: this.add.graphics().setDepth(17),
+    const expiring = requests.filter(({ enemy }) => enemy.state.phase === 'recovery'
+      && enemy.state.phaseTick + 1 >= enemy.definition.recoveryTicks).map(({ enemy }) => enemy.state.enemyId);
+    const allocation = allocateAttackSlots(this.attackSlots, requests.flatMap(item => item.request ? [item.request] : []), expiring);
+    this.attackSlots = allocation.slots;
+    const attacks = [];
+    for (const { enemy, inRange } of requests) {
+      const before = enemy.state;
+      const result = stepEnemyEncounter(before, {
+        inRange, slotGranted: allocation.granted.includes(before.enemyId), targetX,
       });
-      return;
+      enemy.state = result.state;
+      if (result.events.telegraphStarted) this.recordCombatEvent('enemy_telegraph', {
+        enemyId: before.enemyId, lane: enemy.definition.lane,
+        meleeSlot: this.attackSlots.melee, rangedSlot: this.attackSlots.ranged,
+      });
+      if (result.events.attack && enemy.lastAttackStartedId !== result.events.attack.id) {
+        enemy.lastAttackStartedId = result.events.attack.id;
+        this.recordCombatEvent('enemy_attack', { enemyId: before.enemyId, lane: enemy.definition.lane, kind: result.events.attack.kind });
+      }
+      if (result.events.releaseSlot) this.releaseEnemySlot(before.enemyId);
+      const attack = result.events.attack;
+      if (!attack) continue;
+      if (attack.kind === 'projectile') {
+        this.enemyProjectiles.push({
+          ...attack, x: enemy.state.x + attack.direction * 12, y: enemy.state.y - 4,
+          ticks: attack.lifetimeTicks, speed: attack.speed * UNIT,
+          graphics: this.add.graphics().setDepth(17),
+        });
+        continue;
+      }
+      const dx = targetX - enemy.state.x;
+      const reachesPlayer = Math.abs(dx) <= enemy.definition.attackRange * UNIT
+        && Math.abs(this.player.body.center.y - enemy.state.y) <= UNIT
+        && Math.sign(dx) === attack.direction;
+      if (reachesPlayer) attacks.push(attack);
     }
-    const towardPlayer = Math.sign(this.player.body.center.x - this.enemyState.x) === attack.direction;
-    const reachesPlayer = Math.abs(this.player.body.center.x - this.enemyState.x) <= this.enemyDefinition.attackRange * UNIT
-      && Math.abs(this.player.body.center.y - this.enemyState.y) <= UNIT && towardPlayer;
-    if (!reachesPlayer) return;
-    this.resolveIncomingAttacks([attack]);
+    return attacks;
   }
 
   resolveIncomingAttacks(attacks) {
@@ -309,17 +349,20 @@ export class ExpeditionScene extends Phaser.Scene {
       if (outcome.kind === 'parried') {
         this.actions.confirmParry();
         this.lastAction = this.actions.snapshot();
-        const interrupted = interruptEnemyEncounter(this.enemyState);
-        this.enemyState = interrupted.state;
-        if (interrupted.releasedSlot) this.releaseEnemySlot();
-        this.recordCombatEvent('parry', { attackId: outcome.id });
+        const enemy = this.enemies.find(item => item.state.enemyId === attack.enemyId);
+        if (enemy) {
+          const interrupted = interruptEnemyEncounter(enemy.state);
+          enemy.state = interrupted.state;
+          if (interrupted.releasedSlot) this.releaseEnemySlot(attack.enemyId);
+        }
+        this.recordCombatEvent('parry', { attackId: outcome.id, enemyId: attack.enemyId });
         this.showCombatFeedback('招架成功 · 敌人失衡', '#a8ead7');
       } else if (outcome.kind === 'hit' || outcome.kind === 'killed' || outcome.kind === 'fatal') {
         this.actions.hurt();
         this.lastAction = this.actions.snapshot();
         this.player.setTint(0xff7b68).setTintMode(Phaser.TintModes.FILL);
         this.playerTintUntil = this.metrics.simulationTicks + 8;
-        this.recordCombatEvent('player_hit', { attackId: outcome.id, damage: attack?.damage ?? 1, guard: this.playerCombat.guard });
+        this.recordCombatEvent('player_hit', { attackId: outcome.id, enemyId: attack.enemyId, damage: attack?.damage ?? 1, guard: this.playerCombat.guard });
         this.showCombatFeedback('护势 -' + (attack?.damage ?? 1), '#ffb19e');
         if (!this.sessionHitRecorded) {
           const saved = window.__nekaApp.session.commit(recordEncounterHit);
@@ -337,25 +380,29 @@ export class ExpeditionScene extends Phaser.Scene {
           this.downedText.setText(this.reviveAllowed ? '倒下\n按 R 快速复起' : '远征结束\n按 R 返回营地');
         }
       } else if (outcome.kind === 'dodged') {
-        this.recordCombatEvent('dodge', { attackId: outcome.id });
+        this.recordCombatEvent('dodge', { attackId: outcome.id, enemyId: attack.enemyId });
         this.showCombatFeedback('避开攻击', '#b8dfca');
       }
+      if (outcome.kind !== 'parried') this.recordCombatEvent('player_attack_resolved', { attackId: outcome.id, enemyId: attack.enemyId, outcome: outcome.kind });
     }
   }
 
   isAttackInParryArc(attack) {
-    const directionToEnemy = Math.sign(this.enemyState.x - this.player.body.center.x);
+    const enemy = this.enemies.find(item => item.state.enemyId === attack.enemyId);
+    if (!enemy) return false;
+    const directionToEnemy = Math.sign(enemy.state.x - this.player.body.center.x);
     if (directionToEnemy !== this.lastAction?.direction) return false;
-    const dx = this.enemyState.x - this.player.body.center.x;
-    const dy = this.enemyState.y - this.player.body.center.y;
+    const dx = enemy.state.x - this.player.body.center.x;
+    const dy = enemy.state.y - this.player.body.center.y;
     return Math.hypot(dx, dy) <= 1.5 * UNIT + 6 && Math.sign(-dx) === attack.direction;
   }
 
-  releaseEnemySlot() {
-    this.attackSlots = allocateAttackSlots(this.attackSlots, [], [this.enemyState.enemyId]).slots;
+  releaseEnemySlot(enemyId) {
+    this.attackSlots = allocateAttackSlots(this.attackSlots, [], [enemyId]).slots;
   }
 
   updateEnemyProjectiles() {
+    const hits = [];
     for (const projectile of [...this.enemyProjectiles]) {
       const distance = projectile.speed * SIMULATION_STEP_MS / 1000;
       const steps = Math.max(1, Math.ceil(distance / 4));
@@ -373,7 +420,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
       }
       if (hitPlayer) {
-        this.resolveIncomingAttacks([projectile]);
+        hits.push(projectile);
         blocked = true;
       } else if (!blocked) {
         projectile.x += projectile.direction * distance;
@@ -388,6 +435,7 @@ export class ExpeditionScene extends Phaser.Scene {
         this.enemyProjectiles.splice(this.enemyProjectiles.indexOf(projectile), 1);
       }
     }
+    return hits;
   }
 
   recordCombatEvent(type, details = {}) {
@@ -403,43 +451,48 @@ export class ExpeditionScene extends Phaser.Scene {
   drawEnemy() {
     const graphics = this.enemyArt;
     const warning = this.enemyWarning;
-    const state = this.enemyState;
-    const x = state.x;
-    const y = state.y;
     graphics.clear();
     warning.clear();
-    if (!this.enemyCombat.alive) {
-      this.enemyLabel.setText('威胁已清除').setPosition(x, y - 40);
-      return;
+    const phases = { approach: '逼近', telegraph: '预警', active: '出手', recovery: '收招', staggered: '失衡', dead: '清除' };
+    for (const enemy of this.enemies) {
+      const { state, combat, definition } = enemy;
+      const label = this.enemyLabels.get(state.enemyId);
+      const x = state.x;
+      const y = state.y;
+      const top = y - 25;
+      if (!combat.alive) {
+        label.setText(definition.name + ' · 清除').setPosition(x, top - 11);
+        continue;
+      }
+      const facing = state.direction;
+      const stride = state.phase === 'approach' && this.encounterStarted && this.metrics.simulationTicks % 12 < 6 ? 2 : 0;
+      const bodyColor = this.metrics.simulationTicks < enemy.hitUntil ? 0xf4d4ae
+        : definition.lane === 'ranged' ? 0x46605b : 0x543d39;
+      graphics.fillStyle(0x332b28, 1).fillRect(x - 8, top + 6, 16, 22);
+      graphics.fillStyle(bodyColor, 1).fillRect(x - 7, top + 9, 14, 15);
+      graphics.fillStyle(0x75604e, 1).fillRect(x - 9, top + 7, 18, 5);
+      graphics.fillStyle(0x806b56, 1).fillRect(x - 6, top, 12, 9);
+      graphics.fillStyle(0xb85e4d, 1).fillRect(x + facing * 2 - 1, top + 4, 4, 2);
+      graphics.fillStyle(0x302724, 1).fillRect(x - 7, top + 25, 5, 8 + stride);
+      graphics.fillRect(x + 2, top + 25, 5, 8 - stride);
+      graphics.fillStyle(definition.lane === 'ranged' ? 0xc2aa76 : 0x9a8061, 1)
+        .fillRect(x + facing * 7, top + 15, facing * (definition.lane === 'ranged' ? 18 : 15), 3);
+      for (let i = 0; i < definition.health; i += 1) {
+        graphics.fillStyle(i < combat.health ? 0xe7c184 : 0x4a4941, 1)
+          .fillRect(x - 10 + i * 12, top - 8, 8, 3);
+      }
+      if (state.phase === 'telegraph') {
+        const reach = definition.attackRange * UNIT;
+        warning.lineStyle(3, 0xe8785f, 0.9).beginPath().moveTo(x + facing * 8, y + 3)
+          .lineTo(x + facing * reach, y + 3).strokePath();
+        warning.lineStyle(2, 0xf5c18a, 0.9).strokeCircle(x + facing * reach, y + 3, 6);
+      } else if (state.phase === 'active') {
+        warning.lineStyle(4, 0xf3a276, 0.95).beginPath().moveTo(x, y + 4)
+          .lineTo(x + facing * definition.attackRange * UNIT, y + 4).strokePath();
+      }
+      label.setText(definition.name + ' ' + combat.health + ' · ' + phases[state.phase])
+        .setPosition(x, top - 11);
     }
-    const facing = state.direction;
-    const stride = state.phase === 'approach' && this.encounterStarted && this.metrics.simulationTicks % 12 < 6 ? 2 : 0;
-    const top = y - 25;
-    const bodyColor = this.metrics.simulationTicks < (this.enemyHitUntil ?? 0) ? 0xf4d4ae : 0x543d39;
-    graphics.fillStyle(0x332b28, 1).fillRect(x - 8, top + 6, 16, 22);
-    graphics.fillStyle(bodyColor, 1).fillRect(x - 7, top + 9, 14, 15);
-    graphics.fillStyle(0x75604e, 1).fillRect(x - 9, top + 7, 18, 5);
-    graphics.fillStyle(0x806b56, 1).fillRect(x - 6, top, 12, 9);
-    graphics.fillStyle(0xb85e4d, 1).fillRect(x + facing * 2 - 1, top + 4, 4, 2);
-    graphics.fillStyle(0x302724, 1).fillRect(x - 7, top + 25, 5, 8 + stride);
-    graphics.fillRect(x + 2, top + 25, 5, 8 - stride);
-    graphics.fillStyle(0x9a8061, 1).fillRect(x + facing * 7, top + 15, facing * 15, 3);
-    for (let i = 0; i < this.enemyDefinition.health; i += 1) {
-      graphics.fillStyle(i < this.enemyCombat.health ? 0xe7c184 : 0x4a4941, 1)
-        .fillRect(x - 10 + i * 12, top - 8, 8, 3);
-    }
-    if (state.phase === 'telegraph') {
-      const reach = this.enemyDefinition.attackRange * UNIT;
-      warning.lineStyle(3, 0xe8785f, 0.9).beginPath().moveTo(x + facing * 8, y + 3)
-        .lineTo(x + facing * reach, y + 3).strokePath();
-      warning.lineStyle(2, 0xf5c18a, 0.9).strokeCircle(x + facing * reach, y + 3, 6);
-    } else if (state.phase === 'active') {
-      warning.lineStyle(4, 0xf3a276, 0.95).beginPath().moveTo(x, y + 4)
-        .lineTo(x + facing * this.enemyDefinition.attackRange * UNIT, y + 4).strokePath();
-    }
-    const phases = { approach: '逼近', telegraph: '预警', active: '出手', recovery: '收招', staggered: '失衡' };
-    this.enemyLabel.setText('追击者 ' + this.enemyCombat.health + ' · ' + phases[state.phase])
-      .setPosition(x, top - 11);
   }
 
   retryEncounter() {
@@ -453,8 +506,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.actions = new PlayerActions(this.weapon);
     this.movement = new PlayerMovement();
     this.lastAction = this.actions.snapshot();
-    this.enemyState = createEnemyEncounter('pursuer-a', this.enemyType, { x: this.enemyStartX, y: 454 });
-    this.enemyCombat = createEnemyCombatState({ health: this.enemyDefinition.health });
+    this.enemies = this.createEncounterEnemies();
     this.attackSlots = { melee: null, ranged: null };
     this.encounterStarted = false;
     for (const projectile of this.projectiles) projectile.graphics.destroy();
@@ -530,12 +582,11 @@ export class ExpeditionScene extends Phaser.Scene {
     const move = this.weapon.moves[this.lastAction?.kind]?.projectile;
     if (!move) return;
     const moveId = this.lastAction.kind;
-    const damage = getPlayerAttackDamage(this.enemyType, this.weaponId, moveId);
     const origin = this.projectileOrigin();
     const offset = this.weapon.baseAttackRules.originOffset * UNIT;
     this.projectiles.push({
       x: origin.x + Math.cos(angle) * offset, y: origin.y + Math.sin(angle) * offset, angle,
-      speed: move.speed * UNIT, ticks: move.lifetimeTicks, attackId: 'player-action:' + this.lastAction.id, damage,
+      speed: move.speed * UNIT, ticks: move.lifetimeTicks, attackId: 'player-action:' + this.lastAction.id, moveId,
       graphics: this.add.graphics().setDepth(17),
     });
     this.recordCombatEvent('player_projectile', { attackId: 'player-action:' + this.lastAction.id, angle });
@@ -554,15 +605,15 @@ export class ExpeditionScene extends Phaser.Scene {
         const y = projectile.y + dy * distance * step / steps;
         const tile = this.solid.getTileAtWorldXY(x, y);
         if (tile?.collides) { blocked = true; break; }
-        if (this.enemyCombat.alive && Math.abs(x - this.enemyState.x) <= 12 && Math.abs(y - this.enemyState.y) <= 18) {
-          hitEnemy = true;
-          projectile.x = x;
-          projectile.y = y;
-          break;
-        }
+        const target = this.enemies.find(enemy => enemy.combat.alive
+          && Math.abs(x - enemy.state.x) <= 12 && Math.abs(y - enemy.state.y) <= 18);
+        if (target) { hitEnemy = target; projectile.x = x; projectile.y = y; break; }
       }
       if (blocked || hitEnemy) {
-        if (hitEnemy && projectile.damage !== null) this.applyEnemyHit(projectile.attackId, projectile.damage);
+        if (hitEnemy) {
+          const damage = getPlayerAttackDamage(hitEnemy.typeId, this.weaponId, projectile.moveId);
+          if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, damage);
+        }
         projectile.graphics.destroy();
         this.projectiles.splice(this.projectiles.indexOf(projectile), 1);
         continue;

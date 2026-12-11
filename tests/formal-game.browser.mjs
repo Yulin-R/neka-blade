@@ -9,7 +9,7 @@ import { createInitialSave } from '../src/domain/progression.js';
 
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(testDirectory, '..');
-const evidenceDirectory = path.join(projectRoot, 'evidence', 'dev-loop-20261211');
+const evidenceDirectory = path.join(projectRoot, 'evidence', 'dev-loop-20261211', 't03-multi-enemy');
 
 async function availablePort() {
   const probe = createServer();
@@ -77,6 +77,15 @@ try {
   assert.deepEqual(await page.evaluate(() => window.__nekaApp.game.scene.getScenes(true).map(scene => scene.scene.key)), ['Expedition']);
   assert.equal(initial.roomNumber, 1);
   assert.equal(initial.weaponId, 'blade');
+  assert.deepEqual(initial.enemies.map(enemy => [enemy.id, enemy.type, enemy.lane, enemy.x, enemy.y]), [
+    ['pursuer-a', 'pursuer', 'melee', 230, 454],
+    ['pursuer-b', 'pursuer', 'melee', 450, 454],
+    ['crossbow-a', 'crossbowman', 'ranged', 820, 422],
+  ], 'R1 starts with the documented two pursuers and one crossbowman');
+  assert.deepEqual(await page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return scene.enemies.map(enemy => Boolean(scene.solid.getTileAtWorldXY(enemy.state.x, enemy.state.y + 30)?.collides));
+  }), [true, true, true], 'each R1 enemy starts over a colliding floor tile');
   await page.screenshot({ path: path.join(evidenceDirectory, 't03-actions-expedition.png'), fullPage: true });
 
   await page.keyboard.down('ArrowRight');
@@ -313,7 +322,7 @@ try {
   const combatCanvas = await bowCombatPage.locator('#game canvas').boundingBox();
   const bowTarget = await bowCombatPage.evaluate(() => {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    return { x: scene.enemyState.x, y: scene.projectileOrigin().y };
+    return { x: scene.enemies.find(enemy => enemy.state.enemyId === 'pursuer-a').state.x, y: scene.projectileOrigin().y };
   });
   await bowCombatPage.mouse.move(
     combatCanvas.x + bowTarget.x / 1024 * combatCanvas.width,
@@ -328,6 +337,198 @@ try {
   assert.deepEqual(bowRun.errors, []);
   combatEvidence.bow = { enemyHealth: bowHit.enemy.health, playerProjectileCount: bowHit.projectiles.length, meleeArcVisible: bowHit.attackArcVisible };
   await bowRun.combatContext.close();
+
+  const coordinationRun = await startCombatRun('blade');
+  const coordinationPage = coordinationRun.combatPage;
+  await coordinationPage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    scene.player.setPosition(500, 420);
+    scene.player.body.reset(500, 420);
+    scene.encounterStarted = true;
+    const positions = { 'pursuer-a': 430, 'pursuer-b': 455, 'crossbow-a': 720 };
+    for (const enemy of scene.enemies) enemy.state = { ...enemy.state, x: positions[enemy.state.enemyId], y: 454 };
+  });
+  await coordinationPage.waitForFunction(() => {
+    const events = window.__nekaFormal.snapshot().combatEvents;
+    return events.some(event => event.type === 'enemy_telegraph' && event.lane === 'melee')
+      && events.some(event => event.type === 'enemy_telegraph' && event.lane === 'ranged');
+  });
+  const coordinated = await coordinationPage.evaluate(() => window.__nekaFormal.snapshot());
+  const meleeTelegraph = coordinated.combatEvents.find(event => event.type === 'enemy_telegraph' && event.lane === 'melee');
+  const rangedTelegraph = coordinated.combatEvents.find(event => event.type === 'enemy_telegraph' && event.lane === 'ranged');
+  assert.ok(meleeTelegraph.meleeSlot, 'one melee attacker owns the melee slot');
+  assert.equal(rangedTelegraph.rangedSlot, 'crossbow-a', 'the ranged attacker owns the independent ranged slot: ' + JSON.stringify(coordinated));
+  assert.equal(rangedTelegraph.meleeSlot, meleeTelegraph.meleeSlot, 'ranged pressure can telegraph alongside only the current melee owner');
+  assert.ok(['pursuer-a', 'pursuer-b'].includes(rangedTelegraph.meleeSlot), 'only a pursuer can own the melee lane');
+  assert.deepEqual(coordinationRun.errors, []);
+  combatEvidence.coordination = { meleeTelegraph, rangedTelegraph, slotsAfterStart: coordinated.attackSlots };
+  await coordinationPage.screenshot({ path: path.join(evidenceDirectory, 't03-multi-enemy-coordination.png'), fullPage: true });
+  await coordinationRun.combatContext.close();
+
+  const crossbowRun = await startCombatRun('blade');
+  const crossbowPage = crossbowRun.combatPage;
+  await crossbowPage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    scene.player.setPosition(790, 383);
+    scene.player.body.reset(790, 383);
+    scene.encounterStarted = true;
+    for (const enemy of scene.enemies) {
+      if (enemy.typeId !== 'crossbowman') {
+        enemy.combat = { ...enemy.combat, health: 0, alive: false };
+        enemy.state = { ...enemy.state, alive: false, phase: 'dead', attackId: null };
+      } else {
+        enemy.state = { ...enemy.state, x: 820, y: 422, phase: 'approach', phaseTick: 0, waitingTicks: 0, direction: -1, attackSequence: 0, attackId: null };
+      }
+    }
+  });
+  await crossbowPage.waitForFunction(() => window.__nekaFormal.snapshot().combatEvents
+    .some(event => event.type === 'player_attack_resolved' && event.enemyId === 'crossbow-a' && event.outcome === 'hit'), null, { timeout: 5000 }).catch(async error => {
+    const sceneState = await crossbowPage.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      return { snapshot: window.__nekaFormal.snapshot(), playerBody: { top: scene.player.body.top, bottom: scene.player.body.bottom, left: scene.player.body.left, right: scene.player.body.right }, projectiles: scene.enemyProjectiles.map(({ enemyId, x, y, ticks }) => ({ enemyId, x, y, ticks })) };
+    });
+    throw new Error(error.message + ' | crossbow hit state: ' + JSON.stringify(sceneState));
+  });
+  const crossbowHit = await crossbowPage.evaluate(() => window.__nekaFormal.snapshot());
+  const crossbowHitEvent = crossbowHit.combatEvents.find(event => event.type === 'player_attack_resolved'
+    && event.enemyId === 'crossbow-a' && event.outcome === 'hit');
+  assert.equal(crossbowHit.playerCombat.guard, 1, 'the crossbow bolt removes one guard in the live Phaser scene');
+  assert.ok(crossbowHit.combatEvents.some(event => event.type === 'enemy_attack' && event.enemyId === 'crossbow-a' && event.kind === 'projectile'));
+  assert.deepEqual(crossbowRun.errors, []);
+  combatEvidence.crossbow = { hit: crossbowHitEvent, guard: crossbowHit.playerCombat.guard, projectileAttack: crossbowHit.combatEvents.find(event => event.type === 'enemy_attack' && event.enemyId === 'crossbow-a') };
+  await crossbowPage.screenshot({ path: path.join(evidenceDirectory, 't03-crossbow-hit.png'), fullPage: true });
+  await crossbowRun.combatContext.close();
+
+  const bowCrossbowRun = await startCombatRun('bow');
+  const bowCrossbowPage = bowCrossbowRun.combatPage;
+  await bowCrossbowPage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    scene.player.setPosition(790, 383);
+    scene.player.body.reset(790, 383);
+    scene.encounterStarted = true;
+    for (const enemy of scene.enemies) {
+      if (enemy.typeId !== 'crossbowman') {
+        enemy.combat = { ...enemy.combat, health: 0, alive: false };
+        enemy.state = { ...enemy.state, alive: false, phase: 'dead', attackId: null };
+      } else {
+        enemy.state = { ...enemy.state, x: 820, y: 422, phase: 'staggered', phaseTick: 0, staggerTicks: 600, waitingTicks: 0, direction: -1, attackSequence: 0, attackId: null };
+      }
+    }
+  });
+  const bowCanvas = await bowCrossbowPage.locator('#game canvas').boundingBox();
+  await bowCrossbowPage.mouse.move(bowCanvas.x + 820 / 1024 * bowCanvas.width, bowCanvas.y + 422 / 576 * bowCanvas.height);
+  await bowCrossbowPage.keyboard.press('j');
+  await bowCrossbowPage.waitForFunction(() => window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === 'crossbow-a').health === 1);
+  await bowCrossbowPage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
+  await bowCrossbowPage.keyboard.press('j');
+  await bowCrossbowPage.waitForFunction(() => window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === 'crossbow-a').health === 0, null, { timeout: 5000 }).catch(async error => {
+    const state = await bowCrossbowPage.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      return { snapshot: window.__nekaFormal.snapshot(), playerBody: { top: scene.player.body.top, bottom: scene.player.body.bottom, left: scene.player.body.left, right: scene.player.body.right }, projectiles: scene.projectiles.map(({ x, y, angle, ticks, moveId }) => ({ x, y, angle, ticks, moveId })) };
+    });
+    throw new Error(error.message + ' | bow crossbow state: ' + JSON.stringify(state));
+  });
+  const bowCrossbowKill = await bowCrossbowPage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.equal(bowCrossbowKill.combatEvents.filter(event => event.type === 'enemy_hit' && event.enemyId === 'crossbow-a' && event.damage === 1).length, 2);
+  assert.deepEqual(bowCrossbowRun.errors, []);
+  combatEvidence.bowCrossbowKill = { weapon: 'bow', enemyHealth: 0, hit: bowCrossbowKill.combatEvents.find(event => event.type === 'enemy_hit' && event.enemyId === 'crossbow-a') };
+  await bowCrossbowPage.screenshot({ path: path.join(evidenceDirectory, 't03-bow-crossbow-kill.png'), fullPage: true });
+  await bowCrossbowRun.combatContext.close();
+
+  const bladeCrossbowRun = await startCombatRun('blade');
+  const bladeCrossbowPage = bladeCrossbowRun.combatPage;
+  await bladeCrossbowPage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    scene.player.setPosition(790, 383);
+    scene.player.body.reset(790, 383);
+    scene.encounterStarted = true;
+    for (const enemy of scene.enemies) {
+      if (enemy.typeId !== 'crossbowman') {
+        enemy.combat = { ...enemy.combat, health: 0, alive: false };
+        enemy.state = { ...enemy.state, alive: false, phase: 'dead', attackId: null };
+      } else {
+        enemy.state = { ...enemy.state, x: 840, y: 422, phase: 'staggered', phaseTick: 0, staggerTicks: 600, waitingTicks: 0, direction: -1, attackSequence: 0, attackId: null };
+      }
+    }
+  });
+  await bladeCrossbowPage.keyboard.press('j');
+  await bladeCrossbowPage.waitForFunction(() => window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === 'crossbow-a').health === 1, null, { timeout: 5000 }).catch(async error => {
+    const state = await bladeCrossbowPage.evaluate(() => window.__nekaFormal.snapshot());
+    throw new Error(error.message + ' | blade crossbow state: ' + JSON.stringify(state));
+  });
+  const bladeCrossbowHit = await bladeCrossbowPage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.equal(bladeCrossbowHit.combatEvents.filter(event => event.type === 'enemy_hit' && event.enemyId === 'crossbow-a' && event.damage === 1).length, 1);
+  assert.deepEqual(bladeCrossbowRun.errors, []);
+  combatEvidence.bladeCrossbowHit = { weapon: 'blade', enemyId: 'crossbow-a', health: 1, hit: bladeCrossbowHit.combatEvents.find(event => event.type === 'enemy_hit' && event.enemyId === 'crossbow-a') };
+  await bladeCrossbowPage.screenshot({ path: path.join(evidenceDirectory, 't03-blade-crossbow-hit.png'), fullPage: true });
+  await bladeCrossbowRun.combatContext.close();
+
+  const secondaryParryRun = await startCombatRun('blade');
+  const secondaryParryPage = secondaryParryRun.combatPage;
+  await secondaryParryPage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    scene.player.setPosition(500, 420);
+    scene.player.body.reset(500, 420);
+    scene.encounterStarted = true;
+    scene.actions.facing = 1;
+    scene.actions.step({ parry: true, grounded: true });
+    scene.lastAction = scene.actions.step({ grounded: true });
+    for (const enemy of scene.enemies) {
+      if (enemy.state.enemyId !== 'pursuer-b') {
+        enemy.combat = { ...enemy.combat, health: 0, alive: false };
+        enemy.state = { ...enemy.state, alive: false, phase: 'dead', attackId: null };
+      } else {
+        enemy.state = { ...enemy.state, x: scene.player.body.center.x + 40, y: scene.player.body.center.y, phase: 'telegraph', phaseTick: 23, direction: -1, attackSequence: 1, attackId: 'pursuer-b:attack:1' };
+      }
+    }
+    scene.attackSlots = { melee: 'pursuer-b', ranged: null };
+    scene.resolveIncomingAttacks(scene.stepEnemies());
+  });
+  const secondaryParry = await secondaryParryPage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.ok(secondaryParry.combatEvents.some(event => event.type === 'parry' && event.enemyId === 'pursuer-b'), JSON.stringify(secondaryParry));
+  assert.equal(secondaryParry.enemies.find(enemy => enemy.id === 'pursuer-b').phase, 'staggered',
+    'the parry interrupts its actual attacker, even when it is the second same-role enemy');
+  assert.equal(secondaryParry.playerCombat.guard, 2);
+  assert.deepEqual(secondaryParryRun.errors, []);
+  combatEvidence.secondaryParry = { enemyId: 'pursuer-b', guard: secondaryParry.playerCombat.guard };
+  await secondaryParryPage.screenshot({ path: path.join(evidenceDirectory, 't03-secondary-pursuer-parry.png'), fullPage: true });
+  await secondaryParryRun.combatContext.close();
+
+  const simultaneousRun = await startCombatRun('blade');
+  const simultaneousPage = simultaneousRun.combatPage;
+  await simultaneousPage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    scene.player.setPosition(500, 420);
+    scene.player.body.reset(500, 420);
+    scene.encounterStarted = true;
+    const pursuer = scene.enemies.find(enemy => enemy.state.enemyId === 'pursuer-b');
+    pursuer.state = { ...pursuer.state, x: scene.player.body.center.x + 40, y: scene.player.body.center.y, phase: 'active', phaseTick: 0, direction: -1, attackSequence: 1, attackId: 'pursuer-b:attack:batch' };
+    for (const enemy of scene.enemies) {
+      if (enemy !== pursuer) {
+        enemy.combat = { ...enemy.combat, health: 0, alive: false };
+        enemy.state = { ...enemy.state, alive: false, phase: 'dead', attackId: null };
+      }
+    }
+    const body = scene.player.body;
+    scene.enemyProjectiles.push({
+      id: 'crossbow-a:attack:batch', enemyId: 'crossbow-a', lane: 'ranged', kind: 'projectile',
+      damage: 1, direction: 1, parryable: false, fatal: false,
+      x: body.left - 2, y: body.center.y, ticks: 10, speed: 8 * 32, graphics: scene.add.graphics().setDepth(17),
+    });
+    const melee = scene.stepEnemies();
+    const ranged = scene.updateEnemyProjectiles();
+    scene.resolveIncomingAttacks([...melee, ...ranged]);
+  });
+  const simultaneous = await simultaneousPage.evaluate(() => window.__nekaFormal.snapshot());
+  const simultaneousOutcomes = simultaneous.combatEvents.filter(event => event.type === 'player_attack_resolved'
+    && ['pursuer-b:attack:batch', 'crossbow-a:attack:batch'].includes(event.attackId));
+  assert.equal(simultaneous.playerCombat.guard, 1, 'two enemy lanes hitting in one simulation tick spend only one guard');
+  assert.equal(simultaneousOutcomes.filter(event => event.outcome === 'hit').length, 1);
+  assert.equal(simultaneousOutcomes.filter(event => event.outcome === 'same_tick').length, 1);
+  assert.deepEqual(simultaneousRun.errors, []);
+  combatEvidence.simultaneous = { guard: simultaneous.playerCombat.guard, outcomes: simultaneousOutcomes };
+  await simultaneousPage.screenshot({ path: path.join(evidenceDirectory, 't03-simultaneous-hit-protection.png'), fullPage: true });
+  await simultaneousRun.combatContext.close();
 
   const damageRun = await startCombatRun('blade');
   const damagePage = damageRun.combatPage;
@@ -417,7 +618,7 @@ try {
   }, null, 2) + '\n');
   console.log('Formal Phaser app browser acceptance passed.');
   console.log('Verified: lifecycle, movement/actions, pause/recovery, blade and bow hits, telegraphed parry, guard protection, two quick revives, and final failure return at 1280x720.');
-  console.log('Evidence: evidence/dev-loop-20261211/t03-actions-formal-app.json, t03-actions-*.png, and t03-combat-*.png');
+  console.log('Evidence: evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json and screenshots.');
 } finally {
   if (browser) await browser.close();
   if (server && server.exitCode === null) {

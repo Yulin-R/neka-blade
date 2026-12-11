@@ -36,6 +36,10 @@ test('the first slice configures target-specific blade and bow damage explicitly
   assert.equal(getPlayerAttackDamage('pursuer', 'bow', 'light1'), 1);
   assert.equal(getPlayerAttackDamage('pursuer', 'bow', 'heavy'), 2);
   assert.equal(getPlayerAttackDamage('pursuer', 'staff', 'light1'), null);
+  assert.equal(getPlayerAttackDamage('crossbowman', 'blade', 'light1'), 1);
+  assert.equal(getPlayerAttackDamage('crossbowman', 'blade', 'heavy'), 2);
+  assert.equal(getPlayerAttackDamage('crossbowman', 'bow', 'light1'), 1);
+  assert.equal(getPlayerAttackDamage('crossbowman', 'bow', 'heavy'), 2);
 });
 
 test('out-of-range enemies do not reserve slots and denied attackers age deterministically', () => {
