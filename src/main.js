@@ -4,7 +4,7 @@ import {
   DROP_SLOTS, defeatBoss, finishVictory, prepareRewardOffers, recordDropPickup, recordDropSpawn, recordRoomClear,
   resolveRoomReward as resolveRoomRewardChoice,
 } from './domain/expedition.js';
-import { craftStartingBow, getLevelProgress, learnTalent as learnTalentChoice, recordSourceClue, resetTalents as resetTalentsChoice } from './domain/progression.js';
+import { checkDungeonAccess, craftStartingBow, getLevelProgress, learnTalent as learnTalentChoice, recordSourceClue, resetTalents as resetTalentsChoice } from './domain/progression.js';
 import { BootScene } from './scenes/boot-scene.js';
 import { CampScene } from './scenes/camp-scene.js';
 import { ExpeditionScene } from './scenes/expedition-scene.js';
@@ -77,7 +77,8 @@ const app = {
   },
   launch() {
     const selected = document.querySelector('input[name="weapon"]:checked')?.value ?? 'blade';
-    const result = this.session.commit(save => startExpedition(save, { runId: 'run-' + crypto.randomUUID(), weaponId: selected }));
+    const difficulty = document.querySelector('input[name="difficulty"]:checked')?.value ?? 'normal';
+    const result = this.session.commit(save => startExpedition(save, { runId: 'run-' + crypto.randomUUID(), difficulty, weaponId: selected }));
     if (result.ok) this.navigate('Expedition');
     this.render();
     return result;
@@ -256,7 +257,19 @@ const app = {
     byId('talent-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
     byId('pause-panel').hidden = Boolean(error) || !paused;
-    byId('launch-button').disabled = Boolean(error || run);
+    const difficulty = document.querySelector('input[name="difficulty"]:checked')?.value ?? 'normal';
+    const dungeonAccess = save ? checkDungeonAccess(save, difficulty, 'wanderer') : null;
+    byId('dungeon-minimum-level').textContent = 'Lv.' + (dungeonAccess?.minimumLevel ?? 1);
+    byId('dungeon-recommended-level').textContent = 'Lv.' + (dungeonAccess?.recommendedLevel ?? (difficulty === 'hard' ? 2 : 1));
+    byId('dungeon-current-level').textContent = 'Lv.' + (dungeonAccess?.level ?? progress?.level ?? 1);
+    byId('dungeon-quest-state').textContent = save?.profile.completedMainQuests.includes('outer-edge-survey') ? '已完成' : '尚未完成';
+    const accessStatus = byId('dungeon-access-status');
+    if (dungeonAccess?.reason === 'normal_clear_required') accessStatus.textContent = '需先通关断碑外缘普通难度';
+    else if (!dungeonAccess?.ok) accessStatus.textContent = '当前无法核对副本准入。';
+    else if (!dungeonAccess.recommended) accessStatus.textContent = `当前 Lv.${dungeonAccess.level}，推荐 Lv.${dungeonAccess.recommendedLevel}；仍可出征。`;
+    else accessStatus.textContent = '准入满足，可以出征。';
+    accessStatus.classList.toggle('is-locked', !dungeonAccess?.ok);
+    byId('launch-button').disabled = Boolean(error || run || !dungeonAccess?.ok);
     byId('continue-button').hidden = !run || this.currentScene !== 'Camp';
     byId('scene-kicker').textContent = this.currentScene === 'Expedition' ? '远征进行中' : '安全区域';
     byId('scene-title').textContent = this.currentScene !== 'Expedition' ? '守望营地'
@@ -439,6 +452,7 @@ window.__nekaFormal = {
 };
 
 byId('launch-button').addEventListener('click', () => app.launch());
+for (const input of document.querySelectorAll('input[name="difficulty"]')) input.addEventListener('change', () => app.render());
 byId('craft-bow-button').addEventListener('click', () => app.craftBow());
 byId('ask-bow-clue').addEventListener('click', () => app.askSourceClue('bow'));
 byId('ask-iron-clue').addEventListener('click', () => app.askSourceClue('ironScrap'));
