@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 20:21 (+08:00)
-Current task: T03 固定可玩切片（进行中；三房已本地提交 c27a3c4，当前子任务为断碑守卫与安全胜利结算）
+Updated: 2026-12-12 02:25 (+08:00)
+Current task: T03 固定可玩切片（进行中；当前工作包：远征发现并带回弓与材料、营地制作普通起步弓、再次出征选弓）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -16,6 +16,7 @@ Mode: spec
 
 - 循环编号与原始目标：20261211-playable-slice，见上。
 - 模式：on；默认主线程加一名活动子代理。
+- 并发容量：当前工具16个总槽位，最多15名子代理；本循环默认只启用1名活动实现代理，其他代理只在写集独立时并行。
 - 用户开启依据：2026-12-11 用户明确“启用子代理模式开发”。本次循环及上下文续接有效。
 - 分派记录：T01 / probe_audit / 写集为空 / 已完成缺口审查 / 续接0次。发现 main.js 缺失及真实物理、暂停恢复覆盖不足。
 - 分派记录：T01 / probe_implementation / phaser-probe/** / 中断后由主线程接管并完成实现与浏览器验证 / 续接0次；已确认无残留写入。
@@ -37,17 +38,22 @@ Mode: spec
 - 分派记录：T03三房路线 / room_route_review / 写集为空 / 首次与唯一续接均因上游stream解密错误中断，无产物；确认已停止后由主线程完成地图检查与实际键盘路线验收 / 续接1次。
 - 分派记录：T03首领规格 / t03_boss_spec_audit / 写集为空 / 已完成GDD与成长条款只读审查，建议整备继续至首领胜利结算独立闭环；主线程核实并整合 / 续接0次。
 - 分派记录：T03三房代码复核 / room_flow_code_review / 写集为空 / 定向规则6/6，无阻断问题；浏览器由主线程运行 / 续接0次。
+- 分派记录：T03首领运行态 / boss_runtime_audit / 写集为空 / 已完成运行态与事务缺口审查；主线程接入 / 续接0次。
+- 分派记录：T03首领规则 / guardian_rules / `src/domain/guardian-encounter.js`、`tests/guardian-encounter.test.mjs` / 规则已完成场景集成，主线程最终验证正式规则117/117及刀／弓浏览器路线 / 续接0次。
+- 分派记录：T03护势容错 / guard_tolerance_audit / 写集为空 / 独立指出落雷应扣1点护势而非直接击倒，已落入规则及测试 / 续接0次。
+- 分派记录：T03守卫复核 / guardian_guard_review / 写集为空 / 复核保护穿透、护势1／2／3、翻滚与招架边界，无阻断项 / 续接0次。
+- 分派记录：T03守卫重试验收审查 / guardian_retry_review / 写集为空 / 复核存档失败后重建场景的等待条件与诊断数据，无阻断项 / 续接0次。
+- 分派记录：F18/F19工坊缺口审查 / camp_gap_audit / 写集为空 / 两次只读审查；确认成长规则已存在，缺营地发现／制作展示与真实带回后再出征路线 / 续接1次。
 
-## 本轮验证命令
+## 最近验证命令（2026-12-12）
 
-- `npm run test:formal` — 2026-12-11 20:10 (+08:00)：pass，105 tests / 0 fail；最终日志 `evidence/dev-loop-20261211/t03-room-flow-final/formal-tests.txt`。
-- `npm test` — 2026-12-11 20:10 (+08:00)：pass，132 tests / 0 fail；最终日志 `evidence/dev-loop-20261211/t03-room-flow-final/demo-tests.txt`；Demo仅作回归，未修改冻结目录。
-- `npm run verify:demo` — 2026-12-11 20:10 (+08:00)：pass，77个冻结文件 SHA256 一致；最终日志 `evidence/dev-loop-20261211/t03-room-flow-final/demo-freeze.txt`。
-- `npm run test:phaser-probe` — 2026-12-11 20:11 (+08:00)：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；日志与独立探针截图在 `evidence/dev-loop-20261211/t03-room-flow-final/phaser-probe.txt`、`phaser-probe/`，未覆盖旧证据。
-- PowerShell先设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`，再运行浏览器命令。
-- 浏览器证据先设 `$env:NEKA_EVIDENCE_ROOT = 'evidence/dev-loop-20261211/t03-room-flow-final'`；探针使用其下 `phaser-probe` 子目录。
-- `npm run test:formal-app` — 2026-12-11 20:14 (+08:00)：pass，正式入口＋R1＋R2＋R3＋三房组件事务及无运行态修改的键盘刀路线；Chrome 154、Phaser 4.2.1、1280×720。最终日志 `evidence/dev-loop-20261211/t03-room-flow-final/formal-app.txt`；关键奖励、整备和失败画面已查看。
-- `node --check tests/room-flow.browser.mjs`、`node --check src/domain/expedition.js`、`node --check src/main.js`、`node --check src/scenes/expedition-scene.js`、`git diff --check` — 三房最终交付门禁。
+- `npm run test:formal` — 02:14 (+08:00)：pass，117 tests / 0 fail；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-formal-tests.txt`。
+- `npm test` — 02:14 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-demo-tests.txt`；冻结 Demo 仅作回归。
+- `npm run verify:demo` — 02:14 (+08:00)：pass，77 个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-demo-freeze.txt`。
+- `npm run test:phaser-probe` — 02:14 (+08:00)：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-phaser-probe.txt`。
+- `npm run test:formal-app` — 02:14–02:24 (+08:00)：pass，正式入口、R1–R3、三房与守卫串行浏览器套件；Chrome 154、Phaser 4.2.1、1280×720。刀／弓完整输入路线、核心领取、失败复起与安全胜利通过；日志 `evidence/dev-loop-20261212/t03-guardian-guard-tolerance/resume-formal-app.txt`，详细报告及截图见同目录 `t03-room-flow/`、`t03-guardian/`。
+- `git diff --cached --check` — T03 提交前 pass；后续 STATUS 更新仍需再跑 `git diff --check`。
+- 浏览器命令前设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`、`$env:NEKA_EVIDENCE_ROOT = 'evidence/dev-loop-20261212/t03-guardian-guard-tolerance'`。
 
 ## 本轮进度与证据
 
@@ -60,11 +66,22 @@ Mode: spec
 - T03 R2盾卫反制：已本地提交 `c611f23`，刀／弓正面格挡与重击破盾、反击窗口和到期恢复、背击、招架盾卫、破盾释放melee名额及箭矢飞行来向均通过规则与正式浏览器验收。F03仍为部分覆盖。
 - T03 R3棘枪前庭：本地提交 `cb25647`，实现与正式浏览器验收已通过，F03保持部分覆盖；详细变更记录和追溯矩阵见下方。
 - T03三房流程已完成并本地提交 `c27a3c4518606b22f993cb2425fbe8e4ab32cb72`：实际击杀／唯一掉落／拾取、每房一次抽升、reward／exit／checkpoint刷新、右侧距离门禁、护势继承与第三房撤离；组件存储失败验收及无运行态修改的纯键盘刀路线均通过，证据见下方记录。
-- T03当前子任务：按GDD实现整备继续、断碑守卫（劈击／符箭／独立致命落雷、阶段和弱点窗口）、首领固定掉落与安全拾取后胜利结算；先决定并记录未配置的首领原型参数，刀／弓普通模式均需完整浏览器验收。随后完成成长制作／修习／NPC、技能与回营再出征。
+- T03断碑守卫与安全胜利结算已完成并本地提交 `57a4be5`：刀／弓全输入路线、落雷护势容错、核心实际拾取及原子胜利结算通过；守卫实施决定与问题方案记录见下方变更记录及 `docs/DEVELOPMENT_DECISIONS.md`。
+- 当前工作包：F18工坊子集与F19/P10–P12可玩闭环——从真实远征发现并带回弓及材料，营地制作普通起步弓，再次出征选择弓；完整四类营地服务、技能和NPC档案继续按条款分步验收。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
 ## 本轮变更记录
+
+### 2026-12-12 T03 断碑守卫与护势容错
+
+- Commit：`57a4be5`（本地，未推送）；59 files changed, 2266 insertions(+), 76 deletions(-)。
+- Files：守卫规则 `src/domain/guardian-encounter.js`；场景与安全结算 `src/scenes/expedition-scene.js`、`src/domain/combat-resolution.js`、`src/domain/expedition.js`、`src/main.js`；规则／浏览器验收及成长账本测试；ACCEPTANCE、GDD、战斗与成长专题、开发决策；新证据目录。未纳入旧截图、临时日志、`.t0`、`shots/`和地图解包材料。
+- 决定：落雷不可招架且穿透45tick普通受击保护，但正常扣1点护势；护势2／3时单次命中存活，护势1时归零倒下。翻滚仍可躲避，同一模拟tick的多来源命中仍最多扣一点。守卫死亡先进入可拾取阶段；核心实际领取且接近出口后才进行胜利结算。
+- 验证：formal 117/117、Demo 132/132、77项冻结SHA256、Phaser探针模拟2/2与真实浏览器、正式入口＋R1–R3＋三房＋守卫全套浏览器均通过；刀／弓成功路线各结算595经验、12铁屑、3林晶、1核心。
+- Evidence：`evidence/dev-loop-20261212/t03-guardian-guard-tolerance/`；护势1倒下、护势3命中后存活、落雷预警／走避、刀／弓守卫路线及胜利截图已查看。
+- 追溯：F03 → 守卫规则与正式场景 → `t03-guardian/acceptance.json`及规则117/117；F05 → 首领胜利和结算 → `t03-guardian/playable-routes.json`；F08 → 核心必须实际拾取与事务失败恢复 → `t03-guardian/acceptance.json`；F09 → 刀／弓由菜单开始的真实键盘路线、零运行态修改 → `t03-guardian/playable-routes.json`。F03整体、真人手感及手柄仍未完成。
+- 下一步：继续F18/F19的最小工坊闭环，保持起步弓发现、配方、材料、制作和起步选择为独立门槛；实现前核对现有配方语义并记录决策。
 
 ### 2026-12-11 T03 三房奖励、拾取与撤离
 
@@ -390,4 +407,4 @@ Mode: spec
 
 1. 用户处理 `待删除-2026-12-10/` 文件夹。
 2. T01 技术探针已通过 F01/F02；保留 Phaser 4.2.1 作为当前锁定基线，三房玩法前评估 4.3.0 升级。
-3. T03固定切片：正式入口、更新时钟、输入、刀／弓、R1–R3局部战斗及护势容错已接入；下一步验证真实三房清房／拾取／抽升／撤离，再完成首领、成长制作与回营再出征。
+3. T03固定切片仍进行中；守卫与护势容错已提交 `57a4be5`，当前先完成F18/F19回营工坊子集的真实发现→带回→制作→再次出征路线，再继续技能、修习、NPC档案和完整营地验收。
