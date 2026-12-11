@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createEnemyEncounter, defeatEnemyEncounter, getEnemyAttackRequest, getEnemyDefinition, getPlayerAttackDamage,
+  createEnemyEncounter, defeatEnemyEncounter, enemyMeleeReachesTarget, getEnemyAttackRequest, getEnemyDefinition, getPlayerAttackDamage,
   interruptEnemyEncounter, stepEnemyEncounter,
 } from '../src/domain/enemy-encounter.js';
 import { createEnemyCombatState, resolveEnemyHit } from '../src/domain/combat-resolution.js';
@@ -74,6 +74,99 @@ test('shieldbearer locks its slower telegraph, uses the shared melee lane, and i
     state = result.state;
   }
   assert.equal(stepEnemyEncounter(state).state.phase, 'approach');
+});
+
+test('thornlancer locks a narrow mid-range thrust for four stable active ticks', () => {
+  const definition = getEnemyDefinition('thornlancer');
+  assert.equal(definition.lane, 'melee');
+  assert.equal(definition.health, 2);
+  assert.equal(definition.damage, 1);
+  assert.equal(definition.approachSpeed, 2.6);
+  assert.equal(definition.attackRange, 3.4);
+  assert.equal(definition.minAttackRange, 0.35);
+  assert.equal(definition.attackHalfHeight, 0.45);
+  assert.equal(definition.telegraphTicks, 36);
+  assert.equal(definition.activeTicks, 4);
+  assert.equal(definition.recoveryTicks, 42);
+  assert.equal(definition.parryable, true);
+  assert.equal(definition.interruptOnTelegraphHit, true);
+  assert.equal(definition.hitStaggerTicks, 30);
+  for (const weaponId of ['blade', 'bow']) {
+    assert.equal(getPlayerAttackDamage('thornlancer', weaponId, 'light1'), 1);
+    assert.equal(getPlayerAttackDamage('thornlancer', weaponId, 'light2'), 1);
+    assert.equal(getPlayerAttackDamage('thornlancer', weaponId, 'air'), 1);
+    assert.equal(getPlayerAttackDamage('thornlancer', weaponId, 'heavy'), 2);
+  }
+
+  const initial = createEnemyEncounter('thorn-a', 'thornlancer', { x: 5, y: 10 });
+  assert.equal(getEnemyAttackRequest(initial, { inRange: true }).lane, 'melee');
+  const started = stepEnemyEncounter(initial, { inRange: true, slotGranted: true, targetX: 20 });
+  assert.equal(started.state.direction, 1);
+  const active = advanceToActive(started.state, definition.telegraphTicks);
+  assert.equal(active.events.attack.direction, 1);
+  assert.equal(active.events.attack.parryable, true);
+  assert.equal(active.state.phase, 'active');
+
+  let state = active.state;
+  for (let tick = 1; tick < definition.activeTicks - 1; tick += 1) {
+    const result = stepEnemyEncounter(state, { targetX: -200 });
+    assert.equal(result.events.attack.id, active.events.attack.id);
+    assert.equal(result.events.attack.direction, 1);
+    assert.equal(result.events.attackEnded, false);
+    assert.equal(result.state.phase, 'active');
+    state = result.state;
+  }
+  const final = stepEnemyEncounter(state, { targetX: -200 });
+  assert.equal(final.events.attack.id, active.events.attack.id);
+  assert.equal(final.events.attackEnded, true);
+  assert.equal(final.state.phase, 'recovery');
+});
+
+test('a telegraph hit interrupts the thornlancer and releases its melee slot for 30 ticks', () => {
+  const definition = getEnemyDefinition('thornlancer');
+  const started = beginAttack('thornlancer');
+  assert.equal(started.state.phase, 'telegraph');
+  assert.equal(started.state.direction, 1);
+  const interrupted = interruptEnemyEncounter(started.state, { staggerTicks: definition.hitStaggerTicks });
+  assert.equal(interrupted.releasedSlot, true);
+  assert.equal(interrupted.state.phase, 'staggered');
+  assert.equal(interrupted.state.attackId, null);
+
+  let state = interrupted.state;
+  for (let tick = 1; tick < definition.hitStaggerTicks; tick += 1) {
+    const result = stepEnemyEncounter(state, { inRange: true, slotGranted: true });
+    assert.equal(result.events.attack, null);
+    assert.equal(result.state.phase, 'staggered');
+    state = result.state;
+  }
+  const recovered = stepEnemyEncounter(state, { inRange: true, slotGranted: true });
+  assert.equal(recovered.events.attack, null);
+  assert.equal(recovered.state.phase, 'approach');
+});
+
+test('melee reach uses the thornlancer shaft bounds and preserves ordinary melee reach', () => {
+  const spear = createEnemyEncounter('thorn-a', 'thornlancer', { x: 100, y: 200 });
+  const reaches = (x, y, direction = 1) => enemyMeleeReachesTarget({ ...spear, direction }, { x, y }, 100);
+  assert.equal(reaches(135, 245), true, 'inclusive shaft and height boundaries reach');
+  assert.equal(reaches(440, 155), true, 'inclusive spear tip and height boundaries reach');
+  assert.equal(reaches(134.99, 200), false, 'target inside the spear haft is safe');
+  assert.equal(reaches(440.01, 200), false, 'target beyond the spear tip is safe');
+  assert.equal(reaches(99, 200), false, 'target behind the locked direction is safe');
+  assert.equal(reaches(200, 245.01), false, 'target above the narrow thrust line is safe');
+  assert.equal(reaches(200, 154.99), false, 'target below the narrow thrust line is safe');
+  assert.equal(reaches(65, 200, -1), true, 'the same shaft geometry mirrors when facing left');
+  assert.equal(reaches(100, 200, 0), false, 'a zero direction has no forward thrust');
+
+  const pursuer = createEnemyEncounter('pursuer-a', 'pursuer', { x: 100, y: 200 });
+  const regularReach = (x, y) => enemyMeleeReachesTarget(pursuer, { x, y }, 100);
+  assert.equal(regularReach(100.01, 300), true, 'ordinary melee retains its one-unit vertical tolerance');
+  assert.equal(regularReach(280, 200), true, 'ordinary melee retains its configured range');
+  assert.equal(regularReach(280.01, 200), false);
+  assert.equal(regularReach(100, 200), false, 'ordinary melee still requires positive forward distance');
+  assert.equal(enemyMeleeReachesTarget({ ...pursuer, typeId: 'crossbowman' }, { x: 200, y: 200 }, 100), false);
+  assert.equal(enemyMeleeReachesTarget(pursuer, { x: Number.NaN, y: 200 }, 100), false);
+  assert.equal(enemyMeleeReachesTarget(pursuer, { x: 200, y: 200 }, 0), false);
+  assert.deepEqual(pursuer, createEnemyEncounter('pursuer-a', 'pursuer', { x: 100, y: 200 }));
 });
 
 test('blade and bow use their own shield rules without damaging the body on a shield break', () => {
