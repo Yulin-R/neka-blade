@@ -95,13 +95,15 @@ function addExperience(run, eventId, baseXp, noHit) {
   run.experienceEvents.push({ eventId, amount: baseXp + (noHit ? Math.floor(baseXp * 0.1) : 0) });
 }
 
-export function recordRoomClear(save) {
+export function recordRoomClear(save, resources) {
   const run = save.expedition;
   if (!run) return fail('no_active_expedition');
   if (run.claimedRooms.includes(run.roomNumber)) return fail('room_already_cleared');
   if (run.phase !== 'combat') return fail('not_in_combat');
+  if (resources !== undefined && !isResourceSnapshot(resources)) return fail('invalid_resources');
   const next = copy(save);
   const target = next.expedition;
+  if (resources !== undefined) target.resources = copy(resources);
   target.claimedRooms.push(target.roomNumber);
   addExperience(target, target.runId + ':r' + target.roomNumber, 100, !target.encounterWasHit);
   target.phase = 'reward';
@@ -164,10 +166,13 @@ export function resolveRoomReward(save, { kind, candidateIndex } = {}) {
 export function advanceRoom(save, resources) {
   const run = save.expedition;
   if (run?.phase !== 'exit') return fail('exit_locked');
-  if (resources && !isResourceSnapshot(resources)) return fail('invalid_resources');
+  if (resources !== undefined && !isResourceSnapshot(resources)) return fail('invalid_resources');
+  if (run.spawnedDropSlots.some(id => DROP_SLOTS[id]?.roomNumber === run.roomNumber && !run.claimedDropSlots.includes(id))) {
+    return fail('unclaimed_room_drops');
+  }
   const next = copy(save);
   const target = next.expedition;
-  if (resources) target.resources = copy(resources);
+  if (resources !== undefined) target.resources = copy(resources);
   if (run.roomNumber === 3) target.phase = 'checkpoint';
   else {
     target.roomNumber += 1;

@@ -9,7 +9,10 @@ import { createInitialSave } from '../src/domain/progression.js';
 
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(testDirectory, '..');
-const evidenceDirectory = path.join(projectRoot, 'evidence', 'dev-loop-20261211', 't03-multi-enemy');
+const evidenceDirectory = path.join(
+  process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT) : path.join(projectRoot, 'evidence', 'dev-loop-20261211'),
+  process.env.NEKA_EVIDENCE_ROOT ? 't03-formal-app' : 't03-multi-enemy',
+);
 
 async function availablePort() {
   const probe = createServer();

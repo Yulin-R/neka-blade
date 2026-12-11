@@ -7,7 +7,7 @@ import {
   createEnemyEncounter, defeatEnemyEncounter, enemyMeleeReachesTarget, getEnemyAttackRequest,
   getEnemyDefinition, getPlayerAttackDamage, interruptEnemyEncounter, stepEnemyEncounter,
 } from '../domain/enemy-encounter.js';
-import { die, recordEncounterHit } from '../domain/expedition.js';
+import { die, recordEncounterHit, DROP_SLOTS } from '../domain/expedition.js';
 import { PlayerActions } from '../domain/player-actions.js';
 import { PlayerMovement } from '../domain/player-movement.js';
 import { WEAPONS } from '../content/weapons/index.js';
@@ -17,21 +17,23 @@ const HEIGHT = 576;
 const UNIT = 32;
 const JUMP_SPEED = 12 * UNIT;
 const GRAVITY = 24 * UNIT;
+const EXIT = Object.freeze({ x: 992, y: 422, radius: 2 * UNIT });
 const ROOM_ONE_ENEMIES = Object.freeze([
-  Object.freeze({ enemyId: 'pursuer-a', typeId: 'pursuer', x: 230, minX: 24, maxX: 248, y: 454 }),
-  Object.freeze({ enemyId: 'pursuer-b', typeId: 'pursuer', x: 450, minX: 426, maxX: 630, y: 454 }),
-  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422 }),
+  Object.freeze({ enemyId: 'pursuer-a', typeId: 'pursuer', x: 230, minX: 24, maxX: 248, y: 454, dropSlotId: 'r1/pursuer-a/iron' }),
+  Object.freeze({ enemyId: 'pursuer-b', typeId: 'pursuer', x: 450, minX: 426, maxX: 630, y: 454, dropSlotId: 'r1/pursuer-b/iron' }),
+  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422, dropSlotId: 'r1/archer/iron-crystal' }),
 ]);
 const ROOM_TWO_ENEMIES = Object.freeze([
-  Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 230, minX: 24, maxX: 248, y: 454 }),
-  ROOM_ONE_ENEMIES[1],
-  ROOM_ONE_ENEMIES[2],
+  Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 230, minX: 24, maxX: 248, y: 454, dropSlotId: 'r2/shield/iron' }),
+  Object.freeze({ enemyId: 'pursuer-b', typeId: 'pursuer', x: 450, minX: 426, maxX: 630, y: 454, dropSlotId: 'r2/pursuer/iron' }),
+  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422, dropSlotId: 'r2/archer/iron-crystal' }),
 ]);
 const ROOM_THREE_ENEMIES = Object.freeze([
-  Object.freeze({ enemyId: 'thorn-a', typeId: 'thornlancer', x: 230, minX: 24, maxX: 248, y: 454 }),
-  Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 450, minX: 426, maxX: 630, y: 454 }),
-  ROOM_ONE_ENEMIES[2],
+  Object.freeze({ enemyId: 'thorn-a', typeId: 'thornlancer', x: 230, minX: 24, maxX: 248, y: 454, dropSlotId: 'r3/thorn/iron' }),
+  Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 450, minX: 426, maxX: 630, y: 454, dropSlotId: 'r3/shield/iron-crystal' }),
+  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422, dropSlotId: 'r3/archer/iron' }),
 ]);
+const ROOM_ROSTERS = Object.freeze([ROOM_ONE_ENEMIES, ROOM_TWO_ENEMIES, ROOM_THREE_ENEMIES]);
 
 export class ExpeditionScene extends Phaser.Scene {
   constructor() { super('Expedition'); }
@@ -45,20 +47,26 @@ export class ExpeditionScene extends Phaser.Scene {
     this.projectiles = [];
     const run = window.__nekaApp.session.snapshot()?.expedition;
     this.roomNumber = run?.roomNumber ?? 1;
+    this.flowPhase = run?.phase ?? 'combat';
+    this.roomRoster = ROOM_ROSTERS[this.roomNumber - 1] ?? [];
     this.r3MixedPressure = this.roomNumber !== 3;
     const weaponId = run?.weapon?.weaponId ?? 'blade';
     this.weaponId = weaponId;
     this.weapon = WEAPONS[weaponId] ?? WEAPONS.blade;
     this.actions = new PlayerActions(this.weapon);
+    this.actions.dodgeReadyAt = run?.resources?.cooldowns?.dodge ?? 0;
     this.movement = new PlayerMovement();
     this.playerCombat = createPlayerCombatState({ guard: run?.resources?.guard ?? 2, maxGuard: 3 });
     this.sessionHitRecorded = Boolean(run?.encounterWasHit);
     this.combatEvents = [];
     this.reviveCount = 0;
+    this.defeatedEnemyIds = new Set();
+    this.storageBlocked = false;
     this.attackSlots = { melee: null, ranged: null };
     this.encounterStarted = false;
-    this.enemies = this.createEncounterEnemies();
+    this.enemies = this.flowPhase === 'combat' ? this.createEncounterEnemies() : [];
     this.enemyProjectiles = [];
+    this.dropSprites = new Map();
     this.combatFeedbackUntil = 0;
     this.pointerAim = null;
     this.add.image(0, 0, 'sky').setOrigin(0).setDisplaySize(WIDTH, HEIGHT);
@@ -76,7 +84,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.add.image(object.x, object.y, 'props', object.name).setOrigin(0.5, 1).setDepth(behind ? 4 : 8);
     }
 
-    this.player = this.physics.add.image(84, 420, 'hero').setDepth(12).setCollideWorldBounds(true);
+    this.player = this.physics.add.image(this.flowPhase === 'checkpoint' ? 900 : 84, 420, 'hero').setDepth(12).setCollideWorldBounds(true);
     this.player.body.setSize(22, 50).setOffset(25, 12).setMaxVelocity(448, 700);
     this.physics.add.collider(this.player, this.solid);
     this.physics.add.collider(this.player, this.oneWay);
@@ -110,8 +118,10 @@ export class ExpeditionScene extends Phaser.Scene {
     });
     this.onKeydown = event => {
       if (event.repeat || !this.scene.isActive()) return;
+      if (event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
       if (event.code === 'Space') this.pendingEdges.add(this.playerCombat.dead ? 'retry' : 'jump');
       else if (event.code === 'KeyR' && this.playerCombat.dead) this.pendingEdges.add('retry');
+      else if (event.code === 'KeyE') this.pendingEdges.add('interact');
       else if (event.code === 'KeyJ') this.pendingEdges.add('light');
       else if (event.code === 'KeyK') this.pendingEdges.add('heavy');
       else if (event.code === 'KeyQ') this.pendingEdges.add('parry');
@@ -131,6 +141,11 @@ export class ExpeditionScene extends Phaser.Scene {
     this.game.canvas.addEventListener('contextmenu', this.onContextMenu);
     this.game.canvas.addEventListener('pointerleave', this.onPointerLeave);
     this.drawHud();
+    this.exitArt = this.add.graphics().setDepth(9);
+    this.exitLabel = this.add.text(EXIT.x - 8, 376, '', {
+      color: '#b5eee5', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
+      backgroundColor: '#17201c', padding: { x: 5, y: 3 },
+    }).setOrigin(1, 1).setDepth(15);
     this.attackArc = this.add.graphics().setDepth(18).setVisible(false);
     this.aimLine = this.add.graphics().setDepth(16);
     this.onBlur = () => {
@@ -152,7 +167,9 @@ export class ExpeditionScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.PAUSE, this.resetAfterPause, this);
     this.events.on(Phaser.Scenes.Events.RESUME, this.resetAfterPause, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
+    this.restoreRoomDrops();
     this.drawEnemy();
+    this.drawExit();
     window.__nekaApp.render();
   }
 
@@ -172,6 +189,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.metrics.droppedMilliseconds += result.droppedMilliseconds;
     this.syncAttackArc();
     this.syncAimLine();
+    this.drawExit();
     window.__nekaApp.render();
   }
 
@@ -182,6 +200,11 @@ export class ExpeditionScene extends Phaser.Scene {
       this.playerTintUntil = 0;
     }
     const body = this.player.body;
+    if (this.storageBlocked) {
+      this.pendingEdges.clear();
+      body.setVelocity(0, 0);
+      return;
+    }
     if (this.playerCombat.dead) {
       if (this.pendingEdges.delete('retry') && this.metrics.simulationTicks >= this.retryReadyTick) {
         this.retryEncounter();
@@ -193,15 +216,18 @@ export class ExpeditionScene extends Phaser.Scene {
       return;
     }
     const grounded = body.blocked.down || body.touching.down;
+    const combatActive = window.__nekaApp.session.snapshot()?.expedition?.phase === 'combat';
     const actionInput = {
       moveX, grounded, jumpAvailable: this.movement.observeGround(grounded),
       aimAngle: this.weapon.kind === 'ranged' ? this.currentAimAngle(moveX) : undefined,
-      light: this.pendingEdges.delete('light'),
-      heavy: this.pendingEdges.delete('heavy'),
+      light: combatActive && this.pendingEdges.delete('light'),
+      heavy: combatActive && this.pendingEdges.delete('heavy'),
       parry: this.pendingEdges.delete('parry'),
       dodge: this.pendingEdges.delete('dodge'),
       jump: this.pendingEdges.delete('jump'),
     };
+    this.pendingEdges.delete('light');
+    this.pendingEdges.delete('heavy');
     const action = this.actions.step(actionInput);
     this.lastAction = action;
     this.player.setFlipX(this.actions.facing < 0);
@@ -214,14 +240,28 @@ export class ExpeditionScene extends Phaser.Scene {
     }
     if (action.fireProjectile) this.spawnProjectile(action.aimAngle);
     this.stepPhysics();
-    this.updateEnemyApproach();
-    this.resolveMeleeHit();
-    this.updateProjectiles();
-    const meleeAttacks = this.stepEnemies();
-    const projectileAttacks = this.updateEnemyProjectiles();
-    this.resolveIncomingAttacks([...meleeAttacks, ...projectileAttacks]);
+    this.updateDropPickups();
+    if (this.storageBlocked) return;
+    if (combatActive) {
+      this.updateEnemyApproach();
+      this.resolveMeleeHit();
+      if (this.storageBlocked) return;
+      if (window.__nekaApp.session.snapshot()?.expedition?.phase === 'combat') {
+        this.updateProjectiles();
+        if (this.storageBlocked) return;
+        if (window.__nekaApp.session.snapshot()?.expedition?.phase === 'combat') {
+          const meleeAttacks = this.stepEnemies();
+          const projectileAttacks = this.updateEnemyProjectiles();
+          this.resolveIncomingAttacks([...meleeAttacks, ...projectileAttacks]);
+        } else this.clearCombatProjectiles();
+      } else this.clearCombatProjectiles();
+    }
     this.drawEnemy();
     if (this.combatFeedbackUntil <= this.metrics.simulationTicks) this.playerFeedback.setVisible(false);
+    if (this.pendingEdges.delete('interact')) {
+      const result = window.__nekaApp.interact();
+      if (result?.ok) return;
+    }
   }
 
   stepPhysics() {
@@ -231,17 +271,103 @@ export class ExpeditionScene extends Phaser.Scene {
   }
 
   createEncounterEnemies() {
-    const roster = this.roomNumber === 3 ? ROOM_THREE_ENEMIES
-      : this.roomNumber === 2 ? ROOM_TWO_ENEMIES : ROOM_ONE_ENEMIES;
-    return roster.map(({ enemyId, typeId, x, minX, maxX, y }) => {
+    return this.roomRoster.map(({ enemyId, typeId, x, minX, maxX, y, dropSlotId }) => {
       const definition = getEnemyDefinition(typeId);
       return {
-        typeId, definition, minX, maxX,
+        typeId, definition, minX, maxX, dropSlotId,
         state: createEnemyEncounter(enemyId, typeId, { x, y }),
         combat: createEnemyCombatState({ health: definition.health, shielded: definition.shielded === true }),
         hitUntil: 0, lastAttackStartedId: null,
       };
     });
+  }
+
+  restoreRoomDrops() {
+    const run = window.__nekaApp.session.snapshot()?.expedition;
+    if (!run) return;
+    for (const slotId of run.spawnedDropSlots) {
+      const source = DROP_SLOTS[slotId];
+      if (source?.roomNumber === this.roomNumber && !run.claimedDropSlots.includes(slotId)) this.createDropSprite(slotId);
+    }
+  }
+
+  createDropSprite(slotId) {
+    const run = window.__nekaApp.session.snapshot()?.expedition;
+    if (this.dropSprites.has(slotId) || run?.claimedDropSlots.includes(slotId)) return;
+    const anchor = this.roomRoster.find(enemy => enemy.dropSlotId === slotId);
+    if (!anchor) return;
+    const crystal = DROP_SLOTS[slotId].materials.forestCrystal > 0;
+    const color = crystal ? 0x78cfc1 : 0xc1a16b;
+    const graphics = this.add.graphics().setDepth(11);
+    graphics.fillStyle(color, 1).fillRect(anchor.x - 5, anchor.y - 16, 10, 10);
+    graphics.lineStyle(1, 0x17201c, 1).strokeRect(anchor.x - 5, anchor.y - 16, 10, 10);
+    const label = this.add.text(anchor.x, anchor.y - 18, crystal ? '林晶' : '铁屑', {
+      color: crystal ? '#b5eee5' : '#e8d3a0', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '9px',
+      backgroundColor: '#17201c', padding: { x: 3, y: 2 },
+    }).setOrigin(0.5, 1).setDepth(12);
+    this.dropSprites.set(slotId, { x: anchor.x, y: anchor.y - 11, graphics, label });
+  }
+
+  removeDropSprite(slotId) {
+    const drop = this.dropSprites.get(slotId);
+    if (!drop) return;
+    drop.graphics.destroy();
+    drop.label.destroy();
+    this.dropSprites.delete(slotId);
+  }
+
+  updateDropPickups() {
+    const center = this.player.body.center;
+    for (const [slotId, drop] of this.dropSprites) {
+      if (Math.hypot(center.x - drop.x, center.y - drop.y) > 1.25 * UNIT) continue;
+      const result = window.__nekaApp.pickupDrop(slotId);
+      if (!result.ok) {
+        this.storageBlocked = true;
+        return;
+      }
+      this.removeDropSprite(slotId);
+      const materials = DROP_SLOTS[slotId].materials;
+      this.recordCombatEvent('drop_picked', { slotId, materials });
+      this.showCombatFeedback(materials.forestCrystal ? '拾取 · 铁屑 + 林晶' : '拾取 · 铁屑', '#b5eee5');
+    }
+  }
+
+  resourceSnapshot() {
+    const run = window.__nekaApp.session.snapshot()?.expedition;
+    const cooldowns = { ...(run?.resources?.cooldowns ?? {}), dodge: Math.max(0, this.actions.dodgeReadyAt - this.actions.tick) };
+    return { guard: this.playerCombat.guard, focus: run?.resources?.focus ?? 0, cooldowns };
+  }
+
+  registerEnemyDefeat(enemy) {
+    const enemyId = enemy.state.enemyId;
+    const nextDefeated = new Set(this.defeatedEnemyIds).add(enemyId);
+    const clearsRoom = nextDefeated.size === this.enemies.length;
+    const result = window.__nekaApp.recordEnemyDefeat(enemy.dropSlotId, clearsRoom, this.resourceSnapshot());
+    if (!result.ok) {
+      this.storageBlocked = true;
+      return false;
+    }
+    this.defeatedEnemyIds = nextDefeated;
+    this.createDropSprite(enemy.dropSlotId);
+    if (clearsRoom) this.flowPhase = 'reward';
+    return true;
+  }
+
+  isNearExit() {
+    const center = this.player?.body?.center;
+    return Boolean(center && Math.hypot(center.x - EXIT.x, center.y - EXIT.y) <= EXIT.radius);
+  }
+
+  drawExit() {
+    const app = window.__nekaApp;
+    const phase = app.session.snapshot()?.expedition?.phase;
+    const open = phase === 'exit' && app.dropStatus().remaining === 0;
+    this.exitArt.clear();
+    this.exitLabel.setVisible(phase !== 'checkpoint');
+    if (phase === 'checkpoint') return;
+    this.exitArt.lineStyle(3, open ? 0x78cfc1 : 0x66756a, open ? 1 : 0.55).strokeRect(EXIT.x - 18, 384, 36, 64);
+    if (open) this.exitArt.fillStyle(0x78cfc1, 0.16).fillRect(EXIT.x - 16, 386, 32, 60);
+    this.exitLabel.setText(open ? (this.isNearExit() ? 'E · 通过出口' : '出口 →') : '出口 · 待清房／拾取');
   }
 
   updateEnemyApproach() {
@@ -296,6 +422,7 @@ export class ExpeditionScene extends Phaser.Scene {
       if (dx * action.direction < 0 || distance > range || angle > 0.95) continue;
       this.applyEnemyHit(enemy, 'player-action:' + action.id, action.kind,
         (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0);
+      if (this.storageBlocked) return;
     }
   }
 
@@ -305,6 +432,7 @@ export class ExpeditionScene extends Phaser.Scene {
     const interruptTelegraph = enemy.definition.interruptOnTelegraphHit && enemy.state.phase === 'telegraph';
     const result = resolveEnemyHit(enemy.combat, { id, damage, shield: move.shield, shieldStaggerTicks: move.shieldStaggerTicks },
       { tick: this.metrics.simulationTicks, fromFront });
+    if (result.outcome === 'killed' && !this.registerEnemyDefeat(enemy)) return 'save_failed';
     enemy.combat = result.state;
     if (result.outcome === 'blocked' || result.outcome === 'shield_broken') {
       this.openR3MixedPressure('disturbed');
@@ -419,6 +547,7 @@ export class ExpeditionScene extends Phaser.Scene {
         if (!this.sessionHitRecorded) {
           const saved = window.__nekaApp.session.commit(recordEncounterHit);
           this.sessionHitRecorded = saved.ok;
+          if (!saved.ok) { window.__nekaApp.setStorageBlocked(); return; }
         }
         if (this.playerCombat.dead) {
           this.retryReadyTick = this.metrics.simulationTicks + 9;
@@ -427,6 +556,7 @@ export class ExpeditionScene extends Phaser.Scene {
           this.downedText.setVisible(true);
           this.recordCombatEvent('player_downed', { attackId: outcome.id });
           const death = window.__nekaApp.session.commit(die);
+          if (!death.ok) { window.__nekaApp.setStorageBlocked(); return; }
           this.deathCommitted = death.ok;
           this.reviveAllowed = death.ok && death.retry === true;
           this.downedText.setText(this.reviveAllowed ? '倒下\n按 R 快速复起' : '远征结束\n按 R 返回营地');
@@ -488,6 +618,17 @@ export class ExpeditionScene extends Phaser.Scene {
       }
     }
     return hits;
+  }
+
+  clearEnemyProjectiles() {
+    for (const projectile of this.enemyProjectiles) projectile.graphics.destroy();
+    this.enemyProjectiles.length = 0;
+  }
+
+  clearCombatProjectiles() {
+    this.clearEnemyProjectiles();
+    for (const projectile of this.projectiles) projectile.graphics.destroy();
+    this.projectiles.length = 0;
   }
 
   recordCombatEvent(type, details = {}) {
@@ -581,9 +722,12 @@ export class ExpeditionScene extends Phaser.Scene {
     if (!run) return;
     this.playerCombat = createPlayerCombatState({ guard: run.resources.guard, maxGuard: 3 });
     this.actions = new PlayerActions(this.weapon);
+    this.actions.dodgeReadyAt = run.resources.cooldowns.dodge ?? 0;
     this.movement = new PlayerMovement();
     this.lastAction = this.actions.snapshot();
     this.enemies = this.createEncounterEnemies();
+    this.defeatedEnemyIds.clear();
+    this.flowPhase = 'combat';
     this.r3MixedPressure = this.roomNumber !== 3;
     this.attackSlots = { melee: null, ranged: null };
     this.encounterStarted = false;
@@ -596,6 +740,8 @@ export class ExpeditionScene extends Phaser.Scene {
     this.player.body.reset(84, 420);
     this.player.clearTint();
     this.playerTintUntil = 0;
+    this.playerFeedback.setVisible(false);
+    this.combatFeedbackUntil = 0;
     this.downedOverlay.setVisible(false);
     this.downedText.setVisible(false);
     this.reviveCount += 1;
@@ -691,9 +837,11 @@ export class ExpeditionScene extends Phaser.Scene {
         if (hitEnemy) {
           const damage = getPlayerAttackDamage(hitEnemy.typeId, this.weaponId, projectile.moveId);
           if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, projectile.moveId, dx * hitEnemy.state.direction <= 0);
+          if (this.storageBlocked) return;
         }
         projectile.graphics.destroy();
         this.projectiles.splice(this.projectiles.indexOf(projectile), 1);
+        if (window.__nekaApp.session.snapshot()?.expedition?.phase !== 'combat') return;
         continue;
       }
       projectile.x += dx * distance;
