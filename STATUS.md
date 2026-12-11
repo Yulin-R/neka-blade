@@ -91,7 +91,7 @@ Mode: spec
 - T03三房流程已完成并本地提交 `c27a3c4518606b22f993cb2425fbe8e4ab32cb72`：实际击杀／唯一掉落／拾取、每房一次抽升、reward／exit／checkpoint刷新、右侧距离门禁、护势继承与第三房撤离；组件存储失败验收及无运行态修改的纯键盘刀路线均通过，证据见下方记录。
 - T03断碑守卫与安全胜利结算已完成并本地提交 `57a4be5`：刀／弓全输入路线、落雷护势容错、核心实际拾取及原子胜利结算通过；守卫实施决定与问题方案记录见下方变更记录及 `docs/DEVELOPMENT_DECISIONS.md`。
 - F18工坊子集与F19/P10–P12发现—制作—再出征闭环：已完成本轮全套验收并已提交 64aa0bb；完整四类营地、NPC档案和视觉动线仍按条款分步验收。
-- F18修习服务与F16/P06天赋配置／效果：已完成本轮实现、真实浏览器验收并提交 759ba12；角色／武器真实技能、史诗技能、完整天赋组合和真人平衡仍未完成。
+- F18修习服务与F16/P06天赋配置／效果：已完成本轮实现、真实浏览器验收并提交 574c351；角色／武器真实技能、史诗技能、完整天赋组合和真人平衡仍未完成。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下一交付目标为 F04 真实角色／武器技能、F17 地图准入及 F18 地图桌／档案／NPC 服务；继续按 CHARACTER_SKILLS.md 的槽位、资源与出征锁定边界推进。
 - 当前风险／边界：1280×720营地侧栏需要滚动；NPC仍为静态视觉标记。未完完整四类服务、实体动线、F04技能构筑、F17地图、档案、真人手感和手柄；本包天赋数值仍是首版原型。
@@ -100,7 +100,7 @@ Mode: spec
 
 ### 2026-12-12 T03 F18修习服务与F16/P06天赋配置／效果
 
-- Commit：759ba12（本地，未推送）。
+- Commit：574c351（本地，未推送）。
 - Files：src/domain/talent-effects.js、src/domain/expedition.js、src/domain/player-movement.js、src/scenes/expedition-scene.js、src/main.js、server.mjs、index.html、styles.css、tests/talent-effects.test.mjs、tests/player-movement.test.mjs、tests/progression.test.mjs、tests/camp-workshop.browser.mjs、docs/DEVELOPMENT_DECISIONS.md、ACCEPTANCE.md、docs/PHASER_MIGRATION.md、本状态文件；固定证据位于 evidence/dev-loop-20261212/t03-talents/。
 - Diff stat：27 files changed, 811 insertions(+), 44 deletions(-)。
 - 决定：修习仅在营地可用，出征保存角色配置快照；备战护势只在新远征入口增加一次并同步房间入口；锋隙覆盖基础轻击（含空中轻击），重势覆盖基础重击；招架成功开启90 tick破势窗口，下一次基础攻击起手即消费；退闪蓄势按房间号＋敌方攻击ID去重并封顶100；复起回滚入口资源、清除临时招架窗口但保留闪避去重记录。
