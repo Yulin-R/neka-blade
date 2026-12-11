@@ -1,0 +1,277 @@
+{
+  "phaserVersion": "4.2.1",
+  "runtime": {
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "renderRateScenarios": {
+    "passed": true,
+    "renderRates": [
+      30,
+      60,
+      120
+    ],
+    "results": [
+      {
+        "oneHitPerSwing": {
+          "attackCount": 1,
+          "grounded": true,
+          "hitStopRemaining": 0,
+          "hitStopTicks": 2,
+          "jumpCount": 1,
+          "platformLandings": 1,
+          "playerHits": 1,
+          "playerPosition": {
+            "x": 313.4,
+            "y": 460
+          },
+          "physicsSteps": 178,
+          "receivedHits": 0,
+          "simulationTicks": 180,
+          "targetHealth": 2
+        },
+        "sameTickKill": {
+          "attackCount": 1,
+          "grounded": true,
+          "hitStopRemaining": 0,
+          "hitStopTicks": 2,
+          "jumpCount": 1,
+          "platformLandings": 1,
+          "playerHits": 1,
+          "playerPosition": {
+            "x": 313.4,
+            "y": 460
+          },
+          "physicsSteps": 178,
+          "receivedHits": 0,
+          "simulationTicks": 180,
+          "targetHealth": 0
+        }
+      },
+      {
+        "oneHitPerSwing": {
+          "attackCount": 1,
+          "grounded": true,
+          "hitStopRemaining": 0,
+          "hitStopTicks": 2,
+          "jumpCount": 1,
+          "platformLandings": 1,
+          "playerHits": 1,
+          "playerPosition": {
+            "x": 313.4,
+            "y": 460
+          },
+          "physicsSteps": 178,
+          "receivedHits": 0,
+          "simulationTicks": 180,
+          "targetHealth": 2
+        },
+        "sameTickKill": {
+          "attackCount": 1,
+          "grounded": true,
+          "hitStopRemaining": 0,
+          "hitStopTicks": 2,
+          "jumpCount": 1,
+          "platformLandings": 1,
+          "playerHits": 1,
+          "playerPosition": {
+            "x": 313.4,
+            "y": 460
+          },
+          "physicsSteps": 178,
+          "receivedHits": 0,
+          "simulationTicks": 180,
+          "targetHealth": 0
+        }
+      },
+      {
+        "oneHitPerSwing": {
+          "attackCount": 1,
+          "grounded": true,
+          "hitStopRemaining": 0,
+          "hitStopTicks": 2,
+          "jumpCount": 1,
+          "platformLandings": 1,
+          "playerHits": 1,
+          "playerPosition": {
+            "x": 313.4,
+            "y": 460
+          },
+          "physicsSteps": 178,
+          "receivedHits": 0,
+          "simulationTicks": 180,
+          "targetHealth": 2
+        },
+        "sameTickKill": {
+          "attackCount": 1,
+          "grounded": true,
+          "hitStopRemaining": 0,
+          "hitStopTicks": 2,
+          "jumpCount": 1,
+          "platformLandings": 1,
+          "playerHits": 1,
+          "playerPosition": {
+            "x": 313.4,
+            "y": 460
+          },
+          "physicsSteps": 178,
+          "receivedHits": 0,
+          "simulationTicks": 180,
+          "targetHealth": 0
+        }
+      }
+    ]
+  },
+  "hitboxBoundaries": {
+    "entityBodyEdgeOnly": true,
+    "attackHitsEntityBody": true,
+    "attackHitsHurtbox": true
+  },
+  "heldAttack": {
+    "attackCount": 1,
+    "grounded": true,
+    "hitStopRemaining": 0,
+    "hitStopTicks": 2,
+    "jumpCount": 0,
+    "platformLandings": 0,
+    "playerHits": 1,
+    "playerPosition": {
+      "x": 311.2,
+      "y": 460
+    },
+    "physicsSteps": 64,
+    "receivedHits": 0,
+    "simulationTicks": 66,
+    "targetHealth": 0
+  },
+  "hitStopPause": {
+    "before": {
+      "attackCount": 1,
+      "grounded": true,
+      "hitStopRemaining": 3,
+      "hitStopTicks": 2,
+      "jumpCount": 0,
+      "platformLandings": 0,
+      "playerHits": 1,
+      "playerPosition": {
+        "x": 311.2,
+        "y": 460
+      },
+      "physicsSteps": 65,
+      "receivedHits": 0,
+      "simulationTicks": 67,
+      "targetHealth": 0
+    },
+    "paused": {
+      "steps": 0,
+      "droppedMilliseconds": 0
+    },
+    "during": {
+      "attackCount": 1,
+      "grounded": true,
+      "hitStopRemaining": 3,
+      "hitStopTicks": 2,
+      "jumpCount": 0,
+      "platformLandings": 0,
+      "playerHits": 1,
+      "playerPosition": {
+        "x": 311.2,
+        "y": 460
+      },
+      "physicsSteps": 65,
+      "receivedHits": 0,
+      "simulationTicks": 67,
+      "targetHealth": 0
+    },
+    "resumeBarrier": {
+      "steps": 0,
+      "droppedMilliseconds": 0
+    },
+    "afterBarrier": {
+      "attackCount": 1,
+      "grounded": true,
+      "hitStopRemaining": 3,
+      "hitStopTicks": 2,
+      "jumpCount": 0,
+      "platformLandings": 0,
+      "playerHits": 1,
+      "playerPosition": {
+        "x": 311.2,
+        "y": 460
+      },
+      "physicsSteps": 65,
+      "receivedHits": 0,
+      "simulationTicks": 67,
+      "targetHealth": 0
+    },
+    "firstTick": {
+      "steps": 1,
+      "alpha": 0,
+      "droppedMilliseconds": 0
+    },
+    "afterFirstTick": {
+      "attackCount": 1,
+      "grounded": true,
+      "hitStopRemaining": 2,
+      "hitStopTicks": 3,
+      "jumpCount": 0,
+      "platformLandings": 0,
+      "playerHits": 1,
+      "playerPosition": {
+        "x": 311.2,
+        "y": 460
+      },
+      "physicsSteps": 65,
+      "receivedHits": 0,
+      "simulationTicks": 68,
+      "targetHealth": 0
+    }
+  },
+  "attackPosition": 311.2,
+  "focusRecovery": {
+    "paused": true,
+    "ticksAtBlur": 68,
+    "pausedAdvance": {
+      "steps": 0,
+      "droppedMilliseconds": 0
+    },
+    "ticksAfterPauseAttempt": 68,
+    "resumeBarrier": {
+      "steps": 0,
+      "droppedMilliseconds": 0
+    },
+    "ticksAfterResumeBarrier": 68,
+    "nextFrame": {
+      "steps": 1,
+      "alpha": 0,
+      "droppedMilliseconds": 0
+    }
+  },
+  "overload": {
+    "result": {
+      "steps": 5,
+      "alpha": 1.4921397450962103e-15,
+      "droppedMilliseconds": 116.66666666666667
+    },
+    "ticks": 5,
+    "physicsSteps": 5
+  },
+  "sceneRestart": {
+    "before": {
+      "globalListeners": 3,
+      "paused": false,
+      "sceneCreates": 1,
+      "worldStepListeners": 1
+    },
+    "after": {
+      "globalListeners": 3,
+      "paused": false,
+      "sceneCreates": 2,
+      "worldStepListeners": 1
+    }
+  },
+  "pageErrors": []
+}

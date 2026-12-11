@@ -1,5 +1,9 @@
 import { GameSession } from './application/game-session.js';
-import { startExpedition, recoverExpedition, abandonExpedition } from './domain/expedition.js';
+import {
+  startExpedition, recoverExpedition, abandonExpedition, advanceRoom, chooseCheckpoint,
+  DROP_SLOTS, prepareRewardOffers, recordDropPickup, recordDropSpawn, recordRoomClear,
+  resolveRoomReward as resolveRoomRewardChoice,
+} from './domain/expedition.js';
 import { getLevelProgress } from './domain/progression.js';
 import { BootScene } from './scenes/boot-scene.js';
 import { CampScene } from './scenes/camp-scene.js';
@@ -71,6 +75,77 @@ const app = {
     this.render();
     return result;
   },
+  dropStatus() {
+    const run = this.session.snapshot()?.expedition;
+    if (!run) return { spawned: [], claimed: [], remaining: 0 };
+    const spawned = run.spawnedDropSlots.filter(id => DROP_SLOTS[id]?.roomNumber === run.roomNumber);
+    const claimed = spawned.filter(id => run.claimedDropSlots.includes(id));
+    return { spawned, claimed, remaining: spawned.length - claimed.length };
+  },
+  setStorageBlocked() {
+    const scene = this.game?.scene.getScene('Expedition');
+    if (scene) scene.storageBlocked = true;
+    this.render();
+  },
+  recordEnemyDefeat(slotId, clearsRoom, resources) {
+    const result = this.session.commit(save => {
+      let next = save;
+      if (!save.expedition?.spawnedDropSlots.includes(slotId)) {
+        const spawned = recordDropSpawn(next, slotId);
+        if (!spawned.ok) return spawned;
+        next = spawned.save;
+      }
+      return clearsRoom ? recordRoomClear(next, resources) : { ok: true, save: next };
+    });
+    if (!result.ok) this.setStorageBlocked();
+    else this.render();
+    return result;
+  },
+  pickupDrop(slotId) {
+    const result = this.session.commit(save => recordDropPickup(save, slotId));
+    if (!result.ok) this.setStorageBlocked();
+    else this.render();
+    return result;
+  },
+  prepareRoomReward() {
+    const run = this.session.snapshot()?.expedition;
+    if (run?.phase !== 'reward' || !run.reward) return { ok: false, reason: 'reward_unavailable' };
+    if (run.reward.kind === 'draw') return { ok: true, offers: run.reward.offers };
+    const result = this.session.commit(save => prepareRewardOffers(save));
+    if (!result.ok) this.setStorageBlocked();
+    else this.render();
+    return result;
+  },
+  resolveRoomReward(kind, candidateIndex) {
+    const result = this.session.commit(save => resolveRoomRewardChoice(save, { kind, candidateIndex }));
+    if (!result.ok) this.setStorageBlocked();
+    else this.render();
+    return result;
+  },
+  advanceRoom() {
+    const run = this.session.snapshot()?.expedition;
+    if (run?.phase !== 'exit') return { ok: false, reason: 'exit_locked' };
+    if (this.dropStatus().remaining > 0) return { ok: false, reason: 'unclaimed_room_drops' };
+    const scene = this.game?.scene.getScene('Expedition');
+    if (!scene?.isNearExit()) return { ok: false, reason: 'exit_out_of_reach' };
+    const result = this.session.commit(save => advanceRoom(save, scene?.resourceSnapshot()));
+    if (!result.ok) this.setStorageBlocked();
+    else this.navigate('Expedition');
+    return result;
+  },
+  withdraw() {
+    if (this.session.snapshot()?.expedition?.phase !== 'checkpoint') return { ok: false, reason: 'not_at_checkpoint' };
+    const result = this.session.commit(save => chooseCheckpoint(save, 'withdraw'));
+    if (!result.ok) this.setStorageBlocked();
+    else this.navigate('Camp');
+    return result;
+  },
+  interact() {
+    const phase = this.session.snapshot()?.expedition?.phase;
+    if (phase === 'exit') return this.advanceRoom();
+    if (phase === 'checkpoint') return this.withdraw();
+    return { ok: false, reason: 'no_interaction' };
+  },
   retryRead() {
     if (this.resourceError) {
       this.resourceError = false;
@@ -104,9 +179,14 @@ const app = {
     byId('launch-button').disabled = Boolean(error || run);
     byId('continue-button').hidden = !run || this.currentScene !== 'Camp';
     byId('scene-kicker').textContent = this.currentScene === 'Expedition' ? '远征进行中' : '安全区域';
-    byId('scene-title').textContent = this.currentScene === 'Expedition' ? '断碑外缘' : '守望营地';
+    byId('scene-title').textContent = this.currentScene !== 'Expedition' ? '守望营地'
+      : run?.phase === 'checkpoint' ? '整备节点' : '断碑外缘';
     byId('run-phase').textContent = paused ? '已暂停' : run ? '第 ' + run.roomNumber + ' 房 · ' + run.phase : '待出征';
-    byId('run-message').textContent = error ? '存档状态未改变。' : run ? '本趟进度已写入本机。' : '营火尚未熄灭。';
+    const drops = this.dropStatus();
+    byId('run-message').textContent = error ? '存档状态未改变。' : run?.phase === 'reward' ? '清房完成 · 选择一次成长。'
+      : run?.phase === 'exit' ? (drops.remaining ? '拾取本房剩余材料后即可过门。' : '出口已开启。')
+        : run?.phase === 'checkpoint' ? '本趟经验与风险材料等待结算。'
+          : run ? '本趟进度已写入本机。' : '营火尚未熄灭。';
     byId('room-label').textContent = run ? '第 ' + run.roomNumber + ' 房' : '未出征';
     const weaponNames = { blade: '巡行刀', bow: '林弦弓' };
     byId('weapon-label').textContent = run ? weaponNames[run.weapon.weaponId] + ' · ' + ['I', 'II', 'III', 'IV'][run.weapon.stage - 1] : '—';
@@ -124,6 +204,31 @@ const app = {
     byId('revives-value').textContent = run ? String(run.revivesRemaining) : '—';
     byId('focus-value').textContent = Math.round(resources.focus) + ' / 100';
     byId('focus-bar').style.width = resources.focus + '%';
+    byId('reward-panel').hidden = !run || run.phase !== 'reward';
+    const drawing = run?.reward?.kind === 'draw';
+    byId('reward-start-draw').hidden = drawing;
+    byId('reward-upgrade').hidden = drawing;
+    byId('reward-draw-blade').hidden = !drawing;
+    byId('reward-draw-bow').hidden = !drawing;
+    byId('reward-keep').hidden = !drawing;
+    byId('reward-draw-blade').textContent = run?.reward?.offers?.[0]
+      ? '巡行刀 · ' + ['I', 'II', 'III', 'IV'][run.reward.offers[0].stage - 1] : '抽取候选一';
+    byId('reward-draw-bow').textContent = run?.reward?.offers?.[1]
+      ? '林弦弓 · ' + ['I', 'II', 'III', 'IV'][run.reward.offers[1].stage - 1] : '抽取候选二';
+    byId('reward-upgrade').textContent = run?.weapon?.stage >= 4 ? '领取 1 铁屑'
+      : '升级当前武器 · ' + ['I', 'II', 'III', 'IV'][Math.min(3, run?.weapon?.stage ?? 1)];
+    byId('reward-drop-status').textContent = drops.remaining ? '本房还需拾取 ' + drops.remaining + ' 个掉落' : '本房掉落已全部领取';
+    byId('exit-panel').hidden = !run || run.phase !== 'exit';
+    const nearExit = expeditionScene?.isNearExit() ?? false;
+    byId('exit-drop-status').textContent = drops.remaining ? '还需拾取 ' + drops.remaining + ' 个掉落'
+      : nearExit ? '按 E 通过出口' : '沿平台走到右侧发光出口';
+    byId('exit-button').disabled = drops.remaining > 0 || !nearExit;
+    byId('exit-button').firstElementChild.textContent = run?.roomNumber === 3 ? '前往整备节点' : '进入第 ' + ((run?.roomNumber ?? 0) + 1) + ' 房';
+    byId('checkpoint-panel').hidden = !run || run.phase !== 'checkpoint';
+    const expeditionXp = run?.experienceEvents?.reduce((total, event) => total + event.amount, 0) ?? 0;
+    const pending = run?.pendingMaterials ?? { ironScrap: 0, forestCrystal: 0, brokenTabletCore: 0 };
+    byId('checkpoint-summary').textContent = '经验 ' + expeditionXp + ' · 铁屑 ' + pending.ironScrap
+      + ' · 林晶 ' + pending.forestCrystal + ' · 复起 ' + (run?.revivesRemaining ?? 0);
     const materials = save?.profile.materials ?? {};
     byId('iron-value').textContent = String(materials.ironScrap ?? 0);
     byId('crystal-value').textContent = String(materials.forestCrystal ?? 0);
@@ -145,6 +250,7 @@ window.__nekaFormal = {
     const expeditionScene = app.game?.scene.getScene('Expedition');
     const enemies = expeditionScene?.enemies?.map(enemy => ({
       id: enemy.state.enemyId, type: enemy.typeId, lane: enemy.definition.lane,
+      dropSlotId: enemy.dropSlotId, alive: enemy.combat.alive,
       x: enemy.state.x, y: enemy.state.y, phase: enemy.state.phase, phaseTick: enemy.state.phaseTick,
       direction: enemy.state.direction, attackId: enemy.state.attackId,
       health: enemy.combat.health, maxHealth: enemy.definition.health,
@@ -156,12 +262,20 @@ window.__nekaFormal = {
       paused: Boolean(app.game?.scene.isActive('Pause')),
       phase: save?.expedition?.phase ?? 'camp',
       roomNumber: save?.expedition?.roomNumber ?? 0,
+      spawnedDropSlots: save?.expedition?.spawnedDropSlots ?? [],
+      claimedDropSlots: save?.expedition?.claimedDropSlots ?? [],
+      pendingMaterials: save?.expedition?.pendingMaterials ?? null,
+      reward: save?.expedition?.reward ?? null,
+      resources: save?.expedition?.resources ?? null,
+      experienceEvents: save?.expedition?.experienceEvents ?? [],
+      profileMaterials: save?.profile?.materials ?? null,
       weaponId: save?.expedition?.weapon?.weaponId ?? null,
       simulationTicks: expeditionScene?.metrics?.simulationTicks ?? 0,
       player: expeditionScene?.player ? {
         x: expeditionScene.player.x,
         y: expeditionScene.player.y,
-        grounded: Boolean(expeditionScene.player.body.blocked.down || expeditionScene.player.body.touching.down),
+        facing: expeditionScene.actions.facing,
+        grounded: Boolean(expeditionScene.player.body?.blocked?.down || expeditionScene.player.body?.touching?.down),
       } : { x: 0, y: 0, grounded: false },
       combat: expeditionScene?.lastAction ?? { kind: 'idle', frame: 0, active: false },
       playerCombat: expeditionScene?.playerCombat ?? null,
@@ -169,6 +283,10 @@ window.__nekaFormal = {
       enemies,
       attackSlots: expeditionScene?.attackSlots ?? { melee: null, ranged: null },
       mixedPressureActive: expeditionScene?.r3MixedPressure ?? true,
+      defeatedEnemyIds: [...(expeditionScene?.defeatedEnemyIds ?? [])],
+      activeDropSlots: [...(expeditionScene?.dropSprites?.keys() ?? [])],
+      nearExit: expeditionScene?.isNearExit() ?? false,
+      storageBlocked: Boolean(expeditionScene?.storageBlocked),
       enemyProjectiles: expeditionScene?.enemyProjectiles?.map(({ enemyId, x, y, ticks }) => ({ enemyId, x, y, ticks })) ?? [],
       combatEvents: expeditionScene?.combatEvents ?? [],
       reviveCount: expeditionScene?.reviveCount ?? 0,
@@ -187,6 +305,13 @@ byId('pause-button').addEventListener('click', () => app.pause());
 byId('resume-button').addEventListener('click', () => app.resume());
 byId('abandon-button').addEventListener('click', () => app.abandon());
 byId('retry-button').addEventListener('click', () => app.retryRead());
+byId('reward-start-draw').addEventListener('click', () => app.prepareRoomReward());
+byId('reward-draw-blade').addEventListener('click', () => app.resolveRoomReward('draw', 0));
+byId('reward-draw-bow').addEventListener('click', () => app.resolveRoomReward('draw', 1));
+byId('reward-upgrade').addEventListener('click', () => app.resolveRoomReward('upgrade'));
+byId('reward-keep').addEventListener('click', () => app.resolveRoomReward('keep'));
+byId('exit-button').addEventListener('click', () => app.advanceRoom());
+byId('withdraw-button').addEventListener('click', () => app.withdraw());
 document.addEventListener('keydown', event => {
   if (event.key === 'Enter' && event.target?.tagName !== 'BUTTON' && app.currentScene === 'Camp' && !app.session.error) app.launch();
 });

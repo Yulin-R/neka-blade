@@ -76,6 +76,16 @@ button:focus-visible, input:focus-visible + span { outline: 2px solid #e4c272; o
 .text-button { padding: 6px 0; border: 0; background: transparent; color: #c58b75; font-size: 10px; }
 .text-button:hover { color: #f0ad90; }
 .run-buttons { display: grid; gap: 7px; }
+.flow-panel { margin: 14px 0; padding-left: 10px; border-left: 2px solid var(--green); }
+.flow-panel .section-title { margin-bottom: 8px; }
+.flow-panel h3 { margin: 0; font-size: 12px; font-weight: 650; }
+.flow-status { margin: 0 0 9px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.flow-actions { display: grid; gap: 6px; }
+.flow-actions .secondary-button { min-height: 34px; font-size: 11px; }
+.flow-actions .text-button { justify-self: start; }
+.exit-flow { border-color: var(--gold); }
+.checkpoint-flow { border-color: #66b6b5; }
+.primary-button:disabled, .secondary-button:disabled { cursor: not-allowed; opacity: 0.55; }
 .pause-section { border-left: 2px solid var(--gold); padding-left: 12px; }
 .materials { margin: 0; display: grid; gap: 10px; }
 .materials > div { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }

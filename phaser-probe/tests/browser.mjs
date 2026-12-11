@@ -8,7 +8,9 @@ import { chromium } from "playwright";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, "../..");
 const serverPath = path.resolve(scriptDirectory, "../server.mjs");
-const evidenceDirectory = path.join(projectRoot, "evidence", "dev-loop-20261211");
+const evidenceDirectory = process.env.NEKA_EVIDENCE_ROOT
+  ? path.resolve(process.env.NEKA_EVIDENCE_ROOT)
+  : path.join(projectRoot, "evidence", "dev-loop-20261211");
 
 async function startServer() {
   const server = spawn(process.execPath, [serverPath], {
@@ -186,7 +188,7 @@ try {
   assert.deepEqual(pageErrors, []);
   console.log("Phaser probe browser acceptance passed.");
   console.log("Verified: shared Arcade path at 30/60/120 Hz, platform/jump, hit stop, one-hit swing, same-tick kill, pause/blur, bounded overload, scene listener lifecycle.");
-  console.log("Evidence: evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png and t01-phaser-probe.json");
+  console.log("Evidence: " + path.relative(projectRoot, evidenceDirectory));
 } finally {
   if (browser) await browser.close();
   if (server && server.exitCode === null) {

@@ -10,7 +10,10 @@ import { advanceRoom, recordRoomClear, resolveRoomReward, startExpedition } from
 import { readSave, SAVE_KEY } from '../src/domain/save-store.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const evidence = path.join(root, 'evidence/dev-loop-20261211/t03-spear-encounter');
+const evidence = path.join(
+  process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT) : path.join(root, 'evidence/dev-loop-20261211'),
+  't03-spear-encounter',
+);
 const ROOM_TYPES = ['thornlancer', 'shieldbearer', 'crossbowman'];
 
 async function startServer() {

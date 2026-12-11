@@ -48,6 +48,29 @@
           <section id="field-panel" class="panel-section action-section" hidden>
             <div class="section-title"><h2>远征</h2><span id="room-label" class="mini-label">第 1 房</span></div>
             <div class="weapon-line"><span>当前武器</span><strong id="weapon-label">巡行刀 · I</strong></div>
+            <section id="reward-panel" class="flow-panel reward-flow" hidden>
+              <div class="section-title"><h3>清房奖励</h3><span class="mini-label">本房一次</span></div>
+              <p id="reward-drop-status" class="flow-status"></p>
+              <div class="flow-actions">
+                <button id="reward-start-draw" class="secondary-button" type="button">抽取武器 · 两个候选</button>
+                <button id="reward-draw-blade" class="secondary-button" type="button" hidden>抽取候选一</button>
+                <button id="reward-draw-bow" class="secondary-button" type="button">抽取候选二</button>
+                <button id="reward-upgrade" class="secondary-button" type="button">升级当前武器</button>
+                <button id="reward-keep" class="text-button" type="button">保留当前配置</button>
+              </div>
+            </section>
+            <section id="exit-panel" class="flow-panel exit-flow" hidden>
+              <div class="section-title"><h3>出口</h3><span class="mini-label">安全阶段</span></div>
+              <p id="exit-drop-status" class="flow-status"></p>
+              <button id="exit-button" class="primary-button" type="button"><span>进入下一房</span><kbd>E</kbd></button>
+            </section>
+            <section id="checkpoint-panel" class="flow-panel checkpoint-flow" hidden>
+              <div class="section-title"><h3>整备节点</h3><span class="mini-label">第 3 房后</span></div>
+              <p id="checkpoint-summary" class="flow-status"></p>
+              <p class="flow-status">撤离带回全部已拾取材料与本趟经验；继续挑战若最终失败，本段材料全失，已挣经验保留。核心与返响扣配方需击败首领并成功带出。</p>
+              <p class="flow-status">断碑守卫 · 首领入口正在建设，暂未开放。</p>
+              <button id="withdraw-button" class="primary-button" type="button"><span>撤离并结算</span><kbd>E</kbd></button>
+            </section>
             <div class="run-buttons"><button id="pause-button" class="secondary-button" type="button">暂停</button><button id="abandon-button" class="text-button" type="button">放弃远征</button></div>
           </section>
 
