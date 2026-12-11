@@ -56,6 +56,6 @@ neka-blade/
 
 `npm run test:phaser-probe`验证Phaser技术探针的固定步进与浏览器物理场景；CI运行真实浏览器检查。
 
-`npm run test:formal-app`运行正式入口的浏览器验收：营地／远征场景切换、走跳、两种暂停、刷新恢复、素材失败重试和静态文件公开范围。使用已有 Chrome 时，PowerShell 先设置 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`；它不代表三房或战斗验收。
+`npm run test:formal-app`串行运行正式入口与R1–R3战斗浏览器验收：营地／远征生命周期、走跳、暂停／恢复、资源加载失败重试、R1协同、R2盾卫反制及R3棘枪枪线和混合压力。使用已有 Chrome 时，PowerShell 先设置 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`。
 
 本地研究下载、依赖、测试证据和已有未提交工作按现状保留。

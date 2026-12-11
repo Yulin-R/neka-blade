@@ -168,6 +168,7 @@ window.__nekaFormal = {
       enemy: primaryEnemy ? { ...primaryEnemy, encounterStarted: expeditionScene.encounterStarted } : null,
       enemies,
       attackSlots: expeditionScene?.attackSlots ?? { melee: null, ranged: null },
+      mixedPressureActive: expeditionScene?.r3MixedPressure ?? true,
       enemyProjectiles: expeditionScene?.enemyProjectiles?.map(({ enemyId, x, y, ticks }) => ({ enemyId, x, y, ticks })) ?? [],
       combatEvents: expeditionScene?.combatEvents ?? [],
       reviveCount: expeditionScene?.reviveCount ?? 0,

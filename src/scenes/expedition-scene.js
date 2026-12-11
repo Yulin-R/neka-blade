@@ -4,7 +4,7 @@ import {
   resolveEnemyHit, resolvePlayerAttacks,
 } from '../domain/combat-resolution.js';
 import {
-  createEnemyEncounter, defeatEnemyEncounter, getEnemyAttackRequest,
+  createEnemyEncounter, defeatEnemyEncounter, enemyMeleeReachesTarget, getEnemyAttackRequest,
   getEnemyDefinition, getPlayerAttackDamage, interruptEnemyEncounter, stepEnemyEncounter,
 } from '../domain/enemy-encounter.js';
 import { die, recordEncounterHit } from '../domain/expedition.js';
@@ -27,6 +27,11 @@ const ROOM_TWO_ENEMIES = Object.freeze([
   ROOM_ONE_ENEMIES[1],
   ROOM_ONE_ENEMIES[2],
 ]);
+const ROOM_THREE_ENEMIES = Object.freeze([
+  Object.freeze({ enemyId: 'thorn-a', typeId: 'thornlancer', x: 230, minX: 24, maxX: 248, y: 454 }),
+  Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 450, minX: 426, maxX: 630, y: 454 }),
+  ROOM_ONE_ENEMIES[2],
+]);
 
 export class ExpeditionScene extends Phaser.Scene {
   constructor() { super('Expedition'); }
@@ -40,6 +45,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.projectiles = [];
     const run = window.__nekaApp.session.snapshot()?.expedition;
     this.roomNumber = run?.roomNumber ?? 1;
+    this.r3MixedPressure = this.roomNumber !== 3;
     const weaponId = run?.weapon?.weaponId ?? 'blade';
     this.weaponId = weaponId;
     this.weapon = WEAPONS[weaponId] ?? WEAPONS.blade;
@@ -153,7 +159,9 @@ export class ExpeditionScene extends Phaser.Scene {
   drawHud() {
     const run = window.__nekaApp.session.snapshot()?.expedition;
     this.add.rectangle(WIDTH / 2, 18, WIDTH, 36, 0x0d1b17, 0.72).setDepth(15);
-    this.add.text(24, 10, '读招 · 换位 · 出手', { color: '#e5e8d8', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px' }).setDepth(16);
+    this.add.text(24, 10, this.roomNumber === 3 ? '先看枪线 · 越过枪尖或招架' : '读招 · 换位 · 出手', {
+      color: '#e5e8d8', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
+    }).setDepth(16);
     this.add.text(WIDTH - 28, 10, '断碑外缘 · 第 ' + (run?.roomNumber ?? 1) + ' 房', { color: '#e2d0a4', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px' }).setOrigin(1, 0).setDepth(16);
   }
 
@@ -223,7 +231,8 @@ export class ExpeditionScene extends Phaser.Scene {
   }
 
   createEncounterEnemies() {
-    const roster = this.roomNumber === 2 ? ROOM_TWO_ENEMIES : ROOM_ONE_ENEMIES;
+    const roster = this.roomNumber === 3 ? ROOM_THREE_ENEMIES
+      : this.roomNumber === 2 ? ROOM_TWO_ENEMIES : ROOM_ONE_ENEMIES;
     return roster.map(({ enemyId, typeId, x, minX, maxX, y }) => {
       const definition = getEnemyDefinition(typeId);
       return {
@@ -237,11 +246,11 @@ export class ExpeditionScene extends Phaser.Scene {
 
   updateEnemyApproach() {
     const targetX = this.player.body.center.x;
-    if (!this.encounterStarted && !this.enemies.some(enemy => enemy.combat.alive
+    if (!this.encounterStarted && !this.enemies.some(enemy => this.isEnemyEnabled(enemy) && enemy.combat.alive
       && Math.abs(targetX - enemy.state.x) <= 3.5 * UNIT)) return;
     this.encounterStarted = true;
     for (const enemy of this.enemies) {
-      if (!enemy.combat.alive || enemy.state.phase !== 'approach') continue;
+      if (!this.isEnemyEnabled(enemy) || !enemy.combat.alive || enemy.state.phase !== 'approach') continue;
       const distance = targetX - enemy.state.x;
       const direction = Math.sign(distance) || enemy.state.direction;
       if (enemy.definition.lane === 'ranged') {
@@ -256,6 +265,17 @@ export class ExpeditionScene extends Phaser.Scene {
         enemy.state = { ...enemy.state, direction };
       }
     }
+  }
+
+  isEnemyEnabled(enemy) {
+    return this.roomNumber !== 3 || this.r3MixedPressure || enemy.typeId === 'thornlancer';
+  }
+
+  openR3MixedPressure(reason) {
+    if (this.roomNumber !== 3 || this.r3MixedPressure) return;
+    this.r3MixedPressure = true;
+    this.recordCombatEvent('r3_mixed_pressure_started', { reason });
+    this.showCombatFeedback('盾卫与弩手加入 · 注意双路出手', '#f3d18d');
   }
 
   resolveMeleeHit() {
@@ -282,10 +302,12 @@ export class ExpeditionScene extends Phaser.Scene {
   applyEnemyHit(enemy, id, moveId, fromFront) {
     const damage = getPlayerAttackDamage(enemy.typeId, this.weaponId, moveId);
     const move = this.weapon.moves[moveId];
+    const interruptTelegraph = enemy.definition.interruptOnTelegraphHit && enemy.state.phase === 'telegraph';
     const result = resolveEnemyHit(enemy.combat, { id, damage, shield: move.shield, shieldStaggerTicks: move.shieldStaggerTicks },
       { tick: this.metrics.simulationTicks, fromFront });
     enemy.combat = result.state;
     if (result.outcome === 'blocked' || result.outcome === 'shield_broken') {
+      this.openR3MixedPressure('disturbed');
       this.recordCombatEvent('enemy_shield', { enemyId: enemy.state.enemyId, attackId: id, outcome: result.outcome,
         health: enemy.combat.health, brokenUntil: enemy.combat.shieldBrokenUntil });
       this.showCombatFeedback(result.outcome === 'blocked' ? '正面格挡 · 重击或绕背' : '破盾 · 反击窗口',
@@ -300,11 +322,20 @@ export class ExpeditionScene extends Phaser.Scene {
       enemy.hitUntil = this.metrics.simulationTicks + 7;
       this.recordCombatEvent('enemy_hit', { enemyId: enemy.state.enemyId, attackId: id, damage, health: enemy.combat.health });
       this.showCombatFeedback(result.outcome === 'killed' ? '威胁清除' : '命中', '#f3d18d');
+      if (enemy.typeId !== 'thornlancer') this.openR3MixedPressure('disturbed');
+    }
+    if (result.outcome === 'hit' && interruptTelegraph) {
+      const interrupted = interruptEnemyEncounter(enemy.state, { staggerTicks: enemy.definition.hitStaggerTicks });
+      enemy.state = interrupted.state;
+      if (interrupted.releasedSlot) this.releaseEnemySlot(enemy.state.enemyId);
+      this.recordCombatEvent('enemy_interrupted', { enemyId: enemy.state.enemyId, attackId: id, reason: 'telegraph_hit' });
+      this.openR3MixedPressure('telegraph_hit');
     }
     if (result.outcome === 'killed') {
       const defeated = defeatEnemyEncounter(enemy.state);
       enemy.state = defeated.state;
       if (defeated.releasedSlot) this.releaseEnemySlot(enemy.state.enemyId);
+      if (enemy.typeId === 'thornlancer') this.openR3MixedPressure('defeated');
     }
     return result.outcome;
   }
@@ -314,7 +345,7 @@ export class ExpeditionScene extends Phaser.Scene {
     const requests = this.enemies.map(enemy => {
       const dx = targetX - enemy.state.x;
       const dy = this.player.body.center.y - enemy.state.y;
-      const inRange = this.encounterStarted && Math.abs(dx) <= enemy.definition.attackRange * UNIT
+      const inRange = this.isEnemyEnabled(enemy) && this.encounterStarted && Math.abs(dx) <= enemy.definition.attackRange * UNIT
         && Math.abs(dy) <= UNIT;
       return { enemy, inRange, request: getEnemyAttackRequest(enemy.state, { inRange }) };
     });
@@ -337,6 +368,7 @@ export class ExpeditionScene extends Phaser.Scene {
         enemy.lastAttackStartedId = result.events.attack.id;
         this.recordCombatEvent('enemy_attack', { enemyId: before.enemyId, lane: enemy.definition.lane, kind: result.events.attack.kind });
       }
+      if (result.events.attack && before.typeId === 'thornlancer') this.openR3MixedPressure('thrust');
       if (result.events.releaseSlot) this.releaseEnemySlot(before.enemyId);
       const attack = result.events.attack;
       if (!attack) continue;
@@ -348,10 +380,7 @@ export class ExpeditionScene extends Phaser.Scene {
         });
         continue;
       }
-      const dx = targetX - enemy.state.x;
-      const reachesPlayer = Math.abs(dx) <= enemy.definition.attackRange * UNIT
-        && Math.abs(this.player.body.center.y - enemy.state.y) <= UNIT
-        && Math.sign(dx) === attack.direction;
+      const reachesPlayer = enemyMeleeReachesTarget(enemy.state, this.player.body.center, UNIT);
       if (reachesPlayer) attacks.push(attack);
     }
     return attacks;
@@ -376,6 +405,7 @@ export class ExpeditionScene extends Phaser.Scene {
           const interrupted = interruptEnemyEncounter(enemy.state);
           enemy.state = interrupted.state;
           if (interrupted.releasedSlot) this.releaseEnemySlot(attack.enemyId);
+          if (enemy.typeId === 'thornlancer') this.openR3MixedPressure('parry');
         }
         this.recordCombatEvent('parry', { attackId: outcome.id, enemyId: attack.enemyId });
         this.showCombatFeedback('招架成功 · 敌人失衡', '#a8ead7');
@@ -497,8 +527,14 @@ export class ExpeditionScene extends Phaser.Scene {
       graphics.fillStyle(0xb85e4d, 1).fillRect(x + facing * 2 - 1, top + 4, 4, 2);
       graphics.fillStyle(0x302724, 1).fillRect(x - 7, top + 25, 5, 8 + stride);
       graphics.fillRect(x + 2, top + 25, 5, 8 - stride);
-      graphics.fillStyle(definition.lane === 'ranged' ? 0xc2aa76 : 0x9a8061, 1)
-        .fillRect(x + facing * 7, top + 15, facing * (definition.lane === 'ranged' ? 18 : 15), 3);
+      if (enemy.typeId === 'thornlancer') {
+        const tipX = x + facing * definition.attackRange * UNIT;
+        graphics.fillStyle(0x9eab8b, 1).fillRect(Math.min(x + facing * 5, tipX), y - 1, Math.abs(tipX - (x + facing * 5)), 2);
+        graphics.fillStyle(0xd0c08d, 1).fillRect(tipX - 2, y - 3, 4, 6);
+      } else {
+        graphics.fillStyle(definition.lane === 'ranged' ? 0xc2aa76 : 0x9a8061, 1)
+          .fillRect(x + facing * 7, top + 15, facing * (definition.lane === 'ranged' ? 18 : 15), 3);
+      }
       const shieldBroken = combat.shielded && this.metrics.simulationTicks < combat.shieldBrokenUntil;
       if (combat.shielded) {
         const shieldX = x + facing * 14 - 4;
@@ -516,14 +552,21 @@ export class ExpeditionScene extends Phaser.Scene {
       }
       if (state.phase === 'telegraph') {
         const reach = definition.attackRange * UNIT;
-        warning.lineStyle(3, 0xe8785f, 0.9).beginPath().moveTo(x + facing * 8, y + 3)
-          .lineTo(x + facing * reach, y + 3).strokePath();
-        warning.lineStyle(2, 0xf5c18a, 0.9).strokeCircle(x + facing * reach, y + 3, 6);
+        const minimum = (definition.minAttackRange ?? 0.25) * UNIT;
+        const charge = Math.min(1, state.phaseTick / definition.telegraphTicks);
+        const color = enemy.typeId === 'thornlancer' ? 0xe8b75f : 0xe8785f;
+        const lineY = y + (enemy.typeId === 'thornlancer' ? 0 : 3);
+        warning.lineStyle(3, color, enemy.typeId === 'thornlancer' ? 0.35 + charge * 0.65 : 0.9).beginPath().moveTo(x + facing * minimum, lineY)
+          .lineTo(x + facing * reach, lineY).strokePath();
+        warning.lineStyle(2, 0xf5c18a, 0.9).strokeCircle(x + facing * reach, lineY, 6);
       } else if (state.phase === 'active') {
-        warning.lineStyle(4, 0xf3a276, 0.95).beginPath().moveTo(x, y + 4)
-          .lineTo(x + facing * definition.attackRange * UNIT, y + 4).strokePath();
+        const lineY = y + (enemy.typeId === 'thornlancer' ? 0 : 4);
+        warning.lineStyle(enemy.typeId === 'thornlancer' ? 6 : 4, enemy.typeId === 'thornlancer' ? 0xffe08a : 0xf3a276, 0.95).beginPath()
+          .moveTo(x + facing * ((definition.minAttackRange ?? 0) * UNIT), lineY)
+          .lineTo(x + facing * definition.attackRange * UNIT, lineY).strokePath();
       }
-      label.setText(definition.name + ' ' + combat.health + ' · ' + (shieldBroken
+      const dormant = this.roomNumber === 3 && !this.r3MixedPressure && enemy.typeId !== 'thornlancer';
+      label.setText(definition.name + ' ' + combat.health + ' · ' + (dormant ? '待命' : shieldBroken
         ? '破盾 ' + Math.ceil((combat.shieldBrokenUntil - this.metrics.simulationTicks) / 60) + 's' : phases[state.phase]))
         .setPosition(x, top - 11);
     }
@@ -541,6 +584,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.movement = new PlayerMovement();
     this.lastAction = this.actions.snapshot();
     this.enemies = this.createEncounterEnemies();
+    this.r3MixedPressure = this.roomNumber !== 3;
     this.attackSlots = { melee: null, ranged: null };
     this.encounterStarted = false;
     for (const projectile of this.projectiles) projectile.graphics.destroy();

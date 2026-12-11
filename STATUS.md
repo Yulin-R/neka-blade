@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 17:50 (+08:00)
-Current task: T03 固定可玩切片（进行中；R2盾卫反制已验证并本地提交 c611f23；下一任务R3棘枪卫）
+Updated: 2026-12-11 18:44 (+08:00)
+Current task: T03 固定可玩切片（进行中；R3棘枪前庭已实现并通过自动验收，待本地提交）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -31,16 +31,18 @@ Mode: spec
 - 分派记录：T03 / t03_combat_review / 写集为空 / 只读指出受击闪色未恢复及缺少复起耗尽验证；未修改文件、未运行测试，主线程修复并复验 / 续接1次。
 - 分派记录：T03 R2 / r2_rules_audit / 写集为空 / 复核盾牌格挡、破盾窗口与F03原型边界，结论已整合 / 续接0次。
 - 分派记录：T03 R2 / r2_browser / 仅tests/shield-encounter.browser.mjs与package.json / 首次及唯一一次续接均因上游stream断开失败、无写入；确认代理停止后主线程接管并完成浏览器验收 / 续接1次。
+- 分派记录：T03 R3 / r3_rules_audit / 写集为空 / 已完成规则与最终契约审查；提出格挡唤醒、浏览器入口接入、首帧及首刺前击杀断言，主线程已修复和复验；未自行运行测试 / 续接1次。
+- 分派记录：T03 R3 / r3_domain / `tests/spear-encounter.browser.mjs`浏览器验收初稿 / 已完成；主线程扩展场景覆盖并完成实机浏览器验收 / 续接1次。
 
 ## 本轮验证命令
 
-- `npm run test:formal` — 2026-12-11 17:47 (+08:00)：pass，96 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-shield-encounter/formal-tests.txt`。
-- `npm test` — 2026-12-11 17:48 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-shield-encounter/demo-tests.txt`；Demo仅作回归，未修改冻结目录。
-- `npm run verify:demo` — 本轮通过，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t03-shield-encounter/demo-freeze.txt`。
-- `npm run test:phaser-probe` — 本轮R2场景代码完成后：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；T01既存截图按测试前SHA256备份并原样恢复。
+- `npm run test:formal` — 2026-12-11 18:40 (+08:00)：pass，99 tests / 0 fail；最终日志 `evidence/dev-loop-20261211/t03-spear-encounter/formal-tests-final.txt`。
+- `npm test` — 2026-12-11 18:40 (+08:00)：pass，132 tests / 0 fail；最终日志 `evidence/dev-loop-20261211/t03-spear-encounter/demo-tests-final.txt`；Demo仅作回归，未修改冻结目录。
+- `npm run verify:demo` — 2026-12-11 18:40 (+08:00)：pass，77个冻结文件 SHA256 一致；最终日志 `evidence/dev-loop-20261211/t03-spear-encounter/demo-freeze-final.txt`。
+- `npm run test:phaser-probe` — R3实现后通过，模拟2/2及真实 Phaser 4.2.1 浏览器通过；最终日志 `evidence/dev-loop-20261211/t03-spear-encounter/phaser-probe-final.txt`；T01既存截图按测试前SHA256备份并原样恢复。
 - PowerShell先设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`，再运行浏览器命令。
-- `npm run test:formal-app` — 2026-12-11 17:46 (+08:00)：pass，R1正式入口回归＋R2盾卫浏览器验收；Chrome 154、Phaser 4.2.1、1280×720。报告与日志：`evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json`、`evidence/dev-loop-20261211/t03-shield-encounter/formal-app.txt`；R2截图已目视检查。
-- `node --check tests/shield-encounter.browser.mjs`、`node --check src/scenes/expedition-scene.js`、`git diff --check` — 2026-12-11 17:47 (+08:00)：pass。
+- `npm run test:formal-app` — 2026-12-11 18:38 (+08:00)：pass，正式入口＋R1＋R2＋R3浏览器验收；Chrome 154、Phaser 4.2.1、1280×720。最终日志 `evidence/dev-loop-20261211/t03-spear-encounter/formal-app-final.txt`；报告及10张R3截图均已目视检查。
+- `node --check tests/spear-encounter.browser.mjs`、`node --check src/domain/enemy-encounter.js`、`node --check src/scenes/expedition-scene.js`、`git diff --check` — 2026-12-11 18:46 (+08:00)：pass。
 
 ## 本轮进度与证据
 
@@ -51,11 +53,31 @@ Mode: spec
 - T03 刀／弓动作与横版移动基础子项已由 `af8c98b` 本地提交。
 - T03 R1多敌协同已通过规则和正式浏览器验收并本地提交 `852e899`；在追击者×2＋弩手×1中验证近战／远程各一个并行名额、实际弹体命中、同tick最多扣一点护势、第二追击者按enemyId招架，以及刀／弓分别击中弩手。
 - T03 R2盾卫反制：已本地提交 `c611f23`，刀／弓正面格挡与重击破盾、反击窗口和到期恢复、背击、招架盾卫、破盾释放melee名额及箭矢飞行来向均通过规则与正式浏览器验收。F03仍为部分覆盖。
-- T03下一任务：按GDD R3“棘枪前庭”职责，先设计并实现棘枪卫的中距锁向、越过枪尖与招架／远距打断，再验盾卫＋弩手组合压力；随后完成三房推进、首领、奖励拾取、成长制作与再次出征。
+- T03 R3棘枪前庭：实现与正式浏览器验收已通过，F03保持部分覆盖；详细变更记录和追溯矩阵见下方。
+- T03下一任务：接通固定三房的真实清房、指定敌人掉落与拾取入账、每房唯一抽／升、过门及第三房撤离，按GDD P10–P12和F05/F06/F15/F19逐条验收；其后再做首领与成长制作／回营再出征。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
 ## 本轮变更记录
+
+### 2026-12-11 T03 R3 棘枪前庭
+
+- 状态：实现与自动验收通过，待本地提交；不推送。
+- 范围：R3固定棘枪卫／盾卫／弩手；棘枪卫36/4/42tick锁向刺击、0.35–3.4U枪线与0.45U半高、预警中实际命中打断、招架失衡、教学阶段隔离与扰动唤醒、复起重置；混合遭遇维持melee/ranged各一名上限。
+- Files：`src/domain/enemy-encounter.js`、`src/scenes/expedition-scene.js`、`src/main.js`、`tests/enemy-encounter.test.mjs`、`tests/spear-encounter.browser.mjs`、`package.json`、`README.md`、`ACCEPTANCE.md`、`docs/design/SLICE_COMBAT.md`、`docs/DEVELOPMENT_DECISIONS.md`、`STATUS.md`及R3最终证据。
+- 验证：formal 99/99、Demo 132/132、冻结文件77项SHA256、Phaser探针模拟2/2及真实浏览器、串行正式浏览器入口＋R1/R2/R3、Node语法和diff检查通过。
+- Evidence：`evidence/dev-loop-20261211/t03-spear-encounter/acceptance.json`、`formal-app-final.txt`、`formal-tests-final.txt`、`demo-tests-final.txt`、`demo-freeze-final.txt`、`phaser-probe-final.txt`及10张逐张检查的场景截图。
+- 条款追溯矩阵：
+
+| 条款 | 实现位置 | 验证证据与边界 |
+|---|---|---|
+| F03：棘枪卫锁向、枪线距离与高度边界 | `src/domain/enemy-encounter.js`、`tests/enemy-encounter.test.mjs` | formal99规则断言覆盖朝向、最小／最大距离与高度边界；R3浏览器验收侧移避枪和实际反制，不推断通用高低平台寻路 |
+| F03：招架与预警命中打断 | `src/scenes/expedition-scene.js`、`tests/spear-encounter.browser.mjs` | R3报告覆盖Q招架、刀击预警打断、收招命中不额外中断及飞行中的真实弓箭命中；截图见R3证据目录 |
+| F03：教学隔离、扰动唤醒与复起 | `src/scenes/expedition-scene.js`、`tests/spear-encounter.browser.mjs` | 报告覆盖首次有效帧、预警中断、招架／击杀开放队友；待命盾卫格挡／破盾唤醒；倒下后教学、敌人、名额及弹体重置 |
+| F03：混合队形的出手名额上限 | `src/scenes/expedition-scene.js`、`tests/spear-encounter.browser.mjs` | R3报告观测melee与ranged同时各一个名额、多个敌人轮换占位；同层组件夹具只验证名额协同 |
+
+- 风险／备注：参数与枪线清晰度、敌人协同趣味尚未真人试玩；首领致命招、四敌完整反制、通用垂直寻路和完整三房闭环待后续。复起截图短暂残留倒下前的护势提示，实际护势／敌阵状态正确，列为后续表现清理。
+- 下一步：固定三房真实清房／掉落拾取／唯一抽升／过门及第三房撤离。
 
 ### 2026-12-11 T03 R2 盾卫反制遭遇
 
@@ -341,4 +363,4 @@ Mode: spec
 
 1. 用户处理 `待删除-2026-12-10/` 文件夹。
 2. T01 技术探针已通过 F01/F02；保留 Phaser 4.2.1 作为当前锁定基线，三房玩法前评估 4.3.0 升级。
-3. T03固定切片：先确认 Phaser 正式入口、更新时钟、输入与表现边界；随后按可验证小闭环接入营地、浪客刀弓战斗、三房／首领、实际奖励拾取、成长配置和存档恢复。
+3. T03固定切片：正式入口、更新时钟、输入、刀／弓、R1–R3局部战斗及护势容错已接入；下一步验证真实三房清房／拾取／抽升／撤离，再完成首领、成长制作与回营再出征。
