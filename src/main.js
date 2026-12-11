@@ -143,6 +143,13 @@ window.__nekaFormal = {
   snapshot() {
     const save = app.session.snapshot();
     const expeditionScene = app.game?.scene.getScene('Expedition');
+    const enemies = expeditionScene?.enemies?.map(enemy => ({
+      id: enemy.state.enemyId, type: enemy.typeId, lane: enemy.definition.lane,
+      x: enemy.state.x, y: enemy.state.y, phase: enemy.state.phase, phaseTick: enemy.state.phaseTick,
+      direction: enemy.state.direction, attackId: enemy.state.attackId,
+      health: enemy.combat.health, maxHealth: enemy.definition.health,
+    })) ?? [];
+    const primaryEnemy = enemies.find(enemy => enemy.id === 'pursuer-a');
     return {
       scene: app.currentScene,
       paused: Boolean(app.game?.scene.isActive('Pause')),
@@ -157,13 +164,10 @@ window.__nekaFormal = {
       } : { x: 0, y: 0, grounded: false },
       combat: expeditionScene?.lastAction ?? { kind: 'idle', frame: 0, active: false },
       playerCombat: expeditionScene?.playerCombat ?? null,
-      enemy: expeditionScene?.enemyState ? {
-        type: expeditionScene.enemyType, x: expeditionScene.enemyState.x, y: expeditionScene.enemyState.y,
-        phase: expeditionScene.enemyState.phase, phaseTick: expeditionScene.enemyState.phaseTick,
-        direction: expeditionScene.enemyState.direction, attackId: expeditionScene.enemyState.attackId,
-        health: expeditionScene.enemyCombat.health, maxHealth: expeditionScene.enemyDefinition.health,
-        encounterStarted: expeditionScene.encounterStarted,
-      } : null,
+      enemy: primaryEnemy ? { ...primaryEnemy, encounterStarted: expeditionScene.encounterStarted } : null,
+      enemies,
+      attackSlots: expeditionScene?.attackSlots ?? { melee: null, ranged: null },
+      enemyProjectiles: expeditionScene?.enemyProjectiles?.map(({ enemyId, x, y, ticks }) => ({ enemyId, x, y, ticks })) ?? [],
       combatEvents: expeditionScene?.combatEvents ?? [],
       reviveCount: expeditionScene?.reviveCount ?? 0,
       revivesRemaining: save?.expedition?.revivesRemaining ?? null,

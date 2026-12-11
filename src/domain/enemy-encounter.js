@@ -12,6 +12,10 @@ const ENEMY_DEFINITIONS = Object.freeze({
     id: 'crossbowman', name: '弩手', lane: 'ranged', health: 2, attackRange: 9,
     telegraphTicks: 36, activeTicks: 1, recoveryTicks: 42, damage: 1,
     parryable: false, attackKind: 'projectile', projectileSpeed: 8, projectileLifetimeTicks: 90,
+    playerDamage: Object.freeze({
+      blade: Object.freeze({ light1: 1, light2: 1, air: 1, heavy: 2 }),
+      bow: Object.freeze({ light1: 1, light2: 1, air: 1, heavy: 2 }),
+    }),
   }),
 });
 
