@@ -4,7 +4,7 @@ import {
   DROP_SLOTS, defeatBoss, finishVictory, prepareRewardOffers, recordDropPickup, recordDropSpawn, recordRoomClear,
   resolveRoomReward as resolveRoomRewardChoice,
 } from './domain/expedition.js';
-import { craftStartingBow, getLevelProgress, recordSourceClue } from './domain/progression.js';
+import { craftStartingBow, getLevelProgress, learnTalent as learnTalentChoice, recordSourceClue, resetTalents as resetTalentsChoice } from './domain/progression.js';
 import { BootScene } from './scenes/boot-scene.js';
 import { CampScene } from './scenes/camp-scene.js';
 import { ExpeditionScene } from './scenes/expedition-scene.js';
@@ -33,6 +33,19 @@ const craftText = {
   insufficient_materials: '营地材料不足；先拾取并安全带回所需物资。',
   write_failed: '存档写入失败，材料与解锁未改变；重新读取后可重试。',
 };
+const talentNames = {
+  'keen-edge': '锋隙', 'heavy-commitment': '重势', 'parry-opening': '破势乘隙',
+  'swift-step': '轻身行', 'evasive-focus': '退闪蓄势', 'guarded-start': '备战护势',
+};
+const talentResultText = {
+  configuration_locked: '远征中不能更改天赋，请回营后配置。',
+  no_talent_points: '没有可用天赋点；升级后可继续修习。',
+  talent_already_learned: '这项天赋已学会。',
+  unknown_talent: '未找到这项天赋。',
+  unknown_character: '未找到当前角色的修习记录。',
+  write_failed: '存档写入失败；天赋配置与点数未改变，请重新读取后重试。',
+  read_failed: '存档不可用；天赋配置与点数未改变。',
+};
 let session;
 try { session = new GameSession(window.localStorage); } catch { session = null; }
 
@@ -45,6 +58,7 @@ const app = {
   pauseReason: null,
   craftResult: null,
   activeSourceClue: null,
+  talentResult: null,
   setReady(value) { this.ready = value; this.render(); },
   showStorageError() { this.currentScene = 'Boot'; this.render(); },
   showResourceError() { this.resourceError = true; this.currentScene = 'Boot'; this.render(); },
@@ -79,6 +93,18 @@ const app = {
     const checked = save ? craftStartingBow(save) : { ok: false, reason: this.session.error ?? 'read_failed' };
     const result = checked.ok ? this.session.commit(craftStartingBow) : checked;
     this.craftResult = result.ok ? 'crafted' : result.reason;
+    this.render();
+    return result;
+  },
+  learnTalent(talentId) {
+    const result = this.session.commit(save => learnTalentChoice(save, 'wanderer', talentId));
+    this.talentResult = result.ok ? { type: 'learned', talentId } : { type: 'rejected', reason: result.reason };
+    this.render();
+    return result;
+  },
+  resetTalents() {
+    const result = this.session.commit(save => resetTalentsChoice(save, 'wanderer'));
+    this.talentResult = result.ok ? { type: 'reset' } : { type: 'rejected', reason: result.reason };
     this.render();
     return result;
   },
@@ -227,6 +253,7 @@ const app = {
     byId('retry-button').textContent = this.resourceError ? '重新加载素材' : '重新读取';
     byId('camp-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('workshop-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
+    byId('talent-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
     byId('pause-panel').hidden = Boolean(error) || !paused;
     byId('launch-button').disabled = Boolean(error || run);
@@ -250,15 +277,17 @@ const app = {
     byId('experience-bar').style.width = progress ? (progress.nextLevelExperience ? progress.currentLevelExperience / progress.nextLevelExperience * 100 : 100) + '%' : '0%';
     const resources = run?.resources ?? { guard: 2, focus: 0 };
     const expeditionScene = this.game?.scene.getScene('Expedition');
+    const liveResources = this.currentScene === 'Expedition' ? expeditionScene?.resourceSnapshot?.() : null;
     const liveGuard = expeditionScene?.playerCombat && this.currentScene === 'Expedition'
       ? expeditionScene.playerCombat.guard : resources.guard;
+    const liveFocus = Number.isFinite(liveResources?.focus) ? liveResources.focus : resources.focus;
     byId('guard-value').textContent = liveGuard + ' / 3';
     byId('guard-pips').replaceChildren(...[0, 1, 2].map(index => {
       const pip = document.createElement('i'); pip.className = index < liveGuard ? 'active' : ''; return pip;
     }));
     byId('revives-value').textContent = run ? String(run.revivesRemaining) : '—';
-    byId('focus-value').textContent = Math.round(resources.focus) + ' / 100';
-    byId('focus-bar').style.width = resources.focus + '%';
+    byId('focus-value').textContent = Math.round(liveFocus) + ' / 100';
+    byId('focus-bar').style.width = liveFocus + '%';
     byId('reward-panel').hidden = !run || run.phase !== 'reward';
     const drawing = run?.reward?.kind === 'draw';
     byId('reward-start-draw').hidden = drawing;
@@ -327,6 +356,24 @@ const app = {
     for (const prefix of ['bow', 'iron', 'crystal', 'core']) {
       byId('ask-' + prefix + '-clue').disabled = Boolean(error || run);
     }
+    const learnedTalents = character?.talents ?? [];
+    const availableTalentPoints = progress?.availableTalentPoints ?? 0;
+    byId('talent-level').textContent = 'Lv.' + (progress?.level ?? 1);
+    byId('talent-points').textContent = String(availableTalentPoints);
+    for (const button of byId('talent-list').querySelectorAll('[data-talent]')) {
+      const talentId = button.dataset.talent;
+      const learned = learnedTalents.includes(talentId);
+      const card = button.closest('.talent-option');
+      card.dataset.learned = String(learned);
+      card.querySelector('.talent-state').textContent = learned ? '已学会 · 效果生效' : '1 点';
+      button.disabled = Boolean(error || run || learned || availableTalentPoints < 1);
+      button.textContent = learned ? '已学习' : '学习 · 1 点';
+    }
+    byId('reset-talents-button').disabled = Boolean(error || run || learnedTalents.length === 0);
+    if (!this.talentResult) byId('talent-status').textContent = '升级获得天赋点；每项 1 点，最多配置四项，营地可免费洗点。';
+    else if (this.talentResult.type === 'learned') byId('talent-status').textContent = talentNames[this.talentResult.talentId] + '已学习并保存。';
+    else if (this.talentResult.type === 'reset') byId('talent-status').textContent = '已免费洗点，返还 ' + availableTalentPoints + ' 点。';
+    else byId('talent-status').textContent = talentResultText[this.talentResult.reason] ?? '修习未完成，当前配置保持不变。';
     if (window.__nekaFormal) window.__nekaFormal.ready = this.ready;
   },
 };
@@ -397,6 +444,10 @@ byId('ask-bow-clue').addEventListener('click', () => app.askSourceClue('bow'));
 byId('ask-iron-clue').addEventListener('click', () => app.askSourceClue('ironScrap'));
 byId('ask-crystal-clue').addEventListener('click', () => app.askSourceClue('forestCrystal'));
 byId('ask-core-clue').addEventListener('click', () => app.askSourceClue('brokenTabletCore'));
+for (const button of byId('talent-list').querySelectorAll('[data-talent]')) {
+  button.addEventListener('click', () => app.learnTalent(button.dataset.talent));
+}
+byId('reset-talents-button').addEventListener('click', () => app.resetTalents());
 byId('continue-button').addEventListener('click', () => app.resumeSavedRun());
 byId('pause-button').addEventListener('click', () => app.pause());
 byId('resume-button').addEventListener('click', () => app.resume());

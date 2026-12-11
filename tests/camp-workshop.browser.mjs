@@ -8,8 +8,10 @@ import { chromium } from 'playwright';
 import { SAVE_KEY } from '../src/domain/save-store.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const evidence = path.join(process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT)
-  : path.join(root, 'evidence/dev-loop-20261212'), 't03-workshop');
+const evidenceRoot = process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT)
+  : path.join(root, 'evidence/dev-loop-20261212');
+const evidence = path.join(evidenceRoot, 't03-workshop');
+const talentEvidence = path.join(evidenceRoot, 't03-talents');
 const snapshot = page => page.evaluate(() => window.__nekaFormal.snapshot());
 const bytes = page => page.evaluate(key => localStorage.getItem(key), SAVE_KEY);
 const saved = async page => JSON.parse(await bytes(page));
@@ -100,6 +102,12 @@ async function jumpTo(page, x) {
     await waitFor(page, ({ x, direction }) => (window.__nekaFormal.snapshot().player.x - x) * direction >= 0, { x, direction }, 7000);
   } finally { await page.keyboard.up(key); }
   await settleMovement(page);
+}
+
+async function aimAtWorldPoint(page, x, y) {
+  const canvas = await page.locator('canvas').boundingBox();
+  assert.ok(canvas, 'the active game canvas is visible');
+  await page.mouse.move(canvas.x + x * canvas.width / 1024, canvas.y + y * canvas.height / 576);
 }
 
 async function parryAndCounter(page, enemyId) {
@@ -253,6 +261,64 @@ async function verifyWorkshop(browser, url) {
     assert.equal(await page.locator('#craft-bow-button').isEnabled(), true);
     await page.screenshot({ path: path.join(evidence, 'camp-found-and-funded.png'), fullPage: true });
 
+    leg = 'talent guarded-start learning and persistence';
+    const earnedCharacter = settled.profile.characters.wanderer;
+    assert.ok(earnedCharacter.availableTalentPoints >= 1, 'the real expedition settlement earned a talent point');
+    await page.locator('[data-talent="guarded-start"]').click();
+    await waitFor(page, ({ key }) => JSON.parse(localStorage.getItem(key))?.profile.characters.wanderer.talents.includes('guarded-start'), { key: SAVE_KEY });
+    const guardedSave = await saved(page);
+    assert.equal(guardedSave.profile.characters.wanderer.availableTalentPoints, earnedCharacter.availableTalentPoints - 1);
+    const guardedBytes = await bytes(page);
+    await page.screenshot({ path: path.join(talentEvidence, 'camp-guarded-start.png'), fullPage: true });
+    await page.reload();
+    await readyInCamp(page);
+    assert.equal(await bytes(page), guardedBytes, 'the learned talent survives reload');
+
+    leg = 'talent guarded-start expedition lock and initial guard';
+    await page.locator('#launch-button').click();
+    await waitFor(page, () => {
+      const state = window.__nekaFormal.snapshot();
+      return state.scene === 'Expedition' && state.roomNumber === 1 && state.phase === 'combat'
+        && state.simulationTicks > 0 && state.player.grounded;
+    });
+    const guardedRun = await saved(page);
+    const guardedLive = await snapshot(page);
+    assert.deepEqual(guardedRun.expedition.characterConfig.talents, ['guarded-start']);
+    assert.equal(guardedRun.expedition.resources.guard, 3);
+    assert.equal(guardedRun.expedition.roomEntryResources.guard, 3);
+    assert.equal(guardedLive.playerCombat.guard, 3);
+    assert.equal(await page.locator('#guard-value').innerText(), '3 / 3');
+    const guardedConfigLocked = await page.locator('#talent-panel').isHidden();
+    const guardedControlDisabled = await page.locator('[data-talent="keen-edge"]').isDisabled();
+    assert.equal(guardedConfigLocked, true);
+    assert.equal(guardedControlDisabled, true);
+    await page.screenshot({ path: path.join(talentEvidence, 'expedition-guarded-start.png'), fullPage: true });
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#abandon-button').click();
+    await readyInCamp(page);
+    assert.equal((await saved(page)).expedition, null);
+
+    leg = 'talent free reset and keen-edge learning';
+    await page.locator('#reset-talents-button').click();
+    await waitFor(page, ({ key, points }) => {
+      const character = JSON.parse(localStorage.getItem(key))?.profile.characters.wanderer;
+      return character?.talents.length === 0 && character.availableTalentPoints === points;
+    }, { key: SAVE_KEY, points: earnedCharacter.availableTalentPoints });
+    const resetSave = await saved(page);
+    assert.deepEqual(resetSave.profile.characters.wanderer.talents, []);
+    assert.equal(resetSave.profile.characters.wanderer.availableTalentPoints, earnedCharacter.availableTalentPoints);
+    const resetBytes = await bytes(page);
+    await page.screenshot({ path: path.join(talentEvidence, 'camp-talent-reset.png'), fullPage: true });
+    await page.reload();
+    await readyInCamp(page);
+    assert.equal(await bytes(page), resetBytes, 'free reset and refunded point survive reload');
+    await page.locator('[data-talent="keen-edge"]').click();
+    await waitFor(page, ({ key }) => JSON.parse(localStorage.getItem(key))?.profile.characters.wanderer.talents.includes('keen-edge'), { key: SAVE_KEY });
+    const keenSave = await saved(page);
+    assert.deepEqual(keenSave.profile.characters.wanderer.talents, ['keen-edge']);
+    assert.equal(keenSave.profile.characters.wanderer.availableTalentPoints, earnedCharacter.availableTalentPoints - 1);
+    await page.screenshot({ path: path.join(talentEvidence, 'camp-keen-edge.png'), fullPage: true });
+
     leg = 'craft storage failure';
     const beforeCraft = await bytes(page);
     // Fault injection replaces only the next save write; it never seeds or edits game state.
@@ -310,6 +376,55 @@ async function verifyWorkshop(browser, url) {
     assert.deepEqual(relaunched.expedition.weapon, { weaponId: 'bow', stage: 1 });
     assert.equal(relaunched.expedition.difficulty, 'normal');
     assert.deepEqual(relaunched.profile.materials, crafted.profile.materials);
+    assert.deepEqual(relaunched.expedition.characterConfig.talents, ['keen-edge']);
+    assert.equal(await page.locator('#talent-panel').isHidden(), true);
+    assert.equal(await page.locator('[data-talent="guarded-start"]').isDisabled(), true);
+    leg = 'talent keen-edge ranged base attack damage';
+    const firstEnemy = (await snapshot(page)).enemies.find(enemy => enemy.alive && enemy.type === 'pursuer');
+    assert.ok(firstEnemy, 'the natural room roster contains a pursuer');
+    const { getPlayerAttackDamage } = await import('../src/domain/enemy-encounter.js');
+    const baseDamage = getPlayerAttackDamage(firstEnemy.type, 'bow', 'light1');
+    assert.equal(typeof baseDamage, 'number');
+    const priorHitCount = (await snapshot(page)).combatEvents.filter(event => event.type === 'enemy_hit').length;
+    await walkTo(page, 120);
+    await waitFor(page, enemyId => {
+      const enemy = window.__nekaFormal.snapshot().enemies.find(item => item.id === enemyId);
+      return enemy && ['telegraph', 'recovery'].includes(enemy.phase);
+    }, firstEnemy.id, 7000);
+    const aimedEnemy = (await snapshot(page)).enemies.find(enemy => enemy.id === firstEnemy.id);
+    await aimAtWorldPoint(page, aimedEnemy.x, aimedEnemy.y);
+    await page.keyboard.press('j');
+    await waitFor(page, enemyId => window.__nekaFormal.snapshot().combatEvents.some(event =>
+      event.type === 'enemy_hit' && event.enemyId === enemyId && event.attackId.startsWith('player-action:')), firstEnemy.id, 6000);
+    const keenHit = (await snapshot(page)).combatEvents.filter(event => event.type === 'enemy_hit'
+      && event.enemyId === firstEnemy.id && event.attackId.startsWith('player-action:')).at(-1);
+    const expectedDamage = baseDamage * 1.05;
+    assert.ok(Math.abs(keenHit.damage - expectedDamage) < 1e-9, 'bow light hit ' + keenHit.damage + ' should equal ' + expectedDamage);
+    const talentAcceptance = {
+      earnedExperience: settled.profile.characters.wanderer.experience,
+      earnedLevel: settled.profile.characters.wanderer.level,
+      talentPointsBeforeLearning: earnedCharacter.availableTalentPoints,
+      guardedStart: {
+        savedTalents: guardedSave.profile.characters.wanderer.talents,
+        expeditionTalents: guardedRun.expedition.characterConfig.talents,
+        startingGuard: guardedRun.expedition.resources.guard,
+        roomEntryGuard: guardedRun.expedition.roomEntryResources.guard,
+        liveGuard: guardedLive.playerCombat.guard,
+        configurationLocked: guardedConfigLocked,
+        controlsDisabled: guardedControlDisabled,
+      },
+      reset: { savedTalents: resetSave.profile.characters.wanderer.talents,
+        refundedPoints: resetSave.profile.characters.wanderer.availableTalentPoints },
+      keenEdge: {
+        savedTalents: keenSave.profile.characters.wanderer.talents,
+        expeditionTalents: relaunched.expedition.characterConfig.talents,
+        weapon: relaunched.expedition.weapon.weaponId, attackId: keenHit.attackId,
+        enemyId: keenHit.enemyId, baseDamage, actualDamage: keenHit.damage, expectedDamage,
+        priorHitCount,
+      },
+    };
+    await page.screenshot({ path: path.join(talentEvidence, 'expedition-keen-edge-bow-hit.png'), fullPage: true });
+    await writeFile(path.join(talentEvidence, 'acceptance.json'), JSON.stringify(talentAcceptance, null, 2) + '\n');
     await page.screenshot({ path: path.join(evidence, 'ordinary-bow-relaunch.png'), fullPage: true });
     assert.deepEqual(errors, []);
     return {
@@ -320,11 +435,13 @@ async function verifyWorkshop(browser, url) {
       discovery: { offerPreviewDoesNotDiscover: true, selectedBowDiscovers: true, actualPickupDiscoversMaterials: true, coreStillUnknown: true },
       rooms, settlement: { materials: settled.profile.materials, settlementCount: settled.settlementIds.length },
       craft: { failedWriteNotAdopted: true, duplicateNotCharged: true, survivesRefresh: true, materials: crafted.profile.materials },
+      talents: talentAcceptance,
       nextExpedition: { weapon: relaunched.expedition.weapon, difficulty: relaunched.expedition.difficulty }, errors,
     };
   } catch (error) {
-    await page.screenshot({ path: path.join(evidence, 'workshop-failure.png'), fullPage: true });
-    await writeFile(path.join(evidence, 'workshop-failure.json'), JSON.stringify({ leg, snapshot: await snapshot(page), errors }, null, 2) + '\n');
+    const failureEvidence = leg.startsWith('talent') ? talentEvidence : evidence;
+    await page.screenshot({ path: path.join(failureEvidence, 'workshop-failure.png'), fullPage: true });
+    await writeFile(path.join(failureEvidence, 'workshop-failure.json'), JSON.stringify({ leg, snapshot: await snapshot(page), errors }, null, 2) + '\n');
     throw new Error(leg + ': ' + error.message);
   } finally { await context.close(); }
 }
@@ -337,10 +454,11 @@ try {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
   await mkdir(evidence, { recursive: true });
+  await mkdir(talentEvidence, { recursive: true });
   const report = await verifyWorkshop(browser, started.url);
   await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify(report, null, 2) + '\n');
-  console.log('Workshop acceptance passed: fresh blade route, actual bow/material discovery, extraction, atomic craft and ordinary bow relaunch.');
-  console.log('Evidence: ' + path.relative(root, evidence));
+  console.log('Workshop/talent acceptance passed: fresh blade route, discovery, extraction, atomic craft, persisted talent configuration and bow damage.');
+  console.log('Evidence: ' + path.relative(root, evidence) + ' and ' + path.relative(root, talentEvidence));
 } finally {
   if (browser) await browser.close();
   if (server && server.exitCode === null) {

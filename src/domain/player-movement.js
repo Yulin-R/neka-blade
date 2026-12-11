@@ -10,10 +10,10 @@ export class PlayerMovement {
 
   consumeJump() { this.coyoteTicks = 0; }
 
-  velocity(current, moveX, action) {
+  velocity(current, moveX, action, moveSpeedMultiplier = 1) {
     if (action.kind === 'dodge') return action.dodgeSpeed;
     if (action.movementScale === 0) return 0;
-    const target = moveX * 7 * action.movementScale;
+    const target = moveX * 7 * moveSpeedMultiplier * action.movementScale;
     const reversing = current * target < 0;
     const accelerating = !reversing && Math.abs(target) > Math.abs(current)
       && (current === 0 || Math.sign(target) === Math.sign(current));

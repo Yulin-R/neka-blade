@@ -60,6 +60,21 @@
             <p id="source-clue-status" class="flow-status workshop-status" role="status">向布洛询问来源，实际拿取后才会揭示。</p>
           </section>
 
+          <section id="talent-panel" class="panel-section talent-section" hidden>
+            <div class="section-title"><h2>修习</h2><span id="talent-level" class="mini-label">Lv.1</span></div>
+            <p class="flow-status talent-points-line">可用天赋点 <strong id="talent-points">0</strong> / 4 · 每项 1 点，最多配置四项</p>
+            <p id="talent-status" class="flow-status talent-status" role="status">升级获得天赋点；营地可免费洗点。</p>
+            <div id="talent-list" class="talent-list">
+              <article class="talent-option" data-talent-id="keen-edge"><div><div class="talent-title"><strong>锋隙</strong><span class="talent-state"></span></div><p>基础轻攻击伤害 +5%；不作用于角色或武器主动。</p></div><button class="talent-learn-button" type="button" data-talent="keen-edge">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="heavy-commitment"><div><div class="talent-title"><strong>重势</strong><span class="talent-state"></span></div><p>基础重攻击伤害 +5%；不作用于角色或武器主动。</p></div><button class="talent-learn-button" type="button" data-talent="heavy-commitment">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="parry-opening"><div><div class="talent-title"><strong>破势乘隙</strong><span class="talent-state"></span></div><p>成功招架后 90 tick 内，下一次基础攻击伤害 +10%。</p></div><button class="talent-learn-button" type="button" data-talent="parry-opening">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="swift-step"><div><div class="talent-title"><strong>轻身行</strong><span class="talent-state"></span></div><p>移动速度 +5%；与漂泊被动按基础移速加算。</p></div><button class="talent-learn-button" type="button" data-talent="swift-step">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="evasive-focus"><div><div class="talent-title"><strong>退闪蓄势</strong><span class="talent-state"></span></div><p>每个敌方攻击 ID 首次成功闪避额外获得 5 专注。</p></div><button class="talent-learn-button" type="button" data-talent="evasive-focus">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="guarded-start"><div><div class="talent-title"><strong>备战护势</strong><span class="talent-state"></span></div><p>每趟初始护势 +1，上限 3；不因复起或重进重复增加。</p></div><button class="talent-learn-button" type="button" data-talent="guarded-start">学习 · 1 点</button></article>
+            </div>
+            <button id="reset-talents-button" class="secondary-button reset-talents-button" type="button" disabled>免费洗点</button>
+          </section>
+
           <section id="field-panel" class="panel-section action-section" hidden>
             <div class="section-title"><h2>远征</h2><span id="room-label" class="mini-label">第 1 房</span></div>
             <div class="weapon-line"><span>当前武器</span><strong id="weapon-label">巡行刀 · I</strong></div>

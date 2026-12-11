@@ -26,6 +26,14 @@ test('movement obeys attack speed caps and defense action overrides', () => {
   assert.equal(movement.velocity(7, 1, { kind: 'dodge', dodgeSpeed: -14 }), -14);
 });
 
+test('swift-step scales ordinary movement but leaves dodge speed unchanged', () => {
+  const movement = new PlayerMovement();
+  let velocity = 0;
+  for (let tick = 0; tick < 8; tick += 1) velocity = movement.velocity(velocity, 1, idle, 1.05);
+  assert.ok(Math.abs(velocity - 7.35) < 1e-12);
+  assert.equal(movement.velocity(7.35, 1, { kind: 'dodge', dodgeSpeed: 14 }, 1.05), 14);
+});
+
 test('a jump is available for six airborne ticks after leaving ground, and consuming it forbids a second jump', () => {
   const movement = new PlayerMovement();
   assert.equal(movement.observeGround(false), false);

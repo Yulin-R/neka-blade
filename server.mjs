@@ -20,6 +20,7 @@ const files = new Map([
   ['/src/domain/guardian-encounter.js', ['src/domain/guardian-encounter.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/player-actions.js', ['src/domain/player-actions.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/player-movement.js', ['src/domain/player-movement.js', 'text/javascript; charset=utf-8']],
+  ['/src/domain/talent-effects.js', ['src/domain/talent-effects.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/progression.js', ['src/domain/progression.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/save-store.js', ['src/domain/save-store.js', 'text/javascript; charset=utf-8']],
   ['/src/content/definition.js', ['src/content/definition.js', 'text/javascript; charset=utf-8']],
