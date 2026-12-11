@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-11 17:16 (+08:00)
-Current task: T03 固定可玩切片（进行中；R1多敌协同已通过自动验收，准备本地提交，下一任务R2盾卫反制遭遇）
+Updated: 2026-12-11 17:50 (+08:00)
+Current task: T03 固定可玩切片（进行中；R2盾卫反制已验证并本地提交 c611f23；下一任务R3棘枪卫）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -29,16 +29,18 @@ Mode: spec
 - 分派记录：T03 / t03_action_audit / 写集为空 / 已完成；弓招架锁向、动作中跳跃、弓刀弧三个问题均在当前实现修正并补测试 / 续接0次。
 - 分派记录：T03 / t03_combat_scope / 写集为空 / 已独立确认动作15/15，续接审查敌人／命中最小闭环，主线程等待只读结论 / 续接1次。
 - 分派记录：T03 / t03_combat_review / 写集为空 / 只读指出受击闪色未恢复及缺少复起耗尽验证；未修改文件、未运行测试，主线程修复并复验 / 续接1次。
+- 分派记录：T03 R2 / r2_rules_audit / 写集为空 / 复核盾牌格挡、破盾窗口与F03原型边界，结论已整合 / 续接0次。
+- 分派记录：T03 R2 / r2_browser / 仅tests/shield-encounter.browser.mjs与package.json / 首次及唯一一次续接均因上游stream断开失败、无写入；确认代理停止后主线程接管并完成浏览器验收 / 续接1次。
 
 ## 本轮验证命令
 
-- `npm run test:formal` — 2026-12-11 17:14 (+08:00)：pass，94 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-multi-enemy/t03-r1-formal-tests.txt`。
-- `npm test` — 2026-12-11 17:14 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-multi-enemy/t03-r1-demo-tests.txt`。
-- `npm run verify:demo` — 2026-12-11 17:14 (+08:00)：pass，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t03-multi-enemy/t03-r1-demo-freeze.txt`。
-- PowerShell先设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`，再运行以下浏览器命令。
-- `npm run test:phaser-probe` — 2026-12-11 17:13 (+08:00)：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；T01既存截图按测试前哈希备份并原样恢复。
-- `npm run test:formal-app` — 2026-12-11 17:13 (+08:00)：pass，Chrome 154、Phaser 4.2.1、1280×720；R1三敌站位、双名额并行、弩箭命中、刀弓击中弩手、按身份招架及同tick护势保护均通过；报告 `evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json`，截图已目视检查。
-- `git diff --check` — 2026-12-11 17:16 (+08:00)：pass。
+- `npm run test:formal` — 2026-12-11 17:47 (+08:00)：pass，96 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-shield-encounter/formal-tests.txt`。
+- `npm test` — 2026-12-11 17:48 (+08:00)：pass，132 tests / 0 fail；日志 `evidence/dev-loop-20261211/t03-shield-encounter/demo-tests.txt`；Demo仅作回归，未修改冻结目录。
+- `npm run verify:demo` — 本轮通过，77个冻结文件 SHA256 一致；日志 `evidence/dev-loop-20261211/t03-shield-encounter/demo-freeze.txt`。
+- `npm run test:phaser-probe` — 本轮R2场景代码完成后：pass，模拟2/2及真实 Phaser 4.2.1 浏览器通过；T01既存截图按测试前SHA256备份并原样恢复。
+- PowerShell先设 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`，再运行浏览器命令。
+- `npm run test:formal-app` — 2026-12-11 17:46 (+08:00)：pass，R1正式入口回归＋R2盾卫浏览器验收；Chrome 154、Phaser 4.2.1、1280×720。报告与日志：`evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json`、`evidence/dev-loop-20261211/t03-shield-encounter/formal-app.txt`；R2截图已目视检查。
+- `node --check tests/shield-encounter.browser.mjs`、`node --check src/scenes/expedition-scene.js`、`git diff --check` — 2026-12-11 17:47 (+08:00)：pass。
 
 ## 本轮进度与证据
 
@@ -48,11 +50,32 @@ Mode: spec
 - T03 正式入口／场景生命周期子项已本地提交 2d432c1，未推送；正式Phaser应用、4场景、素材重试、GameSession与刷新恢复已验证。
 - T03 刀／弓动作与横版移动基础子项已由 `af8c98b` 本地提交。
 - T03 R1多敌协同已通过规则和正式浏览器验收并本地提交 `852e899`；在追击者×2＋弩手×1中验证近战／远程各一个并行名额、实际弹体命中、同tick最多扣一点护势、第二追击者按enemyId招架，以及刀／弓分别击中弩手。
-- T03下一任务：R2盾卫反制遭遇，接入正面防御与破盾窗口并验收背击；其后依迁移顺序完成R3棘枪卫、三房推进、首领、奖励拾取、成长制作与再次出征。高低平台通用寻路、真人体验仍未验。
+- T03 R2盾卫反制：已本地提交 `c611f23`，刀／弓正面格挡与重击破盾、反击窗口和到期恢复、背击、招架盾卫、破盾释放melee名额及箭矢飞行来向均通过规则与正式浏览器验收。F03仍为部分覆盖。
+- T03下一任务：按GDD R3“棘枪前庭”职责，先设计并实现棘枪卫的中距锁向、越过枪尖与招架／远距打断，再验盾卫＋弩手组合压力；随后完成三房推进、首领、奖励拾取、成长制作与再次出征。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - 当前 blocker：无。下方为本循环开始前的历史记录，旧测试数字只按原时间解读。
 
 ## 本轮变更记录
+
+### 2026-12-11 T03 R2 盾卫反制遭遇
+
+- Commit：`c611f23`（本地，未推送）。
+- 范围：第二房使用盾卫×1、追击者×1、弩手×1固定阵容；盾卫按独立定义占用melee名额，30/3/42tick读招／有效／收招，生命2、移动2.8U/s。刀／弓既有轻击和空击正面格挡、重击破盾90tick但不伤本体；中断攻击释放名额，窗口内后续命中正常，过期恢复；近战按身体与盾面方向、弓箭按飞行来向判定正背。
+- Files：`src/domain/enemy-encounter.js`、`src/scenes/expedition-scene.js`、`src/main.js`、`tests/enemy-encounter.test.mjs`、`tests/shield-encounter.browser.mjs`、`package.json`、`ACCEPTANCE.md`、`docs/design/SLICE_COMBAT.md`、`docs/DEVELOPMENT_DECISIONS.md`、R2证据目录及R1正式入口重跑产生的对应证据；完整清单见 `git show --stat c611f23`。
+- Diff stat：31 files changed, 684 insertions(+), 16 deletions(-)。
+- 验证：正式96/96、Demo132/132、冻结清单77项SHA256、Phaser探针模拟2/2与真实浏览器、正式入口串联浏览器（R1＋R2）、`node --check`与`git diff --check`均通过。
+- Evidence：`evidence/dev-loop-20261211/t03-shield-encounter/acceptance.json`、`formal-tests.txt`、`formal-app.txt`、`demo-freeze.txt`及刀／弓格挡、破盾、暴露、恢复、背击、招架和飞行来向截图；截图已目视检查。
+- 条款追溯：F03 → `enemy-encounter.js`／`expedition-scene.js` → formal 96/96及正式浏览器报告；只覆盖R1/R2局部，R3、四敌完整反制、致命招、首领、通用高低平台寻路与真人体验仍未通过。
+- 风险／备注：无通用垂直寻路；盾卫参数属于首轮可调基线。代理浏览器任务两次stream断开无写入，主线程接管完成验收；`.t0`、根目录旧截图、调试日志、`shots/`及地图解压材料保留在工作区且未提交。
+- 下一步：进入GDD R3棘枪卫，设计锁向长枪攻击与可复现反制，再验混合编队。
+
+#### 条款追溯矩阵：R2
+
+| 条款 | 实现位置 | 验证证据与边界 |
+|---|---|---|
+| F03：盾卫读招、正面防御与反制 | `src/domain/enemy-encounter.js`、`src/scenes/expedition-scene.js` | formal盾牌规则与R2正式浏览器报告；刀／弓正面挡、重击破盾不伤本体、窗口内命中、到期恢复和背击；R3／首领等仍缺 |
+| F03：名额约束与可招架攻击 | `src/domain/combat-resolution.js`、`src/scenes/expedition-scene.js` | 盾卫真实招架打断；破盾立即释放melee槽位；R1正式入口同命令回归 |
+| F02/F03：真实弹道方向与命中 | `src/scenes/expedition-scene.js` | 正式浏览器真实弓箭飞行，射手在箭命中前移到盾后仍按箭矢来向判作盾牌正面；截图与报告在R2证据目录 |
 
 ### 2026-12-11 T03 R1 多敌名额协同
 
