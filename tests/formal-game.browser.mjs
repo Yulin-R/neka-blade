@@ -191,18 +191,13 @@ try {
   await bowPage.keyboard.press('j');
   await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().projectiles.length === 1);
   const keyboardLeftShot = await bowPage.evaluate(() => window.__nekaFormal.snapshot().projectiles[0]);
+  const keyboardLeftAttackId = await bowPage.evaluate(() => window.__nekaFormal.snapshot().combatEvents.filter(event => event.type === 'player_projectile').at(-1).attackId);
   assert.ok(Math.cos(keyboardLeftShot.angle) < -0.99, 'keyboard left movement sets the bow facing, which persists after releasing movement');
   await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().projectiles.length === 0);
+  await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
 
-  await bowPage.keyboard.down('ArrowRight');
-  await bowPage.waitForFunction(x => window.__nekaFormal.snapshot().player.x > x + 120, bowStart.player.x);
-  await bowPage.keyboard.up('ArrowRight');
-  await bowPage.waitForFunction(() => {
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    return Math.abs(scene.player.body.velocity.x) < 0.1;
-  });
   const bowPlayer = await bowPage.evaluate(() => window.__nekaFormal.snapshot().player);
-  const leftTarget = { x: bowPlayer.x - 120, y: bowPlayer.y - 100 };
+  const leftTarget = { x: Math.max(24, bowPlayer.x - 40), y: bowPlayer.y - 100 };
   await bowPage.mouse.move(canvasBox.x + leftTarget.x / 1024 * canvasBox.width, canvasBox.y + leftTarget.y / 576 * canvasBox.height);
   const mouseAim = await bowPage.evaluate(() => {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
@@ -211,16 +206,26 @@ try {
   assert.ok(mouseAim.pointerAim.x < mouseAim.origin.x, 'mouse target is left of the bow origin');
   assert.ok(Math.cos(mouseAim.angle) < 0, 'mouse world aim angle points left before firing');
   await bowPage.keyboard.press('j');
-  await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().projectiles.length === 1);
+  await bowPage.waitForFunction(attackId => {
+    const shots = window.__nekaFormal.snapshot().combatEvents.filter(event => event.type === 'player_projectile');
+    return shots.at(-1)?.attackId !== attackId;
+  }, keyboardLeftAttackId);
   const mouseLeftShot = await bowPage.evaluate(() => window.__nekaFormal.snapshot());
   const expectedLeftAngle = Math.atan2(mouseAim.pointerAim.y - mouseAim.origin.y, mouseAim.pointerAim.x - mouseAim.origin.x);
-  assert.ok(Math.abs(mouseLeftShot.projectiles[0].angle - expectedLeftAngle) < 0.03,
-    'the bow follows the mouse world position to the left on its firing tick: ' + JSON.stringify({ actual: mouseLeftShot.projectiles[0].angle, expected: expectedLeftAngle, mouseAim, player: mouseLeftShot.player, combat: mouseLeftShot.combat }));
-  assert.ok(Math.cos(mouseLeftShot.projectiles[0].angle) < 0, 'mouse aiming left fires a leftward projectile');
-  assert.equal(mouseLeftShot.attackArcVisible, false, 'ranged fire must not show the melee swing arc');
+  const mouseLeftEvent = mouseLeftShot.combatEvents.filter(event => event.type === 'player_projectile').at(-1);
+  assert.ok(Math.abs(mouseLeftEvent.angle - expectedLeftAngle) < 0.03,
+    'the bow follows the mouse world position to the left on its firing tick: ' + JSON.stringify({ actual: mouseLeftEvent.angle, expected: expectedLeftAngle, mouseAim, player: mouseLeftShot.player, combat: mouseLeftShot.combat }));
+  assert.ok(Math.cos(mouseLeftEvent.angle) < 0, 'mouse aiming left fires a leftward projectile');
   await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().projectiles.length === 0);
+  assert.equal(mouseLeftShot.attackArcVisible, false, 'ranged fire must not show the melee swing arc');
+  await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
 
-  const rightTarget = { x: bowPlayer.x + 120, y: bowPlayer.y - 100 };
+  await bowPage.waitForFunction(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return Math.abs(scene.player.body.velocity.x) < 0.1;
+  });
+  const rightOrigin = await bowPage.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').projectileOrigin());
+  const rightTarget = { x: rightOrigin.x + 40, y: rightOrigin.y - 100 };
   await bowPage.mouse.move(canvasBox.x + rightTarget.x / 1024 * canvasBox.width, canvasBox.y + rightTarget.y / 576 * canvasBox.height);
   const rightAim = await bowPage.evaluate(() => {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
@@ -228,17 +233,173 @@ try {
   });
   assert.ok(rightAim.pointerAim.x > rightAim.origin.x, 'mouse target is right of the bow origin');
   await bowPage.keyboard.press('j');
-  await bowPage.waitForFunction(() => {
-    if (window.__nekaFormal.snapshot().projectiles.length !== 1) return false;
+  await bowPage.waitForFunction(attackId => {
+    const shots = window.__nekaFormal.snapshot().combatEvents.filter(event => event.type === 'player_projectile');
+    if (shots.at(-1)?.attackId === attackId) return false;
     window.__nekaApp.game.loop.sleep();
     return true;
-  });
+  }, mouseLeftEvent.attackId);
   const bowShot = await bowPage.evaluate(() => window.__nekaFormal.snapshot());
+  const bowShotEvent = bowShot.combatEvents.filter(event => event.type === 'player_projectile').at(-1);
   const expectedBowAngle = rightAim.angle;
-  assert.ok(Math.abs(bowShot.projectiles[0].angle - expectedBowAngle) < 0.03, 'the bow follows the mouse world position to the right on its firing tick');
+  assert.ok(Math.abs(bowShotEvent.angle - expectedBowAngle) < 0.03,
+    'the bow follows the mouse world position to the right on its firing tick: ' + JSON.stringify({ actual: bowShotEvent.angle, expected: expectedBowAngle, rightAim, rightOrigin }));
   assert.equal(bowShot.attackArcVisible, false, 'ranged fire must not show the melee swing arc');
   await bowPage.screenshot({ path: path.join(evidenceDirectory, 't03-actions-bow-shot.png'), fullPage: true });
   await bowContext.close();
+
+  const combatEvidence = {};
+  const startCombatRun = async weaponId => {
+    const combatContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    if (weaponId === 'bow') {
+      const save = createInitialSave();
+      save.profile.discoveredWeapons.push('bow');
+      save.profile.unlockedStartingWeapons.push('bow');
+      await combatContext.addInitScript(initialSave => localStorage.setItem('neka-blade-save-v1', JSON.stringify(initialSave)), save);
+    }
+    const combatPage = await combatContext.newPage();
+    const errors = [];
+    combatPage.on('pageerror', error => errors.push(error.message));
+    combatPage.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await combatPage.goto(started.url);
+    await combatPage.waitForFunction(() => window.__nekaFormal?.ready === true);
+    if (weaponId === 'bow') await combatPage.locator('input[name="weapon"][value="bow"]').check();
+    await combatPage.getByRole('button', { name: '出征' }).click();
+    await combatPage.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Expedition');
+    await combatPage.waitForFunction(() => window.__nekaFormal.snapshot().player.grounded);
+    return { combatContext, combatPage, errors };
+  };
+
+  const bladeRun = await startCombatRun('blade');
+  const bladePage = bladeRun.combatPage;
+  await bladePage.keyboard.down('ArrowRight');
+  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
+  await bladePage.keyboard.up('ArrowRight');
+  await bladePage.waitForFunction(() => {
+    const enemy = window.__nekaFormal.snapshot().enemy;
+    return enemy.phase === 'telegraph' && enemy.phaseTick >= 12 && enemy.phaseTick <= 21;
+  });
+  const parrySetupX = await bladePage.evaluate(() => window.__nekaFormal.snapshot().player.x);
+  await bladePage.keyboard.down('ArrowRight');
+  await bladePage.waitForFunction(x => {
+    const state = window.__nekaFormal.snapshot();
+    return state.player.x >= x + 5 && state.enemy.phase === 'telegraph' && state.enemy.phaseTick < 21;
+  }, parrySetupX);
+  await bladePage.keyboard.up('ArrowRight');
+  await bladePage.keyboard.press('q');
+  await bladePage.waitForFunction(() => {
+    const state = window.__nekaFormal.snapshot();
+    return state.combatEvents.some(event => ['parry', 'player_hit'].includes(event.type))
+      || ['recovery', 'staggered'].includes(state.enemy.phase);
+  }, null, { timeout: 5000 });
+  const parrySnapshot = await bladePage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.ok(parrySnapshot.combatEvents.some(event => event.type === 'parry'),
+    'the pursuer telegraph should be parried inside the front arc: ' + JSON.stringify({ enemy: parrySnapshot.enemy, player: parrySnapshot.player, combat: parrySnapshot.combat, playerCombat: parrySnapshot.playerCombat, events: parrySnapshot.combatEvents }));
+  assert.equal(parrySnapshot.playerCombat.guard, 2, 'a successful front parry must preserve guard');
+  assert.equal(parrySnapshot.enemy.phase, 'staggered', 'a successful parry must interrupt and stagger the pursuer');
+  await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
+  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
+  await bladePage.keyboard.press('j');
+  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.health === 1);
+  const bladeHit = await bladePage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.ok(bladeHit.combatEvents.some(event => event.type === 'enemy_hit' && event.damage === 1));
+  await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-counter.png'), fullPage: true });
+  assert.deepEqual(bladeRun.errors, []);
+  combatEvidence.blade = { parry: parrySnapshot.combatEvents.find(event => event.type === 'parry'), guardAfterParry: parrySnapshot.playerCombat.guard, enemyAfterCounter: bladeHit.enemy.health };
+  await bladeRun.combatContext.close();
+
+  const bowRun = await startCombatRun('bow');
+  const bowCombatPage = bowRun.combatPage;
+  const combatCanvas = await bowCombatPage.locator('#game canvas').boundingBox();
+  const bowTarget = await bowCombatPage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return { x: scene.enemyState.x, y: scene.projectileOrigin().y };
+  });
+  await bowCombatPage.mouse.move(
+    combatCanvas.x + bowTarget.x / 1024 * combatCanvas.width,
+    combatCanvas.y + bowTarget.y / 576 * combatCanvas.height,
+  );
+  await bowCombatPage.keyboard.press('j');
+  await bowCombatPage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.health === 1);
+  const bowHit = await bowCombatPage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.ok(bowHit.combatEvents.some(event => event.type === 'enemy_hit' && event.damage === 1));
+  assert.equal(bowHit.attackArcVisible, false, 'a bow hit must not show a melee arc');
+  await bowCombatPage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-bow-hit.png'), fullPage: true });
+  assert.deepEqual(bowRun.errors, []);
+  combatEvidence.bow = { enemyHealth: bowHit.enemy.health, playerProjectileCount: bowHit.projectiles.length, meleeArcVisible: bowHit.attackArcVisible };
+  await bowRun.combatContext.close();
+
+  const damageRun = await startCombatRun('blade');
+  const damagePage = damageRun.combatPage;
+  await damagePage.keyboard.down('ArrowRight');
+  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
+  await damagePage.keyboard.up('ArrowRight');
+  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.guard === 1);
+  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerTinted);
+  const firstHit = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
+  const firstDamageEvent = firstHit.combatEvents.find(event => event.type === 'player_hit');
+  assert.ok(firstDamageEvent);
+  assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
+  assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
+  await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
+  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 8, firstDamageEvent.tick);
+  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after eight simulation ticks');
+  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
+  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerCombat.guard)), 1,
+    'the same attack and ordinary hits within 45 ticks must not remove another guard');
+  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.dead);
+  const downed = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.equal(downed.playerCombat.guard, 0);
+  assert.equal(downed.revivesRemaining, 1, 'the first down spends one of two revives');
+  assert.equal(await damagePage.locator('#revives-value').textContent(), '1');
+  assert.ok(downed.combatEvents.some(event => event.type === 'player_downed'));
+  await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-downed.png'), fullPage: true });
+  const downedTick = downed.combatEvents.find(event => event.type === 'player_downed').tick;
+  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 9, downedTick);
+  await damagePage.keyboard.press('r');
+  await damagePage.waitForFunction(() => {
+    const state = window.__nekaFormal.snapshot();
+    return state.playerCombat.guard === 2 && state.reviveCount === 1 && state.enemy.health === 2
+      && state.revivesRemaining === 1;
+  });
+  const revived = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
+  assert.ok(revived.combatEvents.some(event => event.type === 'revive'));
+  assert.deepEqual(damageRun.errors, []);
+  await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-revive.png'), fullPage: true });
+  assert.equal(await damagePage.locator('#revives-value').textContent(), '1');
+
+  async function triggerDown() {
+    await damagePage.keyboard.down('ArrowRight');
+    await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
+    await damagePage.keyboard.up('ArrowRight');
+    await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.dead);
+    return damagePage.evaluate(() => window.__nekaFormal.snapshot());
+  }
+
+  const secondDown = await triggerDown();
+  assert.equal(secondDown.revivesRemaining, 0, 'the second down consumes the final revive');
+  const secondDownTick = secondDown.combatEvents.filter(event => event.type === 'player_downed').at(-1).tick;
+  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 9, secondDownTick);
+  await damagePage.keyboard.press('r');
+  await damagePage.waitForFunction(() => {
+    const state = window.__nekaFormal.snapshot();
+    return state.playerCombat.guard === 2 && state.reviveCount === 2 && state.revivesRemaining === 0;
+  });
+  assert.equal(await damagePage.locator('#revives-value').textContent(), '0');
+
+  const exhaustedDown = await triggerDown();
+  assert.equal(exhaustedDown.phase, 'camp', 'exhausting both revives settles the expedition as a failure');
+  assert.equal(exhaustedDown.revivesRemaining, null);
+  assert.ok(exhaustedDown.combatEvents.some(event => event.type === 'player_downed'));
+  const exhaustedDownTick = exhaustedDown.combatEvents.filter(event => event.type === 'player_downed').at(-1).tick;
+  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 9, exhaustedDownTick);
+  await damagePage.keyboard.press('r');
+  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Camp');
+  assert.equal(await damagePage.locator('#launch-button').isEnabled(), true, 'the player can start another expedition after final failure');
+  assert.deepEqual(damageRun.errors, []);
+  combatEvidence.damage = { firstHit: firstDamageEvent, downed: downed.playerCombat, revivesRemainingAfterFirstDown: downed.revivesRemaining, revivesRemainingAfterSecondDown: secondDown.revivesRemaining, revivesRemainingAfterFinalDown: exhaustedDown.revivesRemaining, reviveCountAfterFirstRevive: revived.reviveCount, guardAfterRevive: revived.playerCombat.guard, finalFailureReturnedToCamp: true };
+  combatEvidence.consoleErrors = damageRun.errors;
+  await damageRun.combatContext.close();
 
   await writeFile(path.join(evidenceDirectory, 't03-actions-formal-app.json'), JSON.stringify({
     browser: await page.evaluate(() => navigator.userAgent),
@@ -247,15 +408,16 @@ try {
     initialCamp: { scene: 'Camp', screenshot: 't03-actions-camp.png' },
     expedition: { room: initial.roomNumber, weapon: initial.weaponId, xAfterMove: moved.player.x, yAfterJump: jumped.player.y, screenshot: 't03-actions-expedition.png' },
     combatInput: { light: lightAction, dodge: dodgeAction, parryActive: true, screenshot: 't03-actions-combat.png' },
-    bow: { keyboardLeftAngle: keyboardLeftShot.angle, mouseLeftAngle: mouseLeftShot.projectiles[0].angle, expectedLeftAngle, mouseRightAngle: bowShot.projectiles[0].angle, expectedAngle: expectedBowAngle, projectileCount: bowShot.projectiles.length, meleeArcVisible: bowShot.attackArcVisible, screenshot: 't03-actions-bow-shot.png' },
+    bow: { keyboardLeftAngle: keyboardLeftShot.angle, mouseLeftAngle: mouseLeftEvent.angle, expectedLeftAngle, mouseRightAngle: bowShotEvent.angle, expectedAngle: expectedBowAngle, projectileCount: bowShot.projectiles.length, meleeArcVisible: bowShot.attackArcVisible, screenshot: 't03-actions-bow-shot.png' },
+    combatClosure: combatEvidence,
     sceneLifecycle: { campRunning: ['Camp'], expeditionRunning: ['Expedition'], pauseRunning: ['Pause'], expeditionPausedDuringPauseScene: true, refreshedRunRecovered: true },
     pauseResume: { manualPauseTick: pausedTick, manualPauseSurvivedFocusReturn: true, focusPauseTick: focusPausedTick, focusPauseStoppedSimulation: true, focusPauseAutomaticallyResumed: pauseResumeScenes.focusPauseAutomaticallyResumed },
     resourceRetry: { failedAssetRequests, recoveredToCamp: true, screenshot: 't03-actions-resource-retry.png' },
     pageErrors,
   }, null, 2) + '\n');
   console.log('Formal Phaser app browser acceptance passed.');
-  console.log('Verified: camp/expedition lifecycle, movement/jump, light/dodge/parry input, manual/focus pause, save recovery, asset retry, and public-file boundaries at 1280x720.');
-  console.log('Evidence: evidence/dev-loop-20261211/t03-actions-formal-app.json and t03-actions-*.png');
+  console.log('Verified: lifecycle, movement/actions, pause/recovery, blade and bow hits, telegraphed parry, guard protection, two quick revives, and final failure return at 1280x720.');
+  console.log('Evidence: evidence/dev-loop-20261211/t03-actions-formal-app.json, t03-actions-*.png, and t03-combat-*.png');
 } finally {
   if (browser) await browser.close();
   if (server && server.exitCode === null) {
