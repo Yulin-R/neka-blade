@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-12 03:10 (+08:00)
-Current task: T03 固定可玩切片（进行中；F18工坊子集与F19/P10–P12闭环已验证，待本地提交后继续修习／技能与完整营地服务）
+Updated: 2026-12-12 03:17 (+08:00)
+Current task: T03 固定可玩切片（进行中；下一个工作包：F18修习服务与F16/P06天赋配置／效果）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -93,7 +93,7 @@ Mode: spec
 
 ### 2026-12-12 T03 F18工坊子集与F19/P10–P12发现—制作—再出征闭环
 
-- Commit：待本地提交；未推送。
+- Commit：`64aa0bb`（本地，未推送）；31 files changed, 1349 insertions(+), 34 deletions(-)。
 - Files：`index.html`、`styles.css`、`src/main.js`、`src/domain/progression.js`、`src/domain/save-store.js`、`tests/progression.test.mjs`、`tests/save-store.test.mjs`、`tests/camp-workshop.browser.mjs`、`package.json`、`README.md`、`ACCEPTANCE.md`、`docs/DEVELOPMENT_DECISIONS.md`、`docs/design/CAMP_DESIGN.md`、`docs/design/PROGRESSION_DESIGN.md`、`.gitignore`及本状态；本包固定证据目录。未纳入旧截图变动、历史调试日志、`.t0`、`shots/`或地图解包材料。
 - 决定：线索只保存知识，不揭示未知条目或触发发现；旧v1无`knownClues`字段按原字节兼容读取且不自动迁移；工坊制作复用既有领域门槛与原子提交。普通起步弓须实际发现、已知配方、8铁屑／2林晶，制作后永久解锁并以普通Lv.1出征。
 - 验证：`npm run test:formal` 123/123；`npm test` 132/132；`npm run verify:demo` 77 SHA256；`npm run test:phaser-probe` 模拟2/2与真实浏览器；`npm run test:formal-app` 正式入口、R1–R3、三房、守卫、工坊全套通过；语法与diff检查通过。
