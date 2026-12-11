@@ -164,6 +164,16 @@ test('configuration locks in expedition and character snapshot remains independe
   assert.deepEqual(save.expedition.characterConfig.talents, ['keen-edge']);
 });
 
+test('guarded-start adds one guard once to both expedition entry snapshots', () => {
+  let save = applyExperience(createInitialSave(), 'wanderer', 100);
+  save = learnTalent(save, 'wanderer', 'guarded-start').save;
+  const result = startExpedition(save, { runId: 'guarded-start' });
+  assert.equal(result.ok, true);
+  assert.equal(result.save.expedition.resources.guard, 3);
+  assert.equal(result.save.expedition.roomEntryResources.guard, 3);
+  assert.equal(save.expedition, null, 'starting an expedition does not mutate the profile save');
+});
+
 test('normal-clear prerequisite is shared and recommendation does not become a hard gate', () => {
   const save = createInitialSave();
   assert.equal(checkDungeonAccess(save, 'normal').ok, true);

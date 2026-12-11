@@ -14,6 +14,7 @@ import {
 } from '../domain/guardian-encounter.js';
 import { PlayerActions } from '../domain/player-actions.js';
 import { PlayerMovement } from '../domain/player-movement.js';
+import { getParryOpeningExpiryTick, getTalentAttackDamageBonus, getTalentEvasionFocusGain, getTalentMoveSpeedBonus, isParryOpeningActive } from '../domain/talent-effects.js';
 import { WEAPONS } from '../content/weapons/index.js';
 
 const WIDTH = 1024;
@@ -52,6 +53,13 @@ export class ExpeditionScene extends Phaser.Scene {
     const run = window.__nekaApp.session.snapshot()?.expedition;
     this.roomNumber = run?.roomNumber ?? 1;
     this.flowPhase = run?.phase ?? 'combat';
+    this.characterConfig = run?.characterConfig ?? { talents: [] };
+    this.moveSpeedMultiplier = 1 + getTalentMoveSpeedBonus(this.characterConfig);
+    this.focus = run?.resources?.focus ?? 0;
+    this.evasionFocusAttackIds = new Set();
+    this.parryOpeningTick = null;
+    this.baseAttackActionId = null;
+    this.baseAttackDamageBonus = 0;
     this.roomRoster = ROOM_ROSTERS[this.roomNumber - 1] ?? [];
     this.r3MixedPressure = this.roomNumber !== 3;
     const weaponId = run?.weapon?.weaponId ?? 'blade';
@@ -254,9 +262,21 @@ export class ExpeditionScene extends Phaser.Scene {
     this.pendingEdges.delete('light');
     this.pendingEdges.delete('heavy');
     const action = this.actions.step(actionInput);
-    this.lastAction = action;
+    const baseAttack = ['light1', 'light2', 'heavy', 'air'].includes(action.kind);
+    if (baseAttack && action.id !== this.baseAttackActionId) {
+      const parryOpeningActive = isParryOpeningActive(this.characterConfig, this.parryOpeningTick, this.metrics.simulationTicks);
+      this.baseAttackDamageBonus = getTalentAttackDamageBonus(this.characterConfig, action.kind, {
+        isBaseAttack: true, parryOpeningActive,
+      });
+      if (this.parryOpeningTick !== null) this.parryOpeningTick = null;
+      this.baseAttackActionId = action.id;
+    } else if (!baseAttack) {
+      this.baseAttackActionId = null;
+      this.baseAttackDamageBonus = 0;
+    }
+    this.lastAction = { ...action, talentDamageBonus: baseAttack ? this.baseAttackDamageBonus : 0 };
     this.player.setFlipX(this.actions.facing < 0);
-    body.setVelocityX(this.movement.velocity(body.velocity.x / UNIT, moveX, action) * UNIT);
+    body.setVelocityX(this.movement.velocity(body.velocity.x / UNIT, moveX, action, this.moveSpeedMultiplier) * UNIT);
     body.setDragX(0);
     if (action.jump) {
       body.setVelocityY(-JUMP_SPEED);
@@ -367,8 +387,9 @@ export class ExpeditionScene extends Phaser.Scene {
 
   resourceSnapshot() {
     const run = window.__nekaApp.session.snapshot()?.expedition;
-    const cooldowns = { ...(run?.resources?.cooldowns ?? {}), dodge: Math.max(0, this.actions.dodgeReadyAt - this.actions.tick) };
-    return { guard: this.playerCombat.guard, focus: run?.resources?.focus ?? 0, cooldowns };
+    const cooldowns = { ...(run?.resources?.cooldowns ?? {}),
+      dodge: this.actions ? Math.max(0, this.actions.dodgeReadyAt - this.actions.tick) : (run?.resources?.cooldowns?.dodge ?? 0) };
+    return { guard: this.playerCombat?.guard ?? run?.resources?.guard ?? 2, focus: this.focus ?? run?.resources?.focus ?? 0, cooldowns };
   }
 
   registerEnemyDefeat(enemy) {
@@ -446,7 +467,7 @@ export class ExpeditionScene extends Phaser.Scene {
     const range = (this.weapon.moves[action.kind]?.range ?? 1.8) * UNIT;
     if (this.guardian?.alive) {
       if (guardianMeleeHits(this.guardian, { x: originX, y: originY, direction: action.direction, range }, UNIT)) {
-        this.applyGuardianHit('player-action:' + action.id, getGuardianPlayerDamage(this.weaponId, action.kind));
+        this.applyGuardianHit('player-action:' + action.id, getGuardianPlayerDamage(this.weaponId, action.kind) * (1 + action.talentDamageBonus));
       }
     }
     for (const enemy of this.enemies) {
@@ -459,13 +480,14 @@ export class ExpeditionScene extends Phaser.Scene {
       const angle = Math.atan2(Math.abs(dy), Math.max(0.001, dx * action.direction));
       if (dx * action.direction < 0 || distance > range || angle > 0.95) continue;
       this.applyEnemyHit(enemy, 'player-action:' + action.id, action.kind,
-        (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0);
+        (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0, action.talentDamageBonus);
       if (this.storageBlocked) return;
     }
   }
 
-  applyEnemyHit(enemy, id, moveId, fromFront) {
-    const damage = getPlayerAttackDamage(enemy.typeId, this.weaponId, moveId);
+  applyEnemyHit(enemy, id, moveId, fromFront, talentDamageBonus = 0) {
+    const baseDamage = getPlayerAttackDamage(enemy.typeId, this.weaponId, moveId);
+    const damage = baseDamage === null ? null : baseDamage * (1 + talentDamageBonus);
     const move = this.weapon.moves[moveId];
     const interruptTelegraph = enemy.definition.interruptOnTelegraphHit && enemy.state.phase === 'telegraph';
     const result = resolveEnemyHit(enemy.combat, { id, damage, shield: move.shield, shieldStaggerTicks: move.shieldStaggerTicks },
@@ -564,6 +586,8 @@ export class ExpeditionScene extends Phaser.Scene {
     for (const outcome of result.outcomes) {
       const attack = attacks.find(item => item.id === outcome.id);
       if (outcome.kind === 'parried') {
+        this.parryOpeningTick = this.metrics.simulationTicks;
+        if (getParryOpeningExpiryTick(this.characterConfig, this.parryOpeningTick) === null) this.parryOpeningTick = null;
         this.actions.confirmParry();
         this.lastAction = this.actions.snapshot();
         if (this.guardian && attack.enemyId === this.guardian.enemyId) this.counterGuardian(attack);
@@ -603,6 +627,12 @@ export class ExpeditionScene extends Phaser.Scene {
         }
       } else if (outcome.kind === 'dodged') {
         this.recordCombatEvent('dodge', { attackId: outcome.id, enemyId: attack.enemyId });
+        const attackKey = this.roomNumber + ':' + outcome.id;
+        const focusGain = getTalentEvasionFocusGain(this.characterConfig, { ...outcome, id: attackKey }, [...this.evasionFocusAttackIds]);
+        if (focusGain > 0) {
+          this.evasionFocusAttackIds.add(attackKey);
+          this.focus = Math.min(100, this.focus + focusGain);
+        }
         this.showCombatFeedback('避开攻击', '#b8dfca');
       }
       if (outcome.kind !== 'parried') this.recordCombatEvent('player_attack_resolved', { attackId: outcome.id, enemyId: attack.enemyId, outcome: outcome.kind });
@@ -937,9 +967,13 @@ export class ExpeditionScene extends Phaser.Scene {
     const run = window.__nekaApp.session.snapshot()?.expedition;
     if (!run) return;
     this.playerCombat = createPlayerCombatState({ guard: run.resources.guard, maxGuard: 3 });
+    this.focus = run.resources.focus ?? 0;
     this.actions = new PlayerActions(this.weapon);
     this.actions.dodgeReadyAt = run.resources.cooldowns.dodge ?? 0;
     this.movement = new PlayerMovement();
+    this.parryOpeningTick = null;
+    this.baseAttackActionId = null;
+    this.baseAttackDamageBonus = 0;
     this.lastAction = this.actions.snapshot();
     this.enemies = this.createEncounterEnemies();
     this.defeatedEnemyIds.clear();
@@ -1032,6 +1066,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.projectiles.push({
       x: origin.x + Math.cos(angle) * offset, y: origin.y + Math.sin(angle) * offset, angle,
       speed: move.speed * UNIT, ticks: move.lifetimeTicks, attackId: 'player-action:' + this.lastAction.id, moveId,
+      talentDamageBonus: this.lastAction.talentDamageBonus ?? 0,
       graphics: this.add.graphics().setDepth(17),
     });
     this.recordCombatEvent('player_projectile', { attackId: 'player-action:' + this.lastAction.id, angle });
@@ -1062,10 +1097,14 @@ export class ExpeditionScene extends Phaser.Scene {
       }
       if (blocked || hitEnemy) {
         if (hitEnemy) {
-          if (hitEnemy === this.guardian) this.applyGuardianHit(projectile.attackId, getGuardianPlayerDamage(this.weaponId, projectile.moveId));
+          if (hitEnemy === this.guardian) {
+            const damage = getGuardianPlayerDamage(this.weaponId, projectile.moveId);
+            this.applyGuardianHit(projectile.attackId, damage * (1 + projectile.talentDamageBonus));
+          }
           else {
             const damage = getPlayerAttackDamage(hitEnemy.typeId, this.weaponId, projectile.moveId);
-            if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, projectile.moveId, dx * hitEnemy.state.direction <= 0);
+            if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, projectile.moveId,
+              dx * hitEnemy.state.direction <= 0, projectile.talentDamageBonus);
           }
           if (this.storageBlocked) return;
         }

@@ -1,4 +1,5 @@
 import { applyExperience, checkDungeonAccess, MATERIAL_IDS } from './progression.js';
+import { getExpeditionStartingGuard } from './talent-effects.js';
 
 const copy = value => structuredClone(value);
 const fail = reason => ({ ok: false, reason });
@@ -34,13 +35,16 @@ export function startExpedition(save, { runId, difficulty = 'normal', weaponId =
   if (!access.ok) return access;
   if (!save.profile.unlockedStartingWeapons.includes(weaponId)) return fail('starting_weapon_locked');
   const next = copy(save);
+  const characterConfig = copy(save.profile.characters[characterId]);
+  const startingResources = copy(resources);
+  startingResources.guard = getExpeditionStartingGuard(characterConfig, startingResources.guard);
   next.expedition = {
     runId, difficulty, characterId, dungeonId: 'forest-court-outer-edge', segment: 1,
     roomNumber: 1, phase: 'combat', weapon: { weaponId, stage: 1 },
-    characterConfig: copy(save.profile.characters[characterId]), revivesRemaining: 2,
+    characterConfig, revivesRemaining: 2,
     pendingMaterials: emptyMaterials(), experienceEvents: [], claimedRooms: [], rewardedRooms: [],
     spawnedDropSlots: [], claimedDropSlots: [], pendingMaterialEntries: [], epicMaterialClaims: 0, reward: null,
-    resources: copy(resources), roomEntryResources: copy(resources),
+    resources: copy(startingResources), roomEntryResources: copy(startingResources),
     encounterWasHit: false, pendingRecipes: [],
   };
   return { ok: true, save: next };
