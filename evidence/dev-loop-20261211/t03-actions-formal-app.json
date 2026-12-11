@@ -51,13 +51,56 @@
   },
   "bow": {
     "keyboardLeftAngle": 3.141592653589793,
-    "mouseLeftAngle": -2.494848883952834,
-    "expectedLeftAngle": -2.494848883952834,
-    "mouseRightAngle": -0.6531189644427983,
-    "expectedAngle": -0.6531189644427983,
+    "mouseLeftAngle": -1.9905639615703434,
+    "expectedLeftAngle": -1.9905639615703437,
+    "mouseRightAngle": -1.1967751682728411,
+    "expectedAngle": -1.1967751682728411,
     "projectileCount": 1,
     "meleeArcVisible": false,
     "screenshot": "t03-actions-bow-shot.png"
+  },
+  "combatClosure": {
+    "blade": {
+      "parry": {
+        "type": "parry",
+        "tick": 79,
+        "attackId": "pursuer-a:attack:1"
+      },
+      "guardAfterParry": 2,
+      "enemyAfterCounter": 1
+    },
+    "bow": {
+      "enemyHealth": 1,
+      "playerProjectileCount": 0,
+      "meleeArcVisible": false
+    },
+    "damage": {
+      "firstHit": {
+        "type": "player_hit",
+        "tick": 79,
+        "attackId": "pursuer-a:attack:1",
+        "damage": 1,
+        "guard": 1
+      },
+      "downed": {
+        "guard": 0,
+        "maxGuard": 3,
+        "protectedUntil": 181,
+        "lastDamageTick": 136,
+        "dead": true,
+        "resolvedAttackIds": [
+          "pursuer-a:attack:1",
+          "pursuer-a:attack:2"
+        ]
+      },
+      "revivesRemainingAfterFirstDown": 1,
+      "revivesRemainingAfterSecondDown": 0,
+      "revivesRemainingAfterFinalDown": null,
+      "reviveCountAfterFirstRevive": 1,
+      "guardAfterRevive": 2,
+      "finalFailureReturnedToCamp": true
+    },
+    "consoleErrors": []
   },
   "sceneLifecycle": {
     "campRunning": [

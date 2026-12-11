@@ -13,9 +13,48 @@
   "expedition": {
     "room": 1,
     "weapon": "blade",
-    "xAfterMove": 109.6666666666667,
-    "yAfterJump": 441.75,
+    "xAfterMove": 110.13333333333334,
+    "yAfterJump": 441.84,
     "screenshot": "t03-formal-expedition.png"
+  },
+  "combatInput": {
+    "light": {
+      "kind": "light1",
+      "frame": 5,
+      "id": 1,
+      "direction": 1,
+      "active": true,
+      "aimAngle": 0,
+      "fireProjectile": false,
+      "parryActive": false,
+      "invulnerable": false,
+      "movementScale": 0.6,
+      "dodgeSpeed": 0,
+      "jump": false
+    },
+    "dodge": {
+      "kind": "dodge",
+      "frame": 0,
+      "id": 2,
+      "direction": 1,
+      "active": true,
+      "aimAngle": 0,
+      "fireProjectile": false,
+      "parryActive": false,
+      "invulnerable": true,
+      "movementScale": 0,
+      "dodgeSpeed": 14,
+      "jump": false
+    },
+    "parryActive": true,
+    "screenshot": "t03-formal-combat.png"
+  },
+  "bow": {
+    "aimedAngle": -0.6520147240613499,
+    "expectedAngle": -0.6424335885155865,
+    "projectileCount": 1,
+    "meleeArcVisible": false,
+    "screenshot": "t03-formal-bow-shot.png"
   },
   "sceneLifecycle": {
     "campRunning": [
@@ -31,9 +70,9 @@
     "refreshedRunRecovered": true
   },
   "pauseResume": {
-    "manualPauseTick": 29,
+    "manualPauseTick": 124,
     "manualPauseSurvivedFocusReturn": true,
-    "focusPauseTick": 30,
+    "focusPauseTick": 125,
     "focusPauseStoppedSimulation": true,
     "focusPauseAutomaticallyResumed": true
   },

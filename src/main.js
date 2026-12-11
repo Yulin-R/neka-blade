@@ -114,10 +114,14 @@ const app = {
     byId('experience-label').textContent = progress ? progress.currentLevelExperience + ' / ' + progress.nextLevelExperience : '0 / 100';
     byId('experience-bar').style.width = progress ? (progress.nextLevelExperience ? progress.currentLevelExperience / progress.nextLevelExperience * 100 : 100) + '%' : '0%';
     const resources = run?.resources ?? { guard: 2, focus: 0 };
-    byId('guard-value').textContent = resources.guard + ' / 3';
+    const expeditionScene = this.game?.scene.getScene('Expedition');
+    const liveGuard = expeditionScene?.playerCombat && this.currentScene === 'Expedition'
+      ? expeditionScene.playerCombat.guard : resources.guard;
+    byId('guard-value').textContent = liveGuard + ' / 3';
     byId('guard-pips').replaceChildren(...[0, 1, 2].map(index => {
-      const pip = document.createElement('i'); pip.className = index < resources.guard ? 'active' : ''; return pip;
+      const pip = document.createElement('i'); pip.className = index < liveGuard ? 'active' : ''; return pip;
     }));
+    byId('revives-value').textContent = run ? String(run.revivesRemaining) : '—';
     byId('focus-value').textContent = Math.round(resources.focus) + ' / 100';
     byId('focus-bar').style.width = resources.focus + '%';
     const materials = save?.profile.materials ?? {};
@@ -152,6 +156,18 @@ window.__nekaFormal = {
         grounded: Boolean(expeditionScene.player.body.blocked.down || expeditionScene.player.body.touching.down),
       } : { x: 0, y: 0, grounded: false },
       combat: expeditionScene?.lastAction ?? { kind: 'idle', frame: 0, active: false },
+      playerCombat: expeditionScene?.playerCombat ?? null,
+      enemy: expeditionScene?.enemyState ? {
+        type: expeditionScene.enemyType, x: expeditionScene.enemyState.x, y: expeditionScene.enemyState.y,
+        phase: expeditionScene.enemyState.phase, phaseTick: expeditionScene.enemyState.phaseTick,
+        direction: expeditionScene.enemyState.direction, attackId: expeditionScene.enemyState.attackId,
+        health: expeditionScene.enemyCombat.health, maxHealth: expeditionScene.enemyDefinition.health,
+        encounterStarted: expeditionScene.encounterStarted,
+      } : null,
+      combatEvents: expeditionScene?.combatEvents ?? [],
+      reviveCount: expeditionScene?.reviveCount ?? 0,
+      revivesRemaining: save?.expedition?.revivesRemaining ?? null,
+      playerTinted: Boolean(expeditionScene?.player?.isTinted),
       projectiles: expeditionScene?.projectiles?.map(({ x, y, angle, ticks }) => ({ x, y, angle, ticks })) ?? [],
       attackArcVisible: Boolean(expeditionScene?.attackArc?.visible),
       error: app.session.error,
