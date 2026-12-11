@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-12 04:56 (+08:00)
-Current task: T03 固定可玩切片（进行中；F18修习与F16/P06天赋子集已完成，下一工作包：F04真实技能／F17地图／完整F18）
+Updated: 2026-12-12 06:21 (+08:00)
+Current task: T03 固定可玩切片（进行中；F17当前开放路线准入子项已提交8a38a88；当前工作包：F04浪客真实技能）
 Mode: spec
 
 ## 本次开发循环：20261211-playable-slice
@@ -15,7 +15,7 @@ Mode: spec
 ## 协作模式
 
 - 循环编号与原始目标：20261211-playable-slice，见上。
-- 模式：on；当前循环跨目标有效；本包工坊、修习、天赋规则与浏览器验收代理均已完成，主线程整合验收。
+- 模式：on；当前循环跨目标有效；工坊、修习、天赋及F17地图准入代理均已完成，主线程验收并提交F17；当前转入F04浪客技能。
 - 并发容量：当前工具16个总槽位，最多15名子代理；仅按本目标互不重叠的写集使用，端口／浏览器／证据由主线程统一管理。
 - 用户开启依据：用户明确“启用子代理模式开发”并调用`$subagent-dev`。本次循环及上下文续接有效。
 - 分派记录：T01 / probe_audit / 写集为空 / 已完成缺口审查 / 续接0次。发现 main.js 缺失及真实物理、暂停恢复覆盖不足。
@@ -52,6 +52,20 @@ Mode: spec
 - 分派记录：T03天赋规则 / talent_rules / src/domain/talent-effects.js、tests/talent-effects.test.mjs / 已完成六项首版效果与动作边界；锋隙包含空中基础轻击 / 续接0次。
 - 分派记录：T03天赋接线审查 / talent_wiring_audit、talent_review、talent_runtime_review / 写集为空 / 已完成只读审查；主线程按招架、闪避去重、资源快照和复起边界整合 / 续接0次。
 - 分派记录：T03天赋浏览器验收 / talent_browser_acceptance / tests/camp-workshop.browser.mjs及固定证据 / 已完成新鲜存档学习、锁定、洗点、弓命中与截图报告 / 续接0次。
+- 分派记录：T03/F17地图UI / f17_map_ui / index.html、styles.css、src/main.js、server.mjs / 已完成；营地卡与出征共用准入状态 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F17浏览器验收 / f17_browser_acceptance / tests/map-access.browser.mjs及专属证据 / 脚本与主线程正式浏览器复验均通过 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F17只读复核 / f17_review / 写集为空 / 未发现阻断问题，注明夹具只验证保存状态读取、未来地区仍未覆盖 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F04范围审查 / f04_scope_audit / 写集为空 / 确认固定切片先实现浪客2被动＋3主动并指出风浪、疾风步及冷却继承待作开发决定 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
+
+### F17 当前开放路线准入追溯（当前路线子项已验收；F17整体未完成）
+
+| 条款 | 实现位置 | 验证证据与边界 |
+|---|---|---|
+| P07：普通／高难最低与推荐等级分别显示 | `src/main.js`、`index.html`、`styles.css` | `checkDungeonAccess`结果驱动等级与提醒；普通Lv.1／推荐Lv.1，高难Lv.1／推荐Lv.2；`npm run test:formal`与`test:map-access` |
+| P07：高难普通通关前置、推荐等级不作硬门槛 | `src/domain/progression.js`、`src/domain/expedition.js` | 规则与浏览器覆盖未通普通时锁定、保存普通通关后Lv.1仍可出征；夹具只用于隔离准入UI，不伪装成战斗结算 |
+| P07：保存的主线结算状态独立显示，不冒充副本前置 | `src/main.js`、`src/domain/progression.js` | 浏览器报告验证已保存`outer-edge-survey`只改显示；主线标记单独存在时仍未解锁高难；失败不写胜利事实由结算规则覆盖 |
+| P07：地图卡和实际出征共用准入判定 | `src/main.js`、`startExpedition` | `npm run test:map-access`与`npm run test:formal-app`通过普通／高难实启及存档难度核对 |
+| P07：未来地区门槛和扩区后的等级可达性 | 后续地图配置 | 尚无第二个开放地区；保持待办，F17整体未完成 |
 
 ### 当前工坊与修习条款追溯（本包已验证，完整F18/F19未完成）
 
@@ -70,6 +84,13 @@ Mode: spec
 
 ## 最近验证命令（2026-12-12）
 
+- `npm run test:formal` — 06:10 (+08:00)：pass，131/131；`evidence/dev-loop-20261212/t04-map-access/formal-tests-current.txt`。
+- `npm run test:map-access` — 06:10 (+08:00)：pass；Chrome154／Phaser4.2.1／1280×720，console/page/non-favicon request errors 0；`evidence/dev-loop-20261212/t04-map-access/acceptance.json`及已查看7张截图。
+- `npm run test:formal-app` — 06:10–06:11 (+08:00)：pass，正式入口、R1–R3、三房、守卫、工坊／天赋及F17地图套件；`evidence/dev-loop-20261212/t04-map-access/formal-app-final.txt`。
+- `npm test` — 06:10 (+08:00)：pass，132/132；`evidence/dev-loop-20261212/t04-map-access/demo-tests-current.txt`。
+- `npm run verify:demo` — 06:10 (+08:00)：pass，77个冻结SHA256；`evidence/dev-loop-20261212/t04-map-access/demo-freeze-current.txt`。
+- `npm run test:phaser-probe` — 06:10 (+08:00)：pass，模拟2/2及真实浏览器；`evidence/dev-loop-20261212/t04-map-access/phaser-probe-final.txt`。
+- `git diff --check`与`git diff --cached --check` — F17提交前通过；仅有既有LF/CRLF检出转换提示。
 - `npm run test:formal` — 2026-12-12 04:40 (+08:00)：pass，131/131；evidence/dev-loop-20261212/t03-talents/formal-tests.txt。
 - `npm test` — 2026-12-12 04:40 (+08:00)：pass，132/132；evidence/dev-loop-20261212/t03-talents/demo-tests.txt；冻结 Demo 仅作回归。
 - `npm run verify:demo` — 2026-12-12 04:40 (+08:00)：pass，77个冻结文件SHA256一致；evidence/dev-loop-20261212/t03-talents/demo-freeze.txt。
@@ -92,11 +113,22 @@ Mode: spec
 - T03断碑守卫与安全胜利结算已完成并本地提交 `57a4be5`：刀／弓全输入路线、落雷护势容错、核心实际拾取及原子胜利结算通过；守卫实施决定与问题方案记录见下方变更记录及 `docs/DEVELOPMENT_DECISIONS.md`。
 - F18工坊子集与F19/P10–P12发现—制作—再出征闭环：已完成本轮全套验收并已提交 64aa0bb；完整四类营地、NPC档案和视觉动线仍按条款分步验收。
 - F18修习服务与F16/P06天赋配置／效果：已完成本轮实现、真实浏览器验收并提交 574c351；角色／武器真实技能、史诗技能、完整天赋组合和真人平衡仍未完成。
+- F17当前开放路线准入子项：已提交`8a38a88`；地图卡与实际出征共用准入判定。F17未来地区主线门槛、角色选择UI及扩区可达性仍未完成。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
-- 当前 blocker：无。下一交付目标为 F04 真实角色／武器技能、F17 地图准入及 F18 地图桌／档案／NPC 服务；继续按 CHARACTER_SKILLS.md 的槽位、资源与出征锁定边界推进。
-- 当前风险／边界：1280×720营地侧栏需要滚动；NPC仍为静态视觉标记。未完完整四类服务、实体动线、F04技能构筑、F17地图、档案、真人手感和手柄；本包天赋数值仍是首版原型。
+- 当前 blocker：无。当前交付目标为F04固定切片浪客技能构筑与实战；之后再按迁移顺序处理其他固定切片缺口。
+- 当前风险／边界：1280×720营地侧栏需要滚动；F17未来地区门槛、F18地图桌／档案／实体NPC与完整动线、F04其他角色／武器技能、真人手感和手柄仍未完成；天赋与技能数值均需真人平衡验证。旧归集文件夹仍由用户自行处理。
 
 ## 本轮变更记录
+
+### 2026-12-12 T03 F17 当前开放路线地图准入子项
+
+- Commit：`8a38a88`（本地，未推送）；28 files changed, 1316 insertions(+), 17 deletions(-)。
+- Files：`.gitignore`、`ACCEPTANCE.md`、`README.md`、`docs/DEVELOPMENT_DECISIONS.md`、`docs/PHASER_MIGRATION.md`、成长／世界设计、`index.html`、`styles.css`、`src/main.js`、`server.mjs`、`package.json`、成长规则测试、地图浏览器验收脚本及`evidence/dev-loop-20261212/t04-map-access/`。
+- 决定：普通最低／推荐Lv.1；高难最低Lv.1／推荐Lv.2，只有保存的普通通关为硬门槛；当前主线事实只展示、不阻挡该副本。地区门槛不在未开放地图上臆造。
+- 验证：formal 131/131、Demo 132/132、77项冻结SHA256、地图浏览器验收、正式浏览器总套件、Phaser探针模拟2/2与真实浏览器、diff检查均通过。
+- Evidence：`evidence/dev-loop-20261212/t04-map-access/acceptance.json`和7张已查看截图；Chrome154／Phaser4.2.1／1280×720，应用错误0。
+- 追溯：F17/P07当前开放路线 → `checkDungeonAccess`＋地图卡＋`startExpedition` → 规则、地图验收及正式浏览器报告。未来地区准入与扩区可达性仍待配置，F17整体未完成。
+- 下一步：F04浪客技能：先将参数缺口和生命周期决定写入设计，再分写集实现、集成与真实输入验收。工作区其它历史截图、日志、`.t0`与美术解包材料保留，未纳入提交。
 
 ### 2026-12-12 T03 F18修习服务与F16/P06天赋配置／效果
 
@@ -451,6 +483,6 @@ Mode: spec
 
 ## 下一步
 
-1. 用户处理 `待删除-2026-12-10/` 文件夹。
-2. T01 技术探针已通过 F01/F02；保留 Phaser 4.2.1 作为当前锁定基线，三房玩法前评估 4.3.0 升级。
-3. T03固定切片仍进行中；守卫与护势容错已提交 `57a4be5`，当前先完成F18/F19回营工坊子集的真实发现→带回→制作→再次出征路线，再继续技能、修习、NPC档案和完整营地验收。
+1. F17当前路线准入子项已完成并提交`8a38a88`；未来地区主线／等级门槛、角色选择和扩区可达性仍保留为F17缺口。
+2. 当前按GDD固定切片范围实现浪客的2选1被动、3选1主动与出征锁定；技能费用、冷却、范围、跨房和复起方案先记录到`docs/design/CHARACTER_SKILLS.md`及`docs/DEVELOPMENT_DECISIONS.md`。
+3. 技能闭环后再依迁移顺序补固定切片剩余项；Phaser维持4.2.1，不安装或升级依赖。
