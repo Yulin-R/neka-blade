@@ -192,10 +192,12 @@ export function chooseCheckpoint(save, action) {
   return { ok: true, save: next };
 }
 
-export function defeatBoss(save) {
+export function defeatBoss(save, resources) {
   if (save.expedition?.phase !== 'boss') return fail('not_in_boss_fight');
+  if (resources !== undefined && !isResourceSnapshot(resources)) return fail('invalid_resources');
   const next = copy(save);
   const run = next.expedition;
+  if (resources !== undefined) run.resources = copy(resources);
   addExperience(run, run.runId + ':boss', 150, !run.encounterWasHit);
   addExperience(run, run.runId + ':completion', 100, false);
   run.pendingRecipes = ['echo-buckle'];
@@ -205,7 +207,9 @@ export function defeatBoss(save) {
 }
 
 export function finishVictory(save) {
-  if (save.expedition?.phase !== 'boss-loot') return fail('boss_not_defeated');
+  const run = save.expedition;
+  if (run?.phase !== 'boss-loot') return fail('boss_not_defeated');
+  if (!run.claimedDropSlots.includes('boss/guardian/core')) return fail('boss_core_unclaimed');
   return settleExpedition(save, 'victory');
 }
 

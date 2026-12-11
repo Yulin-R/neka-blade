@@ -68,8 +68,13 @@
               <div class="section-title"><h3>整备节点</h3><span class="mini-label">第 3 房后</span></div>
               <p id="checkpoint-summary" class="flow-status"></p>
               <p class="flow-status">撤离带回全部已拾取材料与本趟经验；继续挑战若最终失败，本段材料全失，已挣经验保留。核心与返响扣配方需击败首领并成功带出。</p>
-              <p class="flow-status">断碑守卫 · 首领入口正在建设，暂未开放。</p>
+              <button id="challenge-boss-button" class="secondary-button" type="button">继续挑战 · 断碑守卫</button>
               <button id="withdraw-button" class="primary-button" type="button"><span>撤离并结算</span><kbd>E</kbd></button>
+            </section>
+            <section id="boss-loot-panel" class="flow-panel" hidden>
+              <div class="section-title"><h3>守卫已倒下</h3><span class="mini-label">安全拾取</span></div>
+              <p id="boss-loot-status" class="flow-status"></p>
+              <button id="victory-button" class="primary-button" type="button"><span>安全带回 · 胜利结算</span><kbd>E</kbd></button>
             </section>
             <div class="run-buttons"><button id="pause-button" class="secondary-button" type="button">暂停</button><button id="abandon-button" class="text-button" type="button">放弃远征</button></div>
           </section>

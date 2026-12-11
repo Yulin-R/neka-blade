@@ -515,7 +515,7 @@ try {
     const body = scene.player.body;
     scene.enemyProjectiles.push({
       id: 'crossbow-a:attack:batch', enemyId: 'crossbow-a', lane: 'ranged', kind: 'projectile',
-      damage: 1, direction: 1, parryable: false, fatal: false,
+      damage: 1, direction: 1, parryable: false,
       x: body.left - 2, y: body.center.y, ticks: 10, speed: 8 * 32, graphics: scene.add.graphics().setDepth(17),
     });
     const melee = scene.stepEnemies();

@@ -2,7 +2,7 @@
 
 单人横版动作与刷取成长游戏。战斗强调读招、快速执行和护势容错；成长围绕角色专属构筑、武器动作差异、装备收集与定向制作。正式规则以 [GDD](GDD.md) 为准，技术目标为 Phaser 4。
 
-当前进入正式开发阶段。Phaser 技术探针已在锁定的 4.2.1 环境完成 F01/F02 边界验收；正式入口已接入营地、远征走跳、暂停和存档恢复，战斗及成长面板仍在 T03 开发中。首个切片为浪客、刀／弓起步、固定三房各一次抽取／升阶、段末撤离或首领、经验与风险材料结算、天赋及制作后再次出征。T02 纯规则与版本化存档已建立，覆盖终局经验、天赋点数、起步解锁、准入、掉落与奖励账本。
+当前进入正式开发阶段。Phaser 技术探针已在锁定的 4.2.1 环境完成 F01/F02 边界验收；正式入口已有R1–R3遭遇、三房奖励与撤离、断碑守卫及安全胜利结算。刀／弓完整键盘路线和保存恢复均通过自动浏览器验收。回营修习／制作、NPC档案、真实技能成长与真人体验仍在 T03 开发中。首个切片目标仍是浪客、刀／弓、三房、首领、回营配置成长与再出征形成完整循环；T02 纯规则与版本化存档提供经验、天赋点数、起步解锁、准入、掉落与奖励账本基础。
 
 ## 正式开发文档
 
@@ -50,12 +50,12 @@ neka-blade/
 
 旧 Demo 的运行、操作和测试统一见 [冻结目录说明](demo/README.md)，旧文档入口见 [Demo 指南](demo/docs/README.md) 与 [历史归档](demo/archive/README.md)。原始试玩与武器汇总保留原件；正式实现采用武器专题确认的最新参数。
 
-`npm start` 启动正式入口，地址为 `http://127.0.0.1:4174`。当前可出征、走跳、暂停和刷新恢复，尚无真实敌人或奖励闭环。`npm run start:demo` 保留冻结 Demo，默认4173；`npm test` 继续运行 Demo 逻辑回归，`npm run verify:demo` 校验冻结字节。旧试玩启动器及重复文档源已集中到 `待删除-2026-12-10/`，由用户整体处理；当前状态见 [STATUS](STATUS.md)。
+`npm start` 启动正式入口，地址为 `http://127.0.0.1:4174`。当前可从营地进入三房战斗、拾取材料、每房抽升、选择撤离或挑战首领，并完成胜利或失败结算；保存失败会冻结模拟并保留旧存档。回营成长服务与再次配置出征仍待实现。`npm run start:demo` 保留冻结 Demo，默认4173；`npm test` 继续运行 Demo 逻辑回归，`npm run verify:demo` 校验冻结字节。旧试玩启动器及重复文档源已集中到 `待删除-2026-12-10/`，由用户整体处理；当前状态见 [STATUS](STATUS.md)。
 
 `npm run test:formal`验证正式武器模块、主动占位及成长／远征／存档规则，CI已加入该命令。六武器定义按最新5.1稿拆分；主动注册表为空、默认未绑定，调用明确返回不可施放。该测试不代表已实现正式战斗或Phaser玩法，代码入口为[src/weapons.js](src/weapons.js)。
 
 `npm run test:phaser-probe`验证Phaser技术探针的固定步进与浏览器物理场景；CI运行真实浏览器检查。
 
-`npm run test:formal-app`串行运行正式入口与R1–R3战斗浏览器验收：营地／远征生命周期、走跳、暂停／恢复、资源加载失败重试、R1协同、R2盾卫反制及R3棘枪枪线和混合压力。使用已有 Chrome 时，PowerShell 先设置 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`。
+`npm run test:formal-app`串行运行正式入口、R1–R3、三房流程和守卫浏览器验收，包含无运行态注入的刀／弓完整键盘路线。使用已有 Chrome 时，PowerShell 先设置 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`。固定证据目录由 `$env:NEKA_EVIDENCE_ROOT` 指定。
 
 本地研究下载、依赖、测试证据和已有未提交工作按现状保留。

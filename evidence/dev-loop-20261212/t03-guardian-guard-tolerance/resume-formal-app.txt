@@ -1,0 +1,14 @@
+npm notice run neka-blade@0.5.1 test:formal-app
+npm notice run node tests/formal-game.browser.mjs && node tests/shield-encounter.browser.mjs && node tests/spear-encounter.browser.mjs && node tests/room-flow.browser.mjs && node tests/guardian-encounter.browser.mjs
+Formal Phaser app browser acceptance passed.
+Verified: lifecycle, movement/actions, pause/recovery, blade and bow hits, telegraphed parry, guard protection, two quick revives, and final failure return at 1280x720.
+Evidence: evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json and screenshots.
+R2 shield browser acceptance passed: blade/bow front blocks, heavy breaks without body damage, unique attacks, 90-tick exposure, restoration, rear hits, lane release, live parry and arrow approach direction.
+Evidence: evidence/dev-loop-20261211/t03-shield-encounter/acceptance.json and screenshots.
+R3 spear browser acceptance passed: solo locked thrust, tip sidestep, parry, moving-shooter arrow interrupt and bounded mixed pressure.
+Evidence: evidence/dev-loop-20261211/t03-spear-encounter/acceptance.json and screenshots.
+Three-room pickup, unique reward, refresh, E-door, cross-room guard and extraction path passed.
+Evidence: evidence\dev-loop-20261212\t03-guardian-guard-tolerance\t03-room-flow
+Actual keyboard blade route: three rooms, pickups, upgrades, exits and extraction passed without runtime mutations.
+Guardian entry, blade/bow counters, real reflection/core damage, thunder responses, revives and final failure passed.
+Actual input blade and bow routes passed: menu, three rooms, upgrades, guardian, core pickup and victory; zero runtime mutations.

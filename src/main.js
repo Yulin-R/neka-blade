@@ -1,7 +1,7 @@
 import { GameSession } from './application/game-session.js';
 import {
   startExpedition, recoverExpedition, abandonExpedition, advanceRoom, chooseCheckpoint,
-  DROP_SLOTS, prepareRewardOffers, recordDropPickup, recordDropSpawn, recordRoomClear,
+  DROP_SLOTS, defeatBoss, finishVictory, prepareRewardOffers, recordDropPickup, recordDropSpawn, recordRoomClear,
   resolveRoomReward as resolveRoomRewardChoice,
 } from './domain/expedition.js';
 import { getLevelProgress } from './domain/progression.js';
@@ -140,10 +140,31 @@ const app = {
     else this.navigate('Camp');
     return result;
   },
+  challengeBoss() {
+    const result = this.session.commit(save => chooseCheckpoint(save, 'continue'));
+    if (!result.ok) this.setStorageBlocked();
+    else this.navigate('Expedition');
+    return result;
+  },
+  recordBossDefeat(resources) {
+    const result = this.session.commit(save => defeatBoss(save, resources));
+    if (!result.ok) this.setStorageBlocked();
+    else this.render();
+    return result;
+  },
+  finishVictory() {
+    if (this.session.snapshot()?.expedition?.phase !== 'boss-loot') return { ok: false, reason: 'boss_not_defeated' };
+    if (!this.game?.scene.getScene('Expedition')?.isNearExit()) return { ok: false, reason: 'exit_out_of_reach' };
+    const result = this.session.commit(finishVictory);
+    if (!result.ok) { if (result.reason !== 'boss_core_unclaimed') this.setStorageBlocked(); }
+    else this.navigate('Camp');
+    return result;
+  },
   interact() {
     const phase = this.session.snapshot()?.expedition?.phase;
     if (phase === 'exit') return this.advanceRoom();
     if (phase === 'checkpoint') return this.withdraw();
+    if (phase === 'boss-loot') return this.finishVictory();
     return { ok: false, reason: 'no_interaction' };
   },
   retryRead() {
@@ -180,13 +201,15 @@ const app = {
     byId('continue-button').hidden = !run || this.currentScene !== 'Camp';
     byId('scene-kicker').textContent = this.currentScene === 'Expedition' ? '远征进行中' : '安全区域';
     byId('scene-title').textContent = this.currentScene !== 'Expedition' ? '守望营地'
-      : run?.phase === 'checkpoint' ? '整备节点' : '断碑外缘';
+      : run?.phase === 'checkpoint' ? '整备节点' : run?.roomNumber === 4 ? '断碑守卫' : '断碑外缘';
     byId('run-phase').textContent = paused ? '已暂停' : run ? '第 ' + run.roomNumber + ' 房 · ' + run.phase : '待出征';
     const drops = this.dropStatus();
     byId('run-message').textContent = error ? '存档状态未改变。' : run?.phase === 'reward' ? '清房完成 · 选择一次成长。'
       : run?.phase === 'exit' ? (drops.remaining ? '拾取本房剩余材料后即可过门。' : '出口已开启。')
         : run?.phase === 'checkpoint' ? '本趟经验与风险材料等待结算。'
-          : run ? '本趟进度已写入本机。' : '营火尚未熄灭。';
+          : run?.phase === 'boss-loot' ? (drops.remaining ? '守卫已倒下 · 拾取核心后从出口带回。' : '核心已拾取 · 从出口安全带回。')
+            : run?.phase === 'boss' ? '劈击可招架，符箭可反射；落雷锁定后离开光柱，命中扣1护势。'
+              : run ? '本趟进度已写入本机。' : '营火尚未熄灭。';
     byId('room-label').textContent = run ? '第 ' + run.roomNumber + ' 房' : '未出征';
     const weaponNames = { blade: '巡行刀', bow: '林弦弓' };
     byId('weapon-label').textContent = run ? weaponNames[run.weapon.weaponId] + ' · ' + ['I', 'II', 'III', 'IV'][run.weapon.stage - 1] : '—';
@@ -229,6 +252,11 @@ const app = {
     const pending = run?.pendingMaterials ?? { ironScrap: 0, forestCrystal: 0, brokenTabletCore: 0 };
     byId('checkpoint-summary').textContent = '经验 ' + expeditionXp + ' · 铁屑 ' + pending.ironScrap
       + ' · 林晶 ' + pending.forestCrystal + ' · 复起 ' + (run?.revivesRemaining ?? 0);
+    byId('boss-loot-panel').hidden = run?.phase !== 'boss-loot';
+    byId('boss-loot-status').textContent = drops.remaining ? '靠近守卫遗留的核心，拾取 3 铁屑与 1 断碑核心。'
+      : nearExit ? '按 E 带回材料、经验与返响扣配方。' : '核心已拾取，沿高台走向右侧出口。';
+    byId('victory-button').disabled = drops.remaining > 0 || !nearExit;
+    byId('abandon-button').hidden = run?.phase === 'boss-loot';
     const materials = save?.profile.materials ?? {};
     byId('iron-value').textContent = String(materials.ironScrap ?? 0);
     byId('crystal-value').textContent = String(materials.forestCrystal ?? 0);
@@ -281,6 +309,8 @@ window.__nekaFormal = {
       playerCombat: expeditionScene?.playerCombat ?? null,
       enemy: primaryEnemy ? { ...primaryEnemy, encounterStarted: expeditionScene.encounterStarted } : null,
       enemies,
+      guardian: expeditionScene?.guardian ?? null,
+      guardianProjectiles: expeditionScene?.guardianProjectiles?.map(({ id, x, y, reflected }) => ({ id, x, y, reflected })) ?? [],
       attackSlots: expeditionScene?.attackSlots ?? { melee: null, ranged: null },
       mixedPressureActive: expeditionScene?.r3MixedPressure ?? true,
       defeatedEnemyIds: [...(expeditionScene?.defeatedEnemyIds ?? [])],
@@ -312,6 +342,8 @@ byId('reward-upgrade').addEventListener('click', () => app.resolveRoomReward('up
 byId('reward-keep').addEventListener('click', () => app.resolveRoomReward('keep'));
 byId('exit-button').addEventListener('click', () => app.advanceRoom());
 byId('withdraw-button').addEventListener('click', () => app.withdraw());
+byId('challenge-boss-button').addEventListener('click', () => app.challengeBoss());
+byId('victory-button').addEventListener('click', () => app.finishVictory());
 document.addEventListener('keydown', event => {
   if (event.key === 'Enter' && event.target?.tagName !== 'BUTTON' && app.currentScene === 'Camp' && !app.session.error) app.launch();
 });
