@@ -104,8 +104,57 @@ function watchPage(page, label) {
 const snapshot = page => page.evaluate(() => window.__nekaFormal.snapshot());
 const saveBytes = page => page.evaluate(key => localStorage.getItem(key), SAVE_KEY);
 const saved = async page => JSON.parse(await saveBytes(page));
+const synchronizedPages = new WeakMap();
+
+async function synchronizeInputs(page) {
+  const inputs = [];
+  synchronizedPages.set(page, inputs);
+  const press = page.keyboard.press.bind(page.keyboard);
+  page.keyboard.press = async (key, options) => {
+    const tick = (await snapshot(page)).simulationTicks;
+    await press(key, options);
+    const receipt = await page.evaluate(({ key, tick }) => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const edge = { q: 'parry', f: 'characterSkill', r: 'retry' }[key];
+      return { key, tick, deliveredTick: scene.metrics.simulationTicks,
+        held: window.__skillObservation?.held, received: scene.pendingEdges.has(edge) };
+    }, { key, tick });
+    inputs.push(receipt);
+    assert.equal(receipt.held, true, 'reaction tests hold the observed game tick');
+    assert.equal(receipt.deliveredTick, tick, 'real input reaches the observed tick');
+    assert.equal(receipt.received, true, 'real input reaches the game queue');
+  };
+  await waitFor(page, () => true);
+}
 
 async function waitFor(page, predicate, argument, timeout = 12_000) {
+  if (synchronizedPages.has(page)) {
+    const controlled = await page.evaluate(({ source, argument }) => {
+      if (window.__nekaApp?.currentScene !== 'Expedition') return false;
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      let observation = window.__skillObservation;
+      if (!observation) {
+        const tick = scene.tick;
+        observation = window.__skillObservation = { held: true, target: null };
+        // Only the two reaction scenarios hold simulation time during browser transport.
+        // Rendering-rate, pause and focus scenarios keep their original clock controls.
+        scene.tick = function (...args) {
+          if (observation.held) return;
+          const result = tick.apply(this, args);
+          if (observation.target()) observation.held = true;
+          return result;
+        };
+        observation.restore = () => { scene.tick = tick; delete window.__skillObservation; };
+      }
+      observation.target = new Function('argument', 'return (' + source + ')(argument);').bind(null, argument);
+      observation.held = Boolean(observation.target());
+      return true;
+    }, { source: predicate.toString(), argument });
+    if (controlled) {
+      await page.waitForFunction(() => window.__skillObservation.held, undefined, { timeout });
+      return;
+    }
+  }
   await page.waitForFunction(predicate, argument, { timeout }).catch(async error => {
     let state;
     try { state = await snapshot(page); } catch { state = null; }
@@ -145,7 +194,11 @@ async function readyInCombat(page) {
 async function closeContext(context) {
   if (!context) return;
   contexts.delete(context);
-  await context.close();
+  try {
+    for (const page of context.pages()) if (synchronizedPages.has(page)) {
+      await page.evaluate(() => window.__skillObservation?.restore());
+    }
+  } finally { await context.close(); }
 }
 
 async function assertSkillChoices(page, passiveId, activeId) {
@@ -543,6 +596,7 @@ async function verifyRealBossSkillTiming(browser, url) {
 }
 
 async function parryFirstEnemy(page) {
+  await waitFor(page, () => true);
   const previousTick = (await snapshot(page)).combatEvents.filter(event => event.type === 'parry' && event.enemyId === 'pursuer-a').at(-1)?.tick ?? -1;
   await page.keyboard.down('d');
   try {
@@ -567,6 +621,7 @@ async function parryFirstEnemy(page) {
 async function verifyEarnCastAndRestore(browser, url) {
   const run = await openSkillRun(browser, url, 'wind-step', 0);
   try {
+    await synchronizeInputs(run.page);
     const first = await parryFirstEnemy(run.page);
     assert.equal(first.liveResources.focus, 20);
     const firstId = first.combatEvents.find(event => event.type === 'parry').attackId;
@@ -606,7 +661,9 @@ async function verifyEarnCastAndRestore(browser, url) {
       focusAfterParries: [20, 40], focusAfterCast: cast.liveResources.focus,
       focusAfterRevive: restored.liveResources.focus, cooldownAfterRevive: restored.characterSkill.cooldownTicks,
       repeatedAttackId: firstId, retryFocusGain: retryParry.focusGain,
-      focusAfterReload: reloaded.liveResources.focus, focusAfterNewParry: afterReload.liveResources.focus };
+      focusAfterReload: reloaded.liveResources.focus, focusAfterNewParry: afterReload.liveResources.focus,
+      clockControl: 'held simulation ticks during browser transport; real input and no actor/resource mutations',
+      timing: synchronizedPages.get(run.page) };
   } finally { await closeContext(run.context); }
 }
 
@@ -808,6 +865,7 @@ async function verifySkillPauseAndFocus(browser, url) {
 async function verifyReflectionDuringConcentration(browser, url) {
   const run = await openBossSkill(browser, url, 'concentration');
   try {
+    await synchronizeInputs(run.page);
     await run.page.keyboard.down('a');
     try {
       await waitFor(run.page, () => {
@@ -844,7 +902,9 @@ async function verifyReflectionDuringConcentration(browser, url) {
     await run.page.screenshot({ path: path.join(evidenceDirectory, '15-reflection-during-concentration.png'), fullPage: true });
     report.scenarios.realReflectionDuringConcentration = { fixture: 'legal checkpoint; all boss counters from real Q/F input',
       castTick: cast.characterSkill.lastCast.tick, counterTick: counter.tick, hitTick: hit.tick,
-      reflectionTravelTicks: hit.tick - counter.tick, guardianHealth: after.guardian.health, guard: after.playerCombat.guard };
+      reflectionTravelTicks: hit.tick - counter.tick, guardianHealth: after.guardian.health, guard: after.playerCombat.guard,
+      clockControl: 'held simulation ticks during browser transport; real input and no actor mutations',
+      timing: synchronizedPages.get(run.page) };
   } finally { await closeContext(run.context); }
 }
 
