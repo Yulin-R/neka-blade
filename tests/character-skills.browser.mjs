@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { advanceRoom, recordRoomClear, resolveRoomReward, startExpedition } from '../src/domain/expedition.js';
-import { createInitialSave } from '../src/domain/progression.js';
+import { applyExperience, createInitialSave, learnTalent } from '../src/domain/progression.js';
 import { SAVE_KEY } from '../src/domain/save-store.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -163,8 +163,16 @@ async function assertSkillChoices(page, passiveId, activeId) {
   assert.equal(await page.locator('[data-skill-active="' + activeId + '"]').isChecked(), true);
 }
 
-function createSkillRun(activeId, passiveId = 'flowing-mind', focus = 100) {
-  const save = createInitialSave();
+function createSkillRun(activeId, passiveId = 'flowing-mind', focus = 100, talents = []) {
+  let save = createInitialSave();
+  if (talents.length) {
+    save = applyExperience(save, 'wanderer', 1650);
+    for (const talentId of talents) {
+      const learned = learnTalent(save, 'wanderer', talentId);
+      assert.equal(learned.ok, true);
+      save = learned.save;
+    }
+  }
   save.profile.characters.wanderer.skillLoadout = { passiveId, activeId };
   const result = startExpedition(save, {
     runId: 'character-skills-browser-' + activeId,
@@ -602,6 +610,201 @@ async function verifyEarnCastAndRestore(browser, url) {
   } finally { await closeContext(run.context); }
 }
 
+async function verifyRealDodgeFocus(browser, url) {
+  const cases = [
+    { passiveId: 'flowing-mind', talents: [], focus: 0, expected: 15 },
+    { passiveId: 'drifting', talents: [], focus: 0, expected: 15 },
+    { passiveId: 'flowing-mind', talents: ['evasive-focus'], focus: 0, expected: 20 },
+    { passiveId: 'flowing-mind', talents: ['evasive-focus'], focus: 95, expected: 100 },
+  ];
+  const results = [];
+  for (const [index, entry] of cases.entries()) {
+    const run = await newPage(browser, url, 'real-dodge-' + index,
+      createSkillRun('wind-step', entry.passiveId, entry.focus, entry.talents));
+    try {
+      await readyInCombat(run.page);
+      await waitFor(run.page, () => window.__nekaFormal.snapshot().player.grounded);
+      await stopAtFrameBoundary(run.page);
+      await run.page.keyboard.down('a');
+      await run.page.keyboard.press('Shift');
+      const empty = await driveFrames(run.page, 60, 1);
+      assert.equal(empty.combat.kind, 'dodge');
+      await run.page.keyboard.up('a');
+      await driveUntil(run.page, state => state.combat.kind === 'idle' && state.liveResources.cooldowns.dodge === 0);
+      assert.equal((await snapshot(run.page)).liveResources.focus, entry.focus,
+        'an empty dodge grants no focus');
+      await run.page.keyboard.down('d');
+      try {
+        await driveUntil(run.page, state => state.player.facing === 1 && state.enemy.x - state.player.x <= 50);
+      } finally { await run.page.keyboard.up('d'); }
+      const telegraph = await driveUntil(run.page, state => state.enemy.phase === 'telegraph'
+        && state.enemy.phaseTick === 23 && state.combat.kind === 'idle');
+      // Roll away on the final telegraph tick so the first active frame still reaches the player.
+      await run.page.keyboard.down('a');
+      await run.page.keyboard.press('Shift');
+      const dodged = await driveFrames(run.page, 60, 1);
+      await run.page.keyboard.up('a');
+      const event = dodged.combatEvents.find(event => event.type === 'dodge' && event.enemyId === 'pursuer-a');
+      assert.ok(event, 'an incoming melee attack must intersect during real Shift invulnerability');
+      assert.equal(event.tick, telegraph.simulationTicks + 1);
+      assert.equal(dodged.liveResources.focus, entry.expected);
+      assert.equal(event.focusGain, entry.talents.length ? 20 : 15);
+      assert.equal(dodged.playerCombat.guard, 2, 'the incoming attack is dodged without guard loss');
+      const after = await driveFrames(run.page, 60, 20);
+      assert.equal(after.liveResources.focus, entry.expected);
+      assert.equal(after.combatEvents.filter(item => item.type === 'dodge' && item.attackId === event.attackId).length, 1,
+        'the same attack cannot reward its later active frames again');
+      await run.page.screenshot({ path: path.join(evidenceDirectory, String(19 + index) + '-real-dodge-focus.png'), fullPage: true });
+      results.push({ ...entry, event, guard: after.playerCombat.guard, duplicateRewards: 0, emptyDodgeReward: 0 });
+    } finally { await closeContext(run.context); }
+  }
+  report.scenarios.realDodgeFocus = { fixture: 'valid startExpedition resources; talents learned through domain functions; real A/D/Shift input and controlled Phaser frames, no actor mutation', results };
+}
+
+async function stopAtFrameBoundary(page) {
+  return page.evaluate(() => {
+    const app = window.__nekaApp;
+    app.game.loop.sleep();
+    window.__skillTestTime = performance.now();
+    // Use the real pause/resume lifecycle to discard any fractional frame and input.
+    app.pause();
+    app.game.step(window.__skillTestTime, 0);
+    app.resume();
+    app.game.step(window.__skillTestTime, 0);
+    return window.__nekaFormal.snapshot();
+  });
+}
+
+async function driveFrames(page, rate, frameCount) {
+  return page.evaluate(({ rate, frameCount }) => {
+    const game = window.__nekaApp.game;
+    if (frameCount === 0) game.step(window.__skillTestTime, 0);
+    for (let frame = 0; frame < frameCount; frame += 1) {
+      window.__skillTestTime += 1000 / rate;
+      game.step(window.__skillTestTime, 1000 / rate);
+    }
+    return window.__nekaFormal.snapshot();
+  }, { rate, frameCount });
+}
+
+async function driveUntil(page, predicate, maxFrames = 180) {
+  let state = await snapshot(page);
+  for (let frame = 0; frame < maxFrames && !predicate(state); frame += 1) state = await driveFrames(page, 60, 1);
+  assert.ok(predicate(state), 'controlled input route reached its state within ' + maxFrames + ' frames: ' + JSON.stringify(state));
+  return state;
+}
+
+async function verifyRenderRateSkillTiming(browser, url) {
+  const results = [];
+  for (const skillId of ['concentration', 'wind-step', 'wind-wave']) {
+    const trials = [];
+    for (const rate of [30, 60, 120, 60]) {
+      const run = await openSkillRun(browser, url, skillId);
+      try {
+        await waitFor(run.page, () => window.__nekaFormal.snapshot().player.grounded);
+        await stopAtFrameBoundary(run.page);
+        // Wind-step heads toward the safe left world edge. The other skills cast at spawn.
+        if (skillId === 'wind-step') await run.page.keyboard.down('a');
+        await run.page.keyboard.press('f');
+        const cast = await driveFrames(run.page, 60, 1);
+        if (skillId === 'wind-step') await run.page.keyboard.up('a');
+        assert.equal(cast.characterSkill.lastCast?.skillId, skillId);
+        const samples = [];
+        let previous = 0;
+        for (const ticks of [0, 2, 4, 6, 8, 10, 12, 30, 58, 60, 120, 180, 300, 420]) {
+          const state = ticks === 0 ? cast : await driveFrames(run.page, rate, (ticks - previous) * rate / 60);
+          previous = ticks;
+          assert.equal(state.simulationTicks - cast.simulationTicks, ticks);
+          assert.equal(state.characterSkill.cooldownTicks, Math.max(0, cast.characterSkill.cooldownTicks - ticks));
+          assert.equal(state.playerCombat.dead, false);
+          if (skillId === 'concentration') {
+            assert.equal(state.characterSkill.activeEffect?.remainingTicks ?? 0, Math.max(0, 60 - ticks));
+          }
+          const effect = state.characterSkill.activeEffect ? { ...state.characterSkill.activeEffect } : null;
+          if (effect?.startTick !== undefined) effect.startTick -= cast.simulationTicks;
+          samples.push({ ticks, focus: state.liveResources.focus, cooldown: state.characterSkill.cooldownTicks,
+            effect, distance: state.characterSkill.lastCast.distance ?? null,
+            guard: state.playerCombat.guard, x: state.player.x, y: state.player.y });
+        }
+        const dropped = await run.page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').metrics.droppedMilliseconds);
+        assert.equal(dropped, 0, 'these supported render deltas drop no simulation time');
+        trials.push({ rate, samples, dropped });
+        if (rate === 120) {
+          await run.page.screenshot({ path: path.join(evidenceDirectory, '23-rate-' + skillId + '.png'), fullPage: true });
+        }
+      } finally { await closeContext(run.context); }
+    }
+    for (const trial of trials.slice(1)) assert.deepEqual(trial.samples, trials[0].samples,
+      skillId + ' has identical timeline at 30/60/120Hz and a repeated 60Hz run');
+    results.push({ skillId, trials });
+  }
+  report.scenarios.renderRateTiming = {
+    method: 'real Phaser Game.step and Arcade with controlled render deltas and monotonic frame timestamps; RAF sleeps; actual F input; no actor or skill-state mutation; frame-boundary pause/resume resets scheduling only; effect startTick normalized relative to cast',
+    limitation: 'controlled deltas, not physical monitor refresh measurement; wind-wave at spawn has no target, its active control duration is checked separately', results,
+  };
+}
+
+async function verifySkillPauseAndFocus(browser, url) {
+  const results = [];
+  for (const skillId of ['concentration', 'wind-step', 'wind-wave']) {
+    const run = skillId === 'wind-wave' ? await openBossSkill(browser, url, skillId) : await openSkillRun(browser, url, skillId);
+    try {
+      if (skillId === 'wind-wave') {
+        await waitFor(run.page, () => {
+          const state = window.__nekaFormal.snapshot();
+          return state.guardian.phase === 'approach' && Math.abs(state.guardian.x - state.player.x) < 122;
+        });
+      } else await waitFor(run.page, () => window.__nekaFormal.snapshot().player.grounded);
+      await stopAtFrameBoundary(run.page);
+      if (skillId === 'wind-step') await run.page.keyboard.down('a');
+      await run.page.keyboard.press('f');
+      const cast = await driveFrames(run.page, 60, 1);
+      if (skillId === 'wind-step') await run.page.keyboard.up('a');
+      assert.equal(cast.characterSkill.activeEffect?.skillId, skillId);
+      const pauses = [];
+      for (const reason of ['manual', 'focus']) {
+        await driveFrames(run.page, 120, 1); // Half a pending simulation tick must be discarded on pause.
+        if (reason === 'manual') await run.page.keyboard.press('p');
+        else await run.page.evaluate(() => window.dispatchEvent(new Event('blur')));
+        await driveFrames(run.page, 60, 0); // Flush the real SceneManager pause queue.
+        const before = await snapshot(run.page);
+        assert.equal(before.paused, true);
+        assert.equal(await run.page.evaluate(() => window.__nekaApp.pauseReason), reason);
+        const frozen = await driveFrames(run.page, 0.5, 1); // Two seconds of wall time while the Scene is paused.
+        const relevant = state => ({ tick: state.simulationTicks, skill: state.characterSkill,
+          resources: state.liveResources, player: state.player, guardian: state.guardian });
+        assert.deepEqual(relevant(frozen), relevant(before));
+        const bytes = await saveBytes(run.page);
+        await run.page.keyboard.press('f');
+        if (reason === 'manual') {
+          await run.page.evaluate(() => window.dispatchEvent(new Event('focus')));
+          assert.equal((await snapshot(run.page)).paused, true, 'focus cannot cancel a manual pause');
+          await run.page.locator('#resume-button').click();
+        } else await run.page.evaluate(() => window.dispatchEvent(new Event('focus')));
+        await driveFrames(run.page, 60, 0);
+        const resumed = await snapshot(run.page);
+        assert.equal(resumed.paused, false);
+        assert.deepEqual(relevant(resumed), relevant(before), 'resume cannot consume wall time or the pending half tick');
+        assert.equal(await saveBytes(run.page), bytes, 'F while paused cannot recast or charge focus');
+        const first = await driveFrames(run.page, 120, 1);
+        assert.equal(first.simulationTicks, resumed.simulationTicks);
+        const second = await driveFrames(run.page, 120, 1);
+        assert.equal(second.simulationTicks, resumed.simulationTicks + 1);
+        assert.equal(second.characterSkill.cooldownTicks, resumed.characterSkill.cooldownTicks - 1);
+        assert.equal(second.characterSkill.lastCast.tick, cast.characterSkill.lastCast.tick);
+        pauses.push({ reason, pausedTick: before.simulationTicks, cooldown: before.characterSkill.cooldownTicks,
+          effect: before.characterSkill.activeEffect, pausedDeltaMilliseconds: 2000, firstHalfTick: 0, secondHalfTick: 1, recast: false });
+      }
+      await run.page.screenshot({ path: path.join(evidenceDirectory, '24-focus-' + skillId + '.png'), fullPage: true });
+      results.push({ skillId, pauses });
+    } finally { await closeContext(run.context); }
+  }
+  report.scenarios.skillPauseAndFocus = {
+    method: 'real P key, pause UI and SceneManager scheduling; synthetic window blur/focus events; real Phaser Game.step with paused 2000ms delta and 120Hz recovery',
+    limitation: 'window event integration, not operating-system app switching or a hidden-tab visibility test', results,
+  };
+}
+
 async function verifyReflectionDuringConcentration(browser, url) {
   const run = await openBossSkill(browser, url, 'concentration');
   try {
@@ -707,6 +910,9 @@ async function runAcceptance(browser, url) {
   await verifyRealBossSkillTiming(browser, url);
   await verifyReflectionDuringConcentration(browser, url);
   await verifyEarnCastAndRestore(browser, url);
+  await verifyRealDodgeFocus(browser, url);
+  await verifyRenderRateSkillTiming(browser, url);
+  await verifySkillPauseAndFocus(browser, url);
   report.telemetry = telemetry;
   assert.deepEqual(telemetry.consoleErrors, [], 'application console errors should be empty');
   assert.deepEqual(telemetry.pageErrors, [], 'browser page errors should be empty');
@@ -756,6 +962,6 @@ if (failure) {
   console.error('Evidence: ' + path.relative(root, evidenceDirectory));
   process.exitCode = 1;
 } else {
-  console.log('F04 character skills acceptance passed: fresh and legacy loadouts, refresh persistence, expedition lock, real F-key cost/cooldown, concentration, wind-step and wind-wave effects.');
+  console.log('F04 character skills acceptance passed: ' + Object.keys(report.scenarios).length + ' scenario groups, including real dodge focus, controlled 30/60/120Hz timelines and pause/focus recovery.');
   console.log('Evidence: ' + path.relative(root, evidenceDirectory));
 }
