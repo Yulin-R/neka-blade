@@ -3,7 +3,7 @@
   "verifiedAt": "2026-12-12T09:25:49.957Z",
   "baseCommit": "7b5bf436e10b1bff03429ce9c677af963bc9fbab",
   "branch": "feat/echo-buckle",
-  "state": "Uncommitted feature on base; delivered runtime files must match hashes below",
+  "state": "Runtime committed as b40dbce843794201e1e607b9a04f00cbcb603ea9; subsequent changes only record delivery documentation",
   "environment": {
     "node": "v24.18.1",
     "platform": "win32",
@@ -175,5 +175,6 @@
     "tests/trinkets.browser.mjs": "4ce8786de22c7b236cc000dca7a9827af3d05da3173eef024723e55adfb09e96",
     "tests/trinkets.test.mjs": "7c1d0886a1ee6cca6a32c7e5be05b82e6c77f59fedfe7d7c9e5fe5b5737405b8",
     "tests/weapon-loadout.test.mjs": "98b5173e7ed7c2bd79891bbd4ff5e5b08d9333c83d207844577b87961c73d95a"
-  }
+  },
+  "runtimeCommit": "b40dbce843794201e1e607b9a04f00cbcb603ea9"
 }

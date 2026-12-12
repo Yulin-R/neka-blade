@@ -1,6 +1,6 @@
 {
   "command": "One-off Node check of touched documentation links, tracked targets and README npm scripts; git diff --cached --check",
-  "at": "2026-12-12T09:28:05.154Z",
+  "at": "2026-12-12T09:30:32.985Z",
   "documents": [
     "README.md",
     "ACCEPTANCE.md",
@@ -22,5 +22,7 @@
     "test:camp-workshop"
   ],
   "problems": [],
-  "archiveNote": "PR6 archive preserves original bytes; original relative links are interpreted from repository root as recorded in STATUS."
+  "archiveNote": "PR6 archive preserves original bytes; original relative links are interpreted from repository root as recorded in STATUS.",
+  "runtimeCommit": "b40dbce843794201e1e607b9a04f00cbcb603ea9",
+  "note": "Rechecked after recording the runtime commit in STATUS; no runtime files changed"
 }
