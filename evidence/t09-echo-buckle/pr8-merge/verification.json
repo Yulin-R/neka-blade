@@ -1,0 +1,44 @@
+{
+  "task": "PR8 README merge-conflict repair",
+  "startedAt": "2026-12-12T09:36:34.212Z",
+  "finishedAt": "2026-12-12T09:36:34.451Z",
+  "command": "One-off Node documentation, conflict-state and runtime-fingerprint verification; git diff --cached --check",
+  "headBeforeMerge": "c289c2c6026899aed0d24e71dc5fd2fc06dd32a1",
+  "mergedBase": "061e572005e82552e881884c0bcaca26e208276e",
+  "result": "PASS",
+  "mainReadmeSectionsRetained": [
+    "## 当前可玩内容",
+    "## 快速开始",
+    "## 正式入口操作",
+    "## 测试与验证",
+    "## 正式开发文档",
+    "## 目录分工"
+  ],
+  "readmeLocalLinks": 25,
+  "readmeNpmScripts": [
+    "start:demo",
+    "test:formal",
+    "test:phaser-probe",
+    "test:formal-app",
+    "test:trinkets",
+    "test:camp-workshop",
+    "test:map-access",
+    "test:character-skills",
+    "test:camp-story",
+    "verify:demo"
+  ],
+  "formalBrowserScripts": 11,
+  "unchangedRuntimeFiles": 72,
+  "reusedRuntimeEvidence": "evidence/t09-echo-buckle/release/verification.json",
+  "runtimeTestsRerun": false,
+  "reason": "Only documentation merged; all 72 relevant source/test/lock/configuration hashes match previously passed gates.",
+  "unmergedPaths": 0,
+  "changedBeforeEvidence": [
+    "README.md",
+    "STATUS.md"
+  ],
+  "hashes": {
+    "README.md": "9b5fbf4eac9aca37aea537d4ec2b81892cba3d29bff5b8e7738dd1332bfcd63c",
+    "STATUS.md": "2319d23694dfc30a95460103ad8240a7c291368d4050081206259d1cee145bec"
+  }
+}
