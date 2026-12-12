@@ -1,5 +1,6 @@
 import { createInitialSave, getLevelProgress, MATERIAL_IDS, SOURCE_CLUE_IDS, TALENT_IDS } from './progression.js';
 import { resolveWandererSkillLoadout } from './character-skills.js';
+import { CAMP_STORY_READ_IDS } from './camp-story.js';
 import { isValidExpedition } from './expedition.js';
 
 export const SAVE_KEY = 'neka-blade-save-v1';
@@ -20,6 +21,9 @@ function hasValidProfile(profile) {
   const collectionFields = ['discoveredWeapons', 'discoveredMaterials', 'knownRecipes',
     'unlockedStartingWeapons', 'completedNormalDungeons', 'discoveredRegions', 'completedMainQuests'];
   if (!collectionFields.every(field => isStringSet(profile[field]))) return false;
+  if (Object.hasOwn(profile, 'campStoryRead')
+    && (!isStringSet(profile.campStoryRead) || !profile.campStoryRead.every(id => CAMP_STORY_READ_IDS.includes(id))
+      || (profile.campStoryRead.includes('S11') && !profile.completedMainQuests.includes('outer-edge-survey')))) return false;
   if (Object.hasOwn(profile, 'knownClues')
     && (!isStringSet(profile.knownClues) || !profile.knownClues.every(id => SOURCE_CLUE_IDS.includes(id)))) return false;
   if (!profile.discoveredWeapons.every(id => ['blade', 'bow'].includes(id))

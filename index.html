@@ -35,6 +35,26 @@
             <div class="focus-track"><span id="focus-bar"></span></div>
           </section>
 
+          <section id="camp-story-panel" class="panel-section story-section" hidden>
+            <div class="section-title"><h2>地图桌</h2><span class="mini-label">洛恩</span></div>
+            <p id="camp-story-objective" class="flow-status"></p>
+            <div id="camp-story-prompt" class="story-prompt" hidden>
+              <p id="camp-story-text" class="story-text"></p>
+              <button id="camp-story-ack" class="secondary-button" type="button">记下</button>
+              <p class="story-note">可直接出征；记下后不再自动提示。</p>
+            </div>
+            <details id="camp-briefing" class="story-details"><summary>重看出征嘱托</summary><p id="camp-briefing-text" class="story-text"></p></details>
+          </section>
+          <section id="camp-archive-panel" class="panel-section story-section" hidden>
+            <div class="section-title"><h2>树根书屋</h2><span class="mini-label">调查档案</span></div>
+            <details id="camp-archive" class="story-details"><summary>断碑外缘 · 调查档案</summary><p id="camp-archive-text" class="story-text"></p><p class="story-note">免费查阅 · 不发放奖励</p></details>
+          </section>
+          <section id="camp-return-panel" class="panel-section story-section" hidden>
+            <div class="section-title"><h2>本次回营</h2><span class="mini-label">洛恩</span></div>
+            <p id="camp-return-text" class="story-text"></p>
+            <p id="camp-return-summary" class="flow-status" role="status"></p>
+          </section>
+
           <section id="camp-panel" class="panel-section action-section" hidden>
             <div class="section-title"><h2>出征整备</h2><span class="mini-label">断碑外缘</span></div>
             <section class="dungeon-card" aria-labelledby="dungeon-region-name">

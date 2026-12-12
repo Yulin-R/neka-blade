@@ -6,12 +6,23 @@ import {
 } from './domain/expedition.js';
 import { checkDungeonAccess, craftStartingBow, getLevelProgress, learnTalent as learnTalentChoice, recordSourceClue, resetTalents as resetTalentsChoice } from './domain/progression.js';
 import { DEFAULT_WANDERER_SKILL_LOADOUT, WANDERER_ACTIVES, WANDERER_PASSIVES, resolveWandererSkillLoadout } from './domain/character-skills.js';
+import { acknowledgeCampStory, getCampStoryState } from './domain/camp-story.js';
 import { BootScene } from './scenes/boot-scene.js';
 import { CampScene } from './scenes/camp-scene.js';
 import { ExpeditionScene } from './scenes/expedition-scene.js';
 import { PauseScene } from './scenes/pause-scene.js';
 
 const byId = id => document.getElementById(id);
+const campDialogues = {
+  S01: '鹿径的哨线断了，旧巡卫却还守在那里。沿路查到断碑，看看它们究竟在守什么。',
+  S09: '探到这里也有收获。先把物资整理好，下次再查那座断碑。',
+  S10: '先整备，再出发。记住这次失手的地方。',
+  S11: '原来外缘一直被旧令封锁。把这条线索记下——命令的源头，还在王庭深处。',
+  S12: '旧路还需要巡查。带上合手的武器，再走一趟。',
+};
+const storyMaterialNames = { ironScrap: '铁屑', forestCrystal: '林晶', brokenTabletCore: '断碑核心' };
+const describeStoryMaterials = materials => Object.entries(storyMaterialNames)
+  .filter(([id]) => materials[id] > 0).map(([id, name]) => name + ' ' + materials[id]).join('、') || '无';
 const errorText = {
   corrupt_save: '存档内容无法识别，原始数据已保留。',
   unsupported_save_version: '存档版本暂不支持，原始数据已保留。',
@@ -61,6 +72,7 @@ const app = {
   activeSourceClue: null,
   talentResult: null,
   skillLoadoutResult: null,
+  campReturn: null,
   setReady(value) { this.ready = value; this.render(); },
   showStorageError() { this.currentScene = 'Boot'; this.render(); },
   showResourceError() { this.resourceError = true; this.currentScene = 'Boot'; this.render(); },
@@ -81,8 +93,31 @@ const app = {
     const selected = document.querySelector('input[name="weapon"]:checked')?.value ?? 'blade';
     const difficulty = document.querySelector('input[name="difficulty"]:checked')?.value ?? 'normal';
     const result = this.session.commit(save => startExpedition(save, { runId: 'run-' + crypto.randomUUID(), difficulty, weaponId: selected }));
-    if (result.ok) this.navigate('Expedition');
+    if (result.ok) { this.campReturn = null; this.navigate('Expedition'); }
     this.render();
+    return result;
+  },
+  acknowledgeStory() {
+    const save = this.session.snapshot();
+    const id = save && getCampStoryState(save).dialogueId;
+    if (!id) return { ok: false, reason: 'dialogue_unavailable' };
+    const result = this.session.commit(save => acknowledgeCampStory(save, id));
+    this.render();
+    return result;
+  },
+  commitCampSettlement(transition) {
+    const before = this.session.snapshot();
+    const result = this.session.commit(transition);
+    if (result.ok && result.settlement) {
+      const settlement = result.settlement;
+      const lost = Object.fromEntries(Object.keys(storyMaterialNames).map(id =>
+        [id, Math.max(0, (before.expedition.pendingMaterials[id] ?? 0) - settlement.materials[id])]));
+      const dialogueId = settlement.outcome === 'failure' ? 'S10'
+        : settlement.outcome === 'withdraw' && !getCampStoryState(result.save).completed ? 'S09' : null;
+      const characterId = before.expedition.characterId;
+      const creditedExperience = result.save.profile.characters[characterId].experience - before.profile.characters[characterId].experience;
+      this.campReturn = { ...settlement, creditedExperience, lost, dialogueId };
+    }
     return result;
   },
   saveCharacterSkill(slot, skillId) {
@@ -158,9 +193,9 @@ const app = {
   abandon() {
     const runId = this.session.snapshot()?.expedition?.runId;
     if (!runId || !window.confirm('放弃本次远征？尚未带出的材料会按失败规则结算。')) return;
-    const result = this.session.commit(save => abandonExpedition(save, runId));
+    const result = this.commitCampSettlement(save => abandonExpedition(save, runId));
     if (result.ok) this.navigate('Camp');
-    this.render();
+    else this.setStorageBlocked();
     return result;
   },
   dropStatus() {
@@ -223,7 +258,7 @@ const app = {
   },
   withdraw() {
     if (this.session.snapshot()?.expedition?.phase !== 'checkpoint') return { ok: false, reason: 'not_at_checkpoint' };
-    const result = this.session.commit(save => chooseCheckpoint(save, 'withdraw'));
+    const result = this.commitCampSettlement(save => chooseCheckpoint(save, 'withdraw'));
     if (!result.ok) this.setStorageBlocked();
     else this.navigate('Camp');
     return result;
@@ -245,7 +280,7 @@ const app = {
   finishVictory() {
     if (this.session.snapshot()?.expedition?.phase !== 'boss-loot') return { ok: false, reason: 'boss_not_defeated' };
     if (!this.game?.scene.getScene('Expedition')?.isNearExit()) return { ok: false, reason: 'exit_out_of_reach' };
-    const result = this.session.commit(finishVictory);
+    const result = this.commitCampSettlement(finishVictory);
     if (!result.ok) { if (result.reason !== 'boss_core_unclaimed') this.setStorageBlocked(); }
     else this.navigate('Camp');
     return result;
@@ -265,6 +300,7 @@ const app = {
     }
     const result = this.session.reload();
     if (result.ok) {
+      this.campReturn = null;
       if (this.session.snapshot().expedition) this.resumeSavedRun();
       else this.navigate('Camp');
     }
@@ -307,6 +343,28 @@ const app = {
     byId('camp-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('workshop-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('talent-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
+    const story = save && getCampStoryState(save);
+    for (const id of ['camp-story-panel', 'camp-archive-panel']) {
+      byId(id).hidden = Boolean(error) || this.currentScene !== 'Camp';
+    }
+    byId('camp-story-objective').textContent = story?.completed
+      ? '调查已完成。巡查旧路、补充物资，磨练打法。'
+      : '巡查断碑外缘。抵达整备点后，可撤离或继续挑战守卫。';
+    byId('camp-story-prompt').hidden = !story?.dialogueId;
+    byId('camp-story-prompt').dataset.dialogueId = story?.dialogueId ?? '';
+    byId('camp-story-text').textContent = campDialogues[story?.dialogueId] ?? '';
+    byId('camp-story-ack').disabled = Boolean(error || run);
+    byId('camp-briefing-text').textContent = campDialogues[story?.briefingId] ?? '';
+    byId('camp-archive').dataset.unlocked = String(Boolean(story?.archiveUnlocked));
+    byId('camp-archive-text').textContent = story?.archiveUnlocked ? campDialogues.S11
+      : '调查尚未完成。击败断碑守卫并安全带回后，可在这里查阅线索。';
+    byId('camp-return-panel').hidden = Boolean(error) || this.currentScene !== 'Camp' || !this.campReturn;
+    const returned = this.campReturn;
+    byId('camp-return-text').dataset.dialogueId = returned?.dialogueId ?? '';
+    byId('camp-return-text').textContent = campDialogues[returned?.dialogueId] ?? '本次远征已安全结算。';
+    byId('camp-return-summary').textContent = returned ? '本次结算 · 经验 +' + returned.creditedExperience
+      + (returned.creditedExperience < returned.experience ? '（本趟获得 ' + returned.experience + '，已达经验上限）' : '')
+      + '；带回：' + describeStoryMaterials(returned.materials) + '；损失：' + describeStoryMaterials(returned.lost) : '';
     byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
     for (const input of document.querySelectorAll('[data-skill-passive]')) {
       input.checked = input.value === campLoadout.passiveId;
@@ -521,6 +579,7 @@ window.__nekaFormal = {
 };
 
 byId('launch-button').addEventListener('click', () => app.launch());
+byId('camp-story-ack').addEventListener('click', () => app.acknowledgeStory());
 for (const input of document.querySelectorAll('input[name="difficulty"]')) input.addEventListener('change', () => app.render());
 for (const input of document.querySelectorAll('[data-skill-passive]')) input.addEventListener('change', () => app.saveCharacterSkill('passiveId', input.value));
 for (const input of document.querySelectorAll('[data-skill-active]')) input.addEventListener('change', () => app.saveCharacterSkill('activeId', input.value));
@@ -548,7 +607,7 @@ byId('withdraw-button').addEventListener('click', () => app.withdraw());
 byId('challenge-boss-button').addEventListener('click', () => app.challengeBoss());
 byId('victory-button').addEventListener('click', () => app.finishVictory());
 document.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && event.target?.tagName !== 'BUTTON' && app.currentScene === 'Camp' && !app.session.error) app.launch();
+  if (event.key === 'Enter' && !['BUTTON', 'SUMMARY'].includes(event.target?.tagName) && app.currentScene === 'Camp' && !app.session.error) app.launch();
 });
 
 app.render();

@@ -861,7 +861,7 @@ export class ExpeditionScene extends Phaser.Scene {
           this.downedOverlay.setVisible(true);
           this.downedText.setVisible(true);
           this.recordCombatEvent('player_downed', { attackId: outcome.id });
-          const death = window.__nekaApp.session.commit(die);
+          const death = window.__nekaApp.commitCampSettlement(die);
           if (!death.ok) { window.__nekaApp.setStorageBlocked(); return; }
           this.deathCommitted = death.ok;
           this.reviveAllowed = death.ok && death.retry === true;
