@@ -1,0 +1,20 @@
+Automated tests	Test formal Phaser entry	﻿2026-12-12T05:20:01.1475404Z ##[group]Run npm run test:formal-app
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:01.1475707Z ^[[36;1mnpm run test:formal-app^[[0m
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:01.1504874Z shell: /usr/bin/bash -e {0}
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:01.1505132Z ##[endgroup]
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:01.2318049Z
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:01.2318619Z > neka-blade@0.5.1 test:formal-app
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:01.2321039Z > node tests/formal-game.browser.mjs && node tests/shield-encounter.browser.mjs && node tests/spear-encounter.browser.mjs && node tests/room-flow.browser.mjs && node tests/guardian-encounter.browser.mjs && node tests/camp-workshop.browser.mjs && node tests/map-access.browser.mjs && node tests/character-skills.browser.mjs && node tests/camp-story.browser.mjs
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:01.2323026Z
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3227692Z node:internal/modules/run_main:107
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3228087Z     triggerUncaughtException(
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3228316Z     ^
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3228408Z
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3228584Z page.waitForFunction: Timeout 30000ms exceeded.
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3228995Z     at /home/runner/work/neka-blade/neka-blade/tests/formal-game.browser.mjs:105:14 {
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3229527Z   log: [],
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3229708Z   name: 'TimeoutError'
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3230181Z }
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3230277Z
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3230356Z Node.js v24.22.3
+Automated tests	Test formal Phaser entry	2026-12-12T05:20:37.3420042Z ##[error]Process completed with exit code 1.

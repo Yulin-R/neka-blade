@@ -1,0 +1,341 @@
+{
+  "weapon": "blade",
+  "skill": "concentration",
+  "passive": "flowing-mind",
+  "inputOnly": true,
+  "startsAtMenu": true,
+  "loadoutReadAndSelectedAtCamp": true,
+  "focusEarnedFromRecordedParries": true,
+  "playerOrEnemyMutations": 0,
+  "resourceOrProgressFixturesAfterLaunch": 0,
+  "environment": {
+    "browser": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "rooms": [
+    {
+      "room": 1,
+      "player": {
+        "x": 990.6666666666704,
+        "y": 422,
+        "facing": 1,
+        "velocityX": 0,
+        "grounded": true
+      },
+      "guard": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal"
+      ],
+      "revivesRemaining": 2,
+      "entryResources": {
+        "guard": 2,
+        "focus": 0,
+        "cooldowns": {}
+      },
+      "parries": [
+        {
+          "type": "parry",
+          "tick": 47,
+          "attackId": "pursuer-a:attack:1",
+          "enemyId": "pursuer-a",
+          "focusGain": 20,
+          "focus": 20
+        },
+        {
+          "type": "parry",
+          "tick": 102,
+          "attackId": "pursuer-a:attack:2",
+          "enemyId": "pursuer-a",
+          "focusGain": 20,
+          "focus": 40
+        },
+        {
+          "type": "parry",
+          "tick": 279,
+          "attackId": "pursuer-b:attack:1",
+          "enemyId": "pursuer-b",
+          "focusGain": 20,
+          "focus": 60
+        }
+      ],
+      "skillCast": {
+        "skillId": "concentration",
+        "beforeFocus": 60,
+        "afterFocus": 10,
+        "castTick": 540,
+        "savedCooldown": 180,
+        "liveCooldown": 180,
+        "effect": {
+          "skillId": "concentration",
+          "remainingTicks": 60,
+          "enemyTimeScale": 0.4
+        }
+      },
+      "exitResources": {
+        "guard": 2,
+        "focus": 10,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 0
+        }
+      }
+    },
+    {
+      "room": 2,
+      "player": {
+        "x": 990.1333333333369,
+        "y": 422,
+        "facing": 1,
+        "velocityX": 0,
+        "grounded": true
+      },
+      "guard": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal"
+      ],
+      "revivesRemaining": 2,
+      "entryResources": {
+        "guard": 2,
+        "focus": 10,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 0
+        }
+      },
+      "parries": [
+        {
+          "type": "parry",
+          "tick": 54,
+          "attackId": "shield-a:attack:1",
+          "enemyId": "shield-a",
+          "focusGain": 20,
+          "focus": 30
+        },
+        {
+          "type": "parry",
+          "tick": 115,
+          "attackId": "shield-a:attack:2",
+          "enemyId": "shield-a",
+          "focusGain": 20,
+          "focus": 50
+        },
+        {
+          "type": "parry",
+          "tick": 333,
+          "attackId": "pursuer-b:attack:1",
+          "enemyId": "pursuer-b",
+          "focusGain": 20,
+          "focus": 70
+        }
+      ],
+      "skillCast": {
+        "skillId": "concentration",
+        "beforeFocus": 70,
+        "afterFocus": 20,
+        "castTick": 594,
+        "savedCooldown": 180,
+        "liveCooldown": 180,
+        "effect": {
+          "skillId": "concentration",
+          "remainingTicks": 60,
+          "enemyTimeScale": 0.4
+        }
+      },
+      "exitResources": {
+        "guard": 2,
+        "focus": 20,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 48
+        }
+      }
+    },
+    {
+      "room": 3,
+      "player": {
+        "x": 990.9866666666703,
+        "y": 422,
+        "facing": 1,
+        "velocityX": 0,
+        "grounded": true
+      },
+      "guard": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal",
+        "r3/thorn/iron",
+        "r3/shield/iron-crystal",
+        "r3/archer/iron"
+      ],
+      "revivesRemaining": 1,
+      "entryResources": {
+        "guard": 2,
+        "focus": 20,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 47
+        }
+      },
+      "parries": [
+        {
+          "type": "parry",
+          "tick": 411,
+          "attackId": "thorn-a:attack:1",
+          "enemyId": "thorn-a",
+          "focusGain": 20,
+          "focus": 40
+        },
+        {
+          "type": "parry",
+          "tick": 478,
+          "attackId": "thorn-a:attack:2",
+          "enemyId": "thorn-a",
+          "focusGain": 20,
+          "focus": 60
+        },
+        {
+          "type": "parry",
+          "tick": 654,
+          "attackId": "shield-a:attack:1",
+          "enemyId": "shield-a",
+          "focusGain": 20,
+          "focus": 80
+        }
+      ],
+      "skillCast": {
+        "skillId": "concentration",
+        "beforeFocus": 80,
+        "afterFocus": 30,
+        "castTick": 958,
+        "savedCooldown": 180,
+        "liveCooldown": 180,
+        "effect": {
+          "skillId": "concentration",
+          "remainingTicks": 60,
+          "enemyTimeScale": 0.4
+        }
+      },
+      "exitResources": {
+        "guard": 2,
+        "focus": 30,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 49
+        }
+      }
+    }
+  ],
+  "nonZeroCooldownTransitions": 1,
+  "refresh": {
+    "phase": "reward",
+    "resources": {
+      "guard": 2,
+      "focus": 10,
+      "cooldowns": {
+        "dodge": 0,
+        "characterSkill": 161
+      }
+    },
+    "liveResources": {
+      "guard": 2,
+      "focus": 10,
+      "cooldowns": {
+        "dodge": 0,
+        "characterSkill": 159
+      }
+    },
+    "savedBytesUnchanged": true,
+    "claimed": [
+      "r1/pursuer-a/iron",
+      "r1/pursuer-b/iron",
+      "r1/archer/iron-crystal"
+    ]
+  },
+  "revive": {
+    "entryResources": {
+      "guard": 2,
+      "focus": 20,
+      "cooldowns": {
+        "dodge": 0,
+        "characterSkill": 47
+      }
+    },
+    "parries": [
+      {
+        "type": "parry",
+        "tick": 96,
+        "attackId": "thorn-a:attack:1",
+        "enemyId": "thorn-a",
+        "focusGain": 20,
+        "focus": 40
+      },
+      {
+        "type": "parry",
+        "tick": 163,
+        "attackId": "thorn-a:attack:2",
+        "enemyId": "thorn-a",
+        "focusGain": 20,
+        "focus": 60
+      }
+    ],
+    "spent": {
+      "skillId": "concentration",
+      "beforeFocus": 60,
+      "afterFocus": 10,
+      "castTick": 171,
+      "savedCooldown": 180,
+      "liveCooldown": 180,
+      "effect": {
+        "skillId": "concentration",
+        "remainingTicks": 60,
+        "enemyTimeScale": 0.4
+      }
+    },
+    "downedLiveResources": {
+      "guard": 0,
+      "focus": 10,
+      "cooldowns": {
+        "dodge": 0,
+        "characterSkill": 3
+      }
+    },
+    "restoredResources": {
+      "guard": 2,
+      "focus": 20,
+      "cooldowns": {
+        "dodge": 0,
+        "characterSkill": 47
+      }
+    },
+    "liveAfterRetry": {
+      "guard": 2,
+      "focus": 20,
+      "cooldowns": {
+        "dodge": 0,
+        "characterSkill": 47
+      }
+    },
+    "revivesRemaining": 1
+  },
+  "settled": {
+    "ironScrap": 9,
+    "forestCrystal": 3,
+    "brokenTabletCore": 0
+  },
+  "errors": []
+}

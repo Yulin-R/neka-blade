@@ -1,0 +1,58 @@
+{
+  "recordedAt": "2026-12-12T13:46:26.2193263+08:00",
+  "branch": "codex/demo-sync",
+  "baseCommit": "4a78f5a99de911212640d87e6ae0386e7fba0fe5",
+  "workingTree": "dirty; no commit or push by this worker",
+  "command": "node tests/room-flow.browser.mjs --route-only --skill=wind-wave",
+  "environment": {
+    "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "NEKA_EVIDENCE_ROOT": "evidence/pr6-fix-20261212/wind-wave/verified",
+    "node": "24.18.1",
+    "chrome": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "viewport": "1280x720"
+  },
+  "exitCode": 0,
+  "syntaxCommand": "node --check tests/room-flow.browser.mjs",
+  "syntaxExitCode": 0,
+  "diffCheck": "git diff --check -- tests/room-flow.browser.mjs",
+  "diffExitCode": 0,
+  "log": "route-run-3.txt",
+  "report": "verified/t03-room-flow/wind-wave/playable-route.json",
+  "result": "three rooms guard=2, 32px non-damaging crossbow push per cast, focus 0->10->20->30, one nonzero cooldown transition, R1 byte-identical refresh, R3 real death/revive resource rollback, extraction 9 ironScrap + 3 forestCrystal, errors=[], runtime mutations=0",
+  "relevantFileHashes": [
+    {
+      "path": "tests/room-flow.browser.mjs",
+      "sha256": "a6d59bb675a7e2f6bf983cd8663b206ed648d0a45d0b49aabe7c664e0074e8cb"
+    },
+    {
+      "path": "src/scenes/expedition-scene.js",
+      "sha256": "f2657031048027a5a05a59ce8425f3eab1b84f30a895ed5cddba7e35ac8c9d90"
+    },
+    {
+      "path": "src/domain/character-skills.js",
+      "sha256": "bea033d5b279cf520e265b8659d4f77873ee004398d1790e7b64c9fe6aa802c9"
+    },
+    {
+      "path": "src/domain/enemy-encounter.js",
+      "sha256": "34d64f078f09ddab6281a66d9d3c58420409331ed4654d68ed280637a25669e4"
+    },
+    {
+      "path": "src/domain/player-actions.js",
+      "sha256": "ee9bf034757aa96ccc9bff47eab6a7a485779e88ded40f1b61dc6b4ba5a6e39b"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62"
+    }
+  ],
+  "resourceProcessesRemaining": [
+    {
+      "ProcessId": 23184,
+      "ParentProcessId": 21364,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-12T12:40:02.971019+08:00",
+      "CommandLine": "\"C:\\Users\\Administrator\\AppData\\Local\\OpenAI\\Codex\\runtimes\\cua_node\\94ae603ed694ace1\\bin\\node.exe\"  ./server.mjs"
+    }
+  ]
+}

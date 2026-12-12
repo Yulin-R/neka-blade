@@ -398,6 +398,7 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
       }
       if (room === 3) {
         leg = 'R3: earned cast and real death before retry';
+        await waitFor(page, () => window.__nekaFormal.snapshot().characterSkill.cooldownTicks === 0);
         const downedParries = [await parryAndCounter(page, 'thorn-a', { counter: false })];
         if (activeId === 'concentration') downedParries.push(await parryAndCounter(page, 'thorn-a', { counter: false }));
         const earnedFocus = focusAfterParries(entryResources.focus, downedParries);
@@ -439,28 +440,8 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 430);
       leg = 'R' + room + ': central melee';
       const central = (await snapshot(page)).enemies[1];
-      let skillCast;
-      if (activeId === 'wind-wave') {
-        roomParries.push(await parryAndCounter(page, central.id, { counter: false }));
-        skillCast = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, focusAfterParries(entryResources.focus, roomParries));
-        const afterPush = await snapshot(page);
-        const pushed = afterPush.enemies.find(enemy => enemy.id === skillCast.effect.targetId);
-        const playerSide = Math.sign(afterPush.player.x - pushed.x);
-        assert.notEqual(playerSide, 0);
-        await walkTo(page, pushed.x + playerSide * 36);
-        await page.keyboard.press('k');
-        if (central.type === 'shieldbearer') {
-          await waitFor(page, id => window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id).shieldBrokenUntil > 0, central.id);
-          await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
-          await page.keyboard.press('k');
-        }
-        await waitFor(page, id => !window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id).alive, central.id);
-        const defeated = (await snapshot(page)).enemies.find(enemy => enemy.id === central.id);
-        await walkTo(page, defeated.x + playerSide * 10);
-      } else {
-        roomParries.push(await parryAndCounter(page, central.id));
-        await walkTo(page, central.x - 10);
-      }
+      roomParries.push(await parryAndCounter(page, central.id));
+      await walkTo(page, central.x - 10);
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), central.dropSlotId);
       leg = 'R' + room + ': climb back to bridge';
       await jumpTo(page, 417);
@@ -470,11 +451,13 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
       leg = 'R' + room + ': crossbow ledge';
       await jumpTo(page, 776);
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 400);
+      const ranged = (await snapshot(page)).enemies[2];
       leg = 'R' + room + ': earned-focus skill cast';
-      if (!skillCast) skillCast = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, focusAfterParries(entryResources.focus, roomParries));
+      const skillCast = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, focusAfterParries(entryResources.focus, roomParries));
       leg = 'R' + room + ': close-range heavy after skill';
       await page.keyboard.press('k');
       await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward');
+      if (activeId === 'wind-wave') await walkTo(page, ranged.x);
       await waitFor(page, () => window.__nekaFormal.snapshot().activeDropSlots.length === 0);
       const cleared = await snapshot(page);
       assert.equal(cleared.resources.guard, 2, 'the keyboard route clears R' + room + ' without losing guard');
