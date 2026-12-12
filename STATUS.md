@@ -1,7 +1,7 @@
 # 开发状态
-Updated: 2026-12-12 17:30 (+08:00)
-Current task: T09 返响扣实现与本地交付完成；T10材料风险预览已评估、未实施
-Mode: backlog / subagent on
+Updated: 2026-12-12 17:36 (+08:00)
+Current task: PR #8合入最新main，解决README冲突；T10仍未实施
+Mode: pr-fix / documentation merge
 
 ## 项目开发画像
 
@@ -13,9 +13,9 @@ Mode: backlog / subagent on
 
 ## 接管与约束
 
-- 工作区 C:/Users/Administrator/.codex/worktrees/readme-refresh/neka-blade；分支 feat/echo-buckle，基于已合并main 7b5bf43。README PR #7独立保留；原工作区外部提交a1b4502不改写、不带入。
-- PR #6已合并；其最终CI按gh核对保存。PR #7仍OPEN；2026-12-12 17:18以gh核对push／PR两条Automated tests均SUCCESS，head daa29d5。原STATUS已逐字归档。
-- 写集仅饰物领域／保存校验／工坊界面／正式战斗适配、对应测试、必要设计文档、本页与evidence/t09-echo-buckle/。
+- 工作区 C:/Users/Administrator/.codex/worktrees/readme-refresh/neka-blade；分支 feat/echo-buckle，T09代码基于7b5bf43，本次合入main 061e572。原工作区外部提交a1b4502不改写、不带入。
+- PR #6已合并；README PR #7已合入main 061e572。本次开始时gh确认PR #8为CONFLICTING／DIRTY，唯一冲突为README；原STATUS已逐字归档。
+- 本次写集仅README冲突整合、本页与evidence/t09-echo-buckle/pr8-merge/；保留main新版说明结构和T09饰物事实，不修改运行代码。
 - 使用现有Git/gh/Node/Chrome；锁文件相同，node_modules用本地junction复用原工作区，不安装或升级依赖。网络仅目标仓库状态与正常提交推送。
 - 不改冻结demo，不删除用户材料，不force push，不改main，不自动合并。本循环子代理on，用户明确要求“启动子代理模式开发”；旧PR6工作包已完成。
 
@@ -48,8 +48,8 @@ Mode: backlog / subagent on
 ## 进度
 
 - 已完成：T09规则／保存、战斗、工坊、真实输入对照、最终门禁和文档，代码提交b40dbce；只读整合审查未发现阻断，证据已选择性纳入。
-- 远程交付分支：feat/echo-buckle，目标main；PR以 `gh pr list --repo github.com/kingpluginser/neka-blade --head feat/echo-buckle` 查询。远端提交／PR头和CI须由gh实时核对，本页本地证据不声称新PR的CI通过；不合并。
-- 下一步：按已评估T10补齐既有材料风险的决策前预览，先落最小设计／验收再实现，避免重新执行已覆盖T09门禁。
+- 远程交付：PR #8，feat/echo-buckle→main；远端提交／PR头、可合并状态和CI须由gh实时核对，本页本地证据不声称新PR的CI通过；不合并PR。
+- 下一步：完成此次README冲突的窄范围验证、合并提交和普通推送，再确认PR无冲突；之后按已评估T10补齐材料风险预览，不重复已覆盖T09门禁。
 - 已评估下个目标T10：F06固定三房材料风险预览与分账，复用calculateMaterialSettlement，无需新增数值或存档字段；最小写集和成功标准见evidence/t09-echo-buckle/next-scope.md。尚未实施／实测T10，须先结束T09共享写集。
 - 后续：实体营地服务、史诗真技能、阶段伤害及其他角色缺值先补设计；真人／手柄需实机输入。
 
@@ -72,6 +72,12 @@ Mode: backlog / subagent on
 
 ## 变更记录（最新在上）
 
+### 2026-12-12 PR #8 README合并冲突
+
+- 来源：main在PR #7后推进至061e572005e82552e881884c0bcaca26e208276e，PR头为c289c2c6026899aed0d24e71dc5fd2fc06dd32a1；gh与本地git均确认README修改／删除冲突。
+- 采用普通merge保留已发布历史，不rebase或force push。用apply_patch保留新版启动／操作／测试／文档结构，把返响扣介绍移入内容表与说明，新增test:trinkets行，并将浏览器脚本数9改为11；移除重复旧段落。
+- 本记录随合并提交保存；仅README、STATUS和选择性验证账本改变，运行代码／测试／锁文件未变。验证命令、时间、文件SHA256、源版本与结果见evidence/t09-echo-buckle/pr8-merge/verification.json；原T09运行门禁按72个相关文件指纹一致复用。
+
 ### 2026-12-12 T09 返响扣整合
 
 - 代码提交：`b40dbce843794201e1e607b9a04f00cbcb603ea9`，标题“feat: 接通返响扣制作强化与重击专注回报”，正文含目的／实现／验证／边界。本记录随其后的文档提交保存。
@@ -85,7 +91,7 @@ Mode: backlog / subagent on
 
 - 完整F08/F18、T03、真人手感与手柄尚未验收；T09不代表整体完成。
 - 工坊使用合法结算夹具；战斗夹具只提供营地装备，模拟tick持有用于消除输入传输漂移，不证明真人／墙钟手感或新档一路通关后制作强化。
-- README独立PR #7仍以原main为基线；T09仅修正当前README中的饰物事实和新增测试入口，PR7后续整合须保留这些更新。
+- README PR #7已合入main；本次冲突整合同时保留其新版结构与T09饰物事实／测试入口。新合并提交的远程CI需另行核对。
 
 ## 协作模式
 
