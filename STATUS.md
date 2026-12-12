@@ -1,80 +1,96 @@
 # 开发状态
-Updated: 2026-12-12 15:49 (+08:00)
-Current task: PR #6工坊与技能修复已推送d0ef40b；额外修复随机IV阶奖励选择器，双分支验证通过
-Mode: pr-fix / subagent off（全部工作包已收拢）
+Updated: 2026-12-12 17:27 (+08:00)
+Current task: T09 F08/F18 返响扣制作、强化、装备与战斗回报 — 验证通过，提交交付中
+Mode: 交付收尾 / subagent on
 
-## 恢复入口
+## 项目开发画像
 
-先读本页、相关diff与验证表。恢复或压缩本身不触发测试；相关源码、测试、锁文件和必要环境一致且证据存在时复用结果，相关修改或未解决失败只触发受影响验证。普通文档、截图和日志变化不使运行测试失效。
+- 任务来源：用户确认按设计文档继续开发游戏；GDD 第5–7节、ACCEPTANCE F08/F18、成长与营地专题。每轮只推进一个闭环。
+- 需求入口：GDD.md、ACCEPTANCE.md、docs/design/PROGRESSION_DESIGN.md、CAMP_DESIGN.md、CHARACTER_SKILLS.md；开发取舍写入 docs/DEVELOPMENT_DECISIONS.md。
+- 门禁：Node24.18.1、Phaser4.2.1、Playwright；npm run test:formal、npm run test:formal-app、npm run test:phaser-probe、npm test、npm run verify:demo。恢复本身不触发测试。
+- 提交规范：沿用 feat/fix/test/docs 前缀；提交正文与PR描述写明目的、范围、真实验证结果。
+- 状态唯一入口为本页。历史：[PR6修复记录](docs/STATUS_PR6_2026-12-12.md)、[更早开发记录](docs/STATUS_HISTORY_2026-12-12.md)。历史中的待CI与不合并仅属于当时状态。
 
-- 根目录：`E:/Project/ai-game/neka-blade`；分支：`codex/demo-sync`；PR #6，base `main`，不合并。
-- 最新远端／本地HEAD `0d6ec5850d74670f29b86d7917ae3cf863a77aed`；PR run `48944099823`与push run `48944094968`均已通过三技能路线，失败于`guardian-encounter.browser.mjs:123`等待指定攻击ID的反制事件。`gh run view --log-failed`、注解及失败工件已读取；没有守卫失败状态工件，不能声称CI中的精确时序。主线程本地5tick/render＋3次键前截图复现同类超时：第29tick劈击输入前模拟60→150，玩家受伤，Q反射下一发符箭而测试等待旧ID。证据见`evidence/pr6-fix-20261212/guardian/baseline/transport-1.json`。
-- 本次写集限守卫浏览器测试、必要说明／STATUS及`evidence/pr6-fix-20261212/guardian/`证据；命令限现有Git／gh／Node／浏览器工具，网络限目标仓库CI，不安装依赖、不改产品／Demo规则、不削弱断言、不清理用户材料。
-- 后续写集依据`e1f1a4c`真实CI失败扩至`tests/camp-workshop.browser.mjs`与本地同类压力失败的`tests/character-skills.browser.mjs`两项反应场景，证据位于`evidence/pr6-fix-20261212/workshop/`；其余权限与限制不变。
-- 实现提交：`4cc525426ca5001f9d7049e875bd5d5e1355cdb9`；CI环境设置修正：`f25d5cd6a1c387aa60394c89d16039e9f972e107`，均已推送并由`git ls-remote`核对。
-- 既存GDD与18份证据的SHA256均与接管基线一致，未暂存。既存用户服务保留，只结束本任务自启进程。
-- 当前状态唯一入口为本页；[完整历史](docs/STATUS_HISTORY_2026-12-12.md)保留原开发记录。此前维护、筛选入口和首次提交快照见`4a78f5a`版本的STATUS。
+## 接管与约束
 
-## 本次修复与需求映射
+- 工作区 C:/Users/Administrator/.codex/worktrees/readme-refresh/neka-blade；分支 feat/echo-buckle，基于已合并main 7b5bf43。README PR #7独立保留；原工作区外部提交a1b4502不改写、不带入。
+- PR #6已合并；其最终CI按gh核对保存。PR #7仍OPEN；2026-12-12 17:18以gh核对push／PR两条Automated tests均SUCCESS，head daa29d5。原STATUS已逐字归档。
+- 写集仅饰物领域／保存校验／工坊界面／正式战斗适配、对应测试、必要设计文档、本页与evidence/t09-echo-buckle/。
+- 使用现有Git/gh/Node/Chrome；锁文件相同，node_modules用本地junction复用原工作区，不安装或升级依赖。网络仅目标仓库状态与正常提交推送。
+- 不改冻结demo，不删除用户材料，不force push，不改main，不自动合并。本循环子代理on，用户明确要求“启动子代理模式开发”；旧PR6工作包已完成。
 
-| 问题／契约 | 实现 | 验证／证据 |
+## 当前交付T09
+
+目标：成功带回返响扣配方后，按GDD制作并升级到+1；营地一槽装备、出征锁定；真实招架后120tick内首次基础重击本体命中回5／8专注，每次招架一次、封顶100。
+
+1. 存档兼容与触发细则 → 旧v1不自动写回、非法数据拒绝、失败不扣料。
+2. 工坊制作／强化／装备与刀／弓命中 → 边界、去重、回营、刷新验证。
+3. 集成门禁与证据归档 → 同步验收、提交说明与下一步。
+
+## 验证命令
+
+固定证据目录 `evidence/t09-echo-buckle/`；基线7b5bf43上的未提交实现，定向账本含相关文件SHA256。Node24.18.1、Chrome154、Phaser4.2.1，1280×720。
+
+| 命令 | 实跑结果与时间（+08:00） | 证据 |
 |---|---|---|
-| PR #6普通攻击有效窗口被渲染轮询漏过 | `tests/formal-game.browser.mjs`逐模拟tick观察、匹配窗口暂停测试时钟，保留真实输入并恢复原方法 | 最大5tick渲染批次下捕获有效帧，轻击第12帧下一tick取消为闪避；完整入口通过 |
-| Ubuntu动作测试意外引敌，受伤中断轻击而永远等不到取消窗 | 初段真实向左移动并保留超过24px位移要求；动作前后核对遭遇未激活、护势不变与零伤害 | Ubuntu失败工件明确受伤链；最终完整入口及移动／跳跃／动作5tick/render受控验证通过 |
-| 棘枪预警截图消耗输入窗口，混合压迫状态读取晚于待测tick | `tests/spear-encounter.browser.mjs`逐真实tick观察并持有目标状态，送达键盘输入后恢复；招架保留30–34tick要求，首刺击／双名额快照固定在实际事件tick | 原脚本慢截图复现受伤；最终正常及5tick/render＋慢截图完整脚本均10/10，原无伤／招架／箭矢／混合名额／复起断言全部保留 |
-| 真实路线自动化延迟漏过招架，施放后重击过晚，死亡回滚又被误判为保存费用错误 | `tests/room-flow.browser.mjs`真实tick检查点持有并验证真实键盘事件进入输入队列；保留原17／23／29tick招架和全部路线断言，最后恢复原tick | 原版慢传输复现；正常3/3＋5tick/render及键前截图压力3/3，73次截图传输tick漂移0，三房护势2、资源／冷却／刷新／真实复起／撤离均通过 |
-| 守卫Q键迟到后反制下一招，测试仍等待旧攻击ID而超时 | 仅`tests/guardian-encounter.browser.mjs`逐真实tick匹配与持有，真实键盘入队核验；额外绑定原攻击ID及精确29／42tick，关闭context前恢复tick | 正常与5tick/render＋键前3次截图配置各组件6/6、完整刀／弓2/2，315次截图期间模拟漂移0；全部原伤害／无伤／复起／结算断言保留 |
-| 工坊中央追击者首招命中后才招架，奖励处护势1而原断言要求2 | 仅工坊测试持有观察tick并核验真实输入；招架精确17／23／29tick且立即断言护势无损；原三房／制作／发现／事务／天赋断言保留 | 正常及5tick/render＋3截图压力完整流程通过，三房护势2、复起2，各36次输入无漂移；压力99次截图漂移0 |
-| 后续技能反射及赚费场景也在本地同类压力下漏过Boss劈击 | 仅反射与赚费／复起两个场景启用tick持有及真实输入送达检查，关闭context前恢复；渲染帧率／暂停／失焦场景的原时钟控制不变 | 两场景压力通过；完整技能16组、地图6组、营地剧情8组本地集成通过 |
-| R1有2%概率抽到IV阶，R2升级按钮依法改为领取铁屑，旧文字选择器超时 | `room-flow.browser.mjs`改用既有`#reward-upgrade`，按操作前阶级精确断言升阶或材料奖励，结算严格匹配9／10铁屑 | 原版固定0.99随机输入重现超时；修复固定0与0.99两分支组件／事务全程通过，I→II结算9、IV→IV结算10铁屑 |
-| C08风浪击退后中央近战超时、冷却跨房与R3死亡复起 | `tests/room-flow.browser.mjs`复用中央招架反击，末尾弩手处施放并拾取；R3出生点等待冷却自然归零 | 三房专注10／20／30，无伤推开、非零冷却跨房、刷新、复起回滚、撤离9铁屑3林晶 |
-| Linux失败缺少现场工件 | `.github/workflows/tests.yml`步骤内设置专用证据目录，失败上传正式／Demo证据和服务日志，保留7天 | `f25d5cd`失败工件已上传并用于确定受伤中断原因 |
+| `node --test tests/trinkets.test.mjs tests/save-store.test.mjs tests/game-session.test.mjs tests/progression.test.mjs` | 69通过／0失败，17:09:46 | rules/verification.json、targeted.txt；早期package脚本指纹已因追加浏览器入口改变，相关源码／测试／锁文件未变 |
+| `node --test tests/trinkets-scene.test.mjs tests/character-skills-scene.test.mjs tests/melee-hit-scene.test.mjs` | 30通过／0失败，17:11:10 | combat/verification.json、targeted.txt |
+| `node tests/trinkets.browser.mjs` | 7组通过，浏览器错误0，17:10:55–17:11:00 | workshop/acceptance.json、review.md与12张已查看截图 |
+| `node tests/trinket-combat.browser.mjs` | 4条对照通过，零演员／资源写入；20→20／25／28／28；最终集成再次覆盖 | release/combat-browser/acceptance.json与4张主线程逐张查看的最终截图 |
+| `npm run test:formal` | 192通过／0失败，17:13:32–17:13:33 | formal.txt、formal-run.json |
+| `npm test` | 冻结Demo132通过／0失败，17:13:32–17:13:34 | demo.txt、demo-run.json |
+| `npm run verify:demo` | 77文件SHA256通过，17:13:32 | freeze.txt、freeze-run.json |
+| `npm run test:phaser-probe` | 2条逻辑＋真实Arcade浏览器通过，17:16:39–17:16:43 | release/test-phaser-probe.txt、test-phaser-probe-run.json、t01-phaser-probe.json |
+| `npm run test:formal-app` | 11脚本串行全部通过，17:16:43–17:24:18；工坊7组、战斗4对照再次通过 | release/test-formal-app.txt、test-formal-app-run.json、workshop与combat-browser报告 |
 
-游戏运行源码、技能数值、冻结Demo、依赖与锁文件未改。未加固定sleep、跳过路线或放宽原断言；三条技能路线均保持角色／敌人运行态修改0、出征后资源／进度夹具0。
+浏览器命令使用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe`，最终集成使用 `NEKA_EVIDENCE_ROOT=evidence/t09-echo-buckle/release`。最终72个源码／测试／配置指纹、环境与完整门禁见release/verification.json；已通过结果核对后复用，不因压缩重跑。所有命令已退出；最终工坊服务已停止；未操作其他会话进程。
 
-计时边界：动作、棘枪、三技能及守卫路线使用测试tick持有，把截图／协议往返移到模拟时间之外，再以真实键盘事件继续运行；它们是受控时钟验收，`inputOnly`只表示键盘输入真实，不代表自然墙钟或真人手感。完整输入路线的角色／敌人状态、资源、进度和产品运行逻辑不设夹具；既有组件定位夹具仍按原说明披露。
+## 进度
 
-## 验证表
+- 实现与验证已完成：T09规则／保存、战斗、工坊、真实输入对照和最终门禁，均回链到下方变更记录；只读整合审查未发现阻断。交付尚待提交推送。
+- 待办：证据选择性纳入、文档检查、提交推送与新PR；远程CI需另以gh核对，不从本地结果推断。
+- 下一步：完成带描述的交付；不合并。
+- 已评估下个目标T10：F06固定三房材料风险预览与分账，复用calculateMaterialSettlement，无需新增数值或存档字段；最小写集和成功标准见evidence/t09-echo-buckle/next-scope.md。尚未实施／实测T10，须先结束T09共享写集。
+- 后续：实体营地服务、史诗真技能、阶段伤害及其他角色缺值先补设计；真人／手柄需实机输入。
 
-环境：Node24.18.1／Chrome154.0.8037.98／Phaser4.2.1／1280×720。完整门禁于2026-12-12 13:46–13:54执行；规则于13:37执行，相关62份文件指纹、命令与准确时间见[集成验证记录](evidence/pr6-fix-20261212/release/verification.json)，随后提交为`4cc5254`。后续formal-game完整单脚本及受控初段于14:03通过，SHA256为`369ac58cb1c213739adecbf23d55616392c9635fb0620bda27ca80974ec5ff33`，提交为`d59bf39`并已通过Ubuntu。棘枪最终测试SHA256为`d34665626a14f9c10438bfa30a0e2912ee31d6ffe08913aea6657aa93b9ce4db`，14:30正常与受控完整脚本均通过。未受影响门禁复用原证据，Ubuntu整套CI待推送后验证。
+## 条款追溯矩阵
 
-| 命令 | 结果 | 证据 |
+| 条款 | 实现位置 | 验证证据 |
 |---|---|---|
-| `npm run test:formal` | 169/169，0失败 | [正式规则日志](evidence/pr6-fix-20261212/release/formal.txt) |
-| `npm test` | 132/132，0失败 | [Demo规则日志](evidence/pr6-fix-20261212/release/demo.txt) |
-| `npm run verify:demo` | 77项冻结SHA256通过 | [冻结校验](evidence/pr6-fix-20261212/release/freeze.txt) |
-| `npm run test:phaser-probe` | 规则2/2＋真实Phaser浏览器通过 | [探针日志](evidence/pr6-fix-20261212/release/probe.txt) |
-| `npm run test:formal-app` | 全部9个正式浏览器脚本通过，含疾风步／凝神／风浪三房及刀／弓胜利路线；角色技能16组、营地档案8组通过 | [完整日志](evidence/pr6-fix-20261212/release/formal-app.txt) |
-| 定向动作／风浪、语法与diff | 全部通过 | [动作记录](evidence/pr6-fix-20261212/action-sampling/verification.json)、[风浪记录](evidence/pr6-fix-20261212/wind-wave/verification.json) |
-| `node tests/formal-game.browser.mjs`及移动／跳跃也强制5tick/render的受控入口 | 最终测试版本均通过，含后续真实战斗；遭遇false、护势2→2、伤害0、页面错误0；light1第12帧tick104→dodge tick105 | [续接验证](evidence/pr6-fix-20261212/action-sampling/resume1/verification.json) |
-| `node tests/spear-encounter.browser.mjs`及每render5tick＋10次真实截图往返的受控完整入口 | 14:30:27–14:30:50，两个入口各10/10；语法与diff检查通过；自启浏览器／服务器已释放 | [棘枪验证](evidence/pr6-fix-20261212/ci-portability/resume1/verification.json)、[诊断](evidence/pr6-fix-20261212/ci-portability/resume1/report.md) |
-| `node tests/room-flow.browser.mjs --route-only`及5tick/render＋键前截图压力入口 | 14:45:41–14:48:39，三技能各配置3/3，73次截图tick漂移0；最终仅成功提示文字变化，逆向替换与实跑哈希相同，语法与diff通过 | [路线续接验证](evidence/pr6-fix-20261212/wind-wave/resume1/verification.json)；交付SHA256 `7515aa608de9a32523f2a82695c3dde36f0bf2253f7f950d72ed2ccd926d3a05` |
-| `node tests/guardian-encounter.browser.mjs`及`GUARDIAN_STRESS_MODE=stress node evidence/pr6-fix-20261212/guardian/stress-runner.mjs` | 15:11:49–15:13:57正常、15:14:07–15:14:41压力，各组件6/6与刀／弓完整路线2/2，记录真实输入各102次无漂移；压力105次按键前315张截图漂移0 | [守卫验证](evidence/pr6-fix-20261212/guardian/verification.json)；交付SHA256 `b6429e141c26d65b0bd0e720b7ab108ac0ccae67e017d0d043dffd71b9aa103c` |
-| `node tests/camp-workshop.browser.mjs`及其压力入口；`node tests/map-access.browser.mjs`、`node tests/character-skills.browser.mjs`、`node tests/camp-story.browser.mjs` | 15:33–15:37，工坊正常与压力完整流程通过、技能两项反应场景压力通过、完整技能16组、地图6组、剧情8组通过；19份既存文件哈希不变 | [后续验证](evidence/pr6-fix-20261212/workshop/verification.json)，相关测试／产品／锁文件指纹与准确命令见报告 |
-| `REWARD_TEST_MODE=fixed REWARD_TEST_ROLL=0/0.99 node evidence/pr6-fix-20261212/reward/verify-branches.mjs` | 15:47–15:48，两种合法奖励分支组件／事务流程通过；仅控制服务模块的奖励RNG输入，不注入角色／资源／进度；未变三技能路线复用原证据 | [奖励验证](evidence/pr6-fix-20261212/reward/verification.json)，交付SHA256 `ee031b8509991e37b20b8d2712d4bb68794a296c0d5509db983d027de5ad47da` |
+| F08／T09-01：成功带回配方才制作 | trinkets.js craftEchoBuckle、expedition既有结算 | rules/targeted.txt成功／失败带出；workshop/acceptance.json |
+| T09-02：制作10铁屑＋3林晶＋1核心 | trinkets.js ECHO_BUCKLE_COST | rules/targeted.txt精确成本与不足；workshop制作回滚／重试 |
+| T09-03：强化8铁屑＋3林晶、上限+1 | trinkets.js upgradeEchoBuckle | rules/targeted.txt；workshop强化回滚／封顶 |
+| T09-04：一槽手动装卸、不自动装备 | trinkets.js equipTrinket、main.js | rules/targeted.txt；workshop/acceptance.json |
+| T09-05：所有出征阶段锁定配置 | trinkets.js配置门禁、expedition既有快照 | rules/targeted.txt六阶段；workshop出征锁定／刷新 |
+| T09-06：可选v1字段、旧档不自动写回、非法数据拒绝 | save-store.js、isValidTrinketProfile | rules/targeted.txt旧活动档／非法等级／未拥有装备；workshop旧字节 |
+| T09-07：写入失败原子回滚、重复操作不收费 | GameSession既有单键事务、main.js预检查 | rules/targeted.txt；workshop四种写失败／重试／重复 |
+| F18／T09-08：配方、成本、发现遮挡、持有、结果、上限与HUD | index.html、styles.css、main.js | workshop/acceptance.json、review.md；主线程查看03／09／12图 |
+| GDD5/7／T09-09：招架／反射后120tick窗口，首次基础重击回5／8 | expedition-scene.js、getEchoBuckleFocusGain | trinkets与scene测试；combat-browser刀三档／弓+1真实输入 |
+| T09-10：空挥、盾挡／仅破盾、技能／反弹不触发；弓按命中tick | getEchoBuckleFocusGain、Scene基础命中标记 | combat/targeted.txt；combat-browser弓实际命中 |
+| T09-11：攻击去重、满100也消费、末敌／Boss击杀同次保存 | Scene getEchoBuckleReward／rewardEchoBuckle与击杀事务 | combat/targeted.txt击杀保存／写失败／重复／满值 |
+| T09-12：过房、复起、恢复／重建场景清窗 | Scene create／restoreEntryActors、既有转场 | combat/targeted.txt、combat-browser刷新恢复 |
 
-本次只提交必要日志、JSON报告和文件指纹；原始诊断、截图和失败尝试留在本地`evidence/pr6-fix-20261212/`。已通过的受影响脚本和未变门禁可复用；最终Ubuntu完整套件尚未通过。
+## 变更记录（最新在上）
 
-## 远端交付
+### 2026-12-12 T09 返响扣整合（未提交）
 
-- `4cc5254`的push run `48938869991`在启动job前被工作流校验拒绝；job级env误用了runner上下文。已改为步骤内使用RUNNER_TEMP写GITHUB_ENV，记录见[工作流修正](evidence/pr6-fix-20261212/workflow-correction.json)。
-- `f25d5cd`：push run `48939006217`、pull_request run `48939010513`均在formal-game的轻击取消窗等待失败（line150）；Ubuntu Chromium159工件证实初段引敌、受伤中断的完整链，见[失败摘要](evidence/pr6-fix-20261212/ci-f25d5cd-observation.json)。
-- 动作隔离修复已提交并推送`d59bf393fd2ed1858ac629c77c9a9fe6d3cd4562`，远端HEAD一致。push run `48940791926`／PR run `48940796530`均已通过formal-game及shield，随后在`spear-encounter.browser.mjs:175`越过枪尖躲避断言失败。失败日志与工件保留于`evidence/pr6-fix-20261212/ci-d59bf39-failure.txt`及`ci-d59bf39-pr/`。
-- 棘枪修复已提交并推送`9d3a1284baf88516608aa0b91893b9bc3a8d649f`，远端HEAD一致。PR run `48942326172`已通过formal-game／shield／spear及三房事务检查，随后疾风步真实路线在R1施放后重击等待失败；玩家此前漏过一次招架损失护势，tick636被弩箭击倒。日志及工件见`evidence/pr6-fix-20261212/ci-9d3a128-failure.txt`、`ci-9d3a128-pr/`。
-- 路线修复已提交推送`0d6ec5850d74670f29b86d7917ae3cf863a77aed`，PR run `48944099823`及push run `48944094968`均通过三技能路线，随后在守卫指定攻击ID反制等待失败。日志与工件见`ci-0d6ec58-failure.txt`、`ci-0d6ec58-pr/`。
-- `e1f1a4c9aee211d0e32516c347715b9001bec093`远端HEAD已核对；PR run `48946196823`、push run `48946191853`均通过守卫组件与完整刀／弓胜利路线，随后工坊R1护势断言1≠2失败。工件明确中央追击者tick256先命中、tick313才招架。日志与工件见`guardian/ci-e1f1a4c-failure.log`、`ci-e1f1a4c-pr/`。
-- 工坊与技能反应场景修复已推送`d0ef40b52142c050cc3ad6b450f5a54052820fc5`，远端HEAD匹配；push run `48948093855`在room-flow:641文字选择器超时，工件r2-reward.png显示巡行刀IV和合法“领取1铁屑”；PR run `48948098629`仍在运行。奖励分支修复本地双分支已通过，下一步选择性提交推送并核验完整Ubuntu CI。19份接管文件SHA256原样保留且未暂存，当前尚未全绿。
+- 新增领域饰物事务、可选v1字段校验、工坊UI和HUD、基础刀／弓命中触发与击杀资源事务；4个新增测试文件覆盖规则、场景、工坊及真实输入战斗对照。package加入两条浏览器验收与test:trinkets；服务器只新增必要的模块白名单。冻结demo未改。
+- 文档：成长细则先行，营地／验收／README及开发决策同步；原STATUS与基线Git原件逐字节一致，归档至docs/STATUS_PR6_2026-12-12.md；档案内相对路径按原仓库根解释。提交前记录完整diff stat与指纹。
+- 验证与产物：见上表及固定evidence/t09-echo-buckle/README.md；正式192／Demo132／冻结77、Phaser探针与11脚本集成全部通过，最终运行版本见release/verification.json。工坊关键截图与最终4条战斗截图均已查看。
+- 三个实现包、只读最终审查和后续评估均已完成并停止写入；子代理无提交／推送。主线程负责提交正文和新PR描述。
 
-## 子代理协作（已收拢）
+## 已知风险
 
-开启依据：用户本次明确调用`subagent-dev`。容量4，模型／档位继承（主配置未知）。动作、CI可移植性与路线包各续接1/1完成，全部停止写入并释放自启进程。既存`./server.mjs` PID23184保留，主线程负责最终交付，模式off。
+- 完整F08/F18、T03、真人手感与手柄尚未验收；T09不代表整体完成。
+- 工坊使用合法结算夹具；战斗夹具只提供营地装备，模拟tick持有用于消除输入传输漂移，不证明真人／墙钟手感或新档一路通关后制作强化。
+- README独立PR #7仍以原main为基线；T09仅修正当前README中的饰物事实和新增测试入口，PR7后续整合须保留这些更新。
 
-- `pr6_action_sampling`：续接1/1完成；向左移动隔离动作检查并加强断言，最终完整入口及受控初段通过，证据见上述续接验证。
-- `pr6_wind_wave`：续接1/1完成；共享三技能路线输入／观察同步，正常与压力各3/3，证据见路线续接验证。
-- `pr6_ci_portability`：续接1/1完成；棘枪时序修复正常与受控10/10，保留产品语义和全部验收断言，证据见上述棘枪验证。
+## 协作模式
 
-## 项目范围与后续缺口
-
-原循环`20261211-playable-slice`：T00–T02完成，T03固定切片仍在推进。t07／t08三技能真实三房子项已通过，不代表完整F04或切片完成。F04其他角色／留怪治疗／古木之心、F17未来地区门槛、F18实体NPC／完整动线、真人手感和手柄仍待后续授权目标。本次只修PR #6，不自动进入这些工作。
-
-约束：使用已有Node／Chrome／Phaser，不安装或升级依赖、不改冻结`demo/`、不清理用户材料、不force push、不修改main；仅向`origin/codex/demo-sync`推送本任务文件。
+- 循环：20261212-design-followup；目标T09返响扣。用户在本循环明确开启子代理模式；容量4（含主线程），模型／档位继承、当前配置未知。
+- t09_rules：完成、已停止写入；69／69通过，rules/verification.json；续接0/1。
+- t09_workshop：完成、已停止写入；7组／12截图通过，workshop/acceptance.json；续接0/1。
+- t09_combat：完成、已停止写入；30／30通过，combat/verification.json；续接0/1。
+- t09_final_review：完成、已停止写入；未发现实质阻断，final-review.md；续接0/1，继承模型／档位未知。
+- next_scope_t10：完成、已停止写入；T10风险呈现只读评估见next-scope.md，未实施／实测；续接0/1，继承模型／档位未知。
+- 主线程：server.mjs、package.json、STATUS、设计／验收文档、tests/trinket-combat.browser.mjs与最终集成证据。独立端口和证据子目录；不共享写入运行状态。
