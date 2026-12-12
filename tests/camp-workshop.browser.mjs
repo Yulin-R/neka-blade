@@ -51,9 +51,33 @@ async function startServer() {
 }
 
 async function waitFor(page, predicate, argument, timeout = 12_000) {
-  await page.waitForFunction(predicate, argument, { timeout }).catch(async error => {
+  const controlled = await page.evaluate(({ source, argument }) => {
+    if (window.__nekaApp?.currentScene !== 'Expedition') return false;
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    let observation = window.__workshopObservation;
+    if (!observation) {
+      const tick = scene.tick;
+      observation = window.__workshopObservation = { held: true, target: null };
+      // Hold matched simulation ticks during browser transport, preserving real input.
+      // Actor, resource, encounter and save fields remain under the game rules.
+      scene.tick = function (...args) {
+        if (observation.held) return;
+        const result = tick.apply(this, args);
+        if (observation.target()) observation.held = true;
+        return result;
+      };
+      observation.restore = () => { scene.tick = tick; delete window.__workshopObservation; };
+    }
+    observation.target = new Function('argument', 'return (' + source + ')(argument);').bind(null, argument);
+    observation.held = Boolean(observation.target());
+    return true;
+  }, { source: predicate.toString(), argument });
+  try {
+    if (controlled) await page.waitForFunction(() => window.__workshopObservation.held, undefined, { timeout });
+    else await page.waitForFunction(predicate, argument, { timeout });
+  } catch (error) {
     throw new Error(error.message + ' | ' + JSON.stringify(await snapshot(page)));
-  });
+  }
 }
 
 async function readyInCamp(page) {
@@ -73,7 +97,7 @@ async function assertMasked(page) {
   }
 }
 
-// Movement and combat use real input. Snapshot/localStorage are read only; no save or actor fixtures are installed.
+// Movement and combat use real input with tick-synchronized observations. No save or actor fixtures are installed.
 async function settleMovement(page) {
   const releasedAt = (await snapshot(page)).simulationTicks;
   await waitFor(page, tick => {
@@ -128,8 +152,11 @@ async function parryAndCounter(page, enemyId) {
     const enemy = window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id);
     return enemy.phase === 'telegraph' && enemy.phaseTick >= tick;
   }, { id: enemyId, tick: parryAt });
+  const ready = await snapshot(page);
+  assert.equal(ready.enemies.find(enemy => enemy.id === enemyId).phaseTick, parryAt);
   await page.keyboard.press('q');
   await waitFor(page, id => window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'parry' && event.enemyId === id), enemyId);
+  assert.equal((await snapshot(page)).playerCombat.guard, before.playerCombat.guard, 'parry preserves guard');
   await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
   await page.keyboard.press('k');
   if (enemy.type === 'shieldbearer') {
@@ -143,6 +170,22 @@ async function parryAndCounter(page, enemyId) {
 async function verifyWorkshop(browser, url) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
+  const inputReceipts = [];
+  const press = page.keyboard.press.bind(page.keyboard);
+  page.keyboard.press = async (key, options) => {
+    const before = await page.evaluate(() => window.__workshopObservation?.held
+      && window.__nekaApp.currentScene === 'Expedition' ? window.__nekaFormal.snapshot().simulationTicks : null);
+    await press(key, options);
+    if (before === null) return;
+    const receipt = await page.evaluate(({ key, tick }) => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const edge = { q: 'parry', k: 'heavy', j: 'light', Space: 'jump', e: 'interact' }[key];
+      return { key, tick, deliveredTick: scene.metrics.simulationTicks, received: scene.pendingEdges.has(edge) };
+    }, { key, tick: before });
+    inputReceipts.push(receipt);
+    assert.equal(receipt.deliveredTick, before, 'real keyboard input reaches the observed tick');
+    assert.equal(receipt.received, true, 'real keyboard input reaches the game queue');
+  };
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => {
@@ -429,7 +472,8 @@ async function verifyWorkshop(browser, url) {
     assert.deepEqual(errors, []);
     return {
       browser: browser.version(), viewport: { width: 1280, height: 720 },
-      validationMode: 'Fresh browser context and default save; actual input/UI for every game transition; one injected storage-write failure.',
+      validationMode: 'Fresh browser context and default save; tick-synchronized real input/UI for every game transition; one injected storage-write failure. Controlled simulation time does not establish wall-clock timing.',
+      inputReceipts,
       seededSave: false, playerOrEnemyMutations: 0, inputOnlyGameplay: true,
       clues: { persisted: cluesSave.profile.knownClues, sourceContractsMatched: true, maskedAfterCluesAndRefresh: true },
       discovery: { offerPreviewDoesNotDiscover: true, selectedBowDiscovers: true, actualPickupDiscoversMaterials: true, coreStillUnknown: true },
@@ -443,7 +487,10 @@ async function verifyWorkshop(browser, url) {
     await page.screenshot({ path: path.join(failureEvidence, 'workshop-failure.png'), fullPage: true });
     await writeFile(path.join(failureEvidence, 'workshop-failure.json'), JSON.stringify({ leg, snapshot: await snapshot(page), errors }, null, 2) + '\n');
     throw new Error(leg + ': ' + error.message);
-  } finally { await context.close(); }
+  } finally {
+    try { await page.evaluate(() => window.__workshopObservation?.restore()); }
+    finally { await context.close(); }
+  }
 }
 
 let server;

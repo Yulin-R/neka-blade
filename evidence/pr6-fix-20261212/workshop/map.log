@@ -1,0 +1,2 @@
+F17 map access acceptance passed: fresh normal entry, shared normal-clear gate, advisory Lv.2 recommendation, persisted difficulty, and saved quest-state display.
+Evidence: evidence\pr6-fix-20261212\workshop\integration\t04-map-access
