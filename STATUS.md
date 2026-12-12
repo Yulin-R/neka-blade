@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-12 10:30 (+08:00)
-Current task: T03 固定可玩切片（C08三房连续技能路线进行中；F04 t06补充验收已提交eee88bd）
+Updated: 2026-12-12 10:59 (+08:00)
+Current task: T03 固定可玩切片（C08 t07默认疾风步路线已提交f9d70b8；下一步凝神／风浪路线）
 Mode: spec / subagent on
 
 ## 本次开发循环：20261211-playable-slice
@@ -15,7 +15,7 @@ Mode: spec / subagent on
 ## 协作模式
 
 - 循环编号与原始目标：20261211-playable-slice，见上。
-- 模式：on；当前循环跨目标有效；F18首段与F04 t06已验证，当前收尾t06并准备进入C08。
+- 模式：on；当前循环跨目标有效；F18首段与F04 t06已交付，当前C08 t07由主线程完成实现与验证，无活动写入代理。
 - 并发容量：当前工具16个总槽位，最多15名子代理；仅按本目标互不重叠的写集使用，端口／浏览器／证据由主线程统一管理。
 - 用户开启依据：用户明确“启用子代理模式开发”并调用`$subagent-dev`。本次循环及上下文续接有效。
 - 分派记录：T01 / probe_audit / 写集为空 / 已完成缺口审查 / 续接0次。发现 main.js 缺失及真实物理、暂停恢复覆盖不足。
@@ -65,7 +65,25 @@ Mode: spec / subagent on
 - 分派记录：T03/F18范围审查 / f18_map_archive_audit / 写集为空 / 已完成；建议复用outer-edge-survey成功结算事实接入地图桌／档案，主线程已核实 / 续接0次。
 - F18最终只读复核：f18_map_archive_audit已唯一续接完成，无阻断问题；实际30/30与死亡结算4/4。初始空消息不作为完成依据，后续有效报告已归档。主线程单写本包源码／测试，统一运行浏览器、视觉检查和集成门禁。
 
-### F04 浪客补充行为验证 · t06（2026-12-12，已验证）
+### F04 C08 三房连续技能路线 · t07（2026-12-12，已验证，待本地提交）
+
+- 目标：扩展`tests/room-flow.browser.mjs::verifyPlayableRoute`；从新档营地以真实键鼠完成R1–R3，每房以招架赚取的专注施放默认疾风步，验证专注／非零剩余冷却跨房、奖励阶段刷新和R3真实倒下后按R复起的入口资源回滚。
+- 依赖与步骤：核实当前全套基线→扩展真实输入路线及SAVE_KEY持久化断言→专属`--route-only`与完整正式浏览器验收→更新条款追溯及本地提交。角色与敌人运行态修改为0；不调用领域函数合成房间进度。
+- 写集与约束：主线程只写该浏览器脚本、技能设计／ACCEPTANCE／STATUS与`evidence/dev-loop-20261212/t07-skill-route/`；仅当复现真实产品缺陷时最小修正相关源码。已有Node／Chrome／Phaser，本机服务器；不安装依赖、不推送、不动冻结Demo或用户材料、不整体暂存或清理。
+- 只读审查：next_scope_audit已完成路线与可用接口审查，当前无待执行写集。C08默认技能自动化子集不等于其他角色、留怪治疗、所有主动路线、手柄或真人平衡完成。
+- 复现与修复：原路线连续两次在疾风步贴身后重击漏判；玩家距敌21px却被前置22px的判定起点排除。先补场景回归得到1 pass／2 fail，再从Body中心判断前后／角度，保持原刀尖距离上限；场景3/3与真实路线通过。源码只改普通敌人近战判断，Boss查询不变；问题与取舍见DEVELOPMENT_DECISIONS对应章节。
+- 验证（10:51–10:59 +08:00）：正式规则169/169、Demo132/132、77项SHA256、探针模拟2/2与Chrome、完整formal-app串行浏览器通过，含F04技能16组、F18故事8组；文档4份50个本地链接有效。最终五张三房／刷新／复起截图已查看；Chrome154／Phaser4.2.1／1280×720，路线errors=[]。
+- 证据：`evidence/dev-loop-20261212/t07-skill-route/release-check/`为完整浏览器及探针，`release-rules/`为规则／Demo／冻结哈希与链接检查；`targeted/`和`reproduce/`保留修复前两次失败，`resume/melee-red.txt`与`resume/melee-green.txt`保留回归红绿结果。
+
+| 条款 | 实现位置 | 通过条件／证据 |
+|---|---|---|
+| C08 实战施放 | `verifyPlayableRoute`真实招架／F键 | 每房两次招架共40后施放扣25，清房专注15／30／45，护势2；实际拾取并撤离9铁屑3林晶；`release-check/t03-room-flow/playable-route.json` |
+| P03／C08 跨房资源 | 同一路线实时snapshot与SAVE_KEY | 两次过门保持专注；R2→R3携带非零技能冷却且按新房模拟tick递减；报告rooms／nonZeroCooldownTransitions |
+| P03／C08 刷新恢复 | 实际奖励阶段重载 | 阶段、已领材料、资源与存档字节保持，不复活敌人；报告refresh及route-r1-skill-refresh.png |
+| P03／C08 复起回滚 | R3真实受击倒下／R键 | 消耗后专注25回滚入口30，护势恢复2、冷却匹配入口，lastCast／临时效果清空，复起剩余1；报告revive及route-r3-skill-revive.png |
+| F03／C05 贴身重击 | `resolveMeleeHit`／`melee-hit-scene.test.mjs` | 两次原路线复现；新增3项回归覆盖双向四基础刀招、背后／死亡／非有效帧、角度及原射程边界；修复后原路线通过 |
+
+### F04 浪客补充行为验证 · t06（2026-12-12，已验证并提交）
 
 - 目标：补验证C02真实Shift闪避公共15／游心不加成／退闪蓄势+5；C03三技能在受控30/60/120Hz渲染delta下按相同模拟tick计时及暂停／失焦恢复；C05漂泊与轻身行加算；C06风浪4U欧氏边界。
 - 工作包：主线程单写tests/character-skills.browser.mjs及设计／验收／状态文档；独立测试包只写tests/character-skills-scene.test.mjs，测试既有参数边界。源码仅在复现真实缺陷后最小修正；不新增技能参数。
@@ -121,7 +139,7 @@ Mode: spec / subagent on
 | C05 疾风步 | src/scenes/expedition-scene.js、tests/character-skills-scene.test.mjs | 规则覆盖5U截断、碰撞及受击中止，浏览器世界边界与存活敌人挡停通过；真实场景初始化接线及双向tick测试确认漂泊×轻身行=1.15，疾风步速度为该移速×5并将末tick截至5U，普通闪避速度不变。证据：t06定向34/34；更多实战路线仍待补 |
 | C06 控制 | src/scenes/expedition-scene.js、tests/character-skills-scene.test.mjs | 风浪无伤推开、Boss减速不位移，凝神AI／物理及反射通过；场景规则对普通敌人与Boss按玩家Body中心验证4U欧氏边界含边界、轴向／对角线内外及方角外侧；无伤害、普通敌人受推、Boss不位移。证据：t06定向34/34；其他角色技能仍待补 |
 | C07 星芒与候选风刃 | 本包无新增实现 | 星术师／候选尚未接入，保持待验 |
-| C08 生命周期 | src/domain/expedition.js、src/main.js、src/scenes/expedition-scene.js | 整备最新冷却原子继承到首领、复起／刷新资源回滚通过；完整三房技能路线和真人平衡仍待补 |
+| C08 生命周期 | src/domain/expedition.js、src/main.js、src/scenes/expedition-scene.js、tests/room-flow.browser.mjs | 首领继承及复起／刷新回滚通过；t07默认游心＋疾风步真实三房路线、奖励刷新、非零冷却跨房、真实倒下复起及撤离通过。凝神／风浪完整路线、其他角色及真人平衡仍待补 |
 
 证据根目录：evidence/dev-loop-20261212/t06-skill-behavior/release-check/（本轮补充）与evidence/dev-loop-20261212/t04-character-skills/continuation/（首版及既有验证）。t06浏览器报告为t04-character-skills/browser/acceptance.json；新增10张截图，报告目录共28张且已查看。C04／C07为其他角色／候选范围，本包未验收。
 
@@ -148,6 +166,9 @@ Mode: spec / subagent on
 永久档案仅读取outer-edge-survey；本包不新增经验、材料、收费或准入。实体NPC、连续主路、训练／饰物、其余叙事和真人体验仍未完成，F18整体未完成。
 
 ## 最近验证命令（2026-12-12）
+
+- t07最终门禁（10:51–10:59 +08:00）：`npm run test:formal` 169/169；`npm test` 132/132；`npm run verify:demo` 77项；`npm run test:phaser-probe` 模拟2/2及Chrome；`npm run test:formal-app`全套串行通过。浏览器前设置`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe`、`NEKA_EVIDENCE_ROOT=evidence/dev-loop-20261212/t07-skill-route/release-check`；规则／Demo／哈希日志在同包`release-rules/`，完整浏览器和探针日志在`release-check/`。
+- t07定向：`node --test tests/melee-hit-scene.test.mjs`修复前1/3、修复后3/3；`node tests/room-flow.browser.mjs --route-only`修复前连续两次失败、修复后通过。语法与diff检查通过；四份文档50个本地链接有效。最终五张路线截图已查看。
 
 - F18交付门禁（08:58–09:04 +08:00）：定向30/30、正式规则161/161、Demo132/132、77份冻结SHA256、探针模拟2/2与真实浏览器、完整正式浏览器套件通过（含真实最终死亡→S10和F18八组场景）。Chrome154／Phaser4.2.1／1280×720，F18错误0；九张专项截图及联系表已查看。命令：node --test tests/camp-story.test.mjs tests/save-store.test.mjs tests/game-session.test.mjs；npm run test:formal；npm test；npm run verify:demo；npm run test:phaser-probe；npm run test:formal-app。日志与报告：evidence/dev-loop-20261212/t05-camp-story/release-check/。单独运行：npm run test:camp-story。
 - 文档5份58个本地链接有效；git diff --check通过。F18独立只读复核无阻断问题，另跑定向30/30和死亡结算4/4；报告在同目录independent-review.md。
@@ -187,10 +208,21 @@ Mode: spec / subagent on
 - F17当前开放路线准入子项：已提交`8a38a88`；地图卡与实际出征共用准入判定。F17未来地区主线门槛、角色选择UI及扩区可达性仍未完成。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
 - F04浪客技能首版子集：已实现并通过专项与完整回归，本地提交d332db2；完整F04边界见本轮变更记录与技能专题。
-- 当前 blocker：无。F18地图桌／档案首段已全门禁通过并本地提交c05a6af，下一目标为F04浪客首版剩余行为验证。
+- F04 t06补充行为已本地提交eee88bd；t07默认疾风步三房真实输入路线与贴身近战修复已全门禁通过，待本地提交，详见本轮变更记录。
+- 当前 blocker：无。下一目标为C08凝神／风浪完整三房路线；其他角色、留怪治疗和真人平衡未完成。
 - 当前风险／边界：1280×720营地侧栏需要滚动；F17未来地区门槛、F18实体NPC与完整动线、F04其他角色／武器技能、真人手感和手柄仍未完成；天赋与技能数值均需真人平衡验证。旧归集文件夹仍由用户自行处理。
 
 ## 本轮变更记录
+
+### 2026-12-12 T03 F04 C08 默认疾风步三房实战路线 · t07
+
+- Commit：`f9d70b8`（本地，未推送）；主线程单写。
+- Files：`tests/room-flow.browser.mjs`、`tests/melee-hit-scene.test.mjs`、`src/scenes/expedition-scene.js`、`docs/DEVELOPMENT_DECISIONS.md`、`docs/design/CHARACTER_SKILLS.md`、`ACCEPTANCE.md`、本状态与t07固定证据。源码仅普通敌人近战前后／角度三行逻辑，不动武器参数或Boss规则。
+- 行为：实际招架赚取专注、每房F施放、重击清敌、材料拾取、升级与E过门；R1实际刷新、R3真实倒下按R复起后再通关撤离。角色／敌人运行态和出征后资源／进度注入均为0。
+- 缺陷与验证：贴身后重击漏判先连续两次复现，再以场景测试红绿验证；最终规则169/169、Demo132/132、77哈希、探针2/2及Chrome、完整正式浏览器通过，技能16组／故事8组，四份文档50链接有效。
+- Evidence：`evidence/dev-loop-20261212/t07-skill-route/release-check/t03-room-flow/playable-route.json`、同目录五张已查看路线截图；完整门禁日志位于该包`release-check/`与`release-rules/`；修复前失败与场景红绿日志保留。
+- 范围：只完成默认疾风步的C08自动化子集，凝神／风浪完整路线、其他角色、留怪治疗、真人平衡与手柄仍未完成，不标记F04整体完成。旧工作区材料与历史证据脏改动均保留、排除提交。
+- 下一步：选择性提交本包后，按STATUS恢复C08其他主动技能三房路线。
 
 ### 2026-12-12 T03 F18 地图桌／档案首段
 
@@ -578,4 +610,4 @@ Mode: spec / subagent on
 
 1. F17当前路线准入子项已完成并提交`8a38a88`；未来地区主线／等级门槛、角色选择和扩区可达性仍保留为F17缺口。
 2. F04浪客2选1被动、3选1主动首版子集已验证，本地提交d332db2（未推送）；剩余验收边界见上方条款追溯。
-3. F18地图桌／档案首段已验证并本地提交c05a6af；实体NPC、连续主路、训练／饰物及完整S02–S08仍待推进。F04 t06补充验收已通过；下一目标扩展真实三房路线，验证实战施放、资源与冷却跨房继承、刷新及复起入口回滚，并继续推进剩余F04边界。Phaser维持4.2.1，不安装或升级依赖。
+3. F18地图桌／档案首段已验证并本地提交c05a6af；实体NPC、连续主路、训练／饰物及完整S02–S08仍待推进。F04 t06已提交eee88bd；t07默认疾风步三房实战、跨房资源、刷新和真实复起已全门禁通过，先本地提交本包，再补凝神／风浪完整路线。其他角色、留怪治疗、真人平衡和手柄仍待完成。Phaser维持4.2.1，不安装或升级依赖。
