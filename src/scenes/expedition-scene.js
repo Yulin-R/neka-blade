@@ -714,8 +714,9 @@ export class ExpeditionScene extends Phaser.Scene {
       const dx = enemy.state.x - originX;
       const dy = enemy.state.y - originY;
       const distance = Math.hypot(dx, dy);
-      const angle = Math.atan2(Math.abs(dy), Math.max(0.001, dx * action.direction));
-      if (dx * action.direction < 0 || distance > range || angle > 0.95) continue;
+      const forward = (enemy.state.x - this.player.body.center.x) * action.direction;
+      const angle = Math.atan2(Math.abs(dy), Math.max(0.001, forward));
+      if (forward < 0 || distance > range || angle > 0.95) continue;
       this.applyEnemyHit(enemy, 'player-action:' + action.id, action.kind,
         (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0, action.talentDamageBonus);
       if (this.storageBlocked) return;
