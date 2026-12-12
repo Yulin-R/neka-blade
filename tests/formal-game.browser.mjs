@@ -47,6 +47,18 @@ async function startServer() {
   throw new Error('Formal app server did not start in time: ' + output);
 }
 
+async function observeCombat(page, expected, key) {
+  await page.evaluate(target => {
+    window.__combatObservation.target = target;
+    window.__combatObservation.match = null;
+    window.__combatObservation.held = true;
+  }, expected);
+  if (key) await page.keyboard.press(key);
+  await page.evaluate(() => { window.__combatObservation.held = false; });
+  await page.waitForFunction(() => window.__combatObservation.match !== null);
+  return page.evaluate(() => window.__combatObservation.match);
+}
+
 let server;
 let browser;
 try {
@@ -100,31 +112,53 @@ try {
   const jumped = await page.evaluate(() => window.__nekaFormal.snapshot());
   assert.ok(jumped.player.y < moved.player.y - 12);
   await page.waitForFunction(() => window.__nekaFormal.snapshot().player.grounded);
-  await page.keyboard.press('j');
-  await page.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'light1');
-  await page.waitForFunction(() => window.__nekaFormal.snapshot().combat.active);
-  const lightAction = await page.evaluate(() => window.__nekaFormal.snapshot().combat);
-  assert.equal(lightAction.kind, 'light1');
-  assert.equal(lightAction.movementScale, 0.6);
-  await page.evaluate(() => window.__nekaApp.game.loop.sleep());
-  await page.screenshot({ path: path.join(evidenceDirectory, 't03-actions-combat.png'), fullPage: true });
-  await page.evaluate(() => window.__nekaApp.game.loop.wake());
-  await page.waitForFunction(() => {
-    const combat = window.__nekaFormal.snapshot().combat;
-    return combat.kind === 'light1' && combat.frame >= 12;
+  await page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const tick = scene.tick;
+    const advance = scene.clock.advance;
+    const observation = window.__combatObservation = { held: false, target: null, match: null, samples: [] };
+    // Polling once per render can miss a whole active window. Observe real ticks,
+    // then hold the matched tick for screenshots and the next keyboard input.
+    scene.tick = function (...args) {
+      if (observation.held) return;
+      const result = tick.apply(this, args);
+      const combat = { ...this.lastAction };
+      observation.samples.push({ tick: this.metrics.simulationTicks, ...combat });
+      if (observation.samples.length > 300) observation.samples.shift();
+      const target = observation.target;
+      if (target && combat.kind === target.kind
+        && (!target.flag || combat[target.flag] === true)
+        && (target.minFrame === undefined || combat.frame >= target.minFrame)) {
+        observation.match = { tick: this.metrics.simulationTicks, ...combat };
+        observation.held = true;
+      }
+      return result;
+    };
+    // Exercise the maximum catch-up batch that reproduces the missed active window.
+    scene.clock.advance = function (_delta, step) { return advance.call(this, this.stepMilliseconds * this.maxCatchUpSteps, step); };
+    observation.restore = () => { scene.tick = tick; scene.clock.advance = advance; };
   });
-  await page.keyboard.press('Shift');
-  await page.waitForFunction(() => {
-    const combat = window.__nekaFormal.snapshot().combat;
-    return combat.kind === 'dodge' && combat.invulnerable;
-  });
-  const dodgeAction = await page.evaluate(() => window.__nekaFormal.snapshot().combat);
-  assert.equal(dodgeAction.invulnerable, true);
-  await page.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
-  await page.keyboard.press('q');
-  await page.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'parry');
-  await page.waitForFunction(() => window.__nekaFormal.snapshot().combat.parryActive);
-  assert.equal((await page.evaluate(() => window.__nekaFormal.snapshot().combat)).parryActive, true);
+  let lightAction;
+  let dodgeAction;
+  let actionSamples;
+  try {
+    lightAction = await observeCombat(page, { kind: 'light1', flag: 'active' }, 'j');
+    assert.equal(lightAction.kind, 'light1');
+    assert.equal(lightAction.active, true);
+    assert.equal(lightAction.movementScale, 0.6);
+    await page.screenshot({ path: path.join(evidenceDirectory, 't03-actions-combat.png'), fullPage: true });
+    const cancelAction = await observeCombat(page, { kind: 'light1', minFrame: 12 });
+    dodgeAction = await observeCombat(page, { kind: 'dodge', flag: 'invulnerable' }, 'Shift');
+    assert.equal(dodgeAction.invulnerable, true);
+    assert.notEqual(dodgeAction.id, cancelAction.id);
+    assert.equal(dodgeAction.tick, cancelAction.tick + 1, 'dodge cancels light1 on the next simulation tick');
+    await observeCombat(page, { kind: 'idle' });
+    const parryAction = await observeCombat(page, { kind: 'parry', flag: 'parryActive' }, 'q');
+    assert.equal(parryAction.parryActive, true);
+    actionSamples = await page.evaluate(() => window.__combatObservation.samples);
+  } finally {
+    await page.evaluate(() => window.__combatObservation.restore());
+  }
   await page.keyboard.press('p');
   await page.waitForFunction(() => window.__nekaFormal.snapshot().paused === true);
   assert.equal(await page.evaluate(() => window.__nekaApp.pauseReason), 'manual');
@@ -613,7 +647,7 @@ try {
     phaserVersion: await page.evaluate(() => window.__nekaFormal.phaserVersion),
     initialCamp: { scene: 'Camp', screenshot: 't03-actions-camp.png' },
     expedition: { room: initial.roomNumber, weapon: initial.weaponId, xAfterMove: moved.player.x, yAfterJump: jumped.player.y, screenshot: 't03-actions-expedition.png' },
-    combatInput: { light: lightAction, dodge: dodgeAction, parryActive: true, screenshot: 't03-actions-combat.png' },
+    combatInput: { light: lightAction, dodge: dodgeAction, parryActive: true, catchUpSteps: 5, tickSamples: actionSamples, screenshot: 't03-actions-combat.png' },
     bow: { keyboardLeftAngle: keyboardLeftShot.angle, mouseLeftAngle: mouseLeftEvent.angle, expectedLeftAngle, mouseRightAngle: bowShotEvent.angle, expectedAngle: expectedBowAngle, projectileCount: bowShot.projectiles.length, meleeArcVisible: bowShot.attackArcVisible, screenshot: 't03-actions-bow-shot.png' },
     combatClosure: combatEvidence,
     sceneLifecycle: { campRunning: ['Camp'], expeditionRunning: ['Expedition'], pauseRunning: ['Pause'], expeditionPausedDuringPauseScene: true, refreshedRunRecovered: true },
@@ -623,7 +657,19 @@ try {
   }, null, 2) + '\n');
   console.log('Formal Phaser app browser acceptance passed.');
   console.log('Verified: lifecycle, movement/actions, pause/recovery, blade and bow hits, telegraphed parry, guard protection, two quick revives, and final failure return at 1280x720.');
-  console.log('Evidence: evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json and screenshots.');
+  console.log('Evidence: ' + path.relative(projectRoot, path.join(evidenceDirectory, 't03-actions-formal-app.json')) + ' and screenshots.');
+} catch (error) {
+  await mkdir(evidenceDirectory, { recursive: true });
+  const failures = [];
+  for (const [index, page] of (browser?.contexts().flatMap(context => context.pages()) ?? []).entries()) {
+    failures.push(await page.evaluate(() => ({
+      snapshot: window.__nekaFormal?.snapshot(),
+      actionObservation: window.__combatObservation,
+    })).catch(failure => ({ snapshotError: failure.message })));
+    await page.screenshot({ path: path.join(evidenceDirectory, `failure-${index}.png`), fullPage: true }).catch(() => {});
+  }
+  await writeFile(path.join(evidenceDirectory, 'failure.json'), JSON.stringify({ error: error.stack, browser: browser?.version(), failures }, null, 2) + '\n');
+  throw error;
 } finally {
   if (browser) await browser.close();
   if (server && server.exitCode === null) {
