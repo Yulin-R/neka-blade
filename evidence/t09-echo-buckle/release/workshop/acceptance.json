@@ -1,0 +1,35 @@
+{
+  "suite": "T09 F08/F18 echo-buckle workshop",
+  "startedAt": "2026-12-12T09:24:02.050Z",
+  "scenarios": [
+    "old-v1 render/reload preserve bytes; recipe and unowned equipment gates do not become global save errors",
+    "known recipe with legitimately spent bow materials shows exact cost/current inventory and rejects crafting without a debit",
+    "craft failure is atomic; retry debits 10/3/1 once, preserves manual equipment choice and survives refresh",
+    "equip failure leaves slot and materials intact; retry equips for free; identical equip writes no bytes",
+    "upgrade failure is atomic; retry debits 8/3 exactly, keeps equipment and persists +1/eight-focus cap",
+    "unequip write failure is atomic; keyboard Enter equips/unequips without accidental launch; controls are visible in 1280x720",
+    "launch snapshots equipped buckle; every configuration action/control locks; expedition HUD and saved slot survive refresh"
+  ],
+  "errors": [],
+  "fixtureNotes": "Legal domain transitions construct completed-victory profiles and sufficient inventory. Tests isolate camp UI, storage and equipment locking; they do not establish a fresh-save combat or boss victory route.",
+  "serverPid": 34844,
+  "environment": {
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "phaser": "4.2.1",
+    "width": 1280,
+    "height": 720
+  },
+  "serverStopped": true,
+  "passed": true,
+  "finishedAt": "2026-12-12T09:24:06.825Z",
+  "files": {
+    "src/main.js": "2989503b1c090580267ec77bce790b8dc0bb9e997f72dccecdc02b31e7cb7972",
+    "index.html": "3fb213031e1c5f0aa1e20a73ec677bf0aa6063e81b0d963159521c4cce7b852f",
+    "styles.css": "6f9fd6429202d456ab89e9ce74f57fe546e685e3efff0837e9688fa8d949a2c1",
+    "src/domain/trinkets.js": "31f6f750007b29ca5c22c537a4ad1decfa7ed79171216c3a24c3a8258231970f",
+    "src/domain/save-store.js": "fd2707384618c5b204c13722d8ef5554d8daf9447f147f62b574d723bf4ce465",
+    "server.mjs": "68f7fe8da6aa5c1a42b35117b99bcaa8623fa109c5b29e2a88c907595f4ff4bb",
+    "tests/trinkets.browser.mjs": "4ce8786de22c7b236cc000dca7a9827af3d05da3173eef024723e55adfb09e96",
+    "package-lock.json": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62"
+  }
+}

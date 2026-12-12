@@ -1,0 +1,163 @@
+{
+  "suite": "T09 trinket real-input combat",
+  "scenarios": [
+    {
+      "label": "none-blade",
+      "afterParryFocus": 20,
+      "afterHeavyFocus": 20,
+      "gains": [],
+      "buckle": null,
+      "restoredBuckle": null,
+      "reloadFocus": 0,
+      "receipts": [
+        {
+          "key": "q",
+          "tick": 57,
+          "deliveredTick": 57,
+          "received": true
+        },
+        {
+          "key": "k",
+          "tick": 71,
+          "deliveredTick": 71,
+          "received": true
+        }
+      ],
+      "actorMutations": 0
+    },
+    {
+      "label": "level-0-blade",
+      "afterParryFocus": 20,
+      "afterHeavyFocus": 25,
+      "gains": [
+        {
+          "type": "trinket_focus",
+          "tick": 90,
+          "trinketId": "echo-buckle",
+          "attackId": "player-action:2",
+          "focusGain": 5,
+          "focus": 25
+        }
+      ],
+      "buckle": {
+        "id": "echo-buckle",
+        "level": 0,
+        "windowRemainingTicks": 0
+      },
+      "restoredBuckle": {
+        "id": "echo-buckle",
+        "level": 0,
+        "windowRemainingTicks": 0
+      },
+      "reloadFocus": 0,
+      "receipts": [
+        {
+          "key": "q",
+          "tick": 57,
+          "deliveredTick": 57,
+          "received": true
+        },
+        {
+          "key": "k",
+          "tick": 71,
+          "deliveredTick": 71,
+          "received": true
+        }
+      ],
+      "actorMutations": 0
+    },
+    {
+      "label": "level-1-blade",
+      "afterParryFocus": 20,
+      "afterHeavyFocus": 28,
+      "gains": [
+        {
+          "type": "trinket_focus",
+          "tick": 90,
+          "trinketId": "echo-buckle",
+          "attackId": "player-action:2",
+          "focusGain": 8,
+          "focus": 28
+        }
+      ],
+      "buckle": {
+        "id": "echo-buckle",
+        "level": 1,
+        "windowRemainingTicks": 0
+      },
+      "restoredBuckle": {
+        "id": "echo-buckle",
+        "level": 1,
+        "windowRemainingTicks": 0
+      },
+      "reloadFocus": 0,
+      "receipts": [
+        {
+          "key": "q",
+          "tick": 57,
+          "deliveredTick": 57,
+          "received": true
+        },
+        {
+          "key": "k",
+          "tick": 71,
+          "deliveredTick": 71,
+          "received": true
+        }
+      ],
+      "actorMutations": 0
+    },
+    {
+      "label": "level-1-bow",
+      "afterParryFocus": 20,
+      "afterHeavyFocus": 28,
+      "gains": [
+        {
+          "type": "trinket_focus",
+          "tick": 102,
+          "trinketId": "echo-buckle",
+          "attackId": "player-action:2",
+          "focusGain": 8,
+          "focus": 28
+        }
+      ],
+      "buckle": {
+        "id": "echo-buckle",
+        "level": 1,
+        "windowRemainingTicks": 0
+      },
+      "restoredBuckle": {
+        "id": "echo-buckle",
+        "level": 1,
+        "windowRemainingTicks": 0
+      },
+      "reloadFocus": 0,
+      "receipts": [
+        {
+          "key": "q",
+          "tick": 57,
+          "deliveredTick": 57,
+          "received": true
+        },
+        {
+          "key": "k",
+          "tick": 71,
+          "deliveredTick": 71,
+          "received": true
+        }
+      ],
+      "actorMutations": 0
+    }
+  ],
+  "errors": [],
+  "fixtureNotes": "Valid camp fixtures provide an owned/equipped buckle and optional ordinary bow. Launch, movement, parry and heavy attack use real UI/keyboard input; no actor, damage or focus mutations. Simulation ticks are held during browser transport; this does not measure human or wall-clock timing.",
+  "environment": {
+    "node": "v24.18.1",
+    "browser": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  }
+}

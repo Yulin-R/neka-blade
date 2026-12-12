@@ -2,6 +2,7 @@ import { createInitialSave, getLevelProgress, MATERIAL_IDS, SOURCE_CLUE_IDS, TAL
 import { resolveWandererSkillLoadout } from './character-skills.js';
 import { CAMP_STORY_READ_IDS } from './camp-story.js';
 import { isValidExpedition } from './expedition.js';
+import { isValidTrinketProfile } from './trinkets.js';
 
 export const SAVE_KEY = 'neka-blade-save-v1';
 const CURRENT_SCHEMA_VERSION = 1;
@@ -31,6 +32,7 @@ function hasValidProfile(profile) {
     || !profile.discoveredMaterials.every(id => MATERIAL_IDS.includes(id))) return false;
   if (!profile.unlockedStartingWeapons.includes('blade') || !profile.discoveredWeapons.includes('blade')) return false;
   if (!isRecord(profile.characters.wanderer)) return false;
+  if (!Object.values(profile.characters).every(isRecord) || !isValidTrinketProfile(profile)) return false;
   if (Object.hasOwn(profile.characters.wanderer, 'skillLoadout')
     && !resolveWandererSkillLoadout(profile.characters.wanderer).ok) return false;
   return Object.values(profile.characters).every(character => {

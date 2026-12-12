@@ -1,0 +1,47 @@
+{
+  "task": "T09 echo-buckle scene integration",
+  "verifiedAt": "2026-12-12T17:11:54.2583536+08:00",
+  "baseCommit": "7b5bf436e10b1bff03429ce9c677af963bc9fbab",
+  "branch": "feat/echo-buckle",
+  "state": "uncommitted",
+  "node": "v24.18.1",
+  "tests": {
+    "command": "node --test tests/trinkets-scene.test.mjs tests/character-skills-scene.test.mjs tests/melee-hit-scene.test.mjs",
+    "log": "evidence/t09-echo-buckle/combat/targeted.txt",
+    "pass": 30,
+    "fail": 0,
+    "trinketSceneCases": 12,
+    "finishedAt": "2026-12-12T17:11:10.6937029+08:00"
+  },
+  "syntax": "node --check src/scenes/expedition-scene.js; node --check tests/trinkets-scene.test.mjs: PASS",
+  "diffCheck": "git diff --check -- src/scenes/expedition-scene.js tests/trinkets-scene.test.mjs: PASS",
+  "redEvidence": "evidence/t09-echo-buckle/combat/red.txt",
+  "acceptance": [
+    "Actual scene parry resolution followed by heavy hit returns5/8; one reward per window and action id",
+    "Light/block/shield-break/non-base/reflection damage do not consume window",
+    "120-tick exclusive expiry, max100 and consumed full-focus window",
+    "Last enemy/Boss kill persists returned focus; failed write preserves actor and return window",
+    "Bow checks actual hit tick; revive and Scene restoration clear temporary window"
+  ],
+  "limitations": [
+    "Scene adapter tests replace display/physics; real input/browser acceptance belongs to main-thread integration",
+    "No commit, push, browser, server, package install, user-data cleanup or frozen Demo changes"
+  ],
+  "hashes": {
+    "src/application/game-session.js": "f0b187df5fa0102504cbda74b9ca83934c4c50efbccd15c80c02ac21073da9aa",
+    "tests/trinkets-scene.test.mjs": "1024ef4cc7c7bbc3f29af878e749f020738061dec9b207ab2ddefc66da7cbe41",
+    "src/domain/character-skills.js": "6a4949fc0ec4832821991a41f743d41b96103aa7f20effed5c5017531c0a9993",
+    "src/domain/player-movement.js": "3dc219758d9a157aafbddf3032c4017e8b81b42a439e7986b3bb4920ae6aea4d",
+    "src/domain/player-actions.js": "5fa9fcbe6c181a995e7c1f98f15a1019592555f7d5857161888e9e4d1806506b",
+    "src/domain/combat-resolution.js": "9db0a04d3c7f2ffdc5d4b6584a1048ac2e31db9f608680684b8a9b5cee55ee5f",
+    "src/domain/enemy-encounter.js": "6f95ac19e18aa5c4a6caffd696db6560c176fcbc0eb5fd868f23055c392feaca",
+    "package-lock.json": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62",
+    "src/domain/save-store.js": "fd2707384618c5b204c13722d8ef5554d8daf9447f147f62b574d723bf4ce465",
+    "src/domain/expedition.js": "bf85e40bf067d397d92b0d7a23c954380b2fd9a9f66a5bd70501171becdef137",
+    "src/domain/trinkets.js": "31f6f750007b29ca5c22c537a4ad1decfa7ed79171216c3a24c3a8258231970f",
+    "src/domain/progression.js": "44d9912ce7d6c461ae7cedd7d657ec28384445686dd1959fecb894d647c5e22a",
+    "src/scenes/expedition-scene.js": "e78ec4cacf80d97b2854ef9165c712b7b9165cb893730dc4c7db431f4ef63e25",
+    "src/domain/guardian-encounter.js": "cf2e03ab24d553c1dbfd5eae0a43f3b8037428b0692670b3565135bb085c4cc1",
+    "src/domain/talent-effects.js": "3b5cbb7a17480a1a60706e64b5c87b3fe866f266fac0c264a313e375f1a5529c"
+  }
+}

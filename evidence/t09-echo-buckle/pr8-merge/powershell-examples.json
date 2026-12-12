@@ -1,0 +1,6 @@
+{
+  "command": "PowerShell Parser.ParseInput on all README PowerShell examples, no execution",
+  "at": "2026-12-12T17:36:54.4584974+08:00",
+  "blocks": 4,
+  "errors": 0
+}

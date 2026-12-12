@@ -1,0 +1,7 @@
+{
+  "command": "npm run test:formal-app",
+  "started": "2026-12-12T17:16:43.5940811+08:00",
+  "finished": "2026-12-12T17:24:18.0751618+08:00",
+  "exitCode": 0,
+  "log": "test-formal-app.txt"
+}

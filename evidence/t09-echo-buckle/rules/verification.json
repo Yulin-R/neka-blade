@@ -1,0 +1,80 @@
+{
+  "task": "T09 rules and save compatibility",
+  "baseCommit": "7b5bf436e10b1bff03429ce9c677af963bc9fbab",
+  "branch": "feat/echo-buckle",
+  "state": "Uncommitted; no commit or push by this package",
+  "started": "2026-12-12T17:09:46.5131671+08:00",
+  "completed": "2026-12-12T17:09:46.7971494+08:00",
+  "command": "node --test tests/trinkets.test.mjs tests/save-store.test.mjs tests/game-session.test.mjs tests/progression.test.mjs",
+  "result": {
+    "exitCode": 0,
+    "pass": 69,
+    "fail": 0
+  },
+  "log": "evidence/t09-echo-buckle/rules/targeted.txt",
+  "syntax": "node --check on src/domain/trinkets.js, src/domain/save-store.js, tests/trinkets.test.mjs passed",
+  "whitespace": "git diff --check scoped files passed",
+  "runtime": "v24.18.1",
+  "scope": "Domain costs, single slot, locked transitions, legacy active v1 saves, corrupt save preservation, successful extraction recipe and atomic write failures. No browser or gameplay-experience validation.",
+  "sourceChanges": [
+    "Parent initial trinkets implementation and save-store validation kept; added focused acceptance coverage only"
+  ],
+  "fingerprints": [
+    {
+      "path": "src/domain/trinkets.js",
+      "sha256": "31f6f750007b29ca5c22c537a4ad1decfa7ed79171216c3a24c3a8258231970f"
+    },
+    {
+      "path": "src/domain/save-store.js",
+      "sha256": "fd2707384618c5b204c13722d8ef5554d8daf9447f147f62b574d723bf4ce465"
+    },
+    {
+      "path": "src/domain/progression.js",
+      "sha256": "44d9912ce7d6c461ae7cedd7d657ec28384445686dd1959fecb894d647c5e22a"
+    },
+    {
+      "path": "src/domain/expedition.js",
+      "sha256": "bf85e40bf067d397d92b0d7a23c954380b2fd9a9f66a5bd70501171becdef137"
+    },
+    {
+      "path": "src/domain/character-skills.js",
+      "sha256": "6a4949fc0ec4832821991a41f743d41b96103aa7f20effed5c5017531c0a9993"
+    },
+    {
+      "path": "src/domain/talent-effects.js",
+      "sha256": "3b5cbb7a17480a1a60706e64b5c87b3fe866f266fac0c264a313e375f1a5529c"
+    },
+    {
+      "path": "src/domain/camp-story.js",
+      "sha256": "1cec0dfd2c9e0b204026cc9c5a9ad12219aefe077ad26aafc7bd355c49975ca3"
+    },
+    {
+      "path": "src/application/game-session.js",
+      "sha256": "f0b187df5fa0102504cbda74b9ca83934c4c50efbccd15c80c02ac21073da9aa"
+    },
+    {
+      "path": "tests/trinkets.test.mjs",
+      "sha256": "7c1d0886a1ee6cca6a32c7e5be05b82e6c77f59fedfe7d7c9e5fe5b5737405b8"
+    },
+    {
+      "path": "tests/save-store.test.mjs",
+      "sha256": "78378ac27c66963b2da870222432850f08fd8068633a6c1b4794cb2d2ce8f739"
+    },
+    {
+      "path": "tests/game-session.test.mjs",
+      "sha256": "69fa2a8f9df91d04868360951c566d68dfcfede15b57ff60e701dc20c5b77efe"
+    },
+    {
+      "path": "tests/progression.test.mjs",
+      "sha256": "c6e25f04aa920d7f000b3a81eca4ee898e8c73f26a6787004579409de9f895a6"
+    },
+    {
+      "path": "package.json",
+      "sha256": "810982a36889a95117186d5ee164496d99ba6dccdef226a560780c0c91d2707f"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62"
+    }
+  ]
+}

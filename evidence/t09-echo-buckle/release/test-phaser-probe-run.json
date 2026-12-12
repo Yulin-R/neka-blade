@@ -1,0 +1,7 @@
+{
+  "command": "npm run test:phaser-probe",
+  "started": "2026-12-12T17:16:39.6718752+08:00",
+  "finished": "2026-12-12T17:16:43.5705126+08:00",
+  "exitCode": 0,
+  "log": "test-phaser-probe.txt"
+}
