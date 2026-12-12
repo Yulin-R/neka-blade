@@ -1,7 +1,7 @@
 # 开发状态
-Updated: 2026-12-12 17:27 (+08:00)
-Current task: T09 F08/F18 返响扣制作、强化、装备与战斗回报 — 验证通过，提交交付中
-Mode: 交付收尾 / subagent on
+Updated: 2026-12-12 17:30 (+08:00)
+Current task: T09 返响扣实现与本地交付完成；T10材料风险预览已评估、未实施
+Mode: backlog / subagent on
 
 ## 项目开发画像
 
@@ -47,9 +47,9 @@ Mode: 交付收尾 / subagent on
 
 ## 进度
 
-- 实现与验证已完成：T09规则／保存、战斗、工坊、真实输入对照和最终门禁，均回链到下方变更记录；只读整合审查未发现阻断。交付尚待提交推送。
-- 待办：证据选择性纳入、文档检查、提交推送与新PR；远程CI需另以gh核对，不从本地结果推断。
-- 下一步：完成带描述的交付；不合并。
+- 已完成：T09规则／保存、战斗、工坊、真实输入对照、最终门禁和文档，代码提交b40dbce；只读整合审查未发现阻断，证据已选择性纳入。
+- 远程交付分支：feat/echo-buckle，目标main；PR以 `gh pr list --repo github.com/kingpluginser/neka-blade --head feat/echo-buckle` 查询。远端提交／PR头和CI须由gh实时核对，本页本地证据不声称新PR的CI通过；不合并。
+- 下一步：按已评估T10补齐既有材料风险的决策前预览，先落最小设计／验收再实现，避免重新执行已覆盖T09门禁。
 - 已评估下个目标T10：F06固定三房材料风险预览与分账，复用calculateMaterialSettlement，无需新增数值或存档字段；最小写集和成功标准见evidence/t09-echo-buckle/next-scope.md。尚未实施／实测T10，须先结束T09共享写集。
 - 后续：实体营地服务、史诗真技能、阶段伤害及其他角色缺值先补设计；真人／手柄需实机输入。
 
@@ -72,10 +72,12 @@ Mode: 交付收尾 / subagent on
 
 ## 变更记录（最新在上）
 
-### 2026-12-12 T09 返响扣整合（未提交）
+### 2026-12-12 T09 返响扣整合
 
+- 代码提交：`b40dbce843794201e1e607b9a04f00cbcb603ea9`，标题“feat: 接通返响扣制作强化与重击专注回报”，正文含目的／实现／验证／边界。本记录随其后的文档提交保存。
+- `git show --stat b40dbce`：50文件，2892行新增、81行删除，含7张关键截图。实现文件为src/domain/trinkets.js、save-store.js、src/main.js、expedition-scene.js、index.html、styles.css、server.mjs、package.json及4个新测试；其余为必要文档、STATUS原文归档和选择性最终证据。没有冻结demo、锁文件或外部a1b4502的改动。
 - 新增领域饰物事务、可选v1字段校验、工坊UI和HUD、基础刀／弓命中触发与击杀资源事务；4个新增测试文件覆盖规则、场景、工坊及真实输入战斗对照。package加入两条浏览器验收与test:trinkets；服务器只新增必要的模块白名单。冻结demo未改。
-- 文档：成长细则先行，营地／验收／README及开发决策同步；原STATUS与基线Git原件逐字节一致，归档至docs/STATUS_PR6_2026-12-12.md；档案内相对路径按原仓库根解释。提交前记录完整diff stat与指纹。
+- 文档：成长细则先行，营地／验收／README及开发决策同步；原STATUS与基线Git原件逐字节一致，归档至docs/STATUS_PR6_2026-12-12.md；档案内相对路径按原仓库根解释。94个本地链接和8个README命令检查通过，见evidence/t09-echo-buckle/release/docs-verification.json。
 - 验证与产物：见上表及固定evidence/t09-echo-buckle/README.md；正式192／Demo132／冻结77、Phaser探针与11脚本集成全部通过，最终运行版本见release/verification.json。工坊关键截图与最终4条战斗截图均已查看。
 - 三个实现包、只读最终审查和后续评估均已完成并停止写入；子代理无提交／推送。主线程负责提交正文和新PR描述。
 
