@@ -11,6 +11,17 @@ import { SAVE_KEY } from '../src/domain/save-store.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.join(process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT) : path.join(root, 'evidence/dev-loop-20261211'), 't03-room-flow');
+const routeConfigs = [
+  { activeId: 'wind-step', focusCost: 25, cooldownTicks: 300 },
+  { activeId: 'concentration', focusCost: 50, cooldownTicks: 180 },
+  { activeId: 'wind-wave', focusCost: 30, cooldownTicks: 420 },
+];
+const skillArgs = process.argv.slice(2).filter(arg => arg === '--skill' || arg.startsWith('--skill='));
+assert.ok(skillArgs.length <= 1, 'use --skill=<id> once');
+const selectedSkill = skillArgs[0]?.slice('--skill='.length);
+assert.ok(!skillArgs.length || routeConfigs.some(route => route.activeId === selectedSkill),
+  '--skill must be wind-step, concentration or wind-wave (use --skill=<id>)');
+const selectedRoutes = routeConfigs.filter(route => !skillArgs.length || route.activeId === selectedSkill);
 
 async function startServer() {
   const probe = createServer();
@@ -281,7 +292,10 @@ async function parryAndCounter(page, enemyId, { counter = true } = {}) {
   await waitFor(page, ({ id, afterTick }) => window.__nekaFormal.snapshot().combatEvents.some(event =>
     event.type === 'parry' && event.enemyId === id && event.tick > afterTick), { id: enemyId, afterTick: before.simulationTicks });
   await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
-  if (!counter) return;
+  const parryEvent = (await snapshot(page)).combatEvents.find(event =>
+    event.type === 'parry' && event.enemyId === enemyId && event.tick > before.simulationTicks);
+  assert.equal(parryEvent.focusGain, 20, 'the real parry grants public focus plus the Flowing Mind bonus');
+  if (!counter) return parryEvent;
   await page.keyboard.press('k');
   if (enemy.type === 'shieldbearer') {
     await waitFor(page, id => window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id).shieldBrokenUntil > 0, enemyId);
@@ -289,6 +303,7 @@ async function parryAndCounter(page, enemyId, { counter = true } = {}) {
     await page.keyboard.press('k');
   }
   await waitFor(page, id => !window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id).alive, enemyId);
+  return parryEvent;
 }
 
 const observeRoute = page => page.evaluate(key => ({
@@ -296,31 +311,60 @@ const observeRoute = page => page.evaluate(key => ({
   run: JSON.parse(localStorage.getItem(key)).expedition,
 }), SAVE_KEY);
 
-async function castEarnedWindStep(page) {
+const focusAfterParries = (focus, parries) => parries.reduce(
+  (total, event) => Math.min(100, total + event.focusGain), focus);
+
+async function castEarnedSkill(page, skillId, focusCost, cooldownTicks, expectedFocus) {
   await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle'
     && window.__nekaFormal.snapshot().characterSkill.cooldownTicks === 0);
   const before = await snapshot(page);
   assert.equal(before.phase, 'combat');
   assert.ok(before.enemies.some(enemy => enemy.alive), 'the skill is used before combat ends');
-  assert.ok(before.liveResources.focus >= 25, 'actual parries earned the cast cost');
+  assert.equal(before.liveResources.focus, expectedFocus, 'all focus before the cast comes from recorded real parries');
+  assert.ok(before.liveResources.focus >= focusCost, 'actual parries earned the cast cost');
   await page.keyboard.press('f');
-  await waitFor(page, oldTick => {
+  await waitFor(page, ({ skillId, oldTick }) => {
     const skill = window.__nekaFormal.snapshot().characterSkill;
-    return skill.lastCast?.skillId === 'wind-step' && skill.lastCast.tick !== oldTick
-      && skill.activeEffect === null;
-  }, before.characterSkill.lastCast?.tick ?? null);
+    return skill.lastCast?.skillId === skillId && skill.lastCast.tick !== oldTick;
+  }, { skillId, oldTick: before.characterSkill.lastCast?.tick ?? null });
+  if (skillId === 'wind-step') {
+    await waitFor(page, () => window.__nekaFormal.snapshot().characterSkill.activeEffect === null);
+  }
   const { state, run } = await observeRoute(page);
-  assert.equal(state.liveResources.focus, before.liveResources.focus - 25);
+  assert.equal(state.liveResources.focus, before.liveResources.focus - focusCost);
   assert.equal(run.resources.focus, state.liveResources.focus, 'the earned-focus cost is persisted');
-  assert.equal(run.resources.cooldowns.characterSkill, 300, 'the cast atomically saves its full cooldown');
-  assert.equal(state.characterSkill.cooldownTicks, Math.max(0, 300 - (state.simulationTicks - state.characterSkill.lastCast.tick)));
-  assert.ok(state.characterSkill.lastCast.distance > 0 && state.characterSkill.lastCast.distance <= 5, 'real input moves the player within the 5U cap');
-  return { beforeFocus: before.liveResources.focus, afterFocus: state.liveResources.focus,
-    castTick: state.characterSkill.lastCast.tick, distance: state.characterSkill.lastCast.distance,
-    savedCooldown: run.resources.cooldowns.characterSkill, liveCooldown: state.characterSkill.cooldownTicks };
+  assert.equal(run.resources.cooldowns.characterSkill, cooldownTicks, 'the cast atomically saves its full cooldown');
+  assert.equal(state.characterSkill.cooldownTicks, Math.max(0, cooldownTicks - (state.simulationTicks - state.characterSkill.lastCast.tick)));
+  let effect = null;
+  if (skillId === 'wind-step') {
+    assert.ok(state.characterSkill.lastCast.distance > 0 && state.characterSkill.lastCast.distance <= 5, 'real input moves the player within the 5U cap');
+  } else if (skillId === 'concentration') {
+    effect = state.characterSkill.activeEffect;
+    assert.equal(effect?.skillId, 'concentration');
+    assert.ok(effect.remainingTicks > 0 && effect.remainingTicks <= 60);
+    assert.equal(effect.enemyTimeScale, 0.4);
+  } else if (skillId === 'wind-wave') {
+    const waveEvent = state.combatEvents.find(event => event.type === 'wind_wave' && event.tick === state.characterSkill.lastCast.tick);
+    assert.ok(waveEvent?.pushedEnemies.length, 'wind-wave reaches a live enemy in the real route');
+    const target = before.enemies.find(enemy => enemy.id === waveEvent.pushedEnemies[0]);
+    assert.ok(target?.alive);
+    await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 13, state.characterSkill.lastCast.tick);
+    const afterPush = await snapshot(page);
+    const pushed = afterPush.enemies.find(enemy => enemy.id === target.id);
+    const awayDirection = Math.sign(target.x - before.player.x);
+    const awayDistance = (pushed.x - target.x) * awayDirection;
+    assert.equal(pushed.health, target.health, 'wind-wave pushes without damage');
+    assert.ok(awayDistance > 0, 'wind-wave moves the target away through real Arcade updates');
+    effect = { targetId: target.id, awayDistancePixels: awayDistance, healthUnchanged: true };
+  }
+  return { skillId, beforeFocus: before.liveResources.focus, afterFocus: state.liveResources.focus,
+    castTick: state.characterSkill.lastCast.tick, ...(state.characterSkill.lastCast.distance === undefined ? {} : { distance: state.characterSkill.lastCast.distance }),
+    savedCooldown: run.resources.cooldowns.characterSkill, liveCooldown: state.characterSkill.cooldownTicks, ...(effect ? { effect } : {}) };
 }
 
-async function verifyPlayableRoute(browser, url) {
+async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldownTicks } = {}) {
+  const routeEvidence = path.join(evidence, activeId);
+  await mkdir(routeEvidence, { recursive: true });
   const fixture = await fixturePage(browser, url, createInitialSave());
   const { page } = fixture;
   const rooms = [];
@@ -330,6 +374,9 @@ async function verifyPlayableRoute(browser, url) {
   let revive;
   let leg = 'launch';
   try {
+    await page.locator('[data-skill-active="' + activeId + '"]').check();
+    await waitFor(page, ({ key, activeId }) => JSON.parse(localStorage.getItem(key)).profile.characters.wanderer.skillLoadout.activeId === activeId,
+      { key: SAVE_KEY, activeId });
     await page.getByRole('button', { name: /出征/ }).click();
     for (let room = 1; room <= 3; room += 1) {
       await waitFor(page, room => { const state = window.__nekaFormal.snapshot(); return state.roomNumber === room && state.enemies.length === 3 && state.enemies.every(enemy => enemy.alive); }, room);
@@ -346,13 +393,15 @@ async function verifyPlayableRoute(browser, url) {
         if (entryResources.cooldowns.characterSkill > 0) nonZeroCooldownTransitions += 1;
       } else {
         assert.equal(entryResources.focus, 0, 'the new-save route starts without injected focus');
-        assert.equal(entry.state.characterSkill.activeId, 'wind-step');
+        assert.equal(entry.state.characterSkill.activeId, activeId);
         assert.equal(entry.state.characterSkill.passiveId, 'flowing-mind');
       }
       if (room === 3) {
         leg = 'R3: earned cast and real death before retry';
-        await parryAndCounter(page, 'thorn-a', { counter: false });
-        const spent = await castEarnedWindStep(page);
+        const downedParries = [await parryAndCounter(page, 'thorn-a', { counter: false })];
+        if (activeId === 'concentration') downedParries.push(await parryAndCounter(page, 'thorn-a', { counter: false }));
+        const earnedFocus = focusAfterParries(entryResources.focus, downedParries);
+        const spent = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, earnedFocus);
         assert.notEqual(spent.afterFocus, entryResources.focus, 'the attempt changes resources before rollback');
         await waitFor(page, () => window.__nekaFormal.snapshot().playerCombat.dead, undefined, 20_000);
         const downed = await observeRoute(page);
@@ -372,13 +421,15 @@ async function verifyPlayableRoute(browser, url) {
         assert.equal(retried.state.characterSkill.activeEffect, null);
         assert.equal(retried.state.characterSkill.lastCast, null);
         assert.deepEqual(retried.run.pendingMaterials, downed.run.pendingMaterials, 'reviving does not settle or duplicate materials');
-        await page.screenshot({ path: path.join(evidence, 'route-r3-skill-revive.png'), fullPage: true });
-        revive = { entryResources, spent, downedLiveResources: downed.state.liveResources,
+        await page.screenshot({ path: path.join(routeEvidence, 'route-r3-skill-revive.png'), fullPage: true });
+        revive = { entryResources, parries: downedParries, spent, downedLiveResources: downed.state.liveResources,
           restoredResources: retried.run.resources, liveAfterRetry: retried.state.liveResources, revivesRemaining: retried.run.revivesRemaining };
       }
       leg = 'R' + room + ': left melee';
       const left = (await snapshot(page)).enemies[0];
-      await parryAndCounter(page, left.id);
+      const roomParries = [];
+      if (activeId === 'concentration') roomParries.push(await parryAndCounter(page, left.id, { counter: false }));
+      roomParries.push(await parryAndCounter(page, left.id));
       await walkTo(page, 225);
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), left.dropSlotId);
       leg = 'R' + room + ': first bridge';
@@ -388,8 +439,28 @@ async function verifyPlayableRoute(browser, url) {
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 430);
       leg = 'R' + room + ': central melee';
       const central = (await snapshot(page)).enemies[1];
-      await parryAndCounter(page, central.id);
-      await walkTo(page, central.x - 10);
+      let skillCast;
+      if (activeId === 'wind-wave') {
+        roomParries.push(await parryAndCounter(page, central.id, { counter: false }));
+        skillCast = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, focusAfterParries(entryResources.focus, roomParries));
+        const afterPush = await snapshot(page);
+        const pushed = afterPush.enemies.find(enemy => enemy.id === skillCast.effect.targetId);
+        const playerSide = Math.sign(afterPush.player.x - pushed.x);
+        assert.notEqual(playerSide, 0);
+        await walkTo(page, pushed.x + playerSide * 36);
+        await page.keyboard.press('k');
+        if (central.type === 'shieldbearer') {
+          await waitFor(page, id => window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id).shieldBrokenUntil > 0, central.id);
+          await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
+          await page.keyboard.press('k');
+        }
+        await waitFor(page, id => !window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id).alive, central.id);
+        const defeated = (await snapshot(page)).enemies.find(enemy => enemy.id === central.id);
+        await walkTo(page, defeated.x + playerSide * 10);
+      } else {
+        roomParries.push(await parryAndCounter(page, central.id));
+        await walkTo(page, central.x - 10);
+      }
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), central.dropSlotId);
       leg = 'R' + room + ': climb back to bridge';
       await jumpTo(page, 417);
@@ -400,7 +471,7 @@ async function verifyPlayableRoute(browser, url) {
       await jumpTo(page, 776);
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 400);
       leg = 'R' + room + ': earned-focus skill cast';
-      const skillCast = await castEarnedWindStep(page);
+      if (!skillCast) skillCast = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, focusAfterParries(entryResources.focus, roomParries));
       leg = 'R' + room + ': close-range heavy after skill';
       await page.keyboard.press('k');
       await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward');
@@ -409,8 +480,9 @@ async function verifyPlayableRoute(browser, url) {
       assert.equal(cleared.resources.guard, 2, 'the keyboard route clears R' + room + ' without losing guard');
       assert.equal(cleared.revivesRemaining, room === 3 ? 1 : 2);
       assert.equal(cleared.reward.kind, 'choice');
-      assert.equal(cleared.liveResources.focus, 15 * room, 'two actual parries minus the skill cost accumulate across rooms');
-      await page.screenshot({ path: path.join(evidence, 'route-r' + room + '-clear.png'), fullPage: true });
+      const expectedFocus = focusAfterParries(entryResources.focus, roomParries) - focusCost;
+      assert.equal(cleared.liveResources.focus, expectedFocus, 'actual parries minus the skill cost accumulate across rooms');
+      await page.screenshot({ path: path.join(routeEvidence, 'route-r' + room + '-clear.png'), fullPage: true });
       if (room === 1) {
         leg = 'R1: reward refresh with earned skill resources';
         const beforeBytes = await storedBytes(page);
@@ -424,7 +496,7 @@ async function verifyPlayableRoute(browser, url) {
         assert.equal(restored.state.characterSkill.cooldownTicks, Math.max(0, restored.run.resources.cooldowns.characterSkill - restored.state.simulationTicks));
         assert.equal(restored.state.characterSkill.activeEffect, null);
         assert.equal(restored.state.enemies.length, 0, 'reward refresh cannot respawn rewardable enemies');
-        await page.screenshot({ path: path.join(evidence, 'route-r1-skill-refresh.png'), fullPage: true });
+        await page.screenshot({ path: path.join(routeEvidence, 'route-r1-skill-refresh.png'), fullPage: true });
         refresh = { phase: restored.state.phase, resources: restored.run.resources, liveResources: restored.state.liveResources,
           savedBytesUnchanged: true, claimed: restored.run.claimedDropSlots };
         await walkTo(page, 225);
@@ -442,7 +514,7 @@ async function verifyPlayableRoute(browser, url) {
       const exit = await observeRoute(page);
       previousExit = exit.state.liveResources;
       rooms.push({ room, player: exit.state.player, guard: cleared.resources.guard, claimed: cleared.claimedDropSlots,
-        revivesRemaining: cleared.revivesRemaining, entryResources, skillCast, exitResources: previousExit });
+        revivesRemaining: cleared.revivesRemaining, entryResources, parries: roomParries, skillCast, exitResources: previousExit });
       await page.keyboard.press('e');
     }
     await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'checkpoint');
@@ -452,12 +524,13 @@ async function verifyPlayableRoute(browser, url) {
     assert.deepEqual(settled.profileMaterials, { ironScrap: 9, forestCrystal: 3, brokenTabletCore: 0 });
     assert.ok(nonZeroCooldownTransitions > 0, 'at least one real room transition carries a nonzero skill cooldown');
     assert.deepEqual(fixture.errors, []);
-    return { weapon: 'blade', skill: 'wind-step', passive: 'flowing-mind', inputOnly: true, startsAtMenu: true,
+    return { weapon: 'blade', skill: activeId, passive: 'flowing-mind', inputOnly: true, startsAtMenu: true,
+      loadoutReadAndSelectedAtCamp: true, focusEarnedFromRecordedParries: true,
       playerOrEnemyMutations: 0, resourceOrProgressFixturesAfterLaunch: 0,
       environment: { browser: browser.version(), phaser: await page.evaluate(() => window.__nekaFormal.phaserVersion), viewport: page.viewportSize() },
       rooms, nonZeroCooldownTransitions, refresh, revive, settled: settled.profileMaterials, errors: fixture.errors };
   } catch (error) {
-    await page.screenshot({ path: path.join(evidence, 'route-failure.png'), fullPage: true });
+    await page.screenshot({ path: path.join(routeEvidence, 'route-failure.png'), fullPage: true });
     throw new Error(leg + ': ' + error.message + ' | ' + JSON.stringify(await observeRoute(page)));
   } finally { await fixture.context.close(); }
 }
@@ -588,9 +661,14 @@ try {
   console.log('Evidence: ' + path.relative(root, evidence));
   await context.close();
   }
-  const route = await verifyPlayableRoute(browser, started.url);
-  await writeFile(path.join(evidence, 'playable-route.json'), JSON.stringify(route, null, 2) + '\n');
-  console.log('Actual keyboard blade/skill route: three earned-focus casts, cross-room resources/cooldown, reward refresh, R3 real death/revive and extraction passed without runtime mutations.');
+  for (const routeConfig of selectedRoutes) {
+    const route = await verifyPlayableRoute(browser, started.url, routeConfig);
+    await writeFile(path.join(evidence, routeConfig.activeId, 'playable-route.json'), JSON.stringify(route, null, 2) + '\n');
+    if (routeConfig.activeId === 'wind-step') {
+      await writeFile(path.join(evidence, 'playable-route.json'), JSON.stringify(route, null, 2) + '\n');
+    }
+    console.log('Actual keyboard blade/' + routeConfig.activeId + ' route: three earned-focus casts, cross-room resources/cooldown, reward refresh, R3 real death/revive and extraction passed without runtime mutations.');
+  }
 } finally {
   if (browser) await browser.close();
   if (server && server.exitCode === null) {
