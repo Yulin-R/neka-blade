@@ -1,6 +1,6 @@
 # 开发状态
-Updated: 2026-12-12 10:24 (+08:00)
-Current task: T03 固定可玩切片（F04 t06补充验收已验证，待提交；下一目标C08三房连续技能路线）
+Updated: 2026-12-12 10:30 (+08:00)
+Current task: T03 固定可玩切片（C08三房连续技能路线进行中；F04 t06补充验收已提交eee88bd）
 Mode: spec / subagent on
 
 ## 本次开发循环：20261211-playable-slice
@@ -74,6 +74,7 @@ Mode: spec / subagent on
 - 验证：接管复跑npm run test:formal 166/166、npm test 132/132、npm run verify:demo 77项SHA256、npm run test:phaser-probe模拟2/2及Chrome浏览器通过、npm run test:formal-app全套串行浏览器通过（含F04技能16组、F18故事8组）。日志见evidence/dev-loop-20261212/t06-skill-behavior/resume-check/。
 - 证据：evidence/dev-loop-20261212/t06-skill-behavior/release-check/t04-character-skills/browser/acceptance.json及目录内28张截图（t06新增10张）；Chrome154／Phaser4.2.1／1280×720，控制台／页面／非图标请求错误0。截图已查看。
 - 证据边界：30/60/120Hz为控制渲染delta且另重复60Hz的真实Phaser Game.step实验，并非物理显示器刷新测量；失焦用合成window blur/focus覆盖事件集成，并非操作系统切换或隐藏标签页测试。C05/C06为真实场景初始化／tick适配器规则测试，不替代连续三房真人平衡。
+- 本地提交：eee88bd（`test: verify rogue skill behavior boundaries`，未推送）。
 
 ### F04 浪客真实技能 · 设计与接管基线（2026-12-12）
 
@@ -82,7 +83,7 @@ Mode: spec / subagent on
 - 接管基线（06:39–06:42 +08:00）：`npm run test:formal` 131/131；`npm test` 132/132；`npm run verify:demo` 77 SHA256；`npm run test:phaser-probe` 模拟2/2与Chrome真实浏览器通过；`npm run test:formal-app` 全套正式入口、R1–R3、三房、首领、工坊／修习及F17地图通过；`npm run test:map-access` 通过；`git diff --check`与cached检查通过。Chrome路径用`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe`。正式浏览器记录在`evidence/dev-loop-20261212/t04-character-skills/baseline/formal-app.txt`，专项记录在`baseline/map-access.txt`；初始未指定Chrome的Playwright Chromium尝试因本机未安装其默认headless shell而失败，改用已安装Chrome后所有浏览器验证通过。
 - 既有工作区截图、日志、`.t0`和美术解包材料未整理／暂存；F04证据固定目录为`evidence/dev-loop-20261212/t04-character-skills/`。
 - 已完成：纯领域规则与旧档兼容、营地选择与出征锁定、三项主动／专注收益、复起／跨房／首领转场、专项浏览器和完整回归；18张专项截图已查看。
-- 本地提交：d332db2（未推送）；t06已补齐C02真实闪避、C03受控刷新delta／暂停恢复、C05叠加移速和C06精确范围的自动化子集。下一目标C08三房真实技能连续路线；真人平衡、物理屏幕刷新与系统焦点、其他角色／武器技能仍待验。
+- 本地提交：d332db2（未推送）；t06已补齐C02真实闪避、C03受控刷新delta／暂停恢复、C05叠加移速和C06精确范围的自动化子集并提交eee88bd。当前目标C08三房真实技能连续路线；真人平衡、物理屏幕刷新与系统焦点、其他角色／武器技能仍待验。
 
 ### F17 当前开放路线准入追溯（当前路线子项已验收；F17整体未完成）
 
