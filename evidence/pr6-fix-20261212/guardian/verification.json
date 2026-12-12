@@ -1,0 +1,200 @@
+{
+  "recordedAt": "2026-12-12T07:16:05.135Z",
+  "basedOnCommit": "0d6ec5850d74670f29b86d7917ae3cf863a77aed",
+  "githubEvidence": {
+    "prRun": "48944099823",
+    "job": "150535729592",
+    "pushRun": "48944094968",
+    "failingLine": "tests/guardian-encounter.browser.mjs:123",
+    "annotation": "Process completed with exit code 1",
+    "source": "gh run view --log-failed and gh run view: prior skill routes pass, then waiting for guardian_counter for a captured attack ID times out",
+    "caveat": "CI artifact has only guardian entry screenshot, no failed counter snapshot; exact CI tick chain is unavailable."
+  },
+  "reproduction": {
+    "originalSource": "0d6ec58:tests/guardian-encounter.browser.mjs",
+    "command": "GUARDIAN_STRESS_MODE=baseline node evidence/pr6-fix-20261212/guardian/stress-runner.mjs (before fix)",
+    "exitCode": 1,
+    "beforeTick": 60,
+    "afterTick": 150,
+    "beforeAttack": "guardian:attack:1",
+    "beforeTelegraphTick": 29,
+    "afterAttack": "guardian:attack:2",
+    "reflectedAttack": [
+      "guardian:attack:2"
+    ],
+    "dead": true,
+    "artifact": "evidence/pr6-fix-20261212/guardian/baseline/transport-1.json"
+  },
+  "clockDisclosure": "Controlled simulation time: hold matched real tick during browser transport and real keyboard input delivery; resume with next wait, restore scene.tick before closing context. Component fixtures unchanged. Full routes have no actor/resource/save mutations after launch. Does not establish natural wall-clock timing, focus handling or human balance.",
+  "environment": {
+    "node": "v24.18.1",
+    "phaser": "4.2.1",
+    "viewport": "1280x720",
+    "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": "C:/Program Files/Google/Chrome/Application/chrome.exe"
+  },
+  "relevantFileHashes": [
+    {
+      "file": "tests/guardian-encounter.browser.mjs",
+      "sha256": "b6429e141c26d65b0bd0e720b7ab108ac0ccae67e017d0d043dffd71b9aa103c"
+    },
+    {
+      "file": "src/scenes/expedition-scene.js",
+      "sha256": "f2657031048027a5a05a59ce8425f3eab1b84f30a895ed5cddba7e35ac8c9d90"
+    },
+    {
+      "file": "src/domain/guardian-encounter.js",
+      "sha256": "1c0512f52e7a86ac191675a4c88bc4c2cdcb25e9517c51c143ed6ab6d919feff"
+    },
+    {
+      "file": "src/domain/player-actions.js",
+      "sha256": "ee9bf034757aa96ccc9bff47eab6a7a485779e88ded40f1b61dc6b4ba5a6e39b"
+    },
+    {
+      "file": "src/runtime/fixed-step.js",
+      "sha256": "8c69fd0981cea02809456a6c449b710a675081407f9e76daf3d6eb4f70d71b4d"
+    },
+    {
+      "file": "package.json",
+      "sha256": "810982a36889a95117186d5ee164496d99ba6dccdef226a560780c0c91d2707f"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62"
+    }
+  ],
+  "normalTestedSourceSha256": "d2a2ff7f6f9b0df3aa833e842ba05323fe2534c752e3fac0030ddd4bc561e5a4",
+  "normalMetadataDifference": "Only validationMode report text changed while normal run was active; normalSource reconstructs that version. Stress uses final source.",
+  "results": [
+    {
+      "mode": "normal",
+      "command": "node tests/guardian-encounter.browser.mjs",
+      "startedAt": "2026-12-12T07:11:49.599Z",
+      "completedAt": "2026-12-12T07:13:57.241Z",
+      "exitCode": 0,
+      "browser": "154.0.8037.98",
+      "components": "entry, blade counters, bow counters, thunder/revives, head hit boundaries, victory transactions: 6/6",
+      "routes": [
+        {
+          "weapon": "blade",
+          "guard": [
+            2,
+            2,
+            2
+          ],
+          "revives": [
+            2,
+            2,
+            2
+          ],
+          "experience": 595,
+          "materials": {
+            "ironScrap": 12,
+            "forestCrystal": 3,
+            "brokenTabletCore": 1
+          },
+          "inputReceipts": 47,
+          "deliveryDrift": 0,
+          "errors": []
+        },
+        {
+          "weapon": "bow",
+          "guard": [
+            2,
+            2,
+            2
+          ],
+          "revives": [
+            2,
+            2,
+            2
+          ],
+          "experience": 595,
+          "materials": {
+            "ironScrap": 12,
+            "forestCrystal": 3,
+            "brokenTabletCore": 1
+          },
+          "inputReceipts": 47,
+          "deliveryDrift": 0,
+          "errors": []
+        }
+      ],
+      "recordedInputReceipts": 102,
+      "artifacts": [
+        "evidence/pr6-fix-20261212/guardian/normal/t03-guardian/acceptance.json",
+        "evidence/pr6-fix-20261212/guardian/normal/t03-guardian/playable-routes.json",
+        "evidence/pr6-fix-20261212/guardian/normal.log"
+      ]
+    },
+    {
+      "mode": "stress",
+      "command": "GUARDIAN_STRESS_MODE=stress node evidence/pr6-fix-20261212/guardian/stress-runner.mjs",
+      "startedAt": "2026-12-12T07:14:07.605Z",
+      "completedAt": "2026-12-12T07:14:41.587Z",
+      "exitCode": 0,
+      "browser": "154.0.8037.98",
+      "components": "entry, blade counters, bow counters, thunder/revives, head hit boundaries, victory transactions: 6/6",
+      "routes": [
+        {
+          "weapon": "blade",
+          "guard": [
+            2,
+            2,
+            2
+          ],
+          "revives": [
+            2,
+            2,
+            2
+          ],
+          "experience": 595,
+          "materials": {
+            "ironScrap": 12,
+            "forestCrystal": 3,
+            "brokenTabletCore": 1
+          },
+          "inputReceipts": 47,
+          "deliveryDrift": 0,
+          "errors": []
+        },
+        {
+          "weapon": "bow",
+          "guard": [
+            2,
+            2,
+            2
+          ],
+          "revives": [
+            2,
+            2,
+            2
+          ],
+          "experience": 595,
+          "materials": {
+            "ironScrap": 12,
+            "forestCrystal": 3,
+            "brokenTabletCore": 1
+          },
+          "inputReceipts": 47,
+          "deliveryDrift": 0,
+          "errors": []
+        }
+      ],
+      "recordedInputReceipts": 102,
+      "artifacts": [
+        "evidence/pr6-fix-20261212/guardian/stress/t03-guardian/acceptance.json",
+        "evidence/pr6-fix-20261212/guardian/stress/t03-guardian/playable-routes.json",
+        "evidence/pr6-fix-20261212/guardian/stress.log"
+      ]
+    }
+  ],
+  "stress": {
+    "frameBatch": 5,
+    "screenshotsBeforeEachKey": 3,
+    "transportOperations": 105,
+    "screenshotCount": 315,
+    "tickDrift": 0
+  },
+  "unrelatedDirtyFilesPreserved": 19,
+  "reusedGates": "Unchanged product, demo, locks, workflows and previous tests; original release and subsequent targeted evidence retained. Complete final Ubuntu CI pending push."
+}

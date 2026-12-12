@@ -13,8 +13,37 @@ import { createGuardianEncounter } from '../src/domain/guardian-encounter.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.join(process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT) : path.join(root, 'evidence/dev-loop-20261211'), 't03-guardian');
 const snapshot = page => page.evaluate(() => window.__nekaFormal.snapshot());
-const waitFor = (page, predicate, argument, timeout = 12_000) => page.waitForFunction(predicate, argument, { timeout });
 const bytes = page => page.evaluate(key => localStorage.getItem(key), SAVE_KEY);
+
+async function waitFor(page, predicate, argument, timeout = 12_000) {
+  const controlled = await page.evaluate(({ source, argument }) => {
+    if (window.__nekaApp?.currentScene !== 'Expedition') return false;
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    let observation = window.__guardianObservation;
+    if (!observation) {
+      const tick = scene.tick;
+      observation = window.__guardianObservation = { held: true, target: null, inputs: [] };
+      // Observe every real simulation tick, holding browser transport outside game time.
+      // Actor, encounter, resource and save fields remain under the game rules.
+      scene.tick = function (...args) {
+        if (observation.held) return;
+        const result = tick.apply(this, args);
+        if (observation.target()) observation.held = true;
+        return result;
+      };
+      observation.restore = () => { scene.tick = tick; delete window.__guardianObservation; };
+    }
+    observation.target = new Function('argument', 'return (' + source + ')(argument);').bind(null, argument);
+    observation.held = Boolean(observation.target());
+    return true;
+  }, { source: predicate.toString(), argument });
+  try {
+    if (controlled) await page.waitForFunction(() => window.__guardianObservation.held, undefined, { timeout });
+    else await page.waitForFunction(predicate, argument, { timeout });
+  } catch (error) {
+    throw new Error(error.message + ' | ' + JSON.stringify(await snapshot(page)));
+  }
+}
 
 async function waitForExpedition(page, phase) {
   await waitFor(page, phase => {
@@ -68,6 +97,27 @@ async function fixture(browser, url, save = checkpointSave()) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   await context.addInitScript(({ key, save }) => { if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(save)); }, { key: SAVE_KEY, save });
   const page = await context.newPage();
+  const press = page.keyboard.press.bind(page.keyboard);
+  page.keyboard.press = async (key, options) => {
+    const before = await page.evaluate(() => window.__guardianObservation?.held
+      && window.__nekaApp.currentScene === 'Expedition' ? window.__nekaFormal.snapshot().simulationTicks : null);
+    await press(key, options);
+    if (before === null) return;
+    const receipt = await page.evaluate(({ key, tick }) => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const edge = { q: 'parry', k: 'heavy', j: 'light', Space: 'jump', Shift: 'dodge', r: 'retry', e: 'interact' }[key];
+      const receipt = { key, tick, deliveredTick: scene.metrics.simulationTicks, received: scene.pendingEdges.has(edge) };
+      window.__guardianObservation.inputs.push(receipt);
+      return receipt;
+    }, { key, tick: before });
+    assert.equal(receipt.deliveredTick, before, 'real keyboard input reaches the observed tick');
+    assert.equal(receipt.received, true, 'real keyboard input reaches the game queue');
+  };
+  const close = context.close.bind(context);
+  context.close = async () => {
+    try { await page.evaluate(() => window.__guardianObservation?.restore()); }
+    finally { await close(); }
+  };
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + response.url()); });
@@ -119,6 +169,9 @@ async function counterMove(page, moveId) {
   const before = await snapshot(page);
   const attackId = before.guardian.attackId;
   await waitFor(page, ({ moveId, tick }) => { const g = window.__nekaFormal.snapshot().guardian; return g.moveId === moveId && g.phase === 'telegraph' && g.phaseTick >= tick; }, { moveId, tick: moveId === 'stoneSlash' ? 29 : 42 });
+  const ready = await snapshot(page);
+  assert.equal(ready.guardian.attackId, attackId, 'counter stays bound to the observed attack');
+  assert.equal(ready.guardian.phaseTick, moveId === 'stoneSlash' ? 29 : 42);
   await page.keyboard.press('q');
   await waitFor(page, id => window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'guardian_counter' && event.attackId === id), attackId);
   return (await snapshot(page)).combatEvents.find(event => event.type === 'guardian_counter' && event.attackId === attackId);
@@ -180,7 +233,8 @@ async function verifyCounters(browser, url, weaponId) {
     await page.screenshot({ path: path.join(evidence, weaponId + '-core-hit.png'), fullPage: true });
     assert.equal((await snapshot(page)).playerCombat.guard, 2);
     assert.deepEqual(errors, []);
-    return { weapon: weaponId, parry: true, realReflectionHit: true, threeCountersExpose: true, heavyCoreDamage: 3, errors };
+    return { weapon: weaponId, parry: true, realReflectionHit: true, threeCountersExpose: true, heavyCoreDamage: 3,
+      timing: await page.evaluate(() => window.__guardianObservation.inputs), errors };
   } finally { await context.close(); }
 }
 
@@ -483,7 +537,10 @@ async function verifyFullRoute(browser, url, weaponId) {
     assert.equal(save.profile.characters.wanderer.experience, 595);
     assert.deepEqual(errors, []);
     await page.screenshot({ path: path.join(evidence, weaponId + '-route-victory.png'), fullPage: true });
-    return { weapon: weaponId, startsAtMenu: true, inputOnly: true, playerOrEnemyMutations: 0, bowStart: weaponId === 'bow' ? 'previously discovered and crafted ordinary bow' : null, rooms, guardianMoves: moves, experience: 595, materials: save.profile.materials, errors };
+    return { weapon: weaponId, startsAtMenu: true, inputOnly: true, playerOrEnemyMutations: 0,
+      clockControl: 'simulation ticks held between matching observations and real keyboard input; not wall-clock timing',
+      timing: await page.evaluate(() => window.__guardianObservation.inputs),
+      bowStart: weaponId === 'bow' ? 'previously discovered and crafted ordinary bow' : null, rooms, guardianMoves: moves, experience: 595, materials: save.profile.materials, errors };
   } catch (error) {
     await page.screenshot({ path: path.join(evidence, weaponId + '-route-failure.png'), fullPage: true });
     await writeFile(path.join(evidence, weaponId + '-route-failure.json'), JSON.stringify(await snapshot(page), null, 2));
@@ -506,13 +563,13 @@ try {
   const thunder = await verifyThunder(browser, started.url);
   const headHits = await verifyHeadHits(browser, started.url);
   const transactions = await verifyVictoryTransactions(browser, started.url);
-  await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify({ browser: browser.version(), phaser: '4.2.1', viewport: { width: 1280, height: 720 }, validationMode: 'component fixtures set initial positions, health and moves; real input produces damage, pickup and settlements; full input routes are recorded separately', entry, counters, thunder, headHits, transactions }, null, 2) + '\n');
+  await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify({ browser: browser.version(), phaser: '4.2.1', viewport: { width: 1280, height: 720 }, validationMode: 'component fixtures set initial positions, health and moves; real input produces damage, pickup and settlements; simulation ticks are held during browser transport; full input routes are recorded separately', entry, counters, thunder, headHits, transactions }, null, 2) + '\n');
   console.log('Guardian entry, blade/bow counters, real reflection/core damage, thunder responses, revives and final failure passed.');
   }
   const routes = [];
   for (const weapon of ['blade', 'bow']) routes.push(await verifyFullRoute(browser, started.url, weapon));
   await writeFile(path.join(evidence, 'playable-routes.json'), JSON.stringify({ browser: browser.version(), viewport: { width: 1280, height: 720 }, routes }, null, 2) + '\n');
-  console.log('Actual input blade and bow routes passed: menu, three rooms, upgrades, guardian, core pickup and victory; zero runtime mutations.');
+  console.log('Actual input blade and bow routes passed: menu, three rooms, upgrades, guardian, core pickup and victory; tick-synchronized real input and no actor/resource fixtures.');
 } finally {
   if (browser) await browser.close();
   if (server && server.exitCode === null) { server.kill(); await new Promise(resolve => server.once('exit', resolve)); }
