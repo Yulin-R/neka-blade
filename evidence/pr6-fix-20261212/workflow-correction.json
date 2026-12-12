@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-12-12T13:57:57.8392580+08:00",
+  "rejectedRun": 48938869991,
+  "commit": "4cc525426ca5001f9d7049e875bd5d5e1355cdb9",
+  "event": "push",
+  "conclusion": "failure",
+  "jobs": [],
+  "diagnosis": "Workflow validation failed before any jobs started. runner.temp was used in job-level env; move evidence environment setup to a run step using RUNNER_TEMP and GITHUB_ENV.",
+  "correctedWorkflowSha256": "d883f343aa5a8330248f6ff5685829b10be07f4aee794475eb0af052ff1a119d",
+  "reuse": "Runtime, tests, lockfiles and browser configuration unchanged after the full local gates; only GitHub workflow environment setup changed. Remote validation still required."
+}
