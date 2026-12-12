@@ -1,0 +1,26 @@
+{
+  "command": "One-off Node check of touched documentation links, tracked targets and README npm scripts; git diff --cached --check",
+  "at": "2026-12-12T09:28:05.154Z",
+  "documents": [
+    "README.md",
+    "ACCEPTANCE.md",
+    "STATUS.md",
+    "docs/DEVELOPMENT_DECISIONS.md",
+    "docs/design/CAMP_DESIGN.md",
+    "docs/design/PROGRESSION_DESIGN.md",
+    "evidence/t09-echo-buckle/README.md"
+  ],
+  "localLinks": 94,
+  "scripts": [
+    "start:demo",
+    "verify:demo",
+    "test:formal",
+    "test:phaser-probe",
+    "test:formal-app",
+    "test:trinkets",
+    "test:camp-story",
+    "test:camp-workshop"
+  ],
+  "problems": [],
+  "archiveNote": "PR6 archive preserves original bytes; original relative links are interpreted from repository root as recorded in STATUS."
+}

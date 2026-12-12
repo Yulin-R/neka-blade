@@ -50,12 +50,12 @@ neka-blade/
 
 旧 Demo 的运行、操作和测试统一见 [冻结目录说明](demo/README.md)，旧文档入口见 [Demo 指南](demo/docs/README.md) 与 [历史归档](demo/archive/README.md)。原始试玩与武器汇总保留原件；正式实现采用武器专题确认的最新参数。
 
-`npm start` 启动正式入口，地址为 `http://127.0.0.1:4174`。当前可从营地地图卡选择森之王庭断碑外缘普通／高难入口；高难要求先通普通，等级推荐会单独提示且不作为硬门槛。三房战斗支持拾取材料、每房抽升、选择撤离或挑战首领，并完成胜利或失败结算；回营可询问来源线索、制作已发现的普通起步弓，再以普通 Lv.1 弓出征。修习天赋与浪客首版角色技能已接入。地图桌提供委托与再次出征嘱托；树根书屋在成功调查后免费开放档案。S01／S11点击“记下”才保存已读，跳过不影响出征。本次回营显示实际经验、带回及损失，满级会提示经验封顶，刷新不保留临时结算回应。武器真实技能、后续地区与主线门槛、饰物、实体 NPC 服务和完整营地动线仍待实现。存档失败会保留旧状态。`npm run start:demo` 保留冻结 Demo，默认4173；`npm test` 继续运行 Demo 逻辑回归，`npm run verify:demo` 校验冻结字节。旧试玩启动器及重复文档源已集中到 `待删除-2026-12-10/`，由用户整体处理；当前状态见 [STATUS](STATUS.md)。
+`npm start` 启动正式入口，地址为 `http://127.0.0.1:4174`。当前可从营地地图卡选择森之王庭断碑外缘普通／高难入口；高难要求先通普通，等级推荐会单独提示且不作为硬门槛。三房战斗支持拾取材料、每房抽升、选择撤离或挑战首领，并完成胜利或失败结算；回营可询问来源线索、制作已发现的普通起步弓，再以普通 Lv.1 弓出征。修习天赋与浪客首版角色技能已接入。地图桌提供委托与再次出征嘱托；树根书屋在成功调查后免费开放档案。S01／S11点击“记下”才保存已读，跳过不影响出征。本次回营显示实际经验、带回及损失，满级会提示经验封顶，刷新不保留临时结算回应。返响扣支持配方带回后制作、强化至 +1 及一槽装卸，出征后锁定；成功招架后 2 秒内首次基础重击命中回 5／8 专注。武器真实技能、后续地区与主线门槛、实体 NPC 服务和完整营地动线仍待实现。存档失败会保留旧状态。`npm run start:demo` 保留冻结 Demo，默认4173；`npm test` 继续运行 Demo 逻辑回归，`npm run verify:demo` 校验冻结字节。旧试玩启动器及重复文档源已集中到 `待删除-2026-12-10/`，由用户整体处理；当前状态见 [STATUS](STATUS.md)。
 
 `npm run test:formal`验证正式武器模块、主动占位及成长／远征／存档规则，CI已加入该命令。六武器定义按最新5.1稿拆分；主动注册表为空、默认未绑定，调用明确返回不可施放。该测试不代表已实现正式战斗或Phaser玩法，代码入口为[src/weapons.js](src/weapons.js)。
 
 `npm run test:phaser-probe`验证Phaser技术探针的固定步进与浏览器物理场景；CI运行真实浏览器检查。
 
-`npm run test:formal-app`串行运行正式入口、R1–R3、三房流程、守卫、工坊／天赋、地图准入、浪客技能和地图桌／档案浏览器验收，包含刀／弓真实键盘路线及无存档预置的发现→撤离→制作→弓再出征路线。地图桌／档案可单独运行 `npm run test:camp-story`；该脚本明确区分合法结算存档夹具与战斗路线证据。单独运行工坊验收使用 `npm run test:camp-workshop`。使用已有 Chrome 时，PowerShell 先设置 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`。固定证据目录由 `$env:NEKA_EVIDENCE_ROOT` 指定。
+`npm run test:formal-app`串行运行正式入口、R1–R3、三房流程、守卫、工坊／天赋、地图准入、浪客技能、地图桌／档案和返响扣工坊／战斗浏览器验收，包含刀／弓真实键盘路线及无存档预置的发现→撤离→制作→弓再出征路线。返响扣工坊与真实输入战斗对照可单独运行 `npm run test:trinkets`；证据与边界见 [T09交付记录](evidence/t09-echo-buckle/README.md)。地图桌／档案可单独运行 `npm run test:camp-story`；该脚本明确区分合法结算存档夹具与战斗路线证据。单独运行工坊验收使用 `npm run test:camp-workshop`。使用已有 Chrome 时，PowerShell 先设置 `$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'`。固定证据目录由 `$env:NEKA_EVIDENCE_ROOT` 指定。
 
 本地研究下载、依赖、测试证据和已有未提交工作按现状保留。

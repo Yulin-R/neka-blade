@@ -1,0 +1,38 @@
+✔ live skill effects are adopted only after the cast transaction succeeds (5.6547ms)
+✔ insufficient focus, busy actions and cooldowns never attempt a save or apply an effect (0.4792ms)
+✔ actual parry and dodge outcomes reward the chosen passive, cap and deduplicate focus (2.1836ms)
+✔ revival rolls back resources and starts fresh focus deduplication with no temporary effects (0.7481ms)
+✔ concentration slows real boss AI and hostile projectiles while player and reflected projectiles run normally (3.141ms)
+✔ wind-step stops at living enemies or walls and never leaves dash velocity after stopping (3.0743ms)
+✔ wind-step clips the final tick to 5U and a real hit interrupts it without protection (1.2697ms)
+✔ scene initialization adds drifting and swift-step to normal movement, while dodge speed stays fixed (3.7148ms)
+✔ wind-step uses the initialized additive target speed times five and clips the final boosted tick to 5U (0.8836ms)
+✔ wind-wave interrupts only melee telegraphs and pushes without damage for at most 2U (0.7203ms)
+✔ wind-wave changes boss movement only, without pushing, damage or time slowdown (0.227ms)
+✔ wind-wave uses the player body center and exact Euclidean radius for ordinary enemies (0.6177ms)
+✔ wind-wave uses the same 4U Euclidean boundary for Boss movement slow without pushing or damage (0.4718ms)
+✔ wind-wave excludes dead and disabled ordinary targets and a defeated Boss inside its radius (0.3793ms)
+✔ boss entry adopts the latest checkpoint resources atomically and rejects invalid snapshots (1.1752ms)
+✔ active blade moves hit enemies touching the front of the player in both directions (1.0731ms)
+✔ close melee hits retain facing, action-active and living-target gates (0.19ms)
+✔ melee reach keeps its existing tip origin and its 0.95-radian facing sector (0.2278ms)
+✔ successful real parry then heavy damage earns 5 or 8 once, with no return event chain (4.0106ms)
+✔ missing equipment, expired window and non-base sources never return focus (0.8922ms)
+✔ light hits, front shield block and break preserve the window for a heavy body hit (0.7747ms)
+✔ new unique parry refreshes the window without stacking or rewarding the same heavy action again (0.4581ms)
+✔ full focus consumes the window and a later hit cannot reclaim it (0.8486ms)
+✔ a duplicate parry cannot reopen a consumed window and capped focus never exceeds 100 (0.5865ms)
+✔ real Guardian sigil reflection opens the window but reflected damage cannot consume it (1.534ms)
+✔ last ordinary kill stores returned focus in its atomic clear and failure keeps actors and window unchanged (1.1782ms)
+✔ Boss heavy hits return focus, reflection damage does not, and killing transaction includes the reward (1.4569ms)
+✔ bow projectile returns focus at its actual hit tick, not its firing tick (0.8214ms)
+✔ retry restores entry focus, clears the temporary window and resets attack reward memory (0.5733ms)
+✔ Scene creation/restoration starts with equipped item but never restores a combat window (2.1149ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.7311

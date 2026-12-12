@@ -17,6 +17,7 @@ import { PlayerMovement } from '../domain/player-movement.js';
 import { getParryOpeningExpiryTick, getTalentAttackDamageBonus, getTalentEvasionFocusGain, getTalentMoveSpeedBonus, isParryOpeningActive } from '../domain/talent-effects.js';
 import { attemptWandererSkillCast, getWandererPassiveEffects, resolveWandererSkillLoadout, WANDERER_ACTIVES, WANDERER_PASSIVES } from '../domain/character-skills.js';
 import { WEAPONS } from '../content/weapons/index.js';
+import { getEquippedTrinket, getEchoBuckleFocusGain } from '../domain/trinkets.js';
 
 const WIDTH = 1024;
 const HEIGHT = 576;
@@ -55,6 +56,9 @@ export class ExpeditionScene extends Phaser.Scene {
     this.roomNumber = run?.roomNumber ?? 1;
     this.flowPhase = run?.phase ?? 'combat';
     this.characterConfig = run?.characterConfig ?? { talents: [] };
+    this.trinket = getEquippedTrinket(window.__nekaApp.session.snapshot()?.profile ?? {}, this.characterConfig);
+    this.echoBuckleParryTick = null;
+    this.echoBuckleRewardedAttackIds = new Set();
     const loadout = resolveWandererSkillLoadout(this.characterConfig);
     this.skillLoadout = loadout.ok ? loadout.loadout : null;
     const passiveEffects = getWandererPassiveEffects(this.characterConfig);
@@ -628,11 +632,11 @@ export class ExpeditionScene extends Phaser.Scene {
     return { distance: Math.max(0, allowed), blocked };
   }
 
-  registerEnemyDefeat(enemy) {
+  registerEnemyDefeat(enemy, resources = this.resourceSnapshot()) {
     const enemyId = enemy.state.enemyId;
     const nextDefeated = new Set(this.defeatedEnemyIds).add(enemyId);
     const clearsRoom = nextDefeated.size === this.enemies.length;
-    const result = window.__nekaApp.recordEnemyDefeat(enemy.dropSlotId, clearsRoom, this.resourceSnapshot());
+    const result = window.__nekaApp.recordEnemyDefeat(enemy.dropSlotId, clearsRoom, resources);
     if (!result.ok) {
       this.storageBlocked = true;
       return false;
@@ -704,7 +708,7 @@ export class ExpeditionScene extends Phaser.Scene {
     const range = (this.weapon.moves[action.kind]?.range ?? 1.8) * UNIT;
     if (this.guardian?.alive) {
       if (guardianMeleeHits(this.guardian, { x: originX, y: originY, direction: action.direction, range }, UNIT)) {
-        this.applyGuardianHit('player-action:' + action.id, getGuardianPlayerDamage(this.weaponId, action.kind) * (1 + action.talentDamageBonus));
+        this.applyGuardianHit('player-action:' + action.id, getGuardianPlayerDamage(this.weaponId, action.kind) * (1 + action.talentDamageBonus), action.kind, true);
       }
     }
     for (const enemy of this.enemies) {
@@ -718,19 +722,21 @@ export class ExpeditionScene extends Phaser.Scene {
       const angle = Math.atan2(Math.abs(dy), Math.max(0.001, forward));
       if (forward < 0 || distance > range || angle > 0.95) continue;
       this.applyEnemyHit(enemy, 'player-action:' + action.id, action.kind,
-        (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0, action.talentDamageBonus);
+        (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0, action.talentDamageBonus, true);
       if (this.storageBlocked) return;
     }
   }
 
-  applyEnemyHit(enemy, id, moveId, fromFront, talentDamageBonus = 0) {
+  applyEnemyHit(enemy, id, moveId, fromFront, talentDamageBonus = 0, isBaseAttack = false) {
     const baseDamage = getPlayerAttackDamage(enemy.typeId, this.weaponId, moveId);
     const damage = baseDamage === null ? null : baseDamage * (1 + talentDamageBonus);
     const move = this.weapon.moves[moveId];
     const interruptTelegraph = enemy.definition.interruptOnTelegraphHit && enemy.state.phase === 'telegraph';
     const result = resolveEnemyHit(enemy.combat, { id, damage, shield: move.shield, shieldStaggerTicks: move.shieldStaggerTicks },
       { tick: this.metrics.simulationTicks, fromFront });
-    if (result.outcome === 'killed' && !this.registerEnemyDefeat(enemy)) return 'save_failed';
+    const echoReward = this.getEchoBuckleReward(id, moveId, result.outcome, isBaseAttack);
+    const resources = echoReward ? { ...this.resourceSnapshot(), focus: echoReward.focus } : this.resourceSnapshot();
+    if (result.outcome === 'killed' && !this.registerEnemyDefeat(enemy, resources)) return 'save_failed';
     enemy.combat = result.state;
     if (result.outcome === 'blocked' || result.outcome === 'shield_broken') {
       this.openR3MixedPressure('disturbed');
@@ -745,6 +751,7 @@ export class ExpeditionScene extends Phaser.Scene {
       }
     }
     if (result.outcome === 'hit' || result.outcome === 'killed') {
+      this.rewardEchoBuckle(echoReward);
       enemy.hitUntil = this.metrics.simulationTicks + 7;
       this.recordCombatEvent('enemy_hit', { enemyId: enemy.state.enemyId, attackId: id, damage, health: enemy.combat.health });
       this.showCombatFeedback(result.outcome === 'killed' ? '威胁清除' : '命中', '#f3d18d');
@@ -828,6 +835,7 @@ export class ExpeditionScene extends Phaser.Scene {
         const focusGain = this.focusRewardAttackIds.has(attackKey) ? 0 : 15 + this.passiveSkillEffects.parryFocusBonus;
         this.focusRewardAttackIds.add(attackKey);
         this.focus = Math.min(100, this.focus + focusGain);
+        if (this.trinket && focusGain > 0) this.echoBuckleParryTick = this.metrics.simulationTicks;
         this.parryOpeningTick = this.metrics.simulationTicks;
         if (getParryOpeningExpiryTick(this.characterConfig, this.parryOpeningTick) === null) this.parryOpeningTick = null;
         this.actions.confirmParry();
@@ -904,17 +912,41 @@ export class ExpeditionScene extends Phaser.Scene {
     this.attackSlots = allocateAttackSlots(this.attackSlots, [], [enemyId]).slots;
   }
 
-  applyGuardianHit(id, damage) {
+  trinketSnapshot() {
+    return this.trinket ? { ...this.trinket, windowRemainingTicks: this.echoBuckleParryTick === null ? 0
+      : Math.max(0, this.echoBuckleParryTick + 120 - this.metrics.simulationTicks) } : null;
+  }
+
+  getEchoBuckleReward(attackId, moveId, outcome, isBaseAttack) {
+    if (this.echoBuckleRewardedAttackIds?.has(attackId)) return null;
+    const reward = getEchoBuckleFocusGain(this.trinket, { parryTick: this.echoBuckleParryTick,
+      tick: this.metrics.simulationTicks, moveId, outcome, isBaseAttack });
+    return reward ? { attackId, focus: Math.min(100, this.focus + reward) } : null;
+  }
+
+  rewardEchoBuckle(reward) {
+    if (!reward) return;
+    const focusGain = reward.focus - this.focus;
+    this.focus = reward.focus;
+    this.echoBuckleParryTick = null;
+    (this.echoBuckleRewardedAttackIds ??= new Set()).add(reward.attackId);
+    this.recordCombatEvent('trinket_focus', { trinketId: 'echo-buckle', attackId: reward.attackId, focusGain, focus: this.focus });
+  }
+
+  applyGuardianHit(id, damage, moveId = null, isBaseAttack = false) {
     if (damage === null) return;
     const result = damageGuardianEncounter(this.guardian, { id, damage });
     if (!['hit', 'killed'].includes(result.outcome)) return;
+    const echoReward = this.getEchoBuckleReward(id, moveId, result.outcome, isBaseAttack);
     if (result.outcome === 'killed') {
-      if (!window.__nekaApp.recordBossDefeat(this.resourceSnapshot()).ok) return;
+      const resources = echoReward ? { ...this.resourceSnapshot(), focus: echoReward.focus } : this.resourceSnapshot();
+      if (!window.__nekaApp.recordBossDefeat(resources).ok) return;
       this.flowPhase = 'boss-loot';
       this.guardianBody.body.setVelocity(0, 0);
       this.createDropSprite('boss/guardian/core');
     }
     this.guardian = result.state;
+    this.rewardEchoBuckle(echoReward);
     this.guardianHitUntil = this.metrics.simulationTicks + 7;
     this.recordCombatEvent('guardian_hit', { attackId: id, damage: result.baseDamage + result.bonusDamage,
       bonusDamage: result.bonusDamage, health: this.guardian.health });
@@ -1236,6 +1268,8 @@ export class ExpeditionScene extends Phaser.Scene {
     this.actions.dodgeReadyAt = run.resources.cooldowns.dodge ?? 0;
     this.movement = new PlayerMovement();
     this.parryOpeningTick = null;
+    this.echoBuckleParryTick = null;
+    this.echoBuckleRewardedAttackIds?.clear();
     this.baseAttackActionId = null;
     this.baseAttackDamageBonus = 0;
     this.lastAction = this.actions.snapshot();
@@ -1364,12 +1398,12 @@ export class ExpeditionScene extends Phaser.Scene {
         if (hitEnemy) {
           if (hitEnemy === this.guardian) {
             const damage = getGuardianPlayerDamage(this.weaponId, projectile.moveId);
-            this.applyGuardianHit(projectile.attackId, damage * (1 + projectile.talentDamageBonus));
+            this.applyGuardianHit(projectile.attackId, damage * (1 + projectile.talentDamageBonus), projectile.moveId, true);
           }
           else {
             const damage = getPlayerAttackDamage(hitEnemy.typeId, this.weaponId, projectile.moveId);
             if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, projectile.moveId,
-              dx * hitEnemy.state.direction <= 0, projectile.talentDamageBonus);
+              dx * hitEnemy.state.direction <= 0, projectile.talentDamageBonus, true);
           }
           if (this.storageBlocked) return;
         }

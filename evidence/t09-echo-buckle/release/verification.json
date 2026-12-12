@@ -1,0 +1,179 @@
+{
+  "task": "T09 F08/F18 echo-buckle",
+  "verifiedAt": "2026-12-12T09:25:49.957Z",
+  "baseCommit": "7b5bf436e10b1bff03429ce9c677af963bc9fbab",
+  "branch": "feat/echo-buckle",
+  "state": "Uncommitted feature on base; delivered runtime files must match hashes below",
+  "environment": {
+    "node": "v24.18.1",
+    "platform": "win32",
+    "chrome": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "gates": [
+    {
+      "evidence": "formal-run.json",
+      "command": "npm run test:formal",
+      "started": "2026-12-12T17:13:32.1158756+08:00",
+      "finished": "2026-12-12T17:13:33.5637015+08:00",
+      "exitCode": 0
+    },
+    {
+      "evidence": "demo-run.json",
+      "command": "npm test",
+      "started": "2026-12-12T17:13:32.1062420+08:00",
+      "finished": "2026-12-12T17:13:34.0862250+08:00",
+      "exitCode": 0
+    },
+    {
+      "evidence": "freeze-run.json",
+      "command": "npm run verify:demo",
+      "started": "2026-12-12T17:13:32.0846163+08:00",
+      "finished": "2026-12-12T17:13:32.6674008+08:00",
+      "exitCode": 0
+    },
+    {
+      "evidence": "release/test-phaser-probe-run.json",
+      "command": "npm run test:phaser-probe",
+      "started": "2026-12-12T17:16:39.6718752+08:00",
+      "finished": "2026-12-12T17:16:43.5705126+08:00",
+      "exitCode": 0,
+      "log": "test-phaser-probe.txt"
+    },
+    {
+      "evidence": "release/test-formal-app-run.json",
+      "command": "npm run test:formal-app",
+      "started": "2026-12-12T17:16:43.5940811+08:00",
+      "finished": "2026-12-12T17:24:18.0751618+08:00",
+      "exitCode": 0,
+      "log": "test-formal-app.txt"
+    }
+  ],
+  "results": {
+    "formal": {
+      "pass": 192,
+      "fail": 0
+    },
+    "demo": {
+      "pass": 132,
+      "fail": 0
+    },
+    "frozenFiles": 77,
+    "probeLogic": {
+      "pass": 2,
+      "fail": 0
+    },
+    "formalBrowserScripts": [
+      "node tests/formal-game.browser.mjs",
+      "node tests/shield-encounter.browser.mjs",
+      "node tests/spear-encounter.browser.mjs",
+      "node tests/room-flow.browser.mjs",
+      "node tests/guardian-encounter.browser.mjs",
+      "node tests/camp-workshop.browser.mjs",
+      "node tests/map-access.browser.mjs",
+      "node tests/character-skills.browser.mjs",
+      "node tests/camp-story.browser.mjs",
+      "node tests/trinkets.browser.mjs",
+      "node tests/trinket-combat.browser.mjs"
+    ],
+    "workshop": {
+      "groups": 7,
+      "errors": 0,
+      "serverStopped": true
+    },
+    "combat": {
+      "scenarios": 4,
+      "errors": 0,
+      "focusAfterHeavy": [
+        20,
+        25,
+        28,
+        28
+      ],
+      "actorMutations": 0
+    }
+  },
+  "reusedEvidence": {
+    "combatHashes": "15/15 match",
+    "workshopHashes": "8/8 match",
+    "rulesHashes": "13/14 match; package scripts added afterwards; direct Node command/source/tests/lock unchanged"
+  },
+  "fingerprints": {
+    ".github/workflows/tests.yml": "822a12e76d55a6e9ba3f984d917ee8553aabb2054f56ce42f57bfd6a71a9d4d7",
+    "index.html": "3fb213031e1c5f0aa1e20a73ec677bf0aa6063e81b0d963159521c4cce7b852f",
+    "package-lock.json": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62",
+    "package.json": "ddbd64b45c538600d89343bf5b46908e9b28b3b25a70942b961c324686f0d0ad",
+    "phaser-probe/index.html": "63e49e6a3b9f591f05969dc728eb3249a9e5924a618138e89b3261c5d7f87267",
+    "phaser-probe/main.js": "2a9f50d8db1c2fc7c72b8da3e7896e7df55ce3d4e8a7d0bb87f5b71b2c02351e",
+    "phaser-probe/server.mjs": "9fba695b0a4b0317a3b3a1ae9029e402958a97fd5cda0575b4014fa936ec040a",
+    "phaser-probe/simulation.js": "41031d7316a63cf812fc13621516d5e37337aa3e2d9faa4e7146e18032d6752b",
+    "phaser-probe/styles.css": "466d94da1c6d7f9cdc8501bf742fd7d5620b05ddd700ea0d5e2f8c78a12aaaaf",
+    "phaser-probe/tests/browser.mjs": "86178a574e78cf16e0cfcee1b1888100f15a98b6897a4700f3119d4000c24efb",
+    "phaser-probe/tests/simulation.test.mjs": "cf0bb5bd17ad46af19582af7ce0e5eb856eb584151a0fffa0bc8c030c2dba5f5",
+    "scripts/verify-demo.mjs": "ca4e5a91dce2fe0879db6ceb7a4801fd80cb00cb56509372b3d11f5dac8ef04c",
+    "server.mjs": "68f7fe8da6aa5c1a42b35117b99bcaa8623fa109c5b29e2a88c907595f4ff4bb",
+    "src/application/game-session.js": "f0b187df5fa0102504cbda74b9ca83934c4c50efbccd15c80c02ac21073da9aa",
+    "src/content/definition.js": "057bae29c79b9799841617c5e718d85b226a2ff077d053e917caec8057a6a164",
+    "src/content/weapon-skills/index.js": "62eef663f25ca254b7c4f875e484ccb817cb61e9059ae084cac19a852b887e53",
+    "src/content/weapons/blade.js": "7f0e5fe6588cdf74e00a91c14badab2e06e559d390077b9180d9f45c1db699b4",
+    "src/content/weapons/bow.js": "5cf3c1b5180d2355dce1f4fa82f1ba2786b5cbb55343f823652bb4f4af9d97b2",
+    "src/content/weapons/glaive.js": "99af1d248916383019d4a3b86b5a77bebb8e59da4a0045ae8aeedc87e0e7ea4f",
+    "src/content/weapons/hammer.js": "2e40118167aaf25df694dc7347ac5a4b4ece6ffd1d2d86dce887d28e2b74c958",
+    "src/content/weapons/index.js": "bcfc425c25509047f088d35f0c58d9b239d27adf1d984121fe54710f80ef7156",
+    "src/content/weapons/rapier.js": "43b37063b6ee7208f6d6508fe4f56835e2355d6b4e2861569b32314bab47e5f9",
+    "src/content/weapons/staff.js": "75569bca5c992bea48a26be3d0b8f735f3e7e0961caafb6082954cb00dc23a37",
+    "src/domain/camp-story.js": "1cec0dfd2c9e0b204026cc9c5a9ad12219aefe077ad26aafc7bd355c49975ca3",
+    "src/domain/character-skills.js": "6a4949fc0ec4832821991a41f743d41b96103aa7f20effed5c5017531c0a9993",
+    "src/domain/combat-resolution.js": "9db0a04d3c7f2ffdc5d4b6584a1048ac2e31db9f608680684b8a9b5cee55ee5f",
+    "src/domain/enemy-encounter.js": "6f95ac19e18aa5c4a6caffd696db6560c176fcbc0eb5fd868f23055c392feaca",
+    "src/domain/expedition.js": "bf85e40bf067d397d92b0d7a23c954380b2fd9a9f66a5bd70501171becdef137",
+    "src/domain/guardian-encounter.js": "cf2e03ab24d553c1dbfd5eae0a43f3b8037428b0692670b3565135bb085c4cc1",
+    "src/domain/player-actions.js": "5fa9fcbe6c181a995e7c1f98f15a1019592555f7d5857161888e9e4d1806506b",
+    "src/domain/player-movement.js": "3dc219758d9a157aafbddf3032c4017e8b81b42a439e7986b3bb4920ae6aea4d",
+    "src/domain/progression.js": "44d9912ce7d6c461ae7cedd7d657ec28384445686dd1959fecb894d647c5e22a",
+    "src/domain/save-store.js": "fd2707384618c5b204c13722d8ef5554d8daf9447f147f62b574d723bf4ce465",
+    "src/domain/talent-effects.js": "3b5cbb7a17480a1a60706e64b5c87b3fe866f266fac0c264a313e375f1a5529c",
+    "src/domain/trinkets.js": "31f6f750007b29ca5c22c537a4ad1decfa7ed79171216c3a24c3a8258231970f",
+    "src/domain/weapon-loadout.js": "d13b062396f25cf84a4ecf2e0a79186118f7943bb6dd7641afaaff650d5642f0",
+    "src/main.js": "2989503b1c090580267ec77bce790b8dc0bb9e997f72dccecdc02b31e7cb7972",
+    "src/runtime/fixed-step.js": "adc0ae2116de4118d6291e39256f5f95b0f867623e78f2b49b9f3808bcff7644",
+    "src/scenes/boot-scene.js": "e9d2cf4017a6be03bc2d16df873bb00a3054e7bfba6a1fa249f0ec3ad045df48",
+    "src/scenes/camp-scene.js": "73177b44ce0953c1ebce2ad5a12635e6313257971450a41929447e33918176cd",
+    "src/scenes/expedition-scene.js": "e78ec4cacf80d97b2854ef9165c712b7b9165cb893730dc4c7db431f4ef63e25",
+    "src/scenes/pause-scene.js": "f20382418dc59d807d6a9c4269aa4d9305b3994a773fe043937ab4c431595920",
+    "src/weapons.js": "e9dbf4cd4ab7586802c1e0534f547ae769b7d9ae7d528c93c8813518cf7d0063",
+    "styles.css": "6f9fd6429202d456ab89e9ce74f57fe546e685e3efff0837e9688fa8d949a2c1",
+    "tests/camp-story.browser.mjs": "df94bfbd151c6d03ac5f963b470c8a603b8490715ea25453df79982f4874fa23",
+    "tests/camp-story.test.mjs": "ee3e42141ddb38e1b7876948a30b383fca339ad0e46dc5d1d6c55a6a47d09915",
+    "tests/camp-workshop.browser.mjs": "b56ea226e5a72b2ae09324e5559aab78167afc142681d6acf4d3fe01bb2dc1bd",
+    "tests/character-skills-scene.test.mjs": "146739e8c1a7e794a9d0c573762a99e0608ff20e5b351a0ffe1263eeac0ecb8f",
+    "tests/character-skills.browser.mjs": "d25c6bb5f2a904afc1dc27fad9017c310b3a22aa41922656edc15416c03c385e",
+    "tests/character-skills.test.mjs": "75e230e6001c958c7a0bef8762a559e14c26ff2d79928fdf8ca0647ca516d26a",
+    "tests/combat-resolution.test.mjs": "8353a8d7e081c6702c92b1bc986df8336f7491652a399ed619caf30abf23c095",
+    "tests/enemy-encounter.test.mjs": "6551c732ca39117921abfc47493a3a13b46b16dd20ba8c2e5c7d1a1f284b0e9d",
+    "tests/formal-game.browser.mjs": "24a11865c99f0baad89c53f6d8773fda6cb626348d322a4c70f270044112daf8",
+    "tests/game-session.test.mjs": "69fa2a8f9df91d04868360951c566d68dfcfede15b57ff60e701dc20c5b77efe",
+    "tests/guardian-encounter.browser.mjs": "ef69582c0118f562980fc612b8d99a99cc747f34379df7775a0d6d88eb5afe1b",
+    "tests/guardian-encounter.test.mjs": "989db55d1763d9658b2af2a8f5f196beedfc6ba95dec083255c74bcb7ffa6ea5",
+    "tests/map-access.browser.mjs": "512edf0b65518a5e3df37f386ff634b93ffa2b86541dd37298a5549479113f42",
+    "tests/melee-hit-scene.test.mjs": "1b3cec97da9d7084b0e2a843cea956025adb4ade21c4f295ce3b5828c7af7add",
+    "tests/player-actions.test.mjs": "ead23ca492bb6eff69837f72f30720b25b834443b750d068cec6b819a2cf82fc",
+    "tests/player-movement.test.mjs": "9fd64662cbb00d412e2479b4123cf5db3db3e2e6277b337861b670c0b2d24082",
+    "tests/progression.test.mjs": "c6e25f04aa920d7f000b3a81eca4ee898e8c73f26a6787004579409de9f895a6",
+    "tests/room-flow.browser.mjs": "ee031b8509991e37b20b8d2712d4bb68794a296c0d5509db983d027de5ad47da",
+    "tests/room-flow.test.mjs": "9c2d7e6f413a22f69567b6c08bb79e5f5cae606e8b0f0ecb63515da58835a86b",
+    "tests/save-store.test.mjs": "78378ac27c66963b2da870222432850f08fd8068633a6c1b4794cb2d2ce8f739",
+    "tests/shield-encounter.browser.mjs": "a8245afbb2e27c8d242a3f3f3c5195fc3b11d328af39ccba0e22951bca0c5ef8",
+    "tests/spear-encounter.browser.mjs": "d93f8aa5599719e6f8c8e75acfa97e378f6e38cc5b022e51778d144d6a6bcefa",
+    "tests/talent-effects.test.mjs": "c618c792c93613957404b3962fb3d46ac223e03879695369755fee06368fe67b",
+    "tests/trinket-combat.browser.mjs": "7cb9e3b5ee82605454cd7ef04de05cea6190e5a783c8e283a9d2df65f0fa7980",
+    "tests/trinkets-scene.test.mjs": "1024ef4cc7c7bbc3f29af878e749f020738061dec9b207ab2ddefc66da7cbe41",
+    "tests/trinkets.browser.mjs": "4ce8786de22c7b236cc000dca7a9827af3d05da3173eef024723e55adfb09e96",
+    "tests/trinkets.test.mjs": "7c1d0886a1ee6cca6a32c7e5be05b82e6c77f59fedfe7d7c9e5fe5b5737405b8",
+    "tests/weapon-loadout.test.mjs": "98b5173e7ed7c2bd79891bbd4ff5e5b08d9333c83d207844577b87961c73d95a"
+  }
+}

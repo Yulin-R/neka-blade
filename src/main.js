@@ -7,6 +7,7 @@ import {
 import { checkDungeonAccess, craftStartingBow, getLevelProgress, learnTalent as learnTalentChoice, recordSourceClue, resetTalents as resetTalentsChoice } from './domain/progression.js';
 import { DEFAULT_WANDERER_SKILL_LOADOUT, WANDERER_ACTIVES, WANDERER_PASSIVES, resolveWandererSkillLoadout } from './domain/character-skills.js';
 import { acknowledgeCampStory, getCampStoryState } from './domain/camp-story.js';
+import { craftEchoBuckle, upgradeEchoBuckle, equipTrinket as equipTrinketChoice, getEquippedTrinket, ECHO_BUCKLE_COST, ECHO_BUCKLE_UPGRADE_COST } from './domain/trinkets.js';
 import { BootScene } from './scenes/boot-scene.js';
 import { CampScene } from './scenes/camp-scene.js';
 import { ExpeditionScene } from './scenes/expedition-scene.js';
@@ -49,6 +50,19 @@ const talentNames = {
   'keen-edge': '锋隙', 'heavy-commitment': '重势', 'parry-opening': '破势乘隙',
   'swift-step': '轻身行', 'evasive-focus': '退闪蓄势', 'guarded-start': '备战护势',
 };
+const trinketText = {
+  crafted: '返响扣已制作并保存；在下方选择装备后出征。',
+  upgraded: '返响扣已强化至 +1，专注回报提高到 8。',
+  equipped: '返响扣已装备，下次出征锁定。',
+  unequipped: '已卸下饰物，下次出征不带返响扣。',
+  configuration_locked: '本趟饰物已锁定；回营后可制作、强化或换装。',
+  already_crafted: '已持有返响扣，无需重复制作。',
+  recipe_unknown: '击败断碑守卫并成功带回返响扣配方后可制作。',
+  trinket_not_owned: '尚未制作返响扣。',
+  upgrade_at_cap: '已达切片强化上限 +1。',
+  insufficient_materials: '营地材料不足；请先拾取并安全带回所需物资。',
+  write_failed: '存档写入失败，材料、饰物与装备均未改变；重新读取后可重试。',
+};
 const talentResultText = {
   configuration_locked: '远征中不能更改天赋，请回营后配置。',
   no_talent_points: '没有可用天赋点；升级后可继续修习。',
@@ -69,6 +83,7 @@ const app = {
   resourceError: false,
   pauseReason: null,
   craftResult: null,
+  trinketResult: null,
   activeSourceClue: null,
   talentResult: null,
   skillLoadoutResult: null,
@@ -161,6 +176,19 @@ const app = {
     this.craftResult = result.ok ? 'crafted' : result.reason;
     this.render();
     return result;
+  },
+  changeTrinket(transition, success) {
+    const save = this.session.snapshot();
+    const checked = save ? transition(save) : { ok: false, reason: this.session.error ?? 'read_failed' };
+    const result = checked.ok && !checked.duplicate ? this.session.commit(transition) : checked;
+    this.trinketResult = result.ok ? success : result.reason;
+    this.render();
+    return result;
+  },
+  craftTrinket() { return this.changeTrinket(craftEchoBuckle, 'crafted'); },
+  upgradeTrinket() { return this.changeTrinket(upgradeEchoBuckle, 'upgraded'); },
+  equipTrinket(id) {
+    return this.changeTrinket(save => equipTrinketChoice(save, 'wanderer', id), id === null ? 'unequipped' : 'equipped');
   },
   learnTalent(talentId) {
     const result = this.session.commit(save => learnTalentChoice(save, 'wanderer', talentId));
@@ -320,6 +348,8 @@ const app = {
     const cooldown = skillState?.cooldownTicks ?? storedCooldown;
     byId('character-passive-name').textContent = passive?.name ?? '—';
     byId('character-skill-name').textContent = active?.name ?? '—';
+    const trinket = save && getEquippedTrinket(save.profile, characterConfig);
+    byId('trinket-hud-name').textContent = trinket ? '返响扣' + (trinket.level === 1 ? ' +1' : '') : '未装备';
     byId('character-skill-state').textContent = scene?.characterSkillFeedback?.message
       ?? (cooldown > 0 ? 'F 施放 · 冷却 ' + Math.ceil(cooldown / 60) + ' 秒'
         : 'F 施放 · ' + (active?.focusCost ?? 0) + ' 专注 · 就绪');
@@ -342,6 +372,7 @@ const app = {
     byId('retry-button').textContent = this.resourceError ? '重新加载素材' : '重新读取';
     byId('camp-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('workshop-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
+    byId('trinket-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('talent-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     const story = save && getCampStoryState(save);
     for (const id of ['camp-story-panel', 'camp-archive-panel']) {
@@ -487,6 +518,32 @@ const app = {
     byId('craft-bow-button').textContent = bowUnlocked ? '已永久解锁' : bowDiscovered ? '制作普通起步弓' : '制作起步武器';
     byId('craft-status').textContent = craftText[this.craftResult ?? craftCheck.reason]
       ?? '一次制作永久解锁；每趟出征仍从普通 Lv.1 开始。';
+    const ownsTrinket = Object.hasOwn(save?.profile.trinkets ?? {}, 'echo-buckle');
+    const trinketLevel = save?.profile.trinkets?.['echo-buckle'] ?? 0;
+    const equippedTrinket = save && getEquippedTrinket(save.profile, character);
+    const trinketCraft = save ? craftEchoBuckle(save) : { ok: false, reason: 'read_failed' };
+    const trinketUpgrade = save ? upgradeEchoBuckle(save) : { ok: false, reason: 'read_failed' };
+    const cost = Object.entries(ownsTrinket ? ECHO_BUCKLE_UPGRADE_COST : ECHO_BUCKLE_COST)
+      .map(([id, amount]) => (discoveredMaterials.includes(id) ? storyMaterialNames[id] : '？？') + ' ' + amount
+        + '（持有 ' + (discoveredMaterials.includes(id) ? materials[id] : '？？') + '）').join(' · ');
+    byId('trinket-panel').dataset.owned = String(ownsTrinket);
+    byId('trinket-panel').dataset.equipped = String(Boolean(equippedTrinket));
+    byId('trinket-name').textContent = '返响扣' + (ownsTrinket && trinketLevel === 1 ? ' +1' : '');
+    byId('trinket-recipe-state').textContent = (save?.profile.knownRecipes.includes('echo-buckle') ? '配方已带回' : '配方未带回')
+      + ' · ' + (ownsTrinket ? '已持有' : '尚未制作') + ' · ' + (equippedTrinket ? '已装备' : '未装备');
+    byId('trinket-cost').textContent = ownsTrinket && trinketLevel === 1 ? '已达强化上限 +1；无需继续投入材料。'
+      : (ownsTrinket ? '强化至 +1（回报 8 专注）：' : '制作：') + cost;
+    byId('trinket-effect').textContent = '成功招架后 2 秒内，首次基础重击本体命中回 ' + (trinketLevel === 1 ? 8 : 5)
+      + ' 专注；每次招架最多一次，专注上限 100。';
+    byId('craft-trinket-button').hidden = ownsTrinket;
+    byId('craft-trinket-button').disabled = Boolean(error) || !trinketCraft.ok;
+    byId('upgrade-trinket-button').hidden = !ownsTrinket;
+    byId('upgrade-trinket-button').disabled = Boolean(error) || !trinketUpgrade.ok;
+    byId('upgrade-trinket-button').textContent = trinketLevel === 1 ? '已达上限 +1' : '强化至 +1';
+    byId('equip-trinket-button').disabled = Boolean(error || run || !ownsTrinket || equippedTrinket);
+    byId('unequip-trinket-button').disabled = Boolean(error || run || !equippedTrinket);
+    byId('trinket-status').textContent = trinketText[this.trinketResult ?? (ownsTrinket ? trinketUpgrade.reason : trinketCraft.reason)]
+      ?? '一槽饰物，制作不会自动装备；出征后锁定配置。';
     const knownClues = save?.profile.knownClues ?? [];
     const clueId = knownClues.includes(this.activeSourceClue) ? this.activeSourceClue : knownClues.at(-1);
     byId('source-clue-status').textContent = sourceClues[clueId] ?? '向布洛询问来源，实际拿取后才会揭示。';
@@ -584,6 +641,10 @@ for (const input of document.querySelectorAll('input[name="difficulty"]')) input
 for (const input of document.querySelectorAll('[data-skill-passive]')) input.addEventListener('change', () => app.saveCharacterSkill('passiveId', input.value));
 for (const input of document.querySelectorAll('[data-skill-active]')) input.addEventListener('change', () => app.saveCharacterSkill('activeId', input.value));
 byId('craft-bow-button').addEventListener('click', () => app.craftBow());
+byId('craft-trinket-button').addEventListener('click', () => app.craftTrinket());
+byId('upgrade-trinket-button').addEventListener('click', () => app.upgradeTrinket());
+byId('equip-trinket-button').addEventListener('click', () => app.equipTrinket('echo-buckle'));
+byId('unequip-trinket-button').addEventListener('click', () => app.equipTrinket(null));
 byId('ask-bow-clue').addEventListener('click', () => app.askSourceClue('bow'));
 byId('ask-iron-clue').addEventListener('click', () => app.askSourceClue('ironScrap'));
 byId('ask-crystal-clue').addEventListener('click', () => app.askSourceClue('forestCrystal'));
