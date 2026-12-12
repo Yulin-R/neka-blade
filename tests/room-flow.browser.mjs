@@ -638,8 +638,14 @@ try {
 
   const r2 = await fightRoom(page, 2);
   await page.screenshot({ path: path.join(evidence, 'r2-reward.png'), fullPage: true });
-  await page.getByRole('button', { name: /升级当前武器/ }).click();
+  const weaponBeforeUpgrade = await page.evaluate(() => window.__nekaApp.session.snapshot().expedition.weapon);
+  const epicUpgradeMaterial = Number(weaponBeforeUpgrade.stage === 4);
+  await page.locator('#reward-upgrade').click();
   await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'exit');
+  const upgraded = await page.evaluate(() => window.__nekaApp.session.snapshot().expedition);
+  assert.equal(upgraded.weapon.stage, Math.min(4, weaponBeforeUpgrade.stage + 1));
+  assert.deepEqual(upgraded.pendingMaterials, { ...r2.pendingMaterials, ironScrap: r2.pendingMaterials.ironScrap + epicUpgradeMaterial });
+  assert.equal(upgraded.epicMaterialClaims, epicUpgradeMaterial, 'max-stage upgrade claims exactly one material reward');
   await page.reload();
   await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition');
   assert.equal((await snapshot(page)).phase, 'exit', 'exit stage resumes without respawning its encounter');
@@ -674,7 +680,7 @@ try {
   await waitFor(page, () => window.__nekaFormal.snapshot().scene === 'Camp' && window.__nekaFormal.snapshot().phase === 'camp');
   const settled = await snapshot(page);
   assert.equal(settled.experienceEvents.length, 0);
-  assert.deepEqual(settled.profileMaterials, { ironScrap: 9, forestCrystal: 3, brokenTabletCore: 0 });
+  assert.deepEqual(settled.profileMaterials, { ironScrap: 9 + epicUpgradeMaterial, forestCrystal: 3, brokenTabletCore: 0 });
   const settledSave = JSON.parse(await storedBytes(page));
   assert.equal(settledSave.profile.characters.wanderer.experience, checkpoint.experienceEvents.reduce((sum, event) => sum + event.amount, 0));
   assert.equal(settledSave.settlementIds.length, 1);
@@ -693,6 +699,7 @@ try {
     settled: { phase: settled.phase, scene: settled.scene, materials: settled.profileMaterials ?? null },
     refreshStages: ['reward', 'exit', 'checkpoint'],
     transactions: { ...transactions, withdrawalAtomicFailure: true },
+    upgradeReward: { stageBefore: weaponBeforeUpgrade.stage, stageAfter: upgraded.weapon.stage, ironScrapBonus: epicUpgradeMaterial },
     errors,
   };
   await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify(report, null, 2) + '\n');
