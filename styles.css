@@ -119,6 +119,14 @@ button:focus-visible, input:focus-visible + span { outline: 2px solid #e4c272; o
 .flow-actions .secondary-button { min-height: 34px; font-size: 11px; }
 .flow-actions .text-button { justify-self: start; }
 .workshop-section .section-title { margin-bottom: 9px; }
+.story-section .section-title { margin-bottom: 9px; }
+.story-text { margin: 8px 0; color: #d7c59b; font-size: 11px; line-height: 1.65; }
+.story-prompt { padding: 8px; border-left: 2px solid var(--gold); background: #262317; }
+.story-prompt .secondary-button { min-height: 30px; font-size: 11px; }
+.story-note { margin: 6px 0 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.story-details { margin-top: 9px; font-size: 11px; }
+.story-details summary { padding: 5px 0; color: #c9d6be; cursor: pointer; }
+.story-details summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .workshop-section > .secondary-button { min-height: 34px; font-size: 11px; }
 .workshop-status { margin: 8px 0 0; }
 .source-clue-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 12px; }

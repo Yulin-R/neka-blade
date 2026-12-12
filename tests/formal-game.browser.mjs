@@ -599,6 +599,8 @@ try {
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 9, exhaustedDownTick);
   await damagePage.keyboard.press('r');
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Camp');
+  assert.equal(await damagePage.locator('#camp-return-text').getAttribute('data-dialogue-id'), 'S10', 'final combat death uses the saved failure response');
+  assert.equal(await damagePage.locator('#camp-return-panel').isVisible(), true);
   assert.equal(await damagePage.locator('#launch-button').isEnabled(), true, 'the player can start another expedition after final failure');
   assert.deepEqual(damageRun.errors, []);
   combatEvidence.damage = { firstHit: firstDamageEvent, downed: downed.playerCombat, revivesRemainingAfterFirstDown: downed.revivesRemaining, revivesRemainingAfterSecondDown: secondDown.revivesRemaining, revivesRemainingAfterFinalDown: exhaustedDown.revivesRemaining, reviveCountAfterFirstRevive: revived.reviveCount, guardAfterRevive: revived.playerCombat.guard, finalFailureReturnedToCamp: true };

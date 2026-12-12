@@ -1,0 +1,31 @@
+✔ reading camp story uses the saved quest fact without changing a legacy save (1.2904ms)
+✔ explicit camp acknowledgement persists once without rewards or mutation (0.3777ms)
+✔ only the current available camp dialogue can be acknowledged (0.4203ms)
+✔ success unlocks the ending independently of intro acknowledgement and failure preserves it (0.4885ms)
+✔ optional v1 read receipts round trip and missing receipts never trigger an automatic write (0.9301ms)
+✔ malformed or unknown read receipts cannot overwrite valid bytes (0.466ms)
+✔ failed receipt persistence leaves the pending dialogue and every saved resource unchanged (0.8902ms)
+✔ new save uses the formal key and leaves the legacy Demo key untouched (1.4431ms)
+✔ new character skill choices and expedition loadout round trip together (1.2158ms)
+✔ malformed and unsupported saves fail without being replaced (0.167ms)
+✔ a save is validated and written with one setItem call (0.2002ms)
+✔ version-one saves without optional source clues or skill loadout load unchanged without an automatic write (0.2376ms)
+✔ legacy character skills resolve at expedition start without rewriting profile configuration (0.3469ms)
+✔ present character skill loadouts must contain one supported passive and active ID (0.8693ms)
+✔ supported source clues round trip independently of discovery and collection state (0.3934ms)
+✔ present source clues must be a unique array of supported IDs before load or write (0.3264ms)
+✔ incomplete envelopes cannot load or overwrite an existing save (0.2399ms)
+✔ write or serialization failure preserves stored bytes and input state (0.2234ms)
+✔ corrupt progress and collections are rejected before any write (0.392ms)
+✔ corrupt expedition fields and phase relationships cannot turn into rewardable state (1.6178ms)
+✔ a live boss snapshot cannot contain the core drop before defeat (0.8357ms)
+✔ read permission failures remain failures and never create a replacement save (0.1047ms)
+✔ a cyclic runtime snapshot is rejected without a write or uncaught serialization error (0.1741ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.2173

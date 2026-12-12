@@ -1,0 +1,24 @@
+{
+  "suite": "F18 camp story",
+  "scenarios": [
+    "legacy read-only render, explicit acknowledgement, reload and summary keyboard",
+    "real UI launch and abandon, S10, no completion and transient result cleared on reload",
+    "skip intro without receipt and launch normally",
+    "legal checkpoint fixture, failed settlement has no response, recovery and exact withdrawal materials",
+    "legal boss-phase failure fixture with actual retained XP and lost materials",
+    "legal boss-loot fixture, real safe-exit UI, ending reload, free archive, S12 and later failure",
+    "completed survey withdrawal stays generic and capped experience reports actual credited amount",
+    "failed receipt write retains bytes, global guard, reload recovery and pending prompt"
+  ],
+  "errors": [],
+  "fixtureNotes": "Checkpoint and boss-loot saves use legal domain transitions to isolate UI; they are not battle or three-room input evidence.",
+  "serverPid": 17588,
+  "environment": {
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "phaser": "4.2.1",
+    "width": 1280,
+    "height": 720
+  },
+  "passed": true,
+  "finishedAt": "2026-12-12T01:04:42.890Z"
+}

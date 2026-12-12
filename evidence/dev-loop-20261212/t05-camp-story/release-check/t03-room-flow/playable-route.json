@@ -1,0 +1,74 @@
+{
+  "weapon": "blade",
+  "inputOnly": true,
+  "startsAtMenu": true,
+  "playerOrEnemyMutations": 0,
+  "rooms": [
+    {
+      "room": 1,
+      "player": {
+        "x": 990.1333333333369,
+        "y": 422,
+        "facing": 1,
+        "velocityX": 0,
+        "grounded": true
+      },
+      "guard": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal"
+      ],
+      "revivesRemaining": 2
+    },
+    {
+      "room": 2,
+      "player": {
+        "x": 990.1333333333369,
+        "y": 422,
+        "facing": 1,
+        "velocityX": 0,
+        "grounded": true
+      },
+      "guard": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal"
+      ],
+      "revivesRemaining": 2
+    },
+    {
+      "room": 3,
+      "player": {
+        "x": 990.9866666666703,
+        "y": 422,
+        "facing": 1,
+        "velocityX": 0,
+        "grounded": true
+      },
+      "guard": 2,
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal",
+        "r3/thorn/iron",
+        "r3/shield/iron-crystal",
+        "r3/archer/iron"
+      ],
+      "revivesRemaining": 2
+    }
+  ],
+  "settled": {
+    "ironScrap": 9,
+    "forestCrystal": 3,
+    "brokenTabletCore": 0
+  },
+  "errors": []
+}
