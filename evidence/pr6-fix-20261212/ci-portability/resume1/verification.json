@@ -1,0 +1,312 @@
+{
+  "startedAt": "2026-12-12T06:30:27.195Z",
+  "head": "d59bf393fd2ed1858ac629c77c9a9fe6d3cd4562",
+  "node": "v24.18.1",
+  "platform": "win32",
+  "arch": "x64",
+  "playwright": "1.65.2",
+  "chromeExecutable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "source": "tests/spear-encounter.browser.mjs",
+  "sourceSHA256": "d34665626a14f9c10438bfa30a0e2912ee31d6ffe08913aea6657aa93b9ce4db",
+  "lockSHA256": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62",
+  "baselineSourceSHA256": "d99e9ec27d430dae53cbe9d7cfbaffb8d30559a17ec183aaec519ce9d7fcafd6",
+  "runs": [
+    {
+      "name": "syntax-final",
+      "command": "node --check tests/spear-encounter.browser.mjs",
+      "startedAt": "2026-12-12T06:30:27.242Z",
+      "environment": {},
+      "pid": 12692,
+      "exitCode": 0,
+      "endedAt": "2026-12-12T06:30:27.303Z",
+      "log": "E:\\Project\\ai-game\\neka-blade\\evidence\\pr6-fix-20261212\\ci-portability\\resume1\\syntax-final.log"
+    },
+    {
+      "name": "delivered-normal",
+      "command": "node tests/spear-encounter.browser.mjs",
+      "startedAt": "2026-12-12T06:30:27.307Z",
+      "environment": {
+        "NEKA_EVIDENCE_ROOT": "E:\\Project\\ai-game\\neka-blade\\evidence\\pr6-fix-20261212\\ci-portability\\resume1\\delivered-normal"
+      },
+      "pid": 12528,
+      "exitCode": 0,
+      "endedAt": "2026-12-12T06:30:42.655Z",
+      "log": "E:\\Project\\ai-game\\neka-blade\\evidence\\pr6-fix-20261212\\ci-portability\\resume1\\delivered-normal.log",
+      "acceptance": {
+        "scenarios": [
+          "sidestep",
+          "parry",
+          "bladeHit_telegraph",
+          "bladeHit_recovery",
+          "defeatedBeforeFirstThrust",
+          "disturbedByBlock",
+          "disturbedByBreak",
+          "bowInterrupt",
+          "mixedPressure",
+          "revive"
+        ],
+        "count": 10,
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "sidestep": {
+          "roster": [
+            {
+              "id": "thorn-a",
+              "type": "thornlancer",
+              "lane": "melee",
+              "dropSlotId": "r3/thorn/iron",
+              "alive": true,
+              "x": 230,
+              "y": 454,
+              "phase": "approach",
+              "phaseTick": 0,
+              "direction": 1,
+              "attackId": null,
+              "health": 2,
+              "maxHealth": 2,
+              "shielded": false,
+              "shieldBrokenUntil": 0
+            },
+            {
+              "id": "shield-a",
+              "type": "shieldbearer",
+              "lane": "melee",
+              "dropSlotId": "r3/shield/iron-crystal",
+              "alive": true,
+              "x": 450,
+              "y": 454,
+              "phase": "approach",
+              "phaseTick": 0,
+              "direction": 1,
+              "attackId": null,
+              "health": 2,
+              "maxHealth": 2,
+              "shielded": true,
+              "shieldBrokenUntil": 0
+            },
+            {
+              "id": "crossbow-a",
+              "type": "crossbowman",
+              "lane": "ranged",
+              "dropSlotId": "r3/archer/iron",
+              "alive": true,
+              "x": 820,
+              "y": 422,
+              "phase": "approach",
+              "phaseTick": 0,
+              "direction": 1,
+              "attackId": null,
+              "health": 2,
+              "maxHealth": 2,
+              "shielded": false,
+              "shieldBrokenUntil": 0
+            }
+          ],
+          "warningSlots": {
+            "melee": "thorn-a",
+            "ranged": null
+          },
+          "warningTick": 43,
+          "inputTick": 43,
+          "mixedPressure": {
+            "type": "r3_mixed_pressure_started",
+            "tick": 67,
+            "reason": "thrust"
+          },
+          "spearPhaseAfterThrust": "recovery",
+          "guard": 2,
+          "errors": []
+        },
+        "parry": {
+          "event": {
+            "type": "parry",
+            "tick": 62,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 20
+          },
+          "warningTick": 56,
+          "inputTick": 56,
+          "mixedPressure": {
+            "type": "r3_mixed_pressure_started",
+            "tick": 62,
+            "reason": "thrust"
+          },
+          "phase": "staggered",
+          "meleeSlot": null,
+          "guard": 2,
+          "errors": []
+        },
+        "bow": {
+          "shooterX": 124,
+          "movedShooterX": 118.66666666666667,
+          "spearHealth": 1,
+          "arrowTick": 51,
+          "movementInputTick": 51,
+          "mixedPressure": {
+            "type": "r3_mixed_pressure_started",
+            "tick": 59,
+            "reason": "telegraph_hit"
+          },
+          "phase": "staggered",
+          "meleeSlot": null,
+          "errors": []
+        }
+      }
+    },
+    {
+      "name": "generate-delivered-controlled",
+      "command": "node evidence\\pr6-fix-20261212\\ci-portability\\resume1\\diagnose.mjs",
+      "startedAt": "2026-12-12T06:30:42.658Z",
+      "environment": {
+        "SPEAR_LABEL": "delivered-controlled",
+        "SPEAR_FULL": "1"
+      },
+      "pid": 21452,
+      "exitCode": 0,
+      "endedAt": "2026-12-12T06:30:42.727Z",
+      "log": "E:\\Project\\ai-game\\neka-blade\\evidence\\pr6-fix-20261212\\ci-portability\\resume1\\generate-delivered-controlled.log"
+    },
+    {
+      "name": "delivered-controlled",
+      "command": "node evidence\\pr6-fix-20261212\\ci-portability\\resume1\\instrumented-delivered-controlled.mjs",
+      "startedAt": "2026-12-12T06:30:42.730Z",
+      "environment": {
+        "NEKA_EVIDENCE_ROOT": "E:\\Project\\ai-game\\neka-blade\\evidence\\pr6-fix-20261212\\ci-portability\\resume1\\delivered-controlled",
+        "SPEAR_CAPTURE_PASSES": "10",
+        "SPEAR_CATCHUP": "5"
+      },
+      "pid": 23452,
+      "exitCode": 0,
+      "endedAt": "2026-12-12T06:30:50.499Z",
+      "log": "E:\\Project\\ai-game\\neka-blade\\evidence\\pr6-fix-20261212\\ci-portability\\resume1\\delivered-controlled.log",
+      "acceptance": {
+        "scenarios": [
+          "sidestep",
+          "parry",
+          "bladeHit_telegraph",
+          "bladeHit_recovery",
+          "defeatedBeforeFirstThrust",
+          "disturbedByBlock",
+          "disturbedByBreak",
+          "bowInterrupt",
+          "mixedPressure",
+          "revive"
+        ],
+        "count": 10,
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "sidestep": {
+          "roster": [
+            {
+              "id": "thorn-a",
+              "type": "thornlancer",
+              "lane": "melee",
+              "dropSlotId": "r3/thorn/iron",
+              "alive": true,
+              "x": 230,
+              "y": 454,
+              "phase": "approach",
+              "phaseTick": 0,
+              "direction": 1,
+              "attackId": null,
+              "health": 2,
+              "maxHealth": 2,
+              "shielded": false,
+              "shieldBrokenUntil": 0
+            },
+            {
+              "id": "shield-a",
+              "type": "shieldbearer",
+              "lane": "melee",
+              "dropSlotId": "r3/shield/iron-crystal",
+              "alive": true,
+              "x": 450,
+              "y": 454,
+              "phase": "approach",
+              "phaseTick": 0,
+              "direction": 1,
+              "attackId": null,
+              "health": 2,
+              "maxHealth": 2,
+              "shielded": true,
+              "shieldBrokenUntil": 0
+            },
+            {
+              "id": "crossbow-a",
+              "type": "crossbowman",
+              "lane": "ranged",
+              "dropSlotId": "r3/archer/iron",
+              "alive": true,
+              "x": 820,
+              "y": 422,
+              "phase": "approach",
+              "phaseTick": 0,
+              "direction": 1,
+              "attackId": null,
+              "health": 2,
+              "maxHealth": 2,
+              "shielded": false,
+              "shieldBrokenUntil": 0
+            }
+          ],
+          "warningSlots": {
+            "melee": "thorn-a",
+            "ranged": null
+          },
+          "warningTick": 113,
+          "inputTick": 113,
+          "mixedPressure": {
+            "type": "r3_mixed_pressure_started",
+            "tick": 136,
+            "reason": "thrust"
+          },
+          "spearPhaseAfterThrust": "recovery",
+          "guard": 2,
+          "errors": []
+        },
+        "parry": {
+          "event": {
+            "type": "parry",
+            "tick": 66,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 20
+          },
+          "warningTick": 60,
+          "inputTick": 60,
+          "mixedPressure": {
+            "type": "r3_mixed_pressure_started",
+            "tick": 66,
+            "reason": "thrust"
+          },
+          "phase": "staggered",
+          "meleeSlot": null,
+          "guard": 2,
+          "errors": []
+        },
+        "bow": {
+          "shooterX": 124,
+          "movedShooterX": 116.42666666666668,
+          "spearHealth": 1,
+          "arrowTick": 56,
+          "movementInputTick": 56,
+          "mixedPressure": {
+            "type": "r3_mixed_pressure_started",
+            "tick": 64,
+            "reason": "telegraph_hit"
+          },
+          "phase": "staggered",
+          "meleeSlot": null,
+          "errors": []
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Local Windows Chrome, not an Ubuntu replay.",
+    "Ten real screenshot round trips model a slow capture; the original CI artifact has no per-tick trace, so its exact delay is unknown."
+  ],
+  "finalSourceSHA256": "d34665626a14f9c10438bfa30a0e2912ee31d6ffe08913aea6657aa93b9ce4db",
+  "endedAt": "2026-12-12T06:30:50.503Z"
+}
