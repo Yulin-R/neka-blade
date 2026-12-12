@@ -1,7 +1,7 @@
 # 开发状态
-Updated: 2026-12-12 14:35 (+08:00)
-Current task: PR #6棘枪时序修复已本地验证，提交推送并核验Ubuntu完整CI
-Mode: pr-fix / subagent off（全部工作包已完成，主线程交付）
+Updated: 2026-12-12 14:54 (+08:00)
+Current task: PR #6三技能路线时序修复已验证，提交推送并核验Ubuntu完整CI
+Mode: pr-fix / subagent off（全部工作包已收拢）
 
 ## 恢复入口
 
@@ -19,10 +19,13 @@ Mode: pr-fix / subagent off（全部工作包已完成，主线程交付）
 | PR #6普通攻击有效窗口被渲染轮询漏过 | `tests/formal-game.browser.mjs`逐模拟tick观察、匹配窗口暂停测试时钟，保留真实输入并恢复原方法 | 最大5tick渲染批次下捕获有效帧，轻击第12帧下一tick取消为闪避；完整入口通过 |
 | Ubuntu动作测试意外引敌，受伤中断轻击而永远等不到取消窗 | 初段真实向左移动并保留超过24px位移要求；动作前后核对遭遇未激活、护势不变与零伤害 | Ubuntu失败工件明确受伤链；最终完整入口及移动／跳跃／动作5tick/render受控验证通过 |
 | 棘枪预警截图消耗输入窗口，混合压迫状态读取晚于待测tick | `tests/spear-encounter.browser.mjs`逐真实tick观察并持有目标状态，送达键盘输入后恢复；招架保留30–34tick要求，首刺击／双名额快照固定在实际事件tick | 原脚本慢截图复现受伤；最终正常及5tick/render＋慢截图完整脚本均10/10，原无伤／招架／箭矢／混合名额／复起断言全部保留 |
+| 真实路线自动化延迟漏过招架，施放后重击过晚，死亡回滚又被误判为保存费用错误 | `tests/room-flow.browser.mjs`真实tick检查点持有并验证真实键盘事件进入输入队列；保留原17／23／29tick招架和全部路线断言，最后恢复原tick | 原版慢传输复现；正常3/3＋5tick/render及键前截图压力3/3，73次截图传输tick漂移0，三房护势2、资源／冷却／刷新／真实复起／撤离均通过 |
 | C08风浪击退后中央近战超时、冷却跨房与R3死亡复起 | `tests/room-flow.browser.mjs`复用中央招架反击，末尾弩手处施放并拾取；R3出生点等待冷却自然归零 | 三房专注10／20／30，无伤推开、非零冷却跨房、刷新、复起回滚、撤离9铁屑3林晶 |
 | Linux失败缺少现场工件 | `.github/workflows/tests.yml`步骤内设置专用证据目录，失败上传正式／Demo证据和服务日志，保留7天 | `f25d5cd`失败工件已上传并用于确定受伤中断原因 |
 
 游戏运行源码、技能数值、冻结Demo、依赖与锁文件未改。未加固定sleep、跳过路线或放宽原断言；三条技能路线均保持角色／敌人运行态修改0、出征后资源／进度夹具0。
+
+计时边界：动作、棘枪与三技能路线使用测试tick持有，把截图／协议往返移到模拟时间之外，再以真实键盘事件继续运行；它们是受控时钟验收，`inputOnly`只表示键盘输入真实，不代表自然墙钟或真人手感。角色／敌人状态、资源、进度和产品运行逻辑不设夹具。
 
 ## 验证表
 
@@ -38,6 +41,7 @@ Mode: pr-fix / subagent off（全部工作包已完成，主线程交付）
 | 定向动作／风浪、语法与diff | 全部通过 | [动作记录](evidence/pr6-fix-20261212/action-sampling/verification.json)、[风浪记录](evidence/pr6-fix-20261212/wind-wave/verification.json) |
 | `node tests/formal-game.browser.mjs`及移动／跳跃也强制5tick/render的受控入口 | 最终测试版本均通过，含后续真实战斗；遭遇false、护势2→2、伤害0、页面错误0；light1第12帧tick104→dodge tick105 | [续接验证](evidence/pr6-fix-20261212/action-sampling/resume1/verification.json) |
 | `node tests/spear-encounter.browser.mjs`及每render5tick＋10次真实截图往返的受控完整入口 | 14:30:27–14:30:50，两个入口各10/10；语法与diff检查通过；自启浏览器／服务器已释放 | [棘枪验证](evidence/pr6-fix-20261212/ci-portability/resume1/verification.json)、[诊断](evidence/pr6-fix-20261212/ci-portability/resume1/report.md) |
+| `node tests/room-flow.browser.mjs --route-only`及5tick/render＋键前截图压力入口 | 14:45:41–14:48:39，三技能各配置3/3，73次截图tick漂移0；最终仅成功提示文字变化，逆向替换与实跑哈希相同，语法与diff通过 | [路线续接验证](evidence/pr6-fix-20261212/wind-wave/resume1/verification.json)；交付SHA256 `7515aa608de9a32523f2a82695c3dde36f0bf2253f7f950d72ed2ccd926d3a05` |
 
 本次只提交必要日志、JSON报告和文件指纹；原始诊断、截图和失败尝试留在本地`evidence/pr6-fix-20261212/`。已通过的受影响脚本和未变门禁可复用；最终Ubuntu完整套件尚未通过。
 
@@ -46,14 +50,15 @@ Mode: pr-fix / subagent off（全部工作包已完成，主线程交付）
 - `4cc5254`的push run `48938869991`在启动job前被工作流校验拒绝；job级env误用了runner上下文。已改为步骤内使用RUNNER_TEMP写GITHUB_ENV，记录见[工作流修正](evidence/pr6-fix-20261212/workflow-correction.json)。
 - `f25d5cd`：push run `48939006217`、pull_request run `48939010513`均在formal-game的轻击取消窗等待失败（line150）；Ubuntu Chromium159工件证实初段引敌、受伤中断的完整链，见[失败摘要](evidence/pr6-fix-20261212/ci-f25d5cd-observation.json)。
 - 动作隔离修复已提交并推送`d59bf393fd2ed1858ac629c77c9a9fe6d3cd4562`，远端HEAD一致。push run `48940791926`／PR run `48940796530`均已通过formal-game及shield，随后在`spear-encounter.browser.mjs:175`越过枪尖躲避断言失败。失败日志与工件保留于`evidence/pr6-fix-20261212/ci-d59bf39-failure.txt`及`ci-d59bf39-pr/`。
-- 棘枪续接1/1完成，最终差异与SHA256已核对，19份接管材料仍原样保留且未暂存。下一步：仅提交本任务脚本、文档与必要证据，推送后继续Ubuntu完整CI；当前尚不能声称整套CI通过。
+- 棘枪修复已提交并推送`9d3a1284baf88516608aa0b91893b9bc3a8d649f`，远端HEAD一致。PR run `48942326172`已通过formal-game／shield／spear及三房事务检查，随后疾风步真实路线在R1施放后重击等待失败；玩家此前漏过一次招架损失护势，tick636被弩箭击倒。日志及工件见`evidence/pr6-fix-20261212/ci-9d3a128-failure.txt`、`ci-9d3a128-pr/`。
+- 路线续接1/1已完成，主线程核对关键diff、最终SHA256与证据，19份接管文件仍原样保留且未暂存。下一步：选择性提交推送本任务文件，等待并核验完整Ubuntu push／PR CI；当前尚未全绿。
 
 ## 子代理协作（已收拢）
 
-开启依据：用户本次明确调用`subagent-dev`。容量4，模型／档位继承（主配置未知）。全部包停止写入，自启测试／服务器／浏览器已释放，既存`./server.mjs` PID23184保留。主线程负责最终整合与远端验证，模式off。
+开启依据：用户本次明确调用`subagent-dev`。容量4，模型／档位继承（主配置未知）。动作、CI可移植性与路线包各续接1/1完成，全部停止写入并释放自启进程。既存`./server.mjs` PID23184保留，主线程负责最终交付，模式off。
 
 - `pr6_action_sampling`：续接1/1完成；向左移动隔离动作检查并加强断言，最终完整入口及受控初段通过，证据见上述续接验证。
-- `pr6_wind_wave`：风浪定向修复完成；共享脚本的三路线已由主线程集成通过。
+- `pr6_wind_wave`：续接1/1完成；共享三技能路线输入／观察同步，正常与压力各3/3，证据见路线续接验证。
 - `pr6_ci_portability`：续接1/1完成；棘枪时序修复正常与受控10/10，保留产品语义和全部验收断言，证据见上述棘枪验证。
 
 ## 项目范围与后续缺口
