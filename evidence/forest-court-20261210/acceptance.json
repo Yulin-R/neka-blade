@@ -1,0 +1,66 @@
+{
+  "phaser": "4.2.1",
+  "renderer": "WebGL",
+  "missingTextures": 0,
+  "tileSize": 32,
+  "tileCount": 103,
+  "debug": false,
+  "whitebox": false,
+  "lighting": true,
+  "visibleLights": 5,
+  "sunlight": {
+    "sources": [
+      {
+        "x": 82,
+        "y": 190
+      },
+      {
+        "x": 255,
+        "y": 200
+      },
+      {
+        "x": 452,
+        "y": 204
+      }
+    ],
+    "direction": [
+      0.7071067811865476,
+      0.7071067811865475
+    ],
+    "radius": 760,
+    "z": 28,
+    "shafts": true,
+    "shaftsDepth": 12,
+    "shadow": true,
+    "shadowDepth": 11,
+    "selfShadow": true
+  },
+  "normalMaps": {
+    "terrain": true,
+    "props": true,
+    "hero": true
+  },
+  "lightingTogglePassed": true,
+  "sampleRoutePassed": true,
+  "previewUrl": "http://127.0.0.1:8860/phaser/",
+  "browser": "154.0.8037.98",
+  "errors": [],
+  "digests": {
+    "terrain.png": "3ac49e0c6a6da4edd929e816ce69714baf9f653e4bda9eeaeb3516159adfb6b7",
+    "terrain-baked.png": "4237266a7944abf046a5f418634fb03413b14bdf20fabf1b4e7c49cb09547c4c",
+    "terrain-normal.png": "cc72e0f7ec54a5bc347843f7827081986679bfd5741b29f9d7e3f0ea4e4270dd",
+    "props.png": "1fa51760ec93af7af0a51697ce760eef6551d1c9fdeead413cdf26d366a40ec7",
+    "props-baked.png": "4c0546dd765e72433bd7595902f561b20f998eb64bc213bd742bc47d3ad6c6f6",
+    "props-normal.png": "ff23b47d375394eb9c0d5b92c6c70cc2eddc43de90302c8f6eafb20c86428339",
+    "props.json": "4f121bf4d0edc029df4374465adb4321bf6fbb3e7d1c295f067c34ebfb2bc9ab",
+    "background-sky.png": "0b899b08c05edafe2fb83c9b15216ea632cd3d2593a4340e04b8897c3169dd49",
+    "background-far.png": "44c721922abc9c39f72754a24ac845e4b42391f0ba3ad14401950358446d3155",
+    "background-mid.png": "56871bebbc9b623a16f789383ccfaac90c8aab3f6a278500d31de53627befd38",
+    "forest-court.tsj": "33d341d14a6d07b560c96a6f88d733926177c34aae8bd77e50e1c99441df3571",
+    "sample-room.json": "08069d23596518fec8786c013c859e3a93e306d09a716fd10ef079f252845774",
+    "sample-room-shadow.png": "d48c2b4a03fad2f3021a4df4c8b0d329da6de3b329b0215e751467cab6b4b55a",
+    "reference-hero.png": "440e3d9675c3612131826eeb3b17aa1c977b2bb1e5cdb0c3f43d44772fe6686d",
+    "reference-hero-normal.png": "05be8f1a3e401c0205dd9c34632bf04d40579f5dd6f82f1e5200069d87d8875e",
+    "tile-names.json": "d2610138d86964e40e43efeb851c9b54265e1e527f7b15fa2e6cbb4500a95218"
+  }
+}

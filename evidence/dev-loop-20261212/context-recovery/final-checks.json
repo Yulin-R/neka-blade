@@ -1,0 +1,15 @@
+{
+  "localLinksChecked": 37,
+  "brokenLinks": [],
+  "historyPreserved": true,
+  "originalStatusSHA256": "3442c775519e0e17fdb49ba1b5cfdc72506883c6aeff9dedec996182d1b2e1d5",
+  "existingT08LogicPreserved": true,
+  "diffCheck": {
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'STATUS.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/DEVELOPMENT_DECISIONS.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'evidence/dev-loop-20261211/t03-shield-encounter/acceptance.json', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'evidence/dev-loop-20261212/t04-map-access/acceptance.json', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "statusBytes": 6533,
+  "statusLines": 56,
+  "runtimeAndSkillFingerprintsMatch": true
+}
