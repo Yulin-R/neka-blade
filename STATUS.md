@@ -1,7 +1,7 @@
 # 开发状态
-Updated: 2026-12-12 06:21 (+08:00)
-Current task: T03 固定可玩切片（进行中；F17当前开放路线准入子项已提交8a38a88；当前工作包：F04浪客真实技能）
-Mode: spec
+Updated: 2026-12-12 08:43 (+08:00)
+Current task: T03 固定可玩切片（F04浪客技能首版子集已验证并待提交；下一目标为F18地图桌／档案主线首段）
+Mode: spec / subagent on
 
 ## 本次开发循环：20261211-playable-slice
 
@@ -15,7 +15,7 @@ Mode: spec
 ## 协作模式
 
 - 循环编号与原始目标：20261211-playable-slice，见上。
-- 模式：on；当前循环跨目标有效；工坊、修习、天赋及F17地图准入代理均已完成，主线程验收并提交F17；当前转入F04浪客技能。
+- 模式：on；当前循环跨目标有效；F04浪客技能首版子集已完成验收，下一目标转入F18地图桌／档案主线首段。
 - 并发容量：当前工具16个总槽位，最多15名子代理；仅按本目标互不重叠的写集使用，端口／浏览器／证据由主线程统一管理。
 - 用户开启依据：用户明确“启用子代理模式开发”并调用`$subagent-dev`。本次循环及上下文续接有效。
 - 分派记录：T01 / probe_audit / 写集为空 / 已完成缺口审查 / 续接0次。发现 main.js 缺失及真实物理、暂停恢复覆盖不足。
@@ -55,7 +55,24 @@ Mode: spec
 - 分派记录：T03/F17地图UI / f17_map_ui / index.html、styles.css、src/main.js、server.mjs / 已完成；营地卡与出征共用准入状态 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
 - 分派记录：T03/F17浏览器验收 / f17_browser_acceptance / tests/map-access.browser.mjs及专属证据 / 脚本与主线程正式浏览器复验均通过 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
 - 分派记录：T03/F17只读复核 / f17_review / 写集为空 / 未发现阻断问题，注明夹具只验证保存状态读取、未来地区仍未覆盖 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
-- 分派记录：T03/F04范围审查 / f04_scope_audit / 写集为空 / 确认固定切片先实现浪客2被动＋3主动并指出风浪、疾风步及冷却继承待作开发决定 / 模型与思考等级继承主代理配置，当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F04范围审查 / f04_scope_audit / 写集为空 / 确认固定切片先实现浪客2被动＋3主动并指出首版参数缺口 / 已完成 / 续接0次。
+- 分派记录：T03/F04领域技能规则 / f04_domain / src/domain/character-skills.js、tests/character-skills.test.mjs / 已完成，定向测试9/9 / 模型与思考等级继承主代理配置、当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F04营地与HUD标记 / f04_ui_markup / index.html、styles.css / 已完成标记；主线程负责行为接线及视觉验收 / 模型与思考等级继承主代理配置、当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F04默认与旧档校验 / f04_save / src/domain/progression.js、src/domain/save-store.js、tests/progression.test.mjs、tests/save-store.test.mjs / 已完成，定向测试51/51 / 模型与思考等级继承主代理配置、当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F04战斗场景技能 / f04_scene / 仅src/scenes/expedition-scene.js / 已完成并由主线程整合验收 / 模型与思考等级继承主代理配置、当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F04真实输入验收 / f04_browser / 仅tests/character-skills.browser.mjs及其专属固定证据 / 已完成；主线程完成Chrome专项与完整正式回归 / 模型与思考等级继承主代理配置、当前工具未回报可核实信息 / 续接0次。
+- 分派记录：T03/F04最终审查 / f04_final_audit / 写集为空 / 未收到可用文字回报，主线程已中断并自行核实边界；不计为完成审查 / 续接0次。
+- 分派记录：T03/F18范围审查 / f18_map_archive_audit / 写集为空 / 已完成；建议复用outer-edge-survey成功结算事实接入地图桌／档案，主线程已核实 / 续接0次。
+- 主线程写集：src/main.js、server.mjs、package.json、F04设计／状态／问题方案文档与最后集成测试；与子代理文件写集分离。
+
+### F04 浪客真实技能 · 设计与接管基线（2026-12-12）
+
+- 依据：`ACCEPTANCE.md` F04、`docs/design/CHARACTER_SKILLS.md` P03–P05／C01–C03／C05–C06／C08；本轮已先在技能专题与`docs/DEVELOPMENT_DECISIONS.md`确定首版参数，再实现。
+- 首版决定：新档默认游心＋疾风步；v1旧档缺配置时兼容默认、不自动写回；专注基础为有效招架／闪避各15，游心仅让招架+5；漂泊与轻身行按基础移速加算；凝神0.4倍敌方时间60tick；疾风步常规移速5倍至多5U；风浪4U内推2U／12tick、Boss移速70%／180tick；F键且角色动作空闲时施放；费用和冷却原子保存，冷却跨房／首领，复起回滚入口资源并清除临时效果。真人平衡仍待试玩。
+- 接管基线（06:39–06:42 +08:00）：`npm run test:formal` 131/131；`npm test` 132/132；`npm run verify:demo` 77 SHA256；`npm run test:phaser-probe` 模拟2/2与Chrome真实浏览器通过；`npm run test:formal-app` 全套正式入口、R1–R3、三房、首领、工坊／修习及F17地图通过；`npm run test:map-access` 通过；`git diff --check`与cached检查通过。Chrome路径用`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe`。正式浏览器记录在`evidence/dev-loop-20261212/t04-character-skills/baseline/formal-app.txt`，专项记录在`baseline/map-access.txt`；初始未指定Chrome的Playwright Chromium尝试因本机未安装其默认headless shell而失败，改用已安装Chrome后所有浏览器验证通过。
+- 既有工作区截图、日志、`.t0`和美术解包材料未整理／暂存；F04证据固定目录为`evidence/dev-loop-20261212/t04-character-skills/`。
+- 已完成：纯领域规则与旧档兼容、营地选择与出征锁定、三项主动／专注收益、复起／跨房／首领转场、专项浏览器和完整回归；18张专项截图已查看。
+- 待办：本地提交F04首版（不推送）；C02真实闪避、C03多刷新率／失焦、C05更多敌人阻挡、C06精确范围、C08三房技能路线与真人平衡保持未完成。
 
 ### F17 当前开放路线准入追溯（当前路线子项已验收；F17整体未完成）
 
@@ -82,7 +99,25 @@ Mode: spec
 
 本轮最终验证（04:40–04:56 +08:00）：正式规则131/131、冻结Demo132/132、77项冻结SHA256、Phaser探针模拟2/2与真实浏览器、正式入口到工坊／修习串行浏览器全套通过；Chrome154／Phaser4.2.1／1280×720，新鲜存档真实输入、零角色／敌人运行态修改且errors=[]。日志为 evidence/dev-loop-20261212/t03-talents/ 下的 formal-tests.txt、demo-tests.txt、phaser-probe.txt 与 formal-app-final4.txt，最终报告及截图在 final-formal-app/。
 
+### F04 浪客首版条款追溯（完整F04仍未完成）
+
+| 条款 | 实现位置 | 验证证据与剩余边界 |
+|---|---|---|
+| C01 配置与旧档 | src/domain/character-skills.js、src/domain/save-store.js、src/main.js | 默认／旧档互斥选择、刷新及出征锁定通过；技能专项报告 |
+| C02 专注事件 | src/scenes/expedition-scene.js | 规则覆盖招架／闪避15、游心招架20、去重、叠加与封顶；浏览器实际招架、施放、复起与刷新通过；真实闪避输入仍待补 |
+| C03 费用与时间 | src/domain/character-skills.js、src/main.js、src/scenes/expedition-scene.js | 费用／冷却、资源不足、存档失败、暂停冻结、凝神敌方与友方时间通过；多渲染频率与失焦仍待补 |
+| C04 其他角色护势与房间次数 | 本包无新增实现 | 林卫／荒猎者尚未接入，保持待验；不以浪客测试替代 |
+| C05 疾风步 | src/scenes/expedition-scene.js | 规则覆盖5U截断、碰撞及受击中止，浏览器世界边界与存活敌人挡停通过；移速叠加及更多实战路线仍待补 |
+| C06 控制 | src/scenes/expedition-scene.js | 风浪无伤推开、Boss减速不位移，凝神AI／物理及反射通过；精确4U范围及其他角色技能仍待补 |
+| C07 星芒与候选风刃 | 本包无新增实现 | 星术师／候选尚未接入，保持待验 |
+| C08 生命周期 | src/domain/expedition.js、src/main.js、src/scenes/expedition-scene.js | 整备最新冷却原子继承到首领、复起／刷新资源回滚通过；完整三房技能路线和真人平衡仍待补 |
+
+证据根目录：evidence/dev-loop-20261212/t04-character-skills/continuation/。浏览器报告 t04-character-skills/browser/acceptance.json；18张截图已查看。C04／C07为其他角色／候选范围，本包未验收。
+
 ## 最近验证命令（2026-12-12）
+
+- F04最终源码验证（08:09–08:17 +08:00）：正式规则154/154、Demo132/132、77项冻结SHA256、探针模拟2/2与真实浏览器、完整正式浏览器全套通过；日志为上述continuation目录的release-check/下formal.txt、demo.txt、freeze.txt、probe.txt和formal-app.txt；最终续接复验为08:35–08:40，定向70/70、正式154/154、Demo132/132、77哈希、探针与完整浏览器均通过。
+- `npm run test:character-skills` — 专项Chrome154／Phaser4.2.1／1280×720通过，18张截图已查看；报告与截图位于continuation/release-check/t04-character-skills/browser/。隔离技能费用的路线使用合法focus=100存档夹具，另有零专注真实招架→施放→复起／刷新路线；未修改战斗演员运行态。
 
 - `npm run test:formal` — 06:10 (+08:00)：pass，131/131；`evidence/dev-loop-20261212/t04-map-access/formal-tests-current.txt`。
 - `npm run test:map-access` — 06:10 (+08:00)：pass；Chrome154／Phaser4.2.1／1280×720，console/page/non-favicon request errors 0；`evidence/dev-loop-20261212/t04-map-access/acceptance.json`及已查看7张截图。
@@ -115,10 +150,21 @@ Mode: spec
 - F18修习服务与F16/P06天赋配置／效果：已完成本轮实现、真实浏览器验收并提交 574c351；角色／武器真实技能、史诗技能、完整天赋组合和真人平衡仍未完成。
 - F17当前开放路线准入子项：已提交`8a38a88`；地图卡与实际出征共用准入判定。F17未来地区主线门槛、角色选择UI及扩区可达性仍未完成。
 - T04 待办：固定切片通过后扩展最低内容与地图生成，按原迁移顺序执行。
-- 当前 blocker：无。当前交付目标为F04固定切片浪客技能构筑与实战；之后再按迁移顺序处理其他固定切片缺口。
+- F04浪客技能首版子集：已实现并通过专项与完整回归，待本地提交；完整F04边界见本轮变更记录与技能专题。
+- 当前 blocker：无。下一目标为F18地图桌／档案主线首段。
 - 当前风险／边界：1280×720营地侧栏需要滚动；F17未来地区门槛、F18地图桌／档案／实体NPC与完整动线、F04其他角色／武器技能、真人手感和手柄仍未完成；天赋与技能数值均需真人平衡验证。旧归集文件夹仍由用户自行处理。
 
 ## 本轮变更记录
+
+### 2026-12-12 T03 F04 浪客角色技能首版子集
+
+- Commit：未提交，已获本地提交授权，不推送。
+- Files：角色技能领域模块与场景／入口、存档／成长／远征规则、HTML／CSS、服务器白名单、package脚本、3个技能测试、成长与存档回归、验收／技能设计／开发决策／README及本状态；固定证据仅纳入continuation目录。
+- 决定：新档游心＋疾风步、旧档缺字段时兼容默认；1被动＋1主动出征锁定；三主动费用／冷却原子保存，复起回滚入口资源并清空本尝试专注去重；整备实时冷却保存进首领入口。详细参数见技能专题和开发决策。
+- 验证：领域／场景技能19/19；含成长／存档定向70/70；正式规则154/154、Demo132/132、77项冻结SHA256、探针模拟2/2与Chrome真实浏览器、完整正式浏览器通过；18张专项截图已查看，错误列表为空。
+- Evidence：evidence/dev-loop-20261212/t04-character-skills/continuation/；主报告为t04-character-skills/browser/acceptance.json，完整套件证据在release-check/。
+- 边界：完整F04仍未完成；真实闪避、多频率／失焦、精确范围、完整三房技能路线、其他角色／武器技能、手柄和真人平衡独立待验。
+- 下一步：提交首版子集，转入F18地图桌／档案主线首段，复用outer-edge-survey成功结算事实。
 
 ### 2026-12-12 T03 F17 当前开放路线地图准入子项
 
@@ -484,5 +530,5 @@ Mode: spec
 ## 下一步
 
 1. F17当前路线准入子项已完成并提交`8a38a88`；未来地区主线／等级门槛、角色选择和扩区可达性仍保留为F17缺口。
-2. 当前按GDD固定切片范围实现浪客的2选1被动、3选1主动与出征锁定；技能费用、冷却、范围、跨房和复起方案先记录到`docs/design/CHARACTER_SKILLS.md`及`docs/DEVELOPMENT_DECISIONS.md`。
-3. 技能闭环后再依迁移顺序补固定切片剩余项；Phaser维持4.2.1，不安装或升级依赖。
+2. F04浪客2选1被动、3选1主动首版子集已验证，先本地提交（不推送）；剩余验收边界见上方条款追溯。
+3. 下一目标为F18地图桌／档案主线首段：新档S01、失败S10、成功后S11／S12；读取已有成功结算事实，不增奖励或收费。Phaser维持4.2.1，不安装或升级依赖。

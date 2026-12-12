@@ -1,0 +1,165 @@
+{
+  "browser": "154.0.8037.98",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "routes": [
+    {
+      "weapon": "blade",
+      "startsAtMenu": true,
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "bowStart": null,
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "revivesRemaining": 2
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "revivesRemaining": 2
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "revivesRemaining": 2
+        }
+      ],
+      "guardianMoves": [
+        {
+          "moveId": "stoneSlash",
+          "health": 12,
+          "stage": 1
+        },
+        {
+          "moveId": "sigilArrow",
+          "health": 10,
+          "stage": 1
+        },
+        {
+          "moveId": "stoneSlash",
+          "health": 9,
+          "stage": 1
+        },
+        {
+          "moveId": "sigilArrow",
+          "health": 6,
+          "stage": 2
+        },
+        {
+          "moveId": "fallingThunder",
+          "health": 4,
+          "stage": 2
+        },
+        {
+          "moveId": "stoneSlash",
+          "health": 4,
+          "stage": 2
+        },
+        {
+          "moveId": "sigilArrow",
+          "health": 2,
+          "stage": 2
+        },
+        {
+          "moveId": "fallingThunder",
+          "health": 1,
+          "stage": 2
+        },
+        {
+          "moveId": "stoneSlash",
+          "health": 1,
+          "stage": 2
+        }
+      ],
+      "experience": 595,
+      "materials": {
+        "ironScrap": 12,
+        "forestCrystal": 3,
+        "brokenTabletCore": 1
+      },
+      "errors": []
+    },
+    {
+      "weapon": "bow",
+      "startsAtMenu": true,
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "bowStart": "previously discovered and crafted ordinary bow",
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "revivesRemaining": 2
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "revivesRemaining": 2
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "revivesRemaining": 2
+        }
+      ],
+      "guardianMoves": [
+        {
+          "moveId": "stoneSlash",
+          "health": 12,
+          "stage": 1
+        },
+        {
+          "moveId": "sigilArrow",
+          "health": 10,
+          "stage": 1
+        },
+        {
+          "moveId": "stoneSlash",
+          "health": 9,
+          "stage": 1
+        },
+        {
+          "moveId": "sigilArrow",
+          "health": 6,
+          "stage": 2
+        },
+        {
+          "moveId": "fallingThunder",
+          "health": 4,
+          "stage": 2
+        },
+        {
+          "moveId": "stoneSlash",
+          "health": 4,
+          "stage": 2
+        },
+        {
+          "moveId": "sigilArrow",
+          "health": 2,
+          "stage": 2
+        },
+        {
+          "moveId": "fallingThunder",
+          "health": 1,
+          "stage": 2
+        },
+        {
+          "moveId": "stoneSlash",
+          "health": 1,
+          "stage": 2
+        }
+      ],
+      "experience": 595,
+      "materials": {
+        "ironScrap": 12,
+        "forestCrystal": 3,
+        "brokenTabletCore": 1
+      },
+      "errors": []
+    }
+  ]
+}

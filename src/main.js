@@ -5,6 +5,7 @@ import {
   resolveRoomReward as resolveRoomRewardChoice,
 } from './domain/expedition.js';
 import { checkDungeonAccess, craftStartingBow, getLevelProgress, learnTalent as learnTalentChoice, recordSourceClue, resetTalents as resetTalentsChoice } from './domain/progression.js';
+import { DEFAULT_WANDERER_SKILL_LOADOUT, WANDERER_ACTIVES, WANDERER_PASSIVES, resolveWandererSkillLoadout } from './domain/character-skills.js';
 import { BootScene } from './scenes/boot-scene.js';
 import { CampScene } from './scenes/camp-scene.js';
 import { ExpeditionScene } from './scenes/expedition-scene.js';
@@ -59,6 +60,7 @@ const app = {
   craftResult: null,
   activeSourceClue: null,
   talentResult: null,
+  skillLoadoutResult: null,
   setReady(value) { this.ready = value; this.render(); },
   showStorageError() { this.currentScene = 'Boot'; this.render(); },
   showResourceError() { this.resourceError = true; this.currentScene = 'Boot'; this.render(); },
@@ -81,6 +83,34 @@ const app = {
     const result = this.session.commit(save => startExpedition(save, { runId: 'run-' + crypto.randomUUID(), difficulty, weaponId: selected }));
     if (result.ok) this.navigate('Expedition');
     this.render();
+    return result;
+  },
+  saveCharacterSkill(slot, skillId) {
+    const result = this.session.commit(save => {
+      if (save.expedition) return { ok: false, reason: 'configuration_locked' };
+      const character = save.profile.characters.wanderer;
+      const current = resolveWandererSkillLoadout(character);
+      if (!current.ok) return current;
+      const skillLoadout = { ...current.loadout, [slot]: skillId };
+      const checked = resolveWandererSkillLoadout({ skillLoadout });
+      if (!checked.ok) return checked;
+      const next = structuredClone(save);
+      next.profile.characters.wanderer.skillLoadout = checked.loadout;
+      return { ok: true, save: next };
+    });
+    this.skillLoadoutResult = result.ok ? 'saved' : result.reason;
+    this.render();
+    return result;
+  },
+  commitCharacterSkillCast(resources) {
+    const result = this.session.commit(save => {
+      if (!['combat', 'boss'].includes(save.expedition?.phase)) return { ok: false, reason: 'not_in_combat' };
+      const next = structuredClone(save);
+      next.expedition.resources = structuredClone(resources);
+      return { ok: true, save: next };
+    });
+    if (!result.ok && ['write_failed', 'invalid_save'].includes(result.reason)) this.setStorageBlocked();
+    else this.render();
     return result;
   },
   askSourceClue(clueId) {
@@ -199,7 +229,9 @@ const app = {
     return result;
   },
   challengeBoss() {
-    const result = this.session.commit(save => chooseCheckpoint(save, 'continue'));
+    const scene = this.game?.scene.getScene('Expedition');
+    const resources = this.currentScene === 'Expedition' ? scene?.resourceSnapshot?.() : undefined;
+    const result = this.session.commit(save => chooseCheckpoint(save, 'continue', resources));
     if (!result.ok) this.setStorageBlocked();
     else this.navigate('Expedition');
     return result;
@@ -238,6 +270,24 @@ const app = {
     }
     this.render();
   },
+  updateCharacterSkillHud() {
+    const save = this.session.snapshot();
+    const run = save?.expedition;
+    const scene = this.game?.scene.getScene('Expedition');
+    const characterConfig = run?.characterConfig ?? save?.profile.characters.wanderer;
+    const resolved = characterConfig ? resolveWandererSkillLoadout(characterConfig) : null;
+    const loadout = resolved?.ok ? resolved.loadout : DEFAULT_WANDERER_SKILL_LOADOUT;
+    const passive = WANDERER_PASSIVES[loadout.passiveId];
+    const active = WANDERER_ACTIVES[loadout.activeId];
+    const skillState = this.currentScene === 'Expedition' ? scene?.characterSkillSnapshot?.() : null;
+    const storedCooldown = run?.resources?.cooldowns?.characterSkill ?? 0;
+    const cooldown = skillState?.cooldownTicks ?? storedCooldown;
+    byId('character-passive-name').textContent = passive?.name ?? '—';
+    byId('character-skill-name').textContent = active?.name ?? '—';
+    byId('character-skill-state').textContent = scene?.characterSkillFeedback?.message
+      ?? (cooldown > 0 ? 'F 施放 · 冷却 ' + Math.ceil(cooldown / 60) + ' 秒'
+        : 'F 施放 · ' + (active?.focusCost ?? 0) + ' 专注 · 就绪');
+  },
   render() {
     if (!document.body) return;
     const save = this.session.snapshot();
@@ -245,6 +295,8 @@ const app = {
     const run = save?.expedition;
     const paused = Boolean(this.game?.scene.isActive('Pause'));
     const character = save?.profile.characters.wanderer;
+    const storedLoadout = character ? resolveWandererSkillLoadout(character) : null;
+    const campLoadout = storedLoadout?.ok ? storedLoadout.loadout : DEFAULT_WANDERER_SKILL_LOADOUT;
     const progress = character && getLevelProgress(character);
     byId('save-label').textContent = this.resourceError ? '资源加载受阻' : error ? '存档读取受阻' : (save ? '本机存档已就绪' : '正在读取存档');
     byId('save-state').classList.toggle('is-error', Boolean(error));
@@ -256,6 +308,19 @@ const app = {
     byId('workshop-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('talent-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
     byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
+    for (const input of document.querySelectorAll('[data-skill-passive]')) {
+      input.checked = input.value === campLoadout.passiveId;
+      input.disabled = Boolean(error || run);
+    }
+    for (const input of document.querySelectorAll('[data-skill-active]')) {
+      input.checked = input.value === campLoadout.activeId;
+      input.disabled = Boolean(error || run);
+    }
+    byId('character-skill-legacy-hint').hidden = Boolean(error || run || !storedLoadout?.ok || !storedLoadout.isLegacyDefault);
+    byId('character-skill-loadout-status').textContent = !storedLoadout?.ok ? '存档中的角色技能配置无效。'
+      : this.skillLoadoutResult === 'saved' ? '角色技能配置已保存。'
+        : this.skillLoadoutResult ? '配置未保存，当前选择保持不变。'
+          : storedLoadout.isLegacyDefault ? '当前使用兼容默认，选择技能后才会保存。' : '选择会立即保存，并在下次出征时锁定。';
     byId('pause-panel').hidden = Boolean(error) || !paused;
     const difficulty = document.querySelector('input[name="difficulty"]:checked')?.value ?? 'normal';
     const dungeonAccess = save ? checkDungeonAccess(save, difficulty, 'wanderer') : null;
@@ -301,6 +366,7 @@ const app = {
     byId('revives-value').textContent = run ? String(run.revivesRemaining) : '—';
     byId('focus-value').textContent = Math.round(liveFocus) + ' / 100';
     byId('focus-bar').style.width = liveFocus + '%';
+    this.updateCharacterSkillHud();
     byId('reward-panel').hidden = !run || run.phase !== 'reward';
     const drawing = run?.reward?.kind === 'draw';
     byId('reward-start-draw').hidden = drawing;
@@ -417,6 +483,7 @@ window.__nekaFormal = {
       pendingMaterials: save?.expedition?.pendingMaterials ?? null,
       reward: save?.expedition?.reward ?? null,
       resources: save?.expedition?.resources ?? null,
+      liveResources: app.currentScene === 'Expedition' ? expeditionScene?.resourceSnapshot?.() ?? null : null,
       experienceEvents: save?.expedition?.experienceEvents ?? [],
       profileMaterials: save?.profile?.materials ?? null,
       weaponId: save?.expedition?.weapon?.weaponId ?? null,
@@ -425,6 +492,7 @@ window.__nekaFormal = {
         x: expeditionScene.player.x,
         y: expeditionScene.player.y,
         facing: expeditionScene.actions.facing,
+        velocityX: expeditionScene.player.body?.velocity.x ?? 0,
         grounded: Boolean(expeditionScene.player.body?.blocked?.down || expeditionScene.player.body?.touching?.down),
       } : { x: 0, y: 0, grounded: false },
       combat: expeditionScene?.lastAction ?? { kind: 'idle', frame: 0, active: false },
@@ -441,6 +509,7 @@ window.__nekaFormal = {
       storageBlocked: Boolean(expeditionScene?.storageBlocked),
       enemyProjectiles: expeditionScene?.enemyProjectiles?.map(({ enemyId, x, y, ticks }) => ({ enemyId, x, y, ticks })) ?? [],
       combatEvents: expeditionScene?.combatEvents ?? [],
+      characterSkill: expeditionScene?.characterSkillSnapshot?.() ?? null,
       reviveCount: expeditionScene?.reviveCount ?? 0,
       revivesRemaining: save?.expedition?.revivesRemaining ?? null,
       playerTinted: Boolean(expeditionScene?.player?.isTinted),
@@ -453,6 +522,8 @@ window.__nekaFormal = {
 
 byId('launch-button').addEventListener('click', () => app.launch());
 for (const input of document.querySelectorAll('input[name="difficulty"]')) input.addEventListener('change', () => app.render());
+for (const input of document.querySelectorAll('[data-skill-passive]')) input.addEventListener('change', () => app.saveCharacterSkill('passiveId', input.value));
+for (const input of document.querySelectorAll('[data-skill-active]')) input.addEventListener('change', () => app.saveCharacterSkill('activeId', input.value));
 byId('craft-bow-button').addEventListener('click', () => app.craftBow());
 byId('ask-bow-clue').addEventListener('click', () => app.askSourceClue('bow'));
 byId('ask-iron-clue').addEventListener('click', () => app.askSourceClue('ironScrap'));

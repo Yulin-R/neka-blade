@@ -13,7 +13,7 @@
     <main class="app-shell">
       <header class="topbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true">刃</span><div><h1>NEKA BLADE</h1><p>守望营地 · 森之王庭</p></div></div>
-        <div class="top-status"><span id="save-state" class="status-dot"></span><span id="save-label">正在读取存档</span><span class="divider"></span><span>← → 移动</span><span>Space 跳跃</span><span>J/K 攻击</span><span>Q 招架</span><span>Shift 翻滚</span><span>P 暂停</span></div>
+        <div class="top-status"><span id="save-state" class="status-dot"></span><span id="save-label">正在读取存档</span><span class="divider"></span><span>← → 移动</span><span>Space 跳跃</span><span>J/K 攻击</span><span>Q 招架</span><span>Shift 翻滚</span><span>F 技能</span><span>P 暂停</span></div>
       </header>
 
       <div class="workspace">
@@ -59,6 +59,22 @@
               <label><input type="radio" name="weapon" value="blade" checked><span>巡行刀</span></label>
               <label id="bow-option"><input type="radio" name="weapon" value="bow" disabled><i class="weapon-silhouette is-undiscovered" aria-hidden="true"></i><span id="bow-discovery-state" data-discovered="false">？？</span><small id="bow-start-state">待发现</small></label>
             </fieldset>
+            <section id="character-skill-loadout" class="character-skill-loadout" aria-label="浪客角色技能配置">
+              <div class="section-title"><h3>角色技能</h3><span class="mini-label">出征后锁定</span></div>
+              <fieldset class="skill-choice-group">
+                <legend>被动 · 2 选 1</legend>
+                <label class="skill-choice-card"><input id="passive-flowing-mind" type="radio" name="character-passive" value="flowing-mind" data-skill-passive="flowing-mind" checked><span><strong>游心</strong><small>成功招架额外获得 5 专注</small></span></label>
+                <label class="skill-choice-card"><input id="passive-drifting" type="radio" name="character-passive" value="drifting" data-skill-passive="drifting"><span><strong>漂泊</strong><small>普通移动速度 +10%</small></span></label>
+              </fieldset>
+              <fieldset class="skill-choice-group">
+                <legend>主动 · 3 选 1</legend>
+                <label class="skill-choice-card"><input id="active-concentration" type="radio" name="character-active" value="concentration" data-skill-active="concentration"><span><strong>凝神</strong><small>敌人减速 · 50 专注 · 冷却 3 秒</small></span></label>
+                <label class="skill-choice-card"><input id="active-wind-step" type="radio" name="character-active" value="wind-step" data-skill-active="wind-step" checked><span><strong>疾风步</strong><small>向前突进 · 25 专注 · 冷却 5 秒</small></span></label>
+                <label class="skill-choice-card"><input id="active-wind-wave" type="radio" name="character-active" value="wind-wave" data-skill-active="wind-wave"><span><strong>风浪</strong><small>推开近敌 · 30 专注 · 冷却 7 秒</small></span></label>
+              </fieldset>
+              <p id="character-skill-legacy-hint" class="skill-legacy-hint" role="status" hidden>旧版存档当前使用兼容默认：游心＋疾风步。营地选择后才会保存角色技能配置。</p>
+              <p id="character-skill-loadout-status" class="skill-loadout-status" role="status"></p>
+            </section>
             <button id="launch-button" class="primary-button" type="button"><span>出征</span><kbd>Enter</kbd></button>
             <button id="continue-button" class="secondary-button" type="button" hidden>继续未结束的远征</button>
           </section>
@@ -96,6 +112,11 @@
           <section id="field-panel" class="panel-section action-section" hidden>
             <div class="section-title"><h2>远征</h2><span id="room-label" class="mini-label">第 1 房</span></div>
             <div class="weapon-line"><span>当前武器</span><strong id="weapon-label">巡行刀 · I</strong></div>
+            <section id="character-skill-hud" class="character-skill-hud" aria-label="本趟角色技能">
+              <div class="skill-hud-row"><span>被动</span><strong id="character-passive-name">游心</strong></div>
+              <div class="skill-hud-row"><span>主动</span><strong id="character-skill-name">疾风步</strong></div>
+              <p id="character-skill-state" role="status">F 施放 · 25 专注 · 就绪</p>
+            </section>
             <section id="reward-panel" class="flow-panel reward-flow" hidden>
               <div class="section-title"><h3>清房奖励</h3><span class="mini-label">本房一次</span></div>
               <p id="reward-drop-status" class="flow-status"></p>

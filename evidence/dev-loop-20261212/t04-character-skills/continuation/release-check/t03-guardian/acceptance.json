@@ -1,0 +1,92 @@
+{
+  "browser": "154.0.8037.98",
+  "phaser": "4.2.1",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "validationMode": "component fixtures set initial positions, health and moves; real input produces damage, pickup and settlements; full input routes are recorded separately",
+  "entry": {
+    "entry": true,
+    "guardian": {
+      "enemyId": "guardian",
+      "x": 740.8000000000001,
+      "y": 422,
+      "direction": 1,
+      "health": 12,
+      "alive": true,
+      "phase": "approach",
+      "phaseTick": 0,
+      "tick": 4,
+      "stage": 1,
+      "moveIndex": 0,
+      "attackSequence": 0,
+      "attackId": null,
+      "moveId": null,
+      "lockedTarget": null,
+      "countersTowardCore": 0,
+      "coreOpenUntil": 0,
+      "counterableAttacks": [],
+      "counteredAttackIds": [],
+      "resolvedAttackIds": []
+    }
+  },
+  "counters": [
+    {
+      "weapon": "blade",
+      "parry": true,
+      "realReflectionHit": true,
+      "threeCountersExpose": true,
+      "heavyCoreDamage": 3,
+      "errors": []
+    },
+    {
+      "weapon": "bow",
+      "parry": true,
+      "realReflectionHit": true,
+      "threeCountersExpose": true,
+      "heavyCoreDamage": 3,
+      "errors": []
+    }
+  ],
+  "thunder": {
+    "lockedLine": true,
+    "walkEscape": true,
+    "dodgeEscape": true,
+    "cannotParry": true,
+    "guardThresholds": [
+      1,
+      2,
+      3
+    ],
+    "protectionPiercingHitSurvivedAtGuard": [
+      2,
+      3
+    ],
+    "twoRevives": true,
+    "failureNoBossRewards": true,
+    "relaunch": true,
+    "errors": []
+  },
+  "headHits": {
+    "headShot": true,
+    "aboveHeadMiss": true,
+    "errors": []
+  },
+  "transactions": {
+    "defeatAtomicFailure": true,
+    "defeatFreeze": true,
+    "lootReload": true,
+    "noCoreNoVictory": true,
+    "pickupAtomicFailure": true,
+    "pickupReload": true,
+    "victoryAtomicFailure": true,
+    "uniqueVictory": true,
+    "materials": {
+      "ironScrap": 12,
+      "forestCrystal": 3,
+      "brokenTabletCore": 1
+    },
+    "errors": []
+  }
+}

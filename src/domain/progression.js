@@ -1,3 +1,5 @@
+import { DEFAULT_WANDERER_SKILL_LOADOUT } from './character-skills.js';
+
 export const EXPERIENCE_THRESHOLDS = Object.freeze([0, 100, 400, 950, 1650]);
 export const TALENTS = Object.freeze({
   'keen-edge': Object.freeze({ attack: 'light', additiveDamage: 0.05 }),
@@ -21,7 +23,8 @@ export function createInitialSave() {
       knownClues: [],
       knownRecipes: ['blade', 'bow'], unlockedStartingWeapons: ['blade'],
       completedNormalDungeons: [], discoveredRegions: ['forest-court'], completedMainQuests: [],
-      characters: { wanderer: { experience: 0, level: 1, availableTalentPoints: 0, talents: [] } },
+      characters: { wanderer: { experience: 0, level: 1, availableTalentPoints: 0, talents: [],
+        skillLoadout: { ...DEFAULT_WANDERER_SKILL_LOADOUT } } },
     },
     expedition: null, settlementIds: [],
   };

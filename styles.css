@@ -82,8 +82,26 @@ button:focus-visible, input:focus-visible + span { outline: 2px solid #e4c272; o
 .weapon-choice small { margin-left: auto; color: #738178; font-size: 10px; }
 .weapon-silhouette { width: 8px; height: 17px; border: 2px solid #a6bd85; border-left: 0; border-radius: 0 8px 8px 0; }
 .weapon-silhouette.is-undiscovered { border-color: #060b08; filter: drop-shadow(0 0 1px #788579); }
+.character-skill-loadout { margin: 0 0 14px; }
+.character-skill-loadout > .section-title { margin-bottom: 8px; }
+.character-skill-loadout h3 { margin: 0; font-size: 12px; font-weight: 650; }
+.skill-choice-group { display: grid; gap: 5px; margin: 0 0 9px; padding: 0; border: 0; }
+.skill-choice-group legend { margin-bottom: 4px; padding: 0; color: var(--muted); font-size: 10px; }
+.skill-choice-card { min-height: 39px; display: flex; align-items: flex-start; gap: 8px; padding: 6px 7px; border: 1px solid #34443b; border-radius: 3px; background: #17211c; cursor: pointer; }
+.skill-choice-card:has(input:checked) { border-color: #728d60; background: #1e2b21; }
+.skill-choice-card input { flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--green); }
+.skill-choice-card span { display: grid; gap: 2px; min-width: 0; }
+.skill-choice-card strong { color: #e1e7d9; font-size: 10px; font-weight: 650; }
+.skill-choice-card small { color: var(--muted); font-size: 9px; line-height: 1.35; }
+.skill-legacy-hint, .skill-loadout-status { margin: 7px 0 0; font-size: 9px; line-height: 1.45; }
+.skill-legacy-hint { padding: 7px; border-left: 2px solid var(--gold); background: #262317; color: #d7c59b; }
+.skill-loadout-status { min-height: 12px; color: var(--muted); }
 .weapon-line { margin: 2px 0 15px; }
 .weapon-line strong { color: #e1e7d9; font-weight: 550; }
+.character-skill-hud { display: grid; gap: 4px; margin: -7px 0 14px; padding: 8px; border-left: 2px solid #66b6b5; background: #172321; }
+.skill-hud-row { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
+.skill-hud-row strong { color: #e1e7d9; font-size: 10px; font-weight: 600; }
+#character-skill-state { margin: 3px 0 0; color: #8fc1bc; font-size: 9px; line-height: 1.4; }
 .primary-button, .secondary-button { width: 100%; min-height: 38px; border-radius: 4px; font-size: 12px; transition: background 100ms, border-color 100ms; }
 .primary-button { display: flex; justify-content: space-between; align-items: center; padding: 0 12px; border: 1px solid #96b978; background: #78985f; color: #101810; font-weight: 700; }
 .primary-button:hover { background: #a0c17d; }

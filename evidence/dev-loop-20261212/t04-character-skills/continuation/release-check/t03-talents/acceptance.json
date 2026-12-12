@@ -1,0 +1,37 @@
+{
+  "earnedExperience": 330,
+  "earnedLevel": 2,
+  "talentPointsBeforeLearning": 1,
+  "guardedStart": {
+    "savedTalents": [
+      "guarded-start"
+    ],
+    "expeditionTalents": [
+      "guarded-start"
+    ],
+    "startingGuard": 3,
+    "roomEntryGuard": 3,
+    "liveGuard": 3,
+    "configurationLocked": true,
+    "controlsDisabled": true
+  },
+  "reset": {
+    "savedTalents": [],
+    "refundedPoints": 1
+  },
+  "keenEdge": {
+    "savedTalents": [
+      "keen-edge"
+    ],
+    "expeditionTalents": [
+      "keen-edge"
+    ],
+    "weapon": "bow",
+    "attackId": "player-action:1",
+    "enemyId": "pursuer-a",
+    "baseDamage": 1,
+    "actualDamage": 1.05,
+    "expectedDamage": 1.05,
+    "priorHitCount": 0
+  }
+}
