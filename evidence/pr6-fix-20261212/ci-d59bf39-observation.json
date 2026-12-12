@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-12-12T14:22:00.3655435+08:00",
+  "head": "d59bf393fd2ed1858ac629c77c9a9fe6d3cd4562",
+  "pushRun": 48940791926,
+  "pullRequestRun": 48940796530,
+  "conclusion": "failure",
+  "passedBeforeFailure": [
+    "Test formal modules",
+    "Test Phaser technical probe",
+    "formal-game.browser.mjs",
+    "shield-encounter.browser.mjs"
+  ],
+  "failure": {
+    "message": "crossing the locked spear tip before its active frames makes the thrust miss",
+    "expected": false,
+    "file": "tests/spear-encounter.browser.mjs",
+    "line": 175,
+    "actual": true
+  },
+  "formalGameIsolation": {
+    "guardAfter": 2,
+    "playerHitCount": 0,
+    "encounterStartedAfter": false,
+    "pageErrors": [],
+    "encounterStartedBefore": false,
+    "guardBefore": 2
+  },
+  "browser": "HeadlessChrome/159.0.8154.6 Ubuntu",
+  "artifact": "test-failure-48940796530-1",
+  "diagnosis": "Awaiting spear test timing investigation; do not treat the assertion alone as a product defect."
+}

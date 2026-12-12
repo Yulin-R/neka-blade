@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-12-12T05:32:21.460Z",
+  "head": "4a78f5a99de911212640d87e6ae0386e7fba0fe5",
+  "branch": "codex/demo-sync",
+  "dirtyFiles": {
+    "GDD.md": "93f6c69930e9dbc07604c66f062a3c5e38f26340122571df8ea9efca7b5aa390",
+    "evidence/dev-loop-20261211/t01-phaser-probe-hitboxes.png": "434a4408545fa74d6ecb00e825a020856e5405cbdd60f340fc082aea23740440",
+    "evidence/dev-loop-20261211/t03-actions-bow-shot.png": "aa0ec7d0687c0be7de19da4af0f2a86038a2f6db09f7849cba59e8865b619489",
+    "evidence/dev-loop-20261211/t03-actions-camp.png": "91a16e8167b21b7dbb80ff33598998e86d97efae33cc957cffed0149d5ee1070",
+    "evidence/dev-loop-20261211/t03-actions-combat.png": "13a525c627f255ce697c73faf311acf78829e537e5650777804977542c27a158",
+    "evidence/dev-loop-20261211/t03-actions-expedition.png": "b616415bfcbd8b9dcb847bf5bc2555ec60c9c1cf8bee45866637007b0ab76299",
+    "evidence/dev-loop-20261211/t03-combat-bow-hit.png": "5aa99af9a1039befb7503f53b391c4a31fe548431a81295c158e3f8f2066b77f",
+    "evidence/dev-loop-20261211/t03-combat-counter.png": "dddc7fbfab2acfc56cc3f4f1ae63ef8ff540797b605daa32bf1ef7ca45c74f4a",
+    "evidence/dev-loop-20261211/t03-combat-parry.png": "dd84ae4d9fbcbf7395be622c088f173ce164951ea16fb23ccfee0b4adeeac4e0",
+    "evidence/dev-loop-20261211/t03-multi-enemy/t03-secondary-pursuer-parry.png": "256670aa38410aa8ccbbea2cb0e69ac19d12a1bb9dd4ac77e2377ffe239cad23",
+    "evidence/dev-loop-20261211/t03-shield-encounter/acceptance.json": "a420a0e70a453f0b163da78e26766c22a06b961ca843ad7fc2471e9d43a126da",
+    "evidence/dev-loop-20261212/t04-map-access/01-fresh-map-normal-open.png": "522c1f0e664220fd4b7927032266021b52270d3b52a60e8988e0980862f3a977",
+    "evidence/dev-loop-20261212/t04-map-access/02-hard-blocked-before-normal-clear.png": "f6d010c9b5ec9c42d63f9340a896e3c69e304494557a80ab2cab6a104a571ca1",
+    "evidence/dev-loop-20261212/t04-map-access/03-normal-ready-to-launch.png": "bcfbf2ad4725e838bbd95046af1c6648507f29d1e5e7601f83214a5155142436",
+    "evidence/dev-loop-20261212/t04-map-access/04-normal-expedition-started.png": "5572528c9811aa3c925809afadb7b48c3eb9e2035a977e9c5c35f19a18b881d5",
+    "evidence/dev-loop-20261212/t04-map-access/05-hard-lv1-recommendation-is-advisory.png": "0977ffdd3fa100764f4c9e51e3e548e04df1b331640aa979dab99b7390d6ca5b",
+    "evidence/dev-loop-20261212/t04-map-access/06-hard-expedition-started.png": "5572528c9811aa3c925809afadb7b48c3eb9e2035a977e9c5c35f19a18b881d5",
+    "evidence/dev-loop-20261212/t04-map-access/07-saved-quest-flag-and-hard-gate.png": "b45766019dd06bafba2f170f1aef827adab2a2cefb14d7d825a499922cc1ed05",
+    "evidence/dev-loop-20261212/t04-map-access/acceptance.json": "92e4fca3bf4a113e940aced8fbaeb4dc24d4d61948c58658f1565da940375e86"
+  },
+  "index": "",
+  "constraint": "Fix PR6 CI on this branch; preserve GDD and unrelated evidence/materials; existing local dependencies only; no demo edits/cleanup/force push; browser resource serial"
+}

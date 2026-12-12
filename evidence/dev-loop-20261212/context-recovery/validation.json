@@ -1,0 +1,179 @@
+{
+  "task": "context-recovery-maintenance-20261212",
+  "checkedAt": "2026-12-12T12:29:47+08:00",
+  "git": {
+    "branch": "codex/demo-sync",
+    "head": "e8d4758bbcf8ebda37b0ae5b16a351f32c929995",
+    "workingTree": "dirty; existing user changes preserved; no commit or push"
+  },
+  "environment": {
+    "node": "v24.18.1",
+    "browser": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "playwright": "1.65.2"
+  },
+  "runtimeAndTestSHA256": {
+    "index.html": "93b93bc2491b677a8608a3a9630570c4d6ec8520d57abbf28febf4715cebd1f7",
+    "package-lock.json": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62",
+    "package.json": "810982a36889a95117186d5ee164496d99ba6dccdef226a560780c0c91d2707f",
+    "server.mjs": "17b230790ce121418cfd4acd80139a573c484a53d5c56d0dd7ec3d5d1bd483fb",
+    "src/application/game-session.js": "f72ea6c440ffc0c579279ac285f9efa1c80d6920ed0f229b3de0c12bbab9eeca",
+    "src/content/definition.js": "cea35491e6d5f520b826566bce41edcc055ed8811a2ee99da8743f021982ba1a",
+    "src/content/weapon-skills/index.js": "2248be7f4cddbff93126c2e73128b23192fd8496391545a19d4521226aef6442",
+    "src/content/weapons/blade.js": "c1a31216a65a18600c79e07e35c7504c8e51dae9c2b12676adc5c86d05458fad",
+    "src/content/weapons/bow.js": "0aee1c86662ced73da6390020715d15922a338966158798a36007280b208ad00",
+    "src/content/weapons/glaive.js": "d24a2f038374cc1b0081246d9abff5d64b1add3cb080d2166113f5b6f12272c6",
+    "src/content/weapons/hammer.js": "8a561e5a0e5842626c83484f4f6ec209ece8f5f4463f985580792e3c43a84574",
+    "src/content/weapons/index.js": "acf7b07b64d615180b5d16bd6febc09e0b10141d2e38e79a1d9fbdea6a20ed73",
+    "src/content/weapons/rapier.js": "c769c707569b2c80176d62196a00e62df6b568afe85e83254b162eef5b5617a6",
+    "src/content/weapons/staff.js": "77eaab9f2ab6211848fd97675124c25fd4cc88e3936f68c8b6fcb33815bd1be8",
+    "src/domain/camp-story.js": "8e5fcdf1ad5cf7be92b9a9b8c82a39b5f2089a4d4a0c1d20d582564282e1b5ca",
+    "src/domain/character-skills.js": "bea033d5b279cf520e265b8659d4f77873ee004398d1790e7b64c9fe6aa802c9",
+    "src/domain/combat-resolution.js": "6f2e99e55fbf01ece153a6763d62dfe76f4f6bab20227bcbbb14d705337bbc48",
+    "src/domain/enemy-encounter.js": "34d64f078f09ddab6281a66d9d3c58420409331ed4654d68ed280637a25669e4",
+    "src/domain/expedition.js": "8f7c2f6865b55daa783278a2b66e45b16c20a2dc936d3af557c4ac4c8d629765",
+    "src/domain/guardian-encounter.js": "1c0512f52e7a86ac191675a4c88bc4c2cdcb25e9517c51c143ed6ab6d919feff",
+    "src/domain/player-actions.js": "ee9bf034757aa96ccc9bff47eab6a7a485779e88ded40f1b61dc6b4ba5a6e39b",
+    "src/domain/player-movement.js": "9bdac404598b205299471621c69be5594a27f8b5c807bcca19aed564d0ab8f3c",
+    "src/domain/progression.js": "891ee75fa4d0de41c02cbb41b5b462e96f263fe225cd44852db2a59b2ffc843f",
+    "src/domain/save-store.js": "89bdadfd47e565d7f0731711850193459983c6c15a7a0f6ee23ade669355f5e3",
+    "src/domain/talent-effects.js": "acca295ff764fb577e43f9d76f2e832794e0cc8b48427754f925bfc1614c40c0",
+    "src/domain/weapon-loadout.js": "153d7d32acfabdad69b423447ea59e2e6b97f190e2584ec3c8f12afab12a4ab3",
+    "src/main.js": "7de3e597e52fe294438c1e85d12e1d40dd8bc3c6b4cb18232c16a45e6ddb31e9",
+    "src/runtime/fixed-step.js": "8c69fd0981cea02809456a6c449b710a675081407f9e76daf3d6eb4f70d71b4d",
+    "src/scenes/boot-scene.js": "1348f764741f7463bfc81173fd7272248057f509a6f3cc2bdde5691922ed5ac0",
+    "src/scenes/camp-scene.js": "419647b23bb9c141700fc942d44992d427ca46af2cc16be3a426ba09792bde41",
+    "src/scenes/expedition-scene.js": "f2657031048027a5a05a59ce8425f3eab1b84f30a895ed5cddba7e35ac8c9d90",
+    "src/scenes/pause-scene.js": "d80cd833cebb2d92f3f55e8848ea63c29b42c7c42b00862db6306b020a1493c3",
+    "src/weapons.js": "4d356495a546d926046e9727ef5177a63edf1826ddb6b5cb1381921d218154bc",
+    "styles.css": "0e6da5a7c8efd0c710b000b36eced1b1f64f9a23020f803cadd8d41747a90788",
+    "tests/camp-story.test.mjs": "a7040569bf444efa9bd595e9d6772559671a98a9c226c884925fbc48ae6b96c8",
+    "tests/character-skills-scene.test.mjs": "75ac835d73e46a3bc8e272056ec982d1682a7b468c613aa0abd9ddf725a837e7",
+    "tests/character-skills.test.mjs": "04d7c9282935e1fcd6e0e6f05f8f235ece21019318171579ee83c175109448e3",
+    "tests/combat-resolution.test.mjs": "5ed8b6dd58e52158127bb99179c077c84dd7c1c93b5b1b9fd7936c04e90a8add",
+    "tests/enemy-encounter.test.mjs": "6ba272711ed5d7357e2d32b20d53ae9c5e85bbee7a353ec3b4ef718cfcc8fadb",
+    "tests/game-session.test.mjs": "70da871a436ca7d86c72cb6641246c0de172631979903a9bef9f105c2d07c4c6",
+    "tests/guardian-encounter.test.mjs": "e46636da6fbda8f905e93462afec346903b13a013bb83c265e9759908b72c978",
+    "tests/melee-hit-scene.test.mjs": "94f4d24db76e288b28cb7e240fb1dc7be1a9c53379dcd38adea0ef24209cf8e5",
+    "tests/player-actions.test.mjs": "75f5e93bee4fba7d42b93b36b3f3206bfffb3bd3341803f64ddc3af3998ab08d",
+    "tests/player-movement.test.mjs": "d8ad7182443b6e629b26e352edbda24608ef3ee249ca3b5838fdb08ac958a1f1",
+    "tests/progression.test.mjs": "05dfc644c02bad5022ce291180e73b696f8aec89b9983be30d3804ef030602e6",
+    "tests/room-flow.browser.mjs": "ac902353819571e8e77d8cf5e40065b4f5990a4f4802f867002bc8a4ee05d63b",
+    "tests/room-flow.test.mjs": "62d5eca4759e30152ce52469a666645b5b2f4e7c96f6bc5fe9fc00d5fa184d78",
+    "tests/save-store.test.mjs": "f9c372dc54ce8563fd8ef7e9356175deec8fb34e4368bb67d6aab36b5ec932cc",
+    "tests/talent-effects.test.mjs": "6d305590fb6ec8b3b0ccd544ed61a8a8928bfe0c3cd54bc2954ad086916670be",
+    "tests/weapon-loadout.test.mjs": "eaa218cb9f0adc8cd85998463c73c6b672051cd12110abc2bb5fe6d6f6d9b247"
+  },
+  "skillSHA256": {
+    "C:\\Users\\Administrator\\.codex\\skills\\standard-dev-loop\\SKILL.md": "59e28c6db5d3cc5b62c701231ed5fb75d0bea70e79af613a5da142cb28544be0",
+    "C:\\Users\\Administrator\\.codex\\skills\\pragmatic-software-engineering\\SKILL.md": "63206f1d5d589e42a3a34fa75cbea516f2880bd743fe1818cc9e2acd4e47ffbc",
+    "C:\\Users\\Administrator\\.codex\\skills\\pragmatic-software-engineering\\references\\engineering-playbook.md": "e626fac9db4058e1a0fe922e089dce4498a44bb3b8d08637e770ff86a52ae53c"
+  },
+  "freshChecks": [
+    {
+      "command": "node --check tests/room-flow.browser.mjs",
+      "result": "pass",
+      "basis": "run after final route-script edit this turn"
+    },
+    {
+      "command": "route-selection smoke using the actual selection block",
+      "result": "8 passed",
+      "evidence": "selection-smoke.txt"
+    },
+    {
+      "command": "node tests/room-flow.browser.mjs --route-only --skill=invalid",
+      "result": "expected exit 1; no evidence directory created",
+      "evidence": "invalid-skill.txt"
+    },
+    {
+      "command": "node tests/room-flow.browser.mjs --route-only --skill=concentration",
+      "result": "pass; three rooms; runtime mutations 0; errors []",
+      "evidence": [
+        "concentration.txt",
+        "t03-room-flow/concentration/playable-route.json"
+      ]
+    },
+    {
+      "command": "node tests/room-flow.browser.mjs --route-only --skill=wind-wave",
+      "result": "fail; R1: central melee; wait timeout 12000ms; guard 0, focus 10",
+      "evidence": [
+        "wind-wave.txt",
+        "t03-room-flow/wind-wave/route-failure.png"
+      ]
+    },
+    {
+      "command": "skill-creator quick_validate.py on both modified skill folders",
+      "result": "2 passed",
+      "evidence": "skill-validation.txt"
+    },
+    {
+      "command": "local document links, archive preservation, existing t08 logic preservation, git diff --check",
+      "result": "pass",
+      "evidence": "final-checks.json"
+    }
+  ],
+  "recoveryRuleReview": {
+    "compactionOrNewSessionOnly": "read current status, diffs and evidence; no test trigger",
+    "statusDocsScreenshotsLogsOnly": "check changed deliverable if needed; preserve runtime test validity",
+    "relevantSourceTestsLockfileOrEnvironmentChanged": "run affected checks; record the trigger",
+    "missingEvidenceOrUnresolvedFailure": "run corresponding check; failure remains incomplete",
+    "deliveryAfterFinalRelevantEdit": "run appropriate gates once, or reuse the same final-version gate with evidence",
+    "processOrPortClosed": "saved result stays valid; live-service health is separate",
+    "authority": "workflow guidance only; user authorization and tool permission boundaries remain unchanged"
+  },
+  "historicalBaseline": {
+    "testedCommit": "f9d70b8",
+    "statusCommit": "e8d4758",
+    "runWindow": "2026-12-12 10:51-10:59 +08:00",
+    "results": {
+      "formalRules": "169/169",
+      "frozenDemo": "132/132",
+      "frozenSHA256": "77",
+      "probe": "2/2 plus browser",
+      "formalBrowser": "historical pass; not a current t08 pass"
+    },
+    "evidence": [
+      "evidence/dev-loop-20261212/t07-skill-route/release-rules/",
+      "evidence/dev-loop-20261212/t07-skill-route/release-check/"
+    ],
+    "unchangedInputsComparedToTestedCommit": [
+      "src",
+      "server.mjs",
+      "index.html",
+      "styles.css",
+      "package.json",
+      "package-lock.json",
+      "assets",
+      "demo",
+      "scripts/verify-demo.mjs"
+    ],
+    "notRerunReason": "This maintenance changes workflow documents and the route browser selector; runtime, unit tests, demo and lockfile remain unchanged. Current full browser suite is not claimed passed because t08 route script differs and wind-wave still fails."
+  },
+  "history": {
+    "file": "docs/STATUS_HISTORY_2026-12-12.md",
+    "originalBytes": 97053,
+    "originalLines": 620,
+    "rebasedLinks": 23,
+    "originalSHA256": "3442c775519e0e17fdb49ba1b5cfdc72506883c6aeff9dedec996182d1b2e1d5",
+    "verified": "original bytes recovered exactly after reversing link rebasing",
+    "archiveBytes": 97340
+  },
+  "remainingWork": [
+    "t08 wind-wave real-input route failure; do not mark t08 complete",
+    "after fixing affected code, run targeted route and final delivery integration gates"
+  ],
+  "changedFiles": [
+    "tests/room-flow.browser.mjs",
+    "STATUS.md",
+    "docs/STATUS_HISTORY_2026-12-12.md",
+    "evidence/dev-loop-20261212/context-recovery/",
+    "C:\\Users\\Administrator\\.codex\\skills\\standard-dev-loop\\SKILL.md",
+    "C:\\Users\\Administrator\\.codex\\skills\\pragmatic-software-engineering\\SKILL.md",
+    "C:\\Users\\Administrator\\.codex\\skills\\pragmatic-software-engineering\\references\\engineering-playbook.md"
+  ],
+  "maintenanceDiffNumstat": "40\t597\tSTATUS.md\n111\t33\ttests/room-flow.browser.mjs"
+}

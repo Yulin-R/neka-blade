@@ -1,0 +1,1 @@
+Observed this turn after the final route-script edit: 8 selection smoke cases passed (default all three; each of three skills individually; invalid, empty, missing and repeated skill options rejected). The actual CLI --skill=invalid exited 1 before evidence creation. No additional smoke execution was needed after documentation-only edits.

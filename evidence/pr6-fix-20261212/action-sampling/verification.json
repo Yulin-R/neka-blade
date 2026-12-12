@@ -1,0 +1,53 @@
+{
+  "environment": {
+    "node": "v24.18.1",
+    "browser": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "head": "4a78f5a99de911212640d87e6ae0386e7fba0fe5",
+    "finalFileSha256": "95DC20D464FE9590D013C98A6AADFFD058B655B47EF1ED5BE5A10EF566D00EB2",
+    "recordedAt": "2026-12-12T13:39:21.9451113+08:00"
+  },
+  "changedFile": "tests/formal-game.browser.mjs",
+  "originalReproduction": {
+    "command": "node C:/Users/Administrator/AppData/Local/Temp/neka-pr6-ci-gun98ihz/formal-entry-catchup-diagnostic.mjs",
+    "exitCode": 1,
+    "failure": "page.waitForFunction: Timeout 2000ms exceeded",
+    "tickActiveFrames": [
+      5,
+      6,
+      7
+    ],
+    "renderedLightFrames": [
+      4,
+      9,
+      14
+    ],
+    "evidence": "original-reproduction/timing.json"
+  },
+  "fixed": {
+    "command": "node tests/formal-game.browser.mjs",
+    "env": {
+      "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "NEKA_EVIDENCE_ROOT": "E:/Project/ai-game/neka-blade/evidence/pr6-fix-20261212/action-sampling/fixed-final"
+    },
+    "exitCode": 0,
+    "acceptance": "fixed-final/t03-formal-app/t03-actions-formal-app.json",
+    "log": "fixed-final/run.log",
+    "maximumCatchUpSteps": 5,
+    "observedTicks": 34,
+    "lightFrame": 5,
+    "dodgeTick": 105,
+    "pageErrors": []
+  },
+  "verification": [
+    "node --check tests/formal-game.browser.mjs: pass",
+    "git diff --check -- tests/formal-game.browser.mjs: pass"
+  ],
+  "sourceAfterRun": "Only the console evidence path string changed after the final full run; behavior, source contracts and assertions match that run. Syntax and diff checks reran after log correction.",
+  "processes": "Own test PID 33468, server PID 32340, Chrome PID 33220 and Chrome children verified absent after completion. No existing processes touched.",
+  "limitations": [
+    "Full Ubuntu CI not executed by this work package; local Chrome validation only.",
+    "No commit/push performed; parent owns integration and final gates.",
+    "Existing dirty GDD, STATUS, evidence and concurrent work package files preserved."
+  ]
+}

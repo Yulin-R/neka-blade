@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "id": "old-watch-chart",
+  "size": [
+    640,
+    360
+  ],
+  "seed": 20261210,
+  "notes": "Concept selection map. Only 断碑外缘 is the V1 route; numeric gates pending; no expedition launched by this package.",
+  "views": {
+    "world": {
+      "title": "巡守旧图",
+      "subtitle": "营地周边 · 已知道路",
+      "base": "world-base.png",
+      "routesImage": "world-routes.png",
+      "blankLabel": {
+        "x": 470,
+        "y": 143,
+        "text": "未绘区域",
+        "subtext": "道路尚不详"
+      },
+      "outline": [
+        [
+          34,
+          262
+        ],
+        [
+          48,
+          190
+        ],
+        [
+          74,
+          137
+        ],
+        [
+          140,
+          101
+        ],
+        [
+          215,
+          99
+        ],
+        [
+          292,
+          120
+        ],
+        [
+          335,
+          166
+        ],
+        [
+          309,
+          218
+        ],
+        [
+          244,
+          257
+        ],
+        [
+          133,
+          274
+        ]
+      ],
+      "nodes": [
+        {
+          "id": "camp",
+          "name": "守望营地",
+          "subtitle": "整备据点",
+          "kind": "camp",
+          "icon": "camp",
+          "x": 124,
+          "y": 226,
+          "availability": "available",
+          "requirements": {
+            "minLevel": null,
+            "recommendedLevel": null,
+            "story": [],
+            "normalClear": null
+          },
+          "description": "修习与天赋 · 起步制作 · 主线与档案",
+          "action": "camp"
+        },
+        {
+          "id": "forest-court",
+          "name": "森之王庭",
+          "subtitle": "已知：断碑外缘",
+          "kind": "region",
+          "icon": "court",
+          "x": 266,
+          "y": 165,
+          "availability": "available",
+          "requirements": {
+            "minLevel": null,
+            "recommendedLevel": null,
+            "story": [],
+            "normalClear": null
+          },
+          "description": "旧王庭外围的巡守道路，调查从断碑外缘开始。",
+          "action": "open-forest"
+        }
+      ],
+      "routes": [
+        {
+          "id": "camp-court",
+          "style": "known",
+          "points": [
+            [
+              124,
+              226
+            ],
+            [
+              156,
+              220
+            ],
+            [
+              172,
+              205
+            ],
+            [
+              187,
+              208
+            ],
+            [
+              211,
+              191
+            ],
+            [
+              237,
+              179
+            ],
+            [
+              266,
+              165
+            ]
+          ]
+        }
+      ]
+    },
+    "forest": {
+      "title": "森之王庭",
+      "subtitle": "断碑外缘 · 巡守路线",
+      "base": "forest-base.png",
+      "routesImage": "forest-routes.png",
+      "blankLabel": {
+        "x": 539,
+        "y": 211,
+        "text": "未绘区域",
+        "subtext": "等待后续调查"
+      },
+      "outline": [
+        [
+          35,
+          264
+        ],
+        [
+          49,
+          172
+        ],
+        [
+          80,
+          108
+        ],
+        [
+          148,
+          76
+        ],
+        [
+          244,
+          68
+        ],
+        [
+          349,
+          78
+        ],
+        [
+          442,
+          113
+        ],
+        [
+          483,
+          164
+        ],
+        [
+          454,
+          223
+        ],
+        [
+          365,
+          259
+        ],
+        [
+          248,
+          279
+        ],
+        [
+          113,
+          281
+        ]
+      ],
+      "nodes": [
+        {
+          "id": "camp",
+          "name": "守望营地",
+          "subtitle": "返回整备",
+          "kind": "camp",
+          "icon": "camp",
+          "x": 102,
+          "y": 239,
+          "availability": "available",
+          "requirements": {
+            "minLevel": null,
+            "recommendedLevel": null,
+            "story": [],
+            "normalClear": null
+          },
+          "description": "回到旧庭驿站，整备后再次出发。",
+          "action": "camp"
+        },
+        {
+          "id": "stele-outskirts",
+          "name": "断碑外缘",
+          "subtitle": "三房 · 整备 · 首领",
+          "kind": "dungeon",
+          "icon": "stele",
+          "x": 283,
+          "y": 183,
+          "availability": "available",
+          "requirements": {
+            "minLevel": null,
+            "recommendedLevel": null,
+            "story": [],
+            "normalClear": null
+          },
+          "description": "鹿径入口 → 断桥夹道 → 棘枪前庭 → 整备；撤离或挑战断碑守卫。",
+          "action": "route-preview"
+        },
+        {
+          "id": "court-depths",
+          "name": "王庭深处",
+          "subtitle": "尚未开放",
+          "kind": "direction",
+          "icon": "unknown",
+          "x": 437,
+          "y": 105,
+          "availability": "unreleased",
+          "requirements": {
+            "minLevel": null,
+            "recommendedLevel": null,
+            "story": [],
+            "normalClear": null
+          },
+          "description": "残响来自更深处；这一方向尚未开放。",
+          "action": null
+        }
+      ],
+      "routes": [
+        {
+          "id": "camp-outskirts",
+          "style": "known",
+          "points": [
+            [
+              102,
+              239
+            ],
+            [
+              136,
+              226
+            ],
+            [
+              160,
+              232
+            ],
+            [
+              190,
+              209
+            ],
+            [
+              220,
+              213
+            ],
+            [
+              248,
+              197
+            ],
+            [
+              283,
+              183
+            ]
+          ]
+        },
+        {
+          "id": "toward-depths",
+          "style": "future",
+          "points": [
+            [
+              283,
+              183
+            ],
+            [
+              312,
+              173
+            ],
+            [
+              338,
+              153
+            ],
+            [
+              373,
+              145
+            ],
+            [
+              399,
+              126
+            ],
+            [
+              437,
+              105
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "files": [
+    "world-base.png",
+    "forest-base.png",
+    "world-routes.png",
+    "forest-routes.png",
+    "landmark-camp.png",
+    "landmark-court.png",
+    "landmark-stele.png",
+    "landmark-unknown.png"
+  ]
+}

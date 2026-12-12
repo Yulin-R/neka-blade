@@ -1,0 +1,531 @@
+{
+  "suite": "F17 formal map access browser acceptance",
+  "startedAt": "2026-12-11T22:10:24.748Z",
+  "fixtureNotes": {
+    "hardAccess": "completedNormalDungeons only, with the character kept at Lv.1; an access-gate fixture, not a battle or settlement result.",
+    "questDisplay": "completedMainQuests is pre-populated in a saved v1 profile to verify display sourcing; it is not battle evidence."
+  },
+  "scenarios": {
+    "freshMap": {
+      "route": "森之王庭 断碑外缘",
+      "difficulty": "normal",
+      "minimumLevel": "Lv.1",
+      "recommendedLevel": "Lv.1",
+      "currentLevel": "Lv.1",
+      "accessStatus": "准入满足，可以出征。",
+      "questStatus": "尚未完成",
+      "launchEnabled": true,
+      "saved": {
+        "schemaVersion": 1,
+        "profile": {
+          "materials": {
+            "ironScrap": 0,
+            "forestCrystal": 0,
+            "brokenTabletCore": 0
+          },
+          "discoveredWeapons": [
+            "blade"
+          ],
+          "discoveredMaterials": [],
+          "knownClues": [],
+          "knownRecipes": [
+            "blade",
+            "bow"
+          ],
+          "unlockedStartingWeapons": [
+            "blade"
+          ],
+          "completedNormalDungeons": [],
+          "discoveredRegions": [
+            "forest-court"
+          ],
+          "completedMainQuests": [],
+          "characters": {
+            "wanderer": {
+              "experience": 0,
+              "level": 1,
+              "availableTalentPoints": 0,
+              "talents": []
+            }
+          }
+        },
+        "expedition": null,
+        "settlementIds": []
+      }
+    },
+    "hardRequiresNormalClear": {
+      "route": "森之王庭 断碑外缘",
+      "difficulty": "hard",
+      "minimumLevel": "Lv.1",
+      "recommendedLevel": "Lv.2",
+      "currentLevel": "Lv.1",
+      "accessStatus": "需先通关断碑外缘普通难度",
+      "questStatus": "尚未完成",
+      "launchEnabled": false,
+      "saved": {
+        "schemaVersion": 1,
+        "profile": {
+          "materials": {
+            "ironScrap": 0,
+            "forestCrystal": 0,
+            "brokenTabletCore": 0
+          },
+          "discoveredWeapons": [
+            "blade"
+          ],
+          "discoveredMaterials": [],
+          "knownClues": [],
+          "knownRecipes": [
+            "blade",
+            "bow"
+          ],
+          "unlockedStartingWeapons": [
+            "blade"
+          ],
+          "completedNormalDungeons": [],
+          "discoveredRegions": [
+            "forest-court"
+          ],
+          "completedMainQuests": [],
+          "characters": {
+            "wanderer": {
+              "experience": 0,
+              "level": 1,
+              "availableTalentPoints": 0,
+              "talents": []
+            }
+          }
+        },
+        "expedition": null,
+        "settlementIds": []
+      }
+    },
+    "normalLaunch": {
+      "snapshot": {
+        "scene": "Expedition",
+        "paused": false,
+        "phase": "combat",
+        "roomNumber": 1,
+        "spawnedDropSlots": [],
+        "claimedDropSlots": [],
+        "pendingMaterials": {
+          "ironScrap": 0,
+          "forestCrystal": 0,
+          "brokenTabletCore": 0
+        },
+        "reward": null,
+        "resources": {
+          "guard": 2,
+          "focus": 0,
+          "cooldowns": {}
+        },
+        "experienceEvents": [],
+        "profileMaterials": {
+          "ironScrap": 0,
+          "forestCrystal": 0,
+          "brokenTabletCore": 0
+        },
+        "weaponId": "blade",
+        "simulationTicks": 1,
+        "player": {
+          "x": 84,
+          "y": 420.2133333333333,
+          "facing": 1,
+          "grounded": false
+        },
+        "combat": {
+          "kind": "idle",
+          "frame": 0,
+          "id": null,
+          "direction": 1,
+          "active": false,
+          "aimAngle": 0,
+          "fireProjectile": false,
+          "parryActive": false,
+          "invulnerable": false,
+          "movementScale": 1,
+          "dodgeSpeed": 0,
+          "jump": false,
+          "talentDamageBonus": 0
+        },
+        "playerCombat": {
+          "guard": 2,
+          "maxGuard": 3,
+          "protectedUntil": 0,
+          "lastDamageTick": null,
+          "dead": false,
+          "resolvedAttackIds": []
+        },
+        "enemy": {
+          "id": "pursuer-a",
+          "type": "pursuer",
+          "lane": "melee",
+          "dropSlotId": "r1/pursuer-a/iron",
+          "alive": true,
+          "x": 230,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0,
+          "encounterStarted": false
+        },
+        "enemies": [
+          {
+            "id": "pursuer-a",
+            "type": "pursuer",
+            "lane": "melee",
+            "dropSlotId": "r1/pursuer-a/iron",
+            "alive": true,
+            "x": 230,
+            "y": 454,
+            "phase": "approach",
+            "phaseTick": 0,
+            "direction": 1,
+            "attackId": null,
+            "health": 2,
+            "maxHealth": 2,
+            "shielded": false,
+            "shieldBrokenUntil": 0
+          },
+          {
+            "id": "pursuer-b",
+            "type": "pursuer",
+            "lane": "melee",
+            "dropSlotId": "r1/pursuer-b/iron",
+            "alive": true,
+            "x": 450,
+            "y": 454,
+            "phase": "approach",
+            "phaseTick": 0,
+            "direction": 1,
+            "attackId": null,
+            "health": 2,
+            "maxHealth": 2,
+            "shielded": false,
+            "shieldBrokenUntil": 0
+          },
+          {
+            "id": "crossbow-a",
+            "type": "crossbowman",
+            "lane": "ranged",
+            "dropSlotId": "r1/archer/iron-crystal",
+            "alive": true,
+            "x": 820,
+            "y": 422,
+            "phase": "approach",
+            "phaseTick": 0,
+            "direction": 1,
+            "attackId": null,
+            "health": 2,
+            "maxHealth": 2,
+            "shielded": false,
+            "shieldBrokenUntil": 0
+          }
+        ],
+        "guardian": null,
+        "guardianProjectiles": [],
+        "attackSlots": {
+          "melee": null,
+          "ranged": null
+        },
+        "mixedPressureActive": true,
+        "defeatedEnemyIds": [],
+        "activeDropSlots": [],
+        "nearExit": false,
+        "storageBlocked": false,
+        "enemyProjectiles": [],
+        "combatEvents": [],
+        "reviveCount": 0,
+        "revivesRemaining": 2,
+        "playerTinted": false,
+        "projectiles": [],
+        "attackArcVisible": false,
+        "error": null
+      },
+      "savedDifficulty": "normal",
+      "completedMainQuests": [],
+      "settlementIds": []
+    },
+    "hardLv1BelowRecommendation": {
+      "route": "森之王庭 断碑外缘",
+      "difficulty": "hard",
+      "minimumLevel": "Lv.1",
+      "recommendedLevel": "Lv.2",
+      "currentLevel": "Lv.1",
+      "accessStatus": "当前 Lv.1，推荐 Lv.2；仍可出征。",
+      "questStatus": "尚未完成",
+      "launchEnabled": true,
+      "saved": {
+        "schemaVersion": 1,
+        "profile": {
+          "materials": {
+            "ironScrap": 0,
+            "forestCrystal": 0,
+            "brokenTabletCore": 0
+          },
+          "discoveredWeapons": [
+            "blade"
+          ],
+          "discoveredMaterials": [],
+          "knownClues": [],
+          "knownRecipes": [
+            "blade",
+            "bow"
+          ],
+          "unlockedStartingWeapons": [
+            "blade"
+          ],
+          "completedNormalDungeons": [
+            "forest-court-outer-edge"
+          ],
+          "discoveredRegions": [
+            "forest-court"
+          ],
+          "completedMainQuests": [],
+          "characters": {
+            "wanderer": {
+              "experience": 0,
+              "level": 1,
+              "availableTalentPoints": 0,
+              "talents": []
+            }
+          }
+        },
+        "expedition": null,
+        "settlementIds": []
+      }
+    },
+    "hardLaunch": {
+      "snapshot": {
+        "scene": "Expedition",
+        "paused": false,
+        "phase": "combat",
+        "roomNumber": 1,
+        "spawnedDropSlots": [],
+        "claimedDropSlots": [],
+        "pendingMaterials": {
+          "ironScrap": 0,
+          "forestCrystal": 0,
+          "brokenTabletCore": 0
+        },
+        "reward": null,
+        "resources": {
+          "guard": 2,
+          "focus": 0,
+          "cooldowns": {}
+        },
+        "experienceEvents": [],
+        "profileMaterials": {
+          "ironScrap": 0,
+          "forestCrystal": 0,
+          "brokenTabletCore": 0
+        },
+        "weaponId": "blade",
+        "simulationTicks": 1,
+        "player": {
+          "x": 84,
+          "y": 420.2133333333333,
+          "facing": 1,
+          "grounded": false
+        },
+        "combat": {
+          "kind": "idle",
+          "frame": 0,
+          "id": null,
+          "direction": 1,
+          "active": false,
+          "aimAngle": 0,
+          "fireProjectile": false,
+          "parryActive": false,
+          "invulnerable": false,
+          "movementScale": 1,
+          "dodgeSpeed": 0,
+          "jump": false,
+          "talentDamageBonus": 0
+        },
+        "playerCombat": {
+          "guard": 2,
+          "maxGuard": 3,
+          "protectedUntil": 0,
+          "lastDamageTick": null,
+          "dead": false,
+          "resolvedAttackIds": []
+        },
+        "enemy": {
+          "id": "pursuer-a",
+          "type": "pursuer",
+          "lane": "melee",
+          "dropSlotId": "r1/pursuer-a/iron",
+          "alive": true,
+          "x": 230,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0,
+          "encounterStarted": false
+        },
+        "enemies": [
+          {
+            "id": "pursuer-a",
+            "type": "pursuer",
+            "lane": "melee",
+            "dropSlotId": "r1/pursuer-a/iron",
+            "alive": true,
+            "x": 230,
+            "y": 454,
+            "phase": "approach",
+            "phaseTick": 0,
+            "direction": 1,
+            "attackId": null,
+            "health": 2,
+            "maxHealth": 2,
+            "shielded": false,
+            "shieldBrokenUntil": 0
+          },
+          {
+            "id": "pursuer-b",
+            "type": "pursuer",
+            "lane": "melee",
+            "dropSlotId": "r1/pursuer-b/iron",
+            "alive": true,
+            "x": 450,
+            "y": 454,
+            "phase": "approach",
+            "phaseTick": 0,
+            "direction": 1,
+            "attackId": null,
+            "health": 2,
+            "maxHealth": 2,
+            "shielded": false,
+            "shieldBrokenUntil": 0
+          },
+          {
+            "id": "crossbow-a",
+            "type": "crossbowman",
+            "lane": "ranged",
+            "dropSlotId": "r1/archer/iron-crystal",
+            "alive": true,
+            "x": 820,
+            "y": 422,
+            "phase": "approach",
+            "phaseTick": 0,
+            "direction": 1,
+            "attackId": null,
+            "health": 2,
+            "maxHealth": 2,
+            "shielded": false,
+            "shieldBrokenUntil": 0
+          }
+        ],
+        "guardian": null,
+        "guardianProjectiles": [],
+        "attackSlots": {
+          "melee": null,
+          "ranged": null
+        },
+        "mixedPressureActive": true,
+        "defeatedEnemyIds": [],
+        "activeDropSlots": [],
+        "nearExit": false,
+        "storageBlocked": false,
+        "enemyProjectiles": [],
+        "combatEvents": [],
+        "reviveCount": 0,
+        "revivesRemaining": 2,
+        "playerTinted": false,
+        "projectiles": [],
+        "attackArcVisible": false,
+        "error": null
+      },
+      "savedDifficulty": "hard",
+      "savedCharacterLevel": 1,
+      "fixture": "completedNormalDungeons only, with the character kept at Lv.1; an access-gate fixture, not a battle or settlement result."
+    },
+    "questDisplayReadsSavedCompletion": {
+      "state": {
+        "route": "森之王庭 断碑外缘",
+        "difficulty": "hard",
+        "minimumLevel": "Lv.1",
+        "recommendedLevel": "Lv.2",
+        "currentLevel": "Lv.1",
+        "accessStatus": "需先通关断碑外缘普通难度",
+        "questStatus": "已完成",
+        "launchEnabled": false,
+        "saved": {
+          "schemaVersion": 1,
+          "profile": {
+            "materials": {
+              "ironScrap": 0,
+              "forestCrystal": 0,
+              "brokenTabletCore": 0
+            },
+            "discoveredWeapons": [
+              "blade"
+            ],
+            "discoveredMaterials": [],
+            "knownClues": [],
+            "knownRecipes": [
+              "blade",
+              "bow"
+            ],
+            "unlockedStartingWeapons": [
+              "blade"
+            ],
+            "completedNormalDungeons": [],
+            "discoveredRegions": [
+              "forest-court"
+            ],
+            "completedMainQuests": [
+              "outer-edge-survey"
+            ],
+            "characters": {
+              "wanderer": {
+                "experience": 0,
+                "level": 1,
+                "availableTalentPoints": 0,
+                "talents": []
+              }
+            }
+          },
+          "expedition": null,
+          "settlementIds": []
+        }
+      },
+      "fixture": "completedMainQuests is pre-populated in a saved v1 profile to verify display sourcing; it is not battle evidence."
+    }
+  },
+  "telemetry": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "failedRequests": [],
+    "ignoredFaviconRequests": [
+      {
+        "page": "fresh-v1",
+        "sourceUrl": "http://127.0.0.1:54982/favicon.ico",
+        "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+    ]
+  },
+  "serverPid": 19236,
+  "environment": {
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 1280,
+      "height": 720,
+      "deviceScaleFactor": 1
+    },
+    "phaserVersion": "4.2.1"
+  },
+  "passed": true,
+  "finishedAt": "2026-12-11T22:10:27.958Z"
+}

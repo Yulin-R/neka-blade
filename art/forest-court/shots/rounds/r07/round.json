@@ -1,0 +1,644 @@
+{
+  "round": 7,
+  "at": 1796921695,
+  "elapsedMin": 603.4,
+  "budgetMin": 45,
+  "pct": 1341,
+  "phase": "over",
+  "verdict": "OVER BUDGET (603/45 min): hand over now",
+  "nextRoundAt": null,
+  "clock": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\.t0",
+  "kind": "still",
+  "kindFrom": "DECISIONS.md",
+  "open": [],
+  "shares": {},
+  "look": {
+    "rows": [
+      {
+        "id": "two-values",
+        "ok": true,
+        "measure": "7 masses, the flattest spans 0.91 stops (0.5 or more); the play plane's largest area of one normal and one light value holds 1.6 % of the frame (under 10 %); too small to judge: the mid plane (0.5 % of the frame)"
+      },
+      {
+        "id": "headroom",
+        "ok": true,
+        "measure": "0.1 % of the lit px at litClamp 1, their commonest colour #f0daa0 84 % of them and 0.0 % of the frame; 0.0 % of the lit px at light 2 or more, their commonest colour #c8df92 100 % of them and 0.0 % of the frame (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, the most one colour at the clamp holds of a lit side: 0 %, #c8df92, 0.0 % of the frame (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "ok": true,
+        "measure": "fore 11.2 %, play 25.5 %, mid 18.9 %, far 15.9 %, sky 28.5 %"
+      },
+      {
+        "id": "lamp-ramps",
+        "ok": true,
+        "measure": "prelut and final keep their hues (the largest area that moves: 42 px, limit 77), no pale pool loses its hue (the largest such area: 69 px, limit 308), no glow ends in a hard edge over the lit cap (0 px together, limit 77), no glow is cut into rings over the sky or a flat plane behind (0 px together, limit 77), no light is ringed (1 thin band the snap made on 4 of a light's 32 rays, 3 at most); a glow over a formed plane behind was not read for rings (462 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "lone-px",
+        "ok": true,
+        "measure": "0.4 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "two-values",
+        "state": "ok",
+        "measure": "7 masses, the flattest spans 0.91 stops (0.5 or more); the play plane's largest area of one normal and one light value holds 1.6 % of the frame (under 10 %); too small to judge: the mid plane (0.5 % of the frame)"
+      },
+      {
+        "id": "headroom",
+        "state": "ok",
+        "measure": "0.1 % of the lit px at litClamp 1, their commonest colour #f0daa0 84 % of them and 0.0 % of the frame; 0.0 % of the lit px at light 2 or more, their commonest colour #c8df92 100 % of them and 0.0 % of the frame (one colour: under 30 % of them, or under 2.5 % of the frame); per surface, the most one colour at the clamp holds of a lit side: 0 %, #c8df92, 0.0 % of the frame (one colour at the clamp: under 60 % of a surface's lit side, or under 1 % of the frame)"
+      },
+      {
+        "id": "plane-shares",
+        "state": "ok",
+        "measure": "fore 11.2 %, play 25.5 %, mid 18.9 %, far 15.9 %, sky 28.5 %"
+      },
+      {
+        "id": "sky-built",
+        "state": "ticked",
+        "measure": ""
+      },
+      {
+        "id": "lamp-ramps",
+        "state": "na",
+        "measure": "prelut and final keep their hues (the largest area that moves: 42 px, limit 77), no pale pool loses its hue (the largest such area: 69 px, limit 308), no glow ends in a hard edge over the lit cap (0 px together, limit 77), no glow is cut into rings over the sky or a flat plane behind (0 px together, limit 77), no light is ringed (1 thin band the snap made on 4 of a light's 32 rays, 3 at most); a glow over a formed plane behind was not read for rings (462 px with a normal inside a lamp's radius: a band there can be the form's own)"
+      },
+      {
+        "id": "own-shadow",
+        "state": "na",
+        "measure": ""
+      },
+      {
+        "id": "reads-at-1x",
+        "state": "ticked",
+        "measure": ""
+      },
+      {
+        "id": "ground-face",
+        "state": "ticked",
+        "measure": ""
+      },
+      {
+        "id": "lone-px",
+        "state": "ok",
+        "measure": "0.4 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": "marked COMPLETE in the LOG",
+  "converged": null,
+  "change": 42.541,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "second"
+    ],
+    "spent": [
+      "plain",
+      "light",
+      "framing"
+    ],
+    "worked": {
+      "plain": 4,
+      "focal": 1,
+      "level": 2,
+      "light": 4,
+      "framing": 3,
+      "second": 1
+    },
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 3.487,
+      "text": "one flat region of 11.2 % of the frame",
+      "region": "box 0,0 1017x103 #82b9c1, the upper-centre"
+    },
+    "framing": {
+      "gap": -1,
+      "text": "dead dark 8×8 blocks 0 %"
+    },
+    "light": {
+      "gap": -0.52,
+      "text": "region bark-trunk: reads as planned (L 57.5)",
+      "region": "the region bark-trunk"
+    },
+    "focal": {
+      "gap": -0.28,
+      "text": "region grass-soil: reads as planned (markSize 32.8)",
+      "region": "the region grass-soil"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 0,
+      "p5": 31.7,
+      "p50": 75,
+      "p95": 91.5,
+      "edge": 12.47
+    },
+    "ref": null,
+    "against": "no reference",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": [
+    {
+      "name": "fore",
+      "px": 66209,
+      "share": 11.225212944878471,
+      "sky": false,
+      "normals": 72.69555498497184,
+      "light": 0.6984851458205437,
+      "albedo": 2.301553377932919,
+      "shadow": 0,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 11.225212944878471
+    },
+    {
+      "name": "play",
+      "px": 150178,
+      "share": 25.46149359809028,
+      "sky": false,
+      "normals": 59.33425668207061,
+      "light": 2.2277123102986813,
+      "albedo": 2.3045730344283166,
+      "shadow": 68.33357748804751,
+      "shadowFrom": "shadow",
+      "unlit": 0,
+      "judged": 25.46149359809028
+    },
+    {
+      "name": "mid",
+      "px": 111506,
+      "share": 18.90496148003472,
+      "sky": false,
+      "normals": 100,
+      "light": 1.1278646215652242,
+      "albedo": 0,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 97.5992323283052,
+      "judged": 0.4538642035590278
+    },
+    {
+      "name": "far",
+      "px": 93774,
+      "share": 15.898640950520834,
+      "sky": false,
+      "normals": null,
+      "light": null,
+      "albedo": null,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 100,
+      "judged": 0
+    },
+    {
+      "name": "sky",
+      "px": 168157,
+      "share": 28.509691026475693,
+      "sky": true,
+      "normals": 84.50171821305842,
+      "light": 0,
+      "albedo": 0,
+      "shadow": null,
+      "shadowFrom": "",
+      "unlit": 96.53894872054093,
+      "judged": 0.9867350260416666
+    }
+  ],
+  "planeHints": [],
+  "cover": null,
+  "palettes": [
+    {
+      "name": "court",
+      "count": 51
+    }
+  ],
+  "rows": {
+    "repetition": {
+      "on": "albedo",
+      "cells": 51,
+      "share": 16,
+      "shapes": 231,
+      "rows": 43,
+      "ref": null,
+      "limit": 14,
+      "gap": 1.36,
+      "planes": [
+        {
+          "name": "fore",
+          "frame": 11.2,
+          "shapes": 63,
+          "repeated": 18,
+          "share": 28.6,
+          "rows": 17,
+          "region": "centre"
+        },
+        {
+          "name": "play",
+          "frame": 25.5,
+          "shapes": 95,
+          "repeated": 19,
+          "share": 20,
+          "rows": 68,
+          "region": "lower-right"
+        },
+        {
+          "name": "mid",
+          "frame": 18.9,
+          "shapes": 15,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "far",
+          "frame": 15.9,
+          "shapes": 31,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        },
+        {
+          "name": "sky",
+          "frame": 28.5,
+          "shapes": 27,
+          "repeated": 0,
+          "share": 0,
+          "rows": 0,
+          "region": ""
+        }
+      ],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 14,
+          "repeated": 4,
+          "share": 28.6
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 10,
+          "repeated": 3,
+          "share": 30
+        },
+        {
+          "name": "middle-left",
+          "shapes": 28,
+          "repeated": 1,
+          "share": 3.6
+        },
+        {
+          "name": "centre",
+          "shapes": 47,
+          "repeated": 7,
+          "share": 14.9
+        },
+        {
+          "name": "middle-right",
+          "shapes": 25,
+          "repeated": 1,
+          "share": 4
+        },
+        {
+          "name": "lower-left",
+          "shapes": 37,
+          "repeated": 4,
+          "share": 10.8
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 29,
+          "repeated": 8,
+          "share": 27.6
+        },
+        {
+          "name": "lower-right",
+          "shapes": 40,
+          "repeated": 9,
+          "share": 22.5
+        }
+      ],
+      "items": [
+        {
+          "where": "the lower-centre",
+          "share": 27.6,
+          "shapes": 29,
+          "rows": 43,
+          "gap": 1.36,
+          "text": "the lower-centre: 28 % of its 29 shapes are one silhouette repeated 4 times or more, 43 % of them in rows on a shared baseline"
+        },
+        {
+          "where": "the lower-right",
+          "share": 22.5,
+          "shapes": 40,
+          "rows": 43,
+          "gap": 0.85,
+          "text": "the lower-right: 23 % of its 40 shapes are one silhouette repeated 4 times or more, 43 % of them in rows on a shared baseline"
+        },
+        {
+          "where": "the play plane (lower-right)",
+          "share": 20,
+          "shapes": 95,
+          "rows": 68,
+          "gap": 0.6,
+          "text": "the play plane (lower-right): 20 % of its 95 shapes are one silhouette repeated 4 times or more, 68 % of them in rows on a shared baseline"
+        },
+        {
+          "where": "the frame",
+          "share": 16,
+          "shapes": 231,
+          "rows": 43,
+          "gap": 0.2,
+          "text": "the frame: 16 % of its 231 shapes are one silhouette repeated 4 times or more, 43 % of them in rows on a shared baseline"
+        }
+      ],
+      "ruled": []
+    },
+    "objects": {
+      "share": 7.3,
+      "ref": null,
+      "offsets": 5,
+      "copies": 2,
+      "flagged": true,
+      "gap": 1.45,
+      "text": "7.3 % of the frame is a px-for-px copy of another part of it: the area at 75 %, 77 % (25 x 13 % of the frame) appears again -480, 20 units away: one object stamped, or two things alike in that part. Look at the area: a whole object that repeats is built from a recipe with its own seed per instance, silhouette varied first; on a lit frame two like casters throw like shadows (read the albedo view instead)",
+      "where": "the lower-right",
+      "groups": []
+    },
+    "regions": {
+      "plan": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\plan.json",
+      "against": "the plan plan.json (no reference picture: tone and pattern size only)",
+      "view": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "viewWhy": "the scene is one frame",
+      "n": 4,
+      "off": 0,
+      "sheet": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\shots\\rounds\\r07\\regions.png",
+      "skipped": [],
+      "rows": [
+        {
+          "name": "grass-soil",
+          "shape": "grass-soil-left",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.72,
+          "now": 32.8,
+          "ref": 17.5,
+          "hint": "marks read 32.8 units, the plan's cell makes 17.5 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0,
+            0.833,
+            0.25,
+            0.167
+          ],
+          "shadow": 99
+        },
+        {
+          "name": "bark-trunk",
+          "shape": "root-tree",
+          "ok": true,
+          "accepted": false,
+          "worst": "L",
+          "gap": 0.48,
+          "now": 57.5,
+          "ref": 44.6,
+          "hint": "it reads 57.5 L, brighter than its material turned to the plan's key (51.7; its body tone is 47.5): a lamp or a glow that plan.json's light.lamps does not hold lands on it, its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build",
+          "box": [
+            0.05,
+            0.49,
+            0.05,
+            0.3
+          ],
+          "shadow": 13
+        },
+        {
+          "name": "crown-arch",
+          "shape": "crown-arch",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.13,
+          "now": 12,
+          "ref": 13.5,
+          "hint": "marks read 12 units, the plan's cell makes 13.5 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0.39,
+            0.36,
+            0.24,
+            0.47
+          ],
+          "shadow": 8
+        },
+        {
+          "name": "stone-platform",
+          "shape": "stone-platform",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.09,
+          "now": 11.7,
+          "ref": 10.8,
+          "hint": "marks read 11.7 units, the plan's cell makes 10.8 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0.5,
+            0.611,
+            0.156,
+            0.111
+          ],
+          "shadow": 98
+        }
+      ]
+    },
+    "layout": null,
+    "farBand": {
+      "px": 205280,
+      "share": 34.8,
+      "now": {
+        "p10": 71.3,
+        "p50": 78.1,
+        "p90": 91.5,
+        "spread": 20.2
+      },
+      "ref": null,
+      "gap": -1,
+      "text": "far band: L spread 20, darks at L 71"
+    },
+    "mid": null,
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": false,
+  "anchor": {
+    "file": null,
+    "name": "none",
+    "why": "the Anchor line of DECISIONS.md says none",
+    "auto": false,
+    "scale": null,
+    "width": null,
+    "height": null
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 1024,
+    "height": 576
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @576,351",
+      "x": 576,
+      "y": 351,
+      "w": 96,
+      "h": 54,
+      "edges": 0.36940586419753085,
+      "lum": 0.46327236267726546,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @96,378",
+      "x": 96,
+      "y": 378,
+      "w": 96,
+      "h": 54,
+      "edges": 0.3273533950617284,
+      "lum": 0.6188904423335636,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now calm @240,0",
+      "x": 240,
+      "y": 0,
+      "w": 96,
+      "h": 54,
+      "edges": 0,
+      "lum": 0.6819003820419312,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now flat @0,0 1017x103",
+      "x": 365,
+      "y": 0,
+      "w": 288,
+      "h": 108
+    }
+  ],
+  "anchorCrops": [],
+  "boxes": [],
+  "figures": [],
+  "lightStats": {
+    "dropped": 0,
+    "candidates": 3,
+    "budget": 12,
+    "inSolid": 0,
+    "ceiling": 0,
+    "cookie": 0,
+    "drift": 0
+  },
+  "lightRange": {
+    "range": 2.229802232594548,
+    "share": 0.2131879451517599,
+    "p10": 0.2773711383342743,
+    "p90": 1.301063895225525,
+    "n": 150178,
+    "clipped": 0.038620836607226094
+  },
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 57.17256293667517,
+      "anchor": null
+    },
+    "contrast": {
+      "now": 0,
+      "anchor": null
+    },
+    "palette": {
+      "now": 48,
+      "anchor": null
+    },
+    "planeDark": {
+      "now": 0,
+      "anchor": null
+    },
+    "planeMid": {
+      "now": 15.73638916015625,
+      "anchor": null
+    },
+    "planeLight": {
+      "now": 84.26361083984375,
+      "anchor": null
+    },
+    "lumP50": {
+      "now": 0.6819003820419312,
+      "anchor": null
+    },
+    "satP50": {
+      "now": 0.2487804889678955,
+      "anchor": null
+    }
+  },
+  "sheet": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\shots\\rounds\\r07\\sheet.png",
+  "warnings": [
+    "MORE THAN ONE CLOCK: this run reads E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\.t0 (started 14:49, budget 45 min); also in reach: E:\\Project\\ai-game\\neka-blade\\.t0 (started 14:49, budget 45 min), E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\daylight-review\\.t0 (started 18:12, budget 45 min). Two clocks print two totals: delete the stale .t0, or run every command from the folder of the one you mean.",
+    "this folder's rounds were of index.html; now index.html?q=low. A second screen gets its own rounds, anchor and LOG: --scene <name> (or --dir).",
+    "FLAT REGION — one colour holds 11.2 % of the frame (2.50 % at most): box 0,0 1017x103 #82b9c1, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "REPETITION — the lower-centre: 28 % of its 29 shapes are one silhouette repeated 4 times or more, 43 % of them in rows on a shared baseline; the lower-right: 23 % of its 40 shapes are one silhouette repeated 4 times or more, 43 % of them in rows on a shared baseline; the play plane (lower-right): 20 % of its 95 shapes are one silhouette repeated 4 times or more, 68 % of them in rows on a shared baseline. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md).",
+    "OBJECTS — 7.3 % of the frame is a px-for-px copy of another part of it: the area at 75 %, 77 % (25 x 13 % of the frame) appears again -480, 20 units away: one object stamped, or two things alike in that part. Look at the area: a whole object that repeats is built from a recipe with its own seed per instance, silhouette varied first; on a lit frame two like casters throw like shadows (read the albedo view instead) (surfaces.md, recipes)."
+  ],
+  "advice": [
+    "MORE THAN ONE CLOCK: this run reads E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\.t0 (started 14:49, budget 45 min); also in reach: E:\\Project\\ai-game\\neka-blade\\.t0 (started 14:49, budget 45 min), E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\daylight-review\\.t0 (started 18:12, budget 45 min). Two clocks print two totals: delete the stale .t0, or run every command from the folder of the one you mean.",
+    "this folder's rounds were of index.html; now index.html?q=low. A second screen gets its own rounds, anchor and LOG: --scene <name> (or --dir).",
+    "FLAT REGION — one colour holds 11.2 % of the frame (2.50 % at most): box 0,0 1017x103 #82b9c1, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "REPETITION — the lower-centre: 28 % of its 29 shapes are one silhouette repeated 4 times or more, 43 % of them in rows on a shared baseline; the lower-right: 23 % of its 40 shapes are one silhouette repeated 4 times or more, 43 % of them in rows on a shared baseline; the play plane (lower-right): 20 % of its 95 shapes are one silhouette repeated 4 times or more, 68 % of them in rows on a shared baseline. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md).",
+    "OBJECTS — 7.3 % of the frame is a px-for-px copy of another part of it: the area at 75 %, 77 % (25 x 13 % of the frame) appears again -480, 20 units away: one object stamped, or two things alike in that part. Look at the area: a whole object that repeats is built from a recipe with its own seed per instance, silhouette varied first; on a lit frame two like casters throw like shadows (read the albedo view instead) (surfaces.md, recipes)."
+  ],
+  "notes": [],
+  "next": [
+    "HAND OVER now: round.mjs --handover (its line is the first line of the notes), then the deliverables you have, the checks you ran (checks.md §1) and NOTES with what falls short."
+  ]
+}

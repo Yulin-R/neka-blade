@@ -1,0 +1,22 @@
+[
+  {
+    "command": [
+      "python",
+      "C:/Users/Administrator/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+      "C:/Users/Administrator/.codex/skills/standard-dev-loop"
+    ],
+    "exitCode": 0,
+    "output": "Skill is valid!",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python",
+      "C:/Users/Administrator/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+      "C:/Users/Administrator/.codex/skills/pragmatic-software-engineering"
+    ],
+    "exitCode": 0,
+    "output": "Skill is valid!",
+    "stderr": ""
+  }
+]

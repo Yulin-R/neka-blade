@@ -1,0 +1,1283 @@
+{
+  "recordedAt": "2026-12-12T06:51:19.677Z",
+  "head": "9d3a1284baf88516608aa0b91893b9bc3a8d649f",
+  "branch": "codex/demo-sync",
+  "node": "24.18.1",
+  "workingTree": "dirty; no commit or push by worker",
+  "relevantFileHashes": [
+    {
+      "file": "tests/room-flow.browser.mjs",
+      "sha256": "b4050f6c6c5183941b57d6077c1f6a58cac2bf29ad14a16b131893818d744f79"
+    },
+    {
+      "file": "src/scenes/expedition-scene.js",
+      "sha256": "f2657031048027a5a05a59ce8425f3eab1b84f30a895ed5cddba7e35ac8c9d90"
+    },
+    {
+      "file": "src/domain/player-actions.js",
+      "sha256": "ee9bf034757aa96ccc9bff47eab6a7a485779e88ded40f1b61dc6b4ba5a6e39b"
+    },
+    {
+      "file": "src/domain/enemy-encounter.js",
+      "sha256": "34d64f078f09ddab6281a66d9d3c58420409331ed4654d68ed280637a25669e4"
+    },
+    {
+      "file": "src/domain/character-skills.js",
+      "sha256": "bea033d5b279cf520e265b8659d4f77873ee004398d1790e7b64c9fe6aa802c9"
+    },
+    {
+      "file": "src/runtime/fixed-step.js",
+      "sha256": "8c69fd0981cea02809456a6c449b710a675081407f9e76daf3d6eb4f70d71b4d"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62"
+    }
+  ],
+  "clockDisclosure": "All delivered routes hold real matched simulation ticks during browser round trips and verify real keyboard event arrival at that exact tick. Stress additionally routes the served FixedStepClock.advance method to the existing maximum five catch-up ticks per render and takes a screenshot before each q/k/f/r. These are controlled-time tests, not natural wall-clock timing. No actor, resource, encounter or save fields are changed. scene.tick is restored in finally before context close; stress served-module replacement ends with context close.",
+  "diagnosis": [
+    "PR CI: delayed central parry allowed guard loss, then crossbow killed the player before post-skill heavy arrived.",
+    "Push CI: saved focus0 vs live15 followed the same death and valid room-entry resource rollback; not an atomic-save defect."
+  ],
+  "commands": [
+    {
+      "mode": "baseline",
+      "command": "node evidence/pr6-fix-20261212/wind-wave/resume1/stress-runner.mjs --route-only --skill=wind-step",
+      "startedAt": "2026-12-12T14:43:06.9271277+08:00",
+      "finishedAt": "2026-12-12T14:43:40.5486706+08:00",
+      "exitCode": 1,
+      "log": "evidence/pr6-fix-20261212/wind-wave/resume1/baseline.txt",
+      "environment": {
+        "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+        "NEKA_EVIDENCE_ROOT": "evidence/pr6-fix-20261212/wind-wave/resume1/baseline",
+        "ROUTE_STRESS_MODE": "baseline"
+      }
+    },
+    {
+      "mode": "normal",
+      "command": "node tests/room-flow.browser.mjs --route-only",
+      "startedAt": "2026-12-12T14:45:41.2049148+08:00",
+      "finishedAt": "2026-12-12T14:48:04.1248577+08:00",
+      "exitCode": 0,
+      "log": "evidence/pr6-fix-20261212/wind-wave/resume1/normal.txt",
+      "environment": {
+        "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+        "NEKA_EVIDENCE_ROOT": "evidence/pr6-fix-20261212/wind-wave/resume1/normal"
+      }
+    },
+    {
+      "mode": "stress",
+      "command": "node evidence/pr6-fix-20261212/wind-wave/resume1/stress-runner.mjs --route-only",
+      "startedAt": "2026-12-12T14:48:17.5629311+08:00",
+      "finishedAt": "2026-12-12T14:48:39.8074901+08:00",
+      "exitCode": 0,
+      "log": "evidence/pr6-fix-20261212/wind-wave/resume1/stress.txt",
+      "environment": {
+        "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+        "NEKA_EVIDENCE_ROOT": "evidence/pr6-fix-20261212/wind-wave/resume1/stress",
+        "ROUTE_STRESS_MODE": "stress"
+      }
+    }
+  ],
+  "baseline": {
+    "file": "evidence/pr6-fix-20261212/wind-wave/resume1/baseline/room-flow.instrumented.mjs",
+    "failure": "R1: left melee: page.waitForFunction Timeout 12000ms",
+    "transport": {
+      "key": "q",
+      "beforeTick": 60,
+      "afterTick": 95,
+      "beforeCombat": {
+        "kind": "idle",
+        "frame": 0,
+        "id": null,
+        "direction": 1,
+        "active": false,
+        "aimAngle": 0,
+        "fireProjectile": false,
+        "parryActive": false,
+        "invulnerable": false,
+        "movementScale": 1,
+        "dodgeSpeed": 0,
+        "jump": false,
+        "talentDamageBonus": 0
+      },
+      "afterCombat": {
+        "kind": "idle",
+        "frame": 0,
+        "id": null,
+        "direction": 1,
+        "active": false,
+        "aimAngle": 0,
+        "fireProjectile": false,
+        "parryActive": false,
+        "invulnerable": false,
+        "movementScale": 1,
+        "dodgeSpeed": 0,
+        "jump": false,
+        "talentDamageBonus": 0
+      },
+      "beforeEnemy": [
+        {
+          "id": "pursuer-a",
+          "phase": "telegraph",
+          "phaseTick": 18
+        },
+        {
+          "id": "pursuer-b",
+          "phase": "approach",
+          "phaseTick": 0
+        },
+        {
+          "id": "crossbow-a",
+          "phase": "approach",
+          "phaseTick": 0
+        }
+      ],
+      "afterEnemy": [
+        {
+          "id": "pursuer-a",
+          "phase": "recovery",
+          "phaseTick": 27
+        },
+        {
+          "id": "pursuer-b",
+          "phase": "approach",
+          "phaseTick": 0
+        },
+        {
+          "id": "crossbow-a",
+          "phase": "approach",
+          "phaseTick": 0
+        }
+      ]
+    }
+  },
+  "reports": [
+    {
+      "mode": "normal",
+      "skill": "wind-step",
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/normal/t03-room-flow/wind-step/playable-route.json",
+      "environment": {
+        "browser": "154.0.8037.98",
+        "phaser": "4.2.1",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "resourceOrProgressFixturesAfterLaunch": 0,
+      "nonZeroCooldownTransitions": 1,
+      "errors": [],
+      "settled": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "timing": {
+        "mode": "real-tick holds during browser transport",
+        "matches": 102,
+        "recordedInputs": 35,
+        "allDeliveredAtHeldTick": true
+      },
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "entryFocus": 0,
+          "entryCooldown": 0,
+          "parryTicks": [
+            47,
+            224
+          ],
+          "beforeFocus": 40,
+          "afterFocus": 15,
+          "savedCooldown": 300,
+          "effect": null,
+          "distance": 0.36041666666658756,
+          "exitCooldown": 0,
+          "claimed": 3
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "entryFocus": 15,
+          "entryCooldown": 0,
+          "parryTicks": [
+            54,
+            272
+          ],
+          "beforeFocus": 55,
+          "afterFocus": 30,
+          "savedCooldown": 300,
+          "effect": null,
+          "distance": 0.36041666666658756,
+          "exitCooldown": 169,
+          "claimed": 6
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "entryFocus": 30,
+          "entryCooldown": 168,
+          "parryTicks": [
+            426,
+            602
+          ],
+          "beforeFocus": 70,
+          "afterFocus": 45,
+          "savedCooldown": 300,
+          "effect": null,
+          "distance": 0.45041666666658386,
+          "exitCooldown": 169,
+          "claimed": 9
+        }
+      ],
+      "refresh": {
+        "phase": "reward",
+        "resources": {
+          "guard": 2,
+          "focus": 15,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 281
+          }
+        },
+        "liveResources": {
+          "guard": 2,
+          "focus": 15,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 279
+          }
+        },
+        "savedBytesUnchanged": true,
+        "claimed": [
+          "r1/pursuer-a/iron",
+          "r1/pursuer-b/iron",
+          "r1/archer/iron-crystal"
+        ]
+      },
+      "revive": {
+        "entryResources": {
+          "guard": 2,
+          "focus": 30,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 168
+          }
+        },
+        "parries": [
+          {
+            "type": "parry",
+            "tick": 217,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 50
+          }
+        ],
+        "spent": {
+          "skillId": "wind-step",
+          "beforeFocus": 50,
+          "afterFocus": 25,
+          "castTick": 225,
+          "distance": 0.3462499999999933,
+          "savedCooldown": 300,
+          "liveCooldown": 300
+        },
+        "downedLiveResources": {
+          "guard": 0,
+          "focus": 25,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 159
+          }
+        },
+        "restoredResources": {
+          "guard": 2,
+          "focus": 30,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 168
+          }
+        },
+        "liveAfterRetry": {
+          "guard": 2,
+          "focus": 30,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 168
+          }
+        },
+        "revivesRemaining": 1
+      }
+    },
+    {
+      "mode": "normal",
+      "skill": "concentration",
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/normal/t03-room-flow/concentration/playable-route.json",
+      "environment": {
+        "browser": "154.0.8037.98",
+        "phaser": "4.2.1",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "resourceOrProgressFixturesAfterLaunch": 0,
+      "nonZeroCooldownTransitions": 1,
+      "errors": [],
+      "settled": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "timing": {
+        "mode": "real-tick holds during browser transport",
+        "matches": 111,
+        "recordedInputs": 38,
+        "allDeliveredAtHeldTick": true
+      },
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "entryFocus": 0,
+          "entryCooldown": 0,
+          "parryTicks": [
+            47,
+            102,
+            279
+          ],
+          "beforeFocus": 60,
+          "afterFocus": 10,
+          "savedCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          },
+          "distance": null,
+          "exitCooldown": 0,
+          "claimed": 3
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "entryFocus": 10,
+          "entryCooldown": 0,
+          "parryTicks": [
+            54,
+            115,
+            333
+          ],
+          "beforeFocus": 70,
+          "afterFocus": 20,
+          "savedCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          },
+          "distance": null,
+          "exitCooldown": 48,
+          "claimed": 6
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "entryFocus": 20,
+          "entryCooldown": 47,
+          "parryTicks": [
+            408,
+            475,
+            651
+          ],
+          "beforeFocus": 80,
+          "afterFocus": 30,
+          "savedCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          },
+          "distance": null,
+          "exitCooldown": 49,
+          "claimed": 9
+        }
+      ],
+      "refresh": {
+        "phase": "reward",
+        "resources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 161
+          }
+        },
+        "liveResources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 160
+          }
+        },
+        "savedBytesUnchanged": true,
+        "claimed": [
+          "r1/pursuer-a/iron",
+          "r1/pursuer-b/iron",
+          "r1/archer/iron-crystal"
+        ]
+      },
+      "revive": {
+        "entryResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 47
+          }
+        },
+        "parries": [
+          {
+            "type": "parry",
+            "tick": 96,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 40
+          },
+          {
+            "type": "parry",
+            "tick": 163,
+            "attackId": "thorn-a:attack:2",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 60
+          }
+        ],
+        "spent": {
+          "skillId": "concentration",
+          "beforeFocus": 60,
+          "afterFocus": 10,
+          "castTick": 171,
+          "savedCooldown": 180,
+          "liveCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          }
+        },
+        "downedLiveResources": {
+          "guard": 0,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 3
+          }
+        },
+        "restoredResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 47
+          }
+        },
+        "liveAfterRetry": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 47
+          }
+        },
+        "revivesRemaining": 1
+      }
+    },
+    {
+      "mode": "normal",
+      "skill": "wind-wave",
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/normal/t03-room-flow/wind-wave/playable-route.json",
+      "environment": {
+        "browser": "154.0.8037.98",
+        "phaser": "4.2.1",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "resourceOrProgressFixturesAfterLaunch": 0,
+      "nonZeroCooldownTransitions": 1,
+      "errors": [],
+      "settled": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "timing": {
+        "mode": "real-tick holds during browser transport",
+        "matches": 105,
+        "recordedInputs": 35,
+        "allDeliveredAtHeldTick": true
+      },
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "entryFocus": 0,
+          "entryCooldown": 0,
+          "parryTicks": [
+            46,
+            223
+          ],
+          "beforeFocus": 40,
+          "afterFocus": 10,
+          "savedCooldown": 420,
+          "effect": {
+            "targetId": "crossbow-a",
+            "awayDistancePixels": 32.000000000000114,
+            "healthUnchanged": true
+          },
+          "distance": null,
+          "exitCooldown": 0,
+          "claimed": 3
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "entryFocus": 10,
+          "entryCooldown": 0,
+          "parryTicks": [
+            54,
+            272
+          ],
+          "beforeFocus": 50,
+          "afterFocus": 20,
+          "savedCooldown": 420,
+          "effect": {
+            "targetId": "crossbow-a",
+            "awayDistancePixels": 32.000000000000114,
+            "healthUnchanged": true
+          },
+          "distance": null,
+          "exitCooldown": 263,
+          "claimed": 6
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "entryFocus": 20,
+          "entryCooldown": 262,
+          "parryTicks": [
+            520,
+            696
+          ],
+          "beforeFocus": 60,
+          "afterFocus": 30,
+          "savedCooldown": 420,
+          "effect": {
+            "targetId": "crossbow-a",
+            "awayDistancePixels": 32.000000000000114,
+            "healthUnchanged": true
+          },
+          "distance": null,
+          "exitCooldown": 263,
+          "claimed": 9
+        }
+      ],
+      "refresh": {
+        "phase": "reward",
+        "resources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 388
+          }
+        },
+        "liveResources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 387
+          }
+        },
+        "savedBytesUnchanged": true,
+        "claimed": [
+          "r1/pursuer-a/iron",
+          "r1/pursuer-b/iron",
+          "r1/archer/iron-crystal"
+        ]
+      },
+      "revive": {
+        "entryResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 262
+          }
+        },
+        "parries": [
+          {
+            "type": "parry",
+            "tick": 311,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 40
+          }
+        ],
+        "spent": {
+          "skillId": "wind-wave",
+          "beforeFocus": 40,
+          "afterFocus": 10,
+          "castTick": 319,
+          "savedCooldown": 420,
+          "liveCooldown": 420,
+          "effect": {
+            "targetId": "thorn-a",
+            "awayDistancePixels": 19.386666666666656,
+            "healthUnchanged": true
+          }
+        },
+        "downedLiveResources": {
+          "guard": 0,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 279
+          }
+        },
+        "restoredResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 262
+          }
+        },
+        "liveAfterRetry": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 262
+          }
+        },
+        "revivesRemaining": 1
+      }
+    },
+    {
+      "mode": "stress",
+      "skill": "wind-step",
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/stress/t03-room-flow/wind-step/playable-route.json",
+      "environment": {
+        "browser": "154.0.8037.98",
+        "phaser": "4.2.1",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "resourceOrProgressFixturesAfterLaunch": 0,
+      "nonZeroCooldownTransitions": 1,
+      "errors": [],
+      "settled": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "timing": {
+        "mode": "real-tick holds during browser transport",
+        "matches": 102,
+        "recordedInputs": 35,
+        "allDeliveredAtHeldTick": true
+      },
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "entryFocus": 0,
+          "entryCooldown": 0,
+          "parryTicks": [
+            61,
+            238
+          ],
+          "beforeFocus": 40,
+          "afterFocus": 15,
+          "savedCooldown": 300,
+          "effect": null,
+          "distance": 0.36041666666658756,
+          "exitCooldown": 0,
+          "claimed": 3
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "entryFocus": 15,
+          "entryCooldown": 0,
+          "parryTicks": [
+            54,
+            272
+          ],
+          "beforeFocus": 55,
+          "afterFocus": 30,
+          "savedCooldown": 300,
+          "effect": null,
+          "distance": 0.36041666666658756,
+          "exitCooldown": 169,
+          "claimed": 6
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "entryFocus": 30,
+          "entryCooldown": 168,
+          "parryTicks": [
+            426,
+            602
+          ],
+          "beforeFocus": 70,
+          "afterFocus": 45,
+          "savedCooldown": 300,
+          "effect": null,
+          "distance": 0.45041666666658386,
+          "exitCooldown": 169,
+          "claimed": 9
+        }
+      ],
+      "refresh": {
+        "phase": "reward",
+        "resources": {
+          "guard": 2,
+          "focus": 15,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 281
+          }
+        },
+        "liveResources": {
+          "guard": 2,
+          "focus": 15,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 271
+          }
+        },
+        "savedBytesUnchanged": true,
+        "claimed": [
+          "r1/pursuer-a/iron",
+          "r1/pursuer-b/iron",
+          "r1/archer/iron-crystal"
+        ]
+      },
+      "revive": {
+        "entryResources": {
+          "guard": 2,
+          "focus": 30,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 168
+          }
+        },
+        "parries": [
+          {
+            "type": "parry",
+            "tick": 217,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 50
+          }
+        ],
+        "spent": {
+          "skillId": "wind-step",
+          "beforeFocus": 50,
+          "afterFocus": 25,
+          "castTick": 225,
+          "distance": 0.3462499999999933,
+          "savedCooldown": 300,
+          "liveCooldown": 300
+        },
+        "downedLiveResources": {
+          "guard": 0,
+          "focus": 25,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 159
+          }
+        },
+        "restoredResources": {
+          "guard": 2,
+          "focus": 30,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 168
+          }
+        },
+        "liveAfterRetry": {
+          "guard": 2,
+          "focus": 30,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 168
+          }
+        },
+        "revivesRemaining": 1
+      }
+    },
+    {
+      "mode": "stress",
+      "skill": "concentration",
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/stress/t03-room-flow/concentration/playable-route.json",
+      "environment": {
+        "browser": "154.0.8037.98",
+        "phaser": "4.2.1",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "resourceOrProgressFixturesAfterLaunch": 0,
+      "nonZeroCooldownTransitions": 1,
+      "errors": [],
+      "settled": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "timing": {
+        "mode": "real-tick holds during browser transport",
+        "matches": 111,
+        "recordedInputs": 38,
+        "allDeliveredAtHeldTick": true
+      },
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "entryFocus": 0,
+          "entryCooldown": 0,
+          "parryTicks": [
+            56,
+            111,
+            288
+          ],
+          "beforeFocus": 60,
+          "afterFocus": 10,
+          "savedCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          },
+          "distance": null,
+          "exitCooldown": 0,
+          "claimed": 3
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "entryFocus": 10,
+          "entryCooldown": 0,
+          "parryTicks": [
+            54,
+            115,
+            333
+          ],
+          "beforeFocus": 70,
+          "afterFocus": 20,
+          "savedCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          },
+          "distance": null,
+          "exitCooldown": 48,
+          "claimed": 6
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "entryFocus": 20,
+          "entryCooldown": 47,
+          "parryTicks": [
+            408,
+            475,
+            651
+          ],
+          "beforeFocus": 80,
+          "afterFocus": 30,
+          "savedCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          },
+          "distance": null,
+          "exitCooldown": 49,
+          "claimed": 9
+        }
+      ],
+      "refresh": {
+        "phase": "reward",
+        "resources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 161
+          }
+        },
+        "liveResources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 156
+          }
+        },
+        "savedBytesUnchanged": true,
+        "claimed": [
+          "r1/pursuer-a/iron",
+          "r1/pursuer-b/iron",
+          "r1/archer/iron-crystal"
+        ]
+      },
+      "revive": {
+        "entryResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 47
+          }
+        },
+        "parries": [
+          {
+            "type": "parry",
+            "tick": 96,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 40
+          },
+          {
+            "type": "parry",
+            "tick": 163,
+            "attackId": "thorn-a:attack:2",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 60
+          }
+        ],
+        "spent": {
+          "skillId": "concentration",
+          "beforeFocus": 60,
+          "afterFocus": 10,
+          "castTick": 171,
+          "savedCooldown": 180,
+          "liveCooldown": 180,
+          "effect": {
+            "skillId": "concentration",
+            "remainingTicks": 60,
+            "enemyTimeScale": 0.4
+          }
+        },
+        "downedLiveResources": {
+          "guard": 0,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 3
+          }
+        },
+        "restoredResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 47
+          }
+        },
+        "liveAfterRetry": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 47
+          }
+        },
+        "revivesRemaining": 1
+      }
+    },
+    {
+      "mode": "stress",
+      "skill": "wind-wave",
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/stress/t03-room-flow/wind-wave/playable-route.json",
+      "environment": {
+        "browser": "154.0.8037.98",
+        "phaser": "4.2.1",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        }
+      },
+      "inputOnly": true,
+      "playerOrEnemyMutations": 0,
+      "resourceOrProgressFixturesAfterLaunch": 0,
+      "nonZeroCooldownTransitions": 1,
+      "errors": [],
+      "settled": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "timing": {
+        "mode": "real-tick holds during browser transport",
+        "matches": 105,
+        "recordedInputs": 35,
+        "allDeliveredAtHeldTick": true
+      },
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "entryFocus": 0,
+          "entryCooldown": 0,
+          "parryTicks": [
+            61,
+            238
+          ],
+          "beforeFocus": 40,
+          "afterFocus": 10,
+          "savedCooldown": 420,
+          "effect": {
+            "targetId": "crossbow-a",
+            "awayDistancePixels": 32.000000000000114,
+            "healthUnchanged": true
+          },
+          "distance": null,
+          "exitCooldown": 0,
+          "claimed": 3
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "entryFocus": 10,
+          "entryCooldown": 0,
+          "parryTicks": [
+            54,
+            272
+          ],
+          "beforeFocus": 50,
+          "afterFocus": 20,
+          "savedCooldown": 420,
+          "effect": {
+            "targetId": "crossbow-a",
+            "awayDistancePixels": 32.000000000000114,
+            "healthUnchanged": true
+          },
+          "distance": null,
+          "exitCooldown": 263,
+          "claimed": 6
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "entryFocus": 20,
+          "entryCooldown": 262,
+          "parryTicks": [
+            520,
+            696
+          ],
+          "beforeFocus": 60,
+          "afterFocus": 30,
+          "savedCooldown": 420,
+          "effect": {
+            "targetId": "crossbow-a",
+            "awayDistancePixels": 32.000000000000114,
+            "healthUnchanged": true
+          },
+          "distance": null,
+          "exitCooldown": 263,
+          "claimed": 9
+        }
+      ],
+      "refresh": {
+        "phase": "reward",
+        "resources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 388
+          }
+        },
+        "liveResources": {
+          "guard": 2,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 378
+          }
+        },
+        "savedBytesUnchanged": true,
+        "claimed": [
+          "r1/pursuer-a/iron",
+          "r1/pursuer-b/iron",
+          "r1/archer/iron-crystal"
+        ]
+      },
+      "revive": {
+        "entryResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 262
+          }
+        },
+        "parries": [
+          {
+            "type": "parry",
+            "tick": 311,
+            "attackId": "thorn-a:attack:1",
+            "enemyId": "thorn-a",
+            "focusGain": 20,
+            "focus": 40
+          }
+        ],
+        "spent": {
+          "skillId": "wind-wave",
+          "beforeFocus": 40,
+          "afterFocus": 10,
+          "castTick": 319,
+          "savedCooldown": 420,
+          "liveCooldown": 420,
+          "effect": {
+            "targetId": "thorn-a",
+            "awayDistancePixels": 19.386666666666656,
+            "healthUnchanged": true
+          }
+        },
+        "downedLiveResources": {
+          "guard": 0,
+          "focus": 10,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 279
+          }
+        },
+        "restoredResources": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 262
+          }
+        },
+        "liveAfterRetry": {
+          "guard": 2,
+          "focus": 20,
+          "cooldowns": {
+            "dodge": 0,
+            "characterSkill": 262
+          }
+        },
+        "revivesRemaining": 1
+      }
+    }
+  ],
+  "stressTransports": [
+    {
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/stress/transport-1.json",
+      "inputs": 23,
+      "allHeldDuringScreenshot": true,
+      "maxTickDrift": 0,
+      "warningTicks": [
+        17,
+        17,
+        23,
+        17,
+        29,
+        29,
+        23
+      ]
+    },
+    {
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/stress/transport-2.json",
+      "inputs": 27,
+      "allHeldDuringScreenshot": true,
+      "maxTickDrift": 0,
+      "warningTicks": [
+        17,
+        17,
+        17,
+        23,
+        23,
+        17,
+        29,
+        29,
+        29,
+        29,
+        23
+      ]
+    },
+    {
+      "path": "evidence/pr6-fix-20261212/wind-wave/resume1/stress/transport-3.json",
+      "inputs": 23,
+      "allHeldDuringScreenshot": true,
+      "maxTickDrift": 0,
+      "warningTicks": [
+        17,
+        17,
+        23,
+        17,
+        29,
+        29,
+        23
+      ]
+    }
+  ],
+  "syntax": {
+    "command": "node --check tests/room-flow.browser.mjs",
+    "exitCode": 0
+  },
+  "diffCheck": {
+    "command": "git diff --check -- tests/room-flow.browser.mjs",
+    "exitCode": 0
+  },
+  "notRun": [
+    "Ubuntu CI on final route fix: main thread must push and verify.",
+    "Unchanged rule, demo, probe, formal-game, shield, spear and transaction gates were not repeated."
+  ],
+  "resources": "All self-started room-flow, stress-runner, absolute-path server and headless Chrome processes ended. Existing ./server.mjs PID23184 preserved.",
+  "finalVersionVerification": {
+    "verifiedAt": "2026-12-12T14:52:11.8267777+08:00",
+    "testedHash": "b4050f6c6c5183941b57d6077c1f6a58cac2bf29ad14a16b131893818d744f79",
+    "deliveredHash": "7515aa608de9a32523f2a82695c3dde36f0bf2253f7f950d72ed2ccd926d3a05",
+    "change": "Only success console text now explicitly discloses tick-synchronized real input and no actor/resource fixtures.",
+    "equalityProof": "Reversing only that console string yields the exact tested SHA256 b4050f6c6c5183941b57d6077c1f6a58cac2bf29ad14a16b131893818d744f79.",
+    "runtimeEvidenceReused": true,
+    "finalSyntaxExitCode": 0,
+    "finalDiffCheckExitCode": 0
+  }
+}

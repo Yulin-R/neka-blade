@@ -1,0 +1,105 @@
+{
+  "continuation": "1/1",
+  "testedHead": "f25d5cd6a1c387aa60394c89d16039e9f972e107",
+  "sourceFile": "tests/formal-game.browser.mjs",
+  "sourceSha256": "369AC58CB1C213739ADECBF23D55616392C9635FB0620BDA27CA80974EC5FF33",
+  "recordedAt": "2026-12-12T14:04:44.5704976+08:00",
+  "environment": {
+    "node": "v24.18.1",
+    "chrome": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "failedUbuntuCiChromium": "159.0.8154.6"
+  },
+  "diagnosis": {
+    "source": "evidence/pr6-fix-20261212/ci-f25d5cd-pr/home/runner/work/_temp/neka-evidence/t03-formal-app/failure.json",
+    "ciRun": "48939010513",
+    "playerX": 118.13333333333334,
+    "enemySpawnX": 230,
+    "aggroRangePixels": 112,
+    "firstTelegraphTick": 97,
+    "lightEnemyHitTick": 114,
+    "incomingHitTick": 121,
+    "downedTick": 178,
+    "expected": "Uninterrupted light1 reaches frame12 before Shift cancellation.",
+    "actual": "Rightward movement polling crossed the aggro threshold; the real pursuer attack replaced light1 with hurt before the cancel target was observed.",
+    "productSemantics": "Incoming damage calls PlayerActions.hurt() and intentionally interrupts the current action; the action-only test was incorrectly sharing a live enemy encounter."
+  },
+  "change": [
+    "Use real ArrowLeft movement away from the encounter and retain a displacement assertion greater than 24px.",
+    "Assert no encounter before/after isolated real j/Shift/q action checks, unchanged guard and no player_hit.",
+    "Retain five-tick catch-up regression, active/invulnerable/parry assertions, and next-tick light12-to-dodge cancellation.",
+    "Retain first150 plus last150 action samples instead of losing the entire trigger sequence on a long failed wait.",
+    "Runtime, enemies, resources and subsequent real combat acceptance unchanged."
+  ],
+  "tests": [
+    {
+      "command": "node tests/formal-game.browser.mjs",
+      "evidenceRoot": "evidence/pr6-fix-20261212/action-sampling/resume1/fixed",
+      "exitCode": 0,
+      "completedAt": "2026-12-12T14:03:07.6533565+08:00",
+      "isolation": {
+        "startX": 49.86666666666665,
+        "endX": 11,
+        "encounterStartedBefore": false,
+        "encounterStartedAfter": false,
+        "guardBefore": 2,
+        "guardAfter": 2,
+        "playerHitCount": 0
+      },
+      "light12Tick": 104,
+      "dodgeTick": 105,
+      "pageErrors": []
+    },
+    {
+      "command": "node evidence/pr6-fix-20261212/action-sampling/resume1/controlled-initial-movement.mjs",
+      "evidenceRoot": "evidence/pr6-fix-20261212/action-sampling/resume1/controlled",
+      "exitCode": 0,
+      "completedAt": "2026-12-12T14:03:29.5300633+08:00",
+      "condition": "Initial movement, jump and action observation all execute five simulation ticks per render.",
+      "initialX": 84,
+      "movedX": 57.86666666666666,
+      "actionStart": {
+        "player": {
+          "x": 49.86666666666665,
+          "y": 454,
+          "facing": -1,
+          "velocityX": 0,
+          "grounded": true
+        },
+        "guard": 2,
+        "encounterStarted": false
+      },
+      "actionEnd": {
+        "player": {
+          "x": 11,
+          "y": 454,
+          "facing": -1,
+          "velocityX": 0,
+          "grounded": true
+        },
+        "guard": 2,
+        "encounterStarted": false,
+        "combatEvents": []
+      },
+      "pageErrors": []
+    },
+    {
+      "command": "node --check tests/formal-game.browser.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check -- tests/formal-game.browser.mjs",
+      "exitCode": 0
+    }
+  ],
+  "processVerification": {
+    "ownTestServerOrPlaywrightChromeMatches": 0,
+    "ended": true,
+    "existingProcessesTerminated": false
+  },
+  "unverified": [
+    "Ubuntu Chromium159 CI for this final change must be verified by parent.",
+    "The nine-script integrated suite was not repeated in this bounded work package; parent owns final integration."
+  ],
+  "commitOrPush": "None; existing dirty files and other work packages preserved."
+}

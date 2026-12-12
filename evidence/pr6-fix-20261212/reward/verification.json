@@ -1,0 +1,94 @@
+{
+  "recordedAt": "2026-12-12T07:48:50.717Z",
+  "basedOnCommit": "d0ef40b52142c050cc3ad6b450f5a54052820fc5",
+  "github": {
+    "run": "48948093855",
+    "job": "150548597392",
+    "failure": "room-flow.browser.mjs:641 locator by upgrade wording times out",
+    "evidence": "gh --log-failed and downloaded r2-reward.png show stage IV and reward label 领取1铁屑"
+  },
+  "rootCause": "Random R1 candidate can be stage IV (2%); R2 upgrade action then correctly rewards one iron scrap. Test assumed upgrade wording and fixed total9. Product behavior matches expedition.js.",
+  "fix": "Use stable #reward-upgrade ID and assert exact stage/material outcome for pre-upgrade stage; exact final settlement 9 or10 based on asserted stage-IV condition.",
+  "baseline": {
+    "command": "REWARD_TEST_MODE=baseline REWARD_TEST_ROLL=0.99 node evidence/pr6-fix-20261212/reward/verify-branches.mjs",
+    "exitCode": 1,
+    "artifact": "evidence/pr6-fix-20261212/reward/baseline.log"
+  },
+  "disclosure": "Only served reward RNG input controlled to0/.99 to exercise legal branches; no actor/resource/progress mutation. Runner executes changed component and transaction path only. Skill routes unchanged and covered by earlier evidence/CI.",
+  "results": [
+    {
+      "roll": 0.99,
+      "command": "REWARD_TEST_MODE=fixed REWARD_TEST_ROLL=0.99 node evidence/pr6-fix-20261212/reward/verify-branches.mjs",
+      "startedAt": "2026-12-12T07:47:45.681Z",
+      "completedAt": "2026-12-12T07:48:04.053Z",
+      "exitCode": 0,
+      "browser": "154.0.8037.98",
+      "upgrade": {
+        "stageBefore": 4,
+        "stageAfter": 4,
+        "ironScrapBonus": 1
+      },
+      "materials": {
+        "ironScrap": 10,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "transactions": {
+        "reviveDeduplication": true,
+        "lastEnemyAtomicFailure": true,
+        "pickupAtomicFailure": true,
+        "drawAtomicFailure": true,
+        "unclaimedExitGate": true,
+        "withdrawalAtomicFailure": true
+      },
+      "artifact": "evidence/pr6-fix-20261212/reward/fixed-0.99/t03-room-flow/acceptance.json",
+      "errors": []
+    },
+    {
+      "roll": 0,
+      "command": "REWARD_TEST_MODE=fixed REWARD_TEST_ROLL=0 node evidence/pr6-fix-20261212/reward/verify-branches.mjs",
+      "startedAt": "2026-12-12T07:48:04.189Z",
+      "completedAt": "2026-12-12T07:48:22.558Z",
+      "exitCode": 0,
+      "browser": "154.0.8037.98",
+      "upgrade": {
+        "stageBefore": 1,
+        "stageAfter": 2,
+        "ironScrapBonus": 0
+      },
+      "materials": {
+        "ironScrap": 9,
+        "forestCrystal": 3,
+        "brokenTabletCore": 0
+      },
+      "transactions": {
+        "reviveDeduplication": true,
+        "lastEnemyAtomicFailure": true,
+        "pickupAtomicFailure": true,
+        "drawAtomicFailure": true,
+        "unclaimedExitGate": true,
+        "withdrawalAtomicFailure": true
+      },
+      "artifact": "evidence/pr6-fix-20261212/reward/fixed-0/t03-room-flow/acceptance.json",
+      "errors": []
+    }
+  ],
+  "sha256": [
+    {
+      "file": "tests/room-flow.browser.mjs",
+      "sha256": "ee031b8509991e37b20b8d2712d4bb68794a296c0d5509db983d027de5ad47da"
+    },
+    {
+      "file": "src/domain/expedition.js",
+      "sha256": "8f7c2f6865b55daa783278a2b66e45b16c20a2dc936d3af557c4ac4c8d629765"
+    },
+    {
+      "file": "src/main.js",
+      "sha256": "7de3e597e52fe294438c1e85d12e1d40dd8bc3c6b4cb18232c16a45e6ddb31e9"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62"
+    }
+  ]
+}

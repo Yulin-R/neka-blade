@@ -1,0 +1,494 @@
+{
+  "round": 1,
+  "at": 1796886324,
+  "elapsedMin": 15.56,
+  "budgetMin": 45,
+  "pct": 35,
+  "phase": "build",
+  "verdict": "NOT DONE at 35 %: 8 open, first: look two-values: not ticked; 20 min of look rounds left, capture from min 36",
+  "nextRoundAt": 21,
+  "clock": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\.t0",
+  "kind": "still",
+  "kindFrom": "DECISIONS.md",
+  "open": [
+    {
+      "id": "two-values",
+      "text": "look two-values: not ticked",
+      "ref": "ref.mjs surfaces 10",
+      "short": "two-values not ticked"
+    },
+    {
+      "id": "headroom",
+      "text": "look headroom: not ticked",
+      "ref": "ref.mjs light 14",
+      "short": "headroom not ticked"
+    },
+    {
+      "id": "plane-shares",
+      "text": "look plane-shares: not ticked",
+      "ref": "ref.mjs primitives 4",
+      "short": "plane-shares not ticked"
+    },
+    {
+      "id": "sky-built",
+      "text": "look sky-built: not ticked",
+      "ref": "ref.mjs scenes 8.9",
+      "short": "sky-built not ticked"
+    },
+    {
+      "id": "lamp-ramps",
+      "text": "look lamp-ramps: not ticked",
+      "ref": "ref.mjs light 14",
+      "short": "lamp-ramps not ticked"
+    },
+    {
+      "id": "own-shadow",
+      "text": "look own-shadow: not ticked",
+      "ref": "ref.mjs light 22",
+      "short": "own-shadow not ticked"
+    },
+    {
+      "id": "reads-at-1x",
+      "text": "look reads-at-1x: not ticked",
+      "ref": "ref.mjs translate 4",
+      "short": "reads-at-1x not ticked"
+    },
+    {
+      "id": "ground-face",
+      "text": "look ground-face: not ticked",
+      "ref": "ref.mjs surfaces 8",
+      "short": "ground-face not ticked"
+    }
+  ],
+  "shares": {},
+  "look": {
+    "rows": [
+      {
+        "id": "lone-px",
+        "ok": true,
+        "measure": "0.1 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "two-values",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "headroom",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "plane-shares",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "sky-built",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lamp-ramps",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "own-shadow",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "reads-at-1x",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "ground-face",
+        "state": "open",
+        "measure": ""
+      },
+      {
+        "id": "lone-px",
+        "state": "ok",
+        "measure": "0.1 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": null,
+  "converged": null,
+  "change": null,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "plain",
+      "light",
+      "framing",
+      "second"
+    ],
+    "spent": [],
+    "worked": {},
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 8.363,
+      "text": "one flat region of 23.4 % of the frame",
+      "region": "box 0,0 1024x144 #82b9c1, the upper-centre"
+    },
+    "framing": {
+      "gap": -1,
+      "text": "dead dark 8×8 blocks 0 %"
+    },
+    "light": {
+      "gap": 0.21,
+      "text": "region root-tree: it reads 66.2 L, brighter than its material turned to the plan's key (51.7; its body tone is 47.5): a lamp or a glow that plan.json's light.lamps does not hold lands on it, its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build",
+      "region": "the region root-tree"
+    },
+    "focal": {
+      "gap": -0.59,
+      "text": "region grass-soil: reads as planned (markSize 25)",
+      "region": "the region grass-soil"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 0,
+      "p5": 42.5,
+      "p50": 75,
+      "p95": 84.1,
+      "edge": 10.99
+    },
+    "ref": null,
+    "against": "no reference",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": null,
+  "planeHints": [],
+  "cover": null,
+  "palettes": null,
+  "rows": {
+    "repetition": {
+      "on": "final",
+      "cells": 84,
+      "share": 7.2,
+      "shapes": 237,
+      "rows": 35,
+      "ref": null,
+      "limit": 14,
+      "gap": -0.68,
+      "planes": [],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 10,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 2,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 2,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 40,
+          "repeated": 2,
+          "share": 5
+        },
+        {
+          "name": "centre",
+          "shapes": 44,
+          "repeated": 4,
+          "share": 9.1
+        },
+        {
+          "name": "middle-right",
+          "shapes": 27,
+          "repeated": 1,
+          "share": 3.7
+        },
+        {
+          "name": "lower-left",
+          "shapes": 42,
+          "repeated": 2,
+          "share": 4.8
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 28,
+          "repeated": 3,
+          "share": 10.7
+        },
+        {
+          "name": "lower-right",
+          "shapes": 42,
+          "repeated": 5,
+          "share": 11.9
+        }
+      ],
+      "items": [
+        {
+          "where": "the frame",
+          "share": 7.2,
+          "shapes": 237,
+          "rows": 35,
+          "gap": -0.68,
+          "text": "the frame: 7 % of its 237 shapes are one silhouette repeated 4 times or more"
+        }
+      ],
+      "ruled": []
+    },
+    "objects": {
+      "share": 7.4,
+      "ref": null,
+      "offsets": 5,
+      "copies": 2,
+      "flagged": true,
+      "gap": 1.475,
+      "text": "7.4 % of the frame is a px-for-px copy of another part of it: the area at 75 %, 77 % (25 x 13 % of the frame) appears again -480, 20 units away: one object stamped, or two things alike in that part. Look at the area: a whole object that repeats is built from a recipe with its own seed per instance, silhouette varied first; on a lit frame two like casters throw like shadows (read the albedo view instead)",
+      "where": "the lower-right",
+      "groups": []
+    },
+    "regions": {
+      "plan": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\plan.json",
+      "against": "the plan plan.json (no reference picture: tone and pattern size only)",
+      "view": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "viewWhy": "the scene is one frame",
+      "n": 4,
+      "off": 1,
+      "sheet": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\shots\\rounds\\r01\\regions.png",
+      "skipped": [],
+      "rows": [
+        {
+          "name": "root-tree",
+          "shape": "root-tree",
+          "ok": false,
+          "accepted": false,
+          "worst": "L",
+          "gap": 1.21,
+          "now": 66.2,
+          "ref": 44.6,
+          "hint": "it reads 66.2 L, brighter than its material turned to the plan's key (51.7; its body tone is 47.5): a lamp or a glow that plan.json's light.lamps does not hold lands on it, its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build",
+          "box": [
+            0,
+            0.22,
+            0.18,
+            0.61
+          ]
+        },
+        {
+          "name": "grass-soil",
+          "shape": "grass-soil-left",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.41,
+          "now": 25,
+          "ref": 17.5,
+          "hint": "marks read 25 units, the plan's cell makes 17.5 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0,
+            0.833,
+            0.25,
+            0.167
+          ]
+        },
+        {
+          "name": "stone-platform",
+          "shape": "stone-platform",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.29,
+          "now": 8.4,
+          "ref": 10.8,
+          "hint": "marks read 8.4 units, the plan's cell makes 10.8 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0.5,
+            0.611,
+            0.156,
+            0.111
+          ]
+        },
+        {
+          "name": "crown-arch",
+          "shape": "crown-arch",
+          "ok": true,
+          "accepted": false,
+          "worst": "markSize",
+          "gap": 0.23,
+          "now": 11,
+          "ref": 13.5,
+          "hint": "marks read 11 units, the plan's cell makes 13.5 here: (1) the cell you built differs from the plan's: write the cell you built into plan.json's pattern.cell; (2) the form's du, dv scale the pattern",
+          "box": [
+            0.39,
+            0.36,
+            0.24,
+            0.47
+          ]
+        }
+      ]
+    },
+    "layout": null,
+    "farBand": null,
+    "mid": null,
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": false,
+  "anchor": {
+    "file": null,
+    "name": "none",
+    "why": "the Anchor line of DECISIONS.md says none",
+    "auto": false,
+    "scale": null,
+    "width": null,
+    "height": null
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 1024,
+    "height": 576
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @864,405",
+      "x": 864,
+      "y": 405,
+      "w": 96,
+      "h": 54,
+      "edges": 0.35532407407407407,
+      "lum": 0.5357593005741544,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @0,216",
+      "x": 0,
+      "y": 216,
+      "w": 96,
+      "h": 54,
+      "edges": 0.32426697530864196,
+      "lum": 0.4873576663825431,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now calm @0,0",
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 54,
+      "edges": 0,
+      "lum": 0.6819003820419312,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now flat @0,0 1024x144",
+      "x": 368,
+      "y": 18,
+      "w": 288,
+      "h": 108
+    }
+  ],
+  "anchorCrops": [],
+  "boxes": [],
+  "figures": [],
+  "lightStats": null,
+  "lightRange": null,
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 55.26436176111789,
+      "anchor": null
+    },
+    "contrast": {
+      "now": 0,
+      "anchor": null
+    },
+    "palette": {
+      "now": 39,
+      "anchor": null
+    },
+    "planeDark": {
+      "now": 0,
+      "anchor": null
+    },
+    "planeMid": {
+      "now": 12.742784288194445,
+      "anchor": null
+    },
+    "planeLight": {
+      "now": 87.25721571180556,
+      "anchor": null
+    },
+    "lumP50": {
+      "now": 0.6819003820419312,
+      "anchor": null
+    },
+    "satP50": {
+      "now": 0.2238806039094925,
+      "anchor": null
+    }
+  },
+  "sheet": "E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\shots\\rounds\\r01\\sheet.png",
+  "warnings": [
+    "MORE THAN ONE CLOCK: this run reads E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\.t0 (started 14:49, budget 45 min); also in reach: E:\\Project\\ai-game\\neka-blade\\.t0 (started 14:49, budget 45 min). Two clocks print two totals: delete the stale .t0, or run every command from the folder of the one you mean.",
+    "FLAT REGION — one colour holds 23.4 % of the frame (2.50 % at most): box 0,0 1024x144 #82b9c1, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "OBJECTS — 7.4 % of the frame is a px-for-px copy of another part of it: the area at 75 %, 77 % (25 x 13 % of the frame) appears again -480, 20 units away: one object stamped, or two things alike in that part. Look at the area: a whole object that repeats is built from a recipe with its own seed per instance, silhouette varied first; on a lit frame two like casters throw like shadows (read the albedo view instead) (surfaces.md, recipes).",
+    "REGIONS — 1 of 4 named region(s) do not read as planned: root-tree (it reads 66.2 L, brighter than its material turned to the plan's key (51.7; its body tone is 47.5): a lamp or a glow that plan.json's light.lamps does not hold lands on it, its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build). A region can pass every whole-frame number and still be the wrong material: open shots\\rounds\\r01\\regions.png (each at 4x), say what each is made of, fix the worst first."
+  ],
+  "advice": [
+    "MORE THAN ONE CLOCK: this run reads E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\.t0 (started 14:49, budget 45 min); also in reach: E:\\Project\\ai-game\\neka-blade\\.t0 (started 14:49, budget 45 min). Two clocks print two totals: delete the stale .t0, or run every command from the folder of the one you mean.",
+    "FLAT REGION — one colour holds 23.4 % of the frame (2.50 % at most): box 0,0 1024x144 #82b9c1, the upper-centre; the \"now flat\" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).",
+    "OBJECTS — 7.4 % of the frame is a px-for-px copy of another part of it: the area at 75 %, 77 % (25 x 13 % of the frame) appears again -480, 20 units away: one object stamped, or two things alike in that part. Look at the area: a whole object that repeats is built from a recipe with its own seed per instance, silhouette varied first; on a lit frame two like casters throw like shadows (read the albedo view instead) (surfaces.md, recipes).",
+    "REGIONS — 1 of 4 named region(s) do not read as planned: root-tree (it reads 66.2 L, brighter than its material turned to the plan's key (51.7; its body tone is 47.5): a lamp or a glow that plan.json's light.lamps does not hold lands on it, its body step is lighter than the plan's, or the page's key is stronger than plan.json's light.key. Keep the plan true to what you build). A region can pass every whole-frame number and still be the wrong material: open shots\\rounds\\r01\\regions.png (each at 4x), say what each is made of, fix the worst first."
+  ],
+  "notes": [],
+  "next": [
+    "LOOK at shots\\rounds\\r01\\sheet.png and shots\\rounds\\r01\\regions.png (the plan's regions at 4x, 1 off), then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the spec and the plan, biggest first, each with where and its lever; they go under round 1 in shots\\LOG.md)",
+    "READ as you reach each: ref.mjs --route still --step forms (14.3 KB) · ref.mjs --route still --step light (13.3 KB) · ref.mjs --route still --step format (1.9 KB) · ref.mjs --route still --step figure (6.5 KB, when the plan has a person or an animal)",
+    "DO: big shapes and light first (process.md §4–5). First working version by min 16–20; then round.mjs --complete.",
+    "TIME: next round ~min 21; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 14:49, read from E:\\Project\\ai-game\\neka-blade\\art\\forest-court\\.t0. Hand over only through round.mjs --handover."
+  ]
+}

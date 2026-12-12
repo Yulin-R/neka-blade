@@ -1,0 +1,50 @@
+{
+  "recordedAt": "2026-12-12T14:01:49.3260518+08:00",
+  "head": "f25d5cd6a1c387aa60394c89d16039e9f972e107",
+  "pushRun": 48939006217,
+  "pullRequestRun": 48939010513,
+  "conclusion": "failure",
+  "step": "Test formal Phaser entry",
+  "browser": "159.0.8154.6",
+  "error": "page.waitForFunction: Timeout 30000ms exceeded.\n    at observeCombat (/home/runner/work/neka-blade/neka-blade/tests/formal-game.browser.mjs:58:14)\n    at async file:///home/runner/work/neka-blade/neka-blade/tests/formal-game.browser.mjs:150:26",
+  "observations": [
+    {
+      "phase": "combat",
+      "combat": {
+        "kind": "hurt",
+        "frame": 0,
+        "id": 3,
+        "direction": 1,
+        "active": false,
+        "aimAngle": 0,
+        "fireProjectile": false,
+        "parryActive": false,
+        "invulnerable": false,
+        "movementScale": 0,
+        "dodgeSpeed": 0,
+        "jump": false
+      },
+      "playerCombat": {
+        "guard": 0,
+        "maxGuard": 3,
+        "protectedUntil": 223,
+        "lastDamageTick": 178,
+        "dead": true,
+        "resolvedAttackIds": [
+          "pursuer-a:attack:1",
+          "pursuer-a:attack:2"
+        ]
+      },
+      "scene": "Expedition",
+      "match": null,
+      "held": false,
+      "target": {
+        "kind": "light1",
+        "minFrame": 12
+      }
+    }
+  ],
+  "artifact": "test-failure-48939010513-1",
+  "rawArtifactDirectory": "ci-f25d5cd-pr",
+  "next": "Inspect why enemy damage interrupts light1 before minFrame12; keep original cancel/input assertions."
+}

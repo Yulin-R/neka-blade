@@ -1,0 +1,268 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "roomTypes": [
+    "thornlancer",
+    "shieldbearer",
+    "crossbowman"
+  ],
+  "runs": {
+    "sidestep": {
+      "roster": [
+        {
+          "id": "thorn-a",
+          "type": "thornlancer",
+          "lane": "melee",
+          "dropSlotId": "r3/thorn/iron",
+          "alive": true,
+          "x": 230,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "shield-a",
+          "type": "shieldbearer",
+          "lane": "melee",
+          "dropSlotId": "r3/shield/iron-crystal",
+          "alive": true,
+          "x": 450,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": true,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "crossbow-a",
+          "type": "crossbowman",
+          "lane": "ranged",
+          "dropSlotId": "r3/archer/iron",
+          "alive": true,
+          "x": 820,
+          "y": 422,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        }
+      ],
+      "warningSlots": {
+        "melee": "thorn-a",
+        "ranged": null
+      },
+      "mixedPressure": {
+        "type": "r3_mixed_pressure_started",
+        "tick": 67,
+        "reason": "thrust"
+      },
+      "spearPhaseAfterThrust": "recovery",
+      "guard": 2,
+      "errors": []
+    },
+    "parry": {
+      "event": {
+        "type": "parry",
+        "tick": 62,
+        "attackId": "thorn-a:attack:1",
+        "enemyId": "thorn-a",
+        "focusGain": 20,
+        "focus": 20
+      },
+      "mixedPressure": {
+        "type": "r3_mixed_pressure_started",
+        "tick": 62,
+        "reason": "thrust"
+      },
+      "phase": "staggered",
+      "meleeSlot": null,
+      "guard": 2,
+      "errors": []
+    },
+    "bladeHit_telegraph": {
+      "spearPhase": "staggered",
+      "health": 1,
+      "meleeSlot": null,
+      "mixedPressure": true,
+      "errors": []
+    },
+    "bladeHit_recovery": {
+      "spearPhase": "recovery",
+      "health": 1,
+      "meleeSlot": "thorn-a",
+      "mixedPressure": false,
+      "errors": []
+    },
+    "defeatedBeforeFirstThrust": {
+      "phase": "dead",
+      "meleeSlot": null,
+      "mixedPressure": {
+        "type": "r3_mixed_pressure_started",
+        "tick": 43,
+        "reason": "defeated"
+      },
+      "errors": []
+    },
+    "disturbedByBlock": {
+      "mixedPressure": true,
+      "health": 2,
+      "errors": []
+    },
+    "disturbedByBreak": {
+      "mixedPressure": true,
+      "health": 2,
+      "meleeSlot": null,
+      "errors": []
+    },
+    "bowInterrupt": {
+      "shooterX": 124,
+      "movedShooterX": 118.66666666666667,
+      "spearHealth": 1,
+      "mixedPressure": {
+        "type": "r3_mixed_pressure_started",
+        "tick": 60,
+        "reason": "telegraph_hit"
+      },
+      "phase": "staggered",
+      "meleeSlot": null,
+      "errors": []
+    },
+    "mixedPressure": {
+      "firstThrust": {
+        "type": "enemy_attack",
+        "tick": 62,
+        "enemyId": "thorn-a",
+        "lane": "melee",
+        "kind": "melee"
+      },
+      "concurrentSlots": {
+        "melee": "thorn-a",
+        "ranged": "crossbow-a"
+      },
+      "shieldTelegraph": {
+        "type": "enemy_telegraph",
+        "tick": 107,
+        "enemyId": "shield-a",
+        "lane": "melee",
+        "meleeSlot": "shield-a",
+        "rangedSlot": "crossbow-a"
+      },
+      "laneOwnerSamples": 73,
+      "meleeOwners": [
+        "thorn-a",
+        "shield-a"
+      ],
+      "rangedOwners": [
+        "crossbow-a"
+      ],
+      "concurrentLaneSample": {
+        "tick": 64,
+        "melee": [
+          "thorn-a"
+        ],
+        "ranged": [
+          "crossbow-a"
+        ],
+        "slots": {
+          "melee": "thorn-a",
+          "ranged": "crossbow-a"
+        }
+      },
+      "errors": []
+    },
+    "revive": {
+      "mixedPressure": false,
+      "guard": 2,
+      "slots": {
+        "melee": null,
+        "ranged": null
+      },
+      "enemies": [
+        {
+          "id": "thorn-a",
+          "type": "thornlancer",
+          "lane": "melee",
+          "dropSlotId": "r3/thorn/iron",
+          "alive": true,
+          "x": 230,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "shield-a",
+          "type": "shieldbearer",
+          "lane": "melee",
+          "dropSlotId": "r3/shield/iron-crystal",
+          "alive": true,
+          "x": 450,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": true,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "crossbow-a",
+          "type": "crossbowman",
+          "lane": "ranged",
+          "dropSlotId": "r3/archer/iron",
+          "alive": true,
+          "x": 820,
+          "y": 422,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        }
+      ],
+      "errors": []
+    }
+  },
+  "platformSupports": [
+    {
+      "id": "thorn-a",
+      "tile": 6
+    },
+    {
+      "id": "shield-a",
+      "tile": 4
+    },
+    {
+      "id": "crossbow-a",
+      "tile": 2
+    }
+  ],
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+  "phaserVersion": "4.2.1"
+}

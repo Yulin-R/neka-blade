@@ -1,0 +1,194 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "weapons": {
+    "blade": {
+      "roster": [
+        {
+          "id": "shield-a",
+          "type": "shieldbearer",
+          "lane": "melee",
+          "x": 230,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": true,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "pursuer-b",
+          "type": "pursuer",
+          "lane": "melee",
+          "x": 450,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "crossbow-a",
+          "type": "crossbowman",
+          "lane": "ranged",
+          "x": 820,
+          "y": 422,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        }
+      ],
+      "block": {
+        "type": "enemy_shield",
+        "tick": 47,
+        "enemyId": "shield-a",
+        "attackId": "player-action:1",
+        "outcome": "blocked",
+        "health": 2,
+        "brokenUntil": 0
+      },
+      "break": {
+        "type": "enemy_shield",
+        "tick": 98,
+        "enemyId": "shield-a",
+        "attackId": "player-action:2",
+        "outcome": "shield_broken",
+        "health": 2,
+        "brokenUntil": 188
+      },
+      "guardAfterBreak": 2,
+      "slotAfterBreak": null,
+      "bodyHealthAfterHeavy": 2,
+      "followUp": {
+        "type": "enemy_hit",
+        "tick": 128,
+        "enemyId": "shield-a",
+        "attackId": "player-action:3",
+        "damage": 1,
+        "health": 1
+      },
+      "restoredHealth": 1,
+      "rearHealth": 0,
+      "errors": []
+    },
+    "bow": {
+      "roster": [
+        {
+          "id": "shield-a",
+          "type": "shieldbearer",
+          "lane": "melee",
+          "x": 230,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": true,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "pursuer-b",
+          "type": "pursuer",
+          "lane": "melee",
+          "x": 450,
+          "y": 454,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        },
+        {
+          "id": "crossbow-a",
+          "type": "crossbowman",
+          "lane": "ranged",
+          "x": 820,
+          "y": 422,
+          "phase": "approach",
+          "phaseTick": 0,
+          "direction": 1,
+          "attackId": null,
+          "health": 2,
+          "maxHealth": 2,
+          "shielded": false,
+          "shieldBrokenUntil": 0
+        }
+      ],
+      "block": {
+        "type": "enemy_shield",
+        "tick": 59,
+        "enemyId": "shield-a",
+        "attackId": "player-action:1",
+        "outcome": "blocked",
+        "health": 2,
+        "brokenUntil": 0
+      },
+      "break": {
+        "type": "enemy_shield",
+        "tick": 125,
+        "enemyId": "shield-a",
+        "attackId": "player-action:2",
+        "outcome": "shield_broken",
+        "health": 2,
+        "brokenUntil": 215
+      },
+      "guardAfterBreak": 2,
+      "slotAfterBreak": null,
+      "bodyHealthAfterHeavy": 2,
+      "followUp": {
+        "type": "enemy_hit",
+        "tick": 163,
+        "enemyId": "shield-a",
+        "attackId": "player-action:3",
+        "damage": 1,
+        "health": 1
+      },
+      "restoredHealth": 1,
+      "rearHealth": 0,
+      "errors": []
+    }
+  },
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+  "phaserVersion": "4.2.1",
+  "parry": {
+    "guard": 2,
+    "event": {
+      "type": "parry",
+      "tick": 56,
+      "attackId": "shield-a:attack:1",
+      "enemyId": "shield-a"
+    }
+  },
+  "arrowApproach": {
+    "shooterX": 300,
+    "shieldX": 230,
+    "event": {
+      "type": "enemy_shield",
+      "tick": 65,
+      "enemyId": "shield-a",
+      "attackId": "player-action:1",
+      "outcome": "blocked",
+      "health": 2,
+      "brokenUntil": 0
+    }
+  }
+}

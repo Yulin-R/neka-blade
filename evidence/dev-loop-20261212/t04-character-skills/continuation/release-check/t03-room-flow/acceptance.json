@@ -1,0 +1,162 @@
+{
+  "browser": "154.0.8037.98",
+  "validationMode": "component fixtures position players and isolate enemies; real keyboard actions produce all tested damage",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rooms": [
+    {
+      "roomNumber": 1,
+      "phase": "reward",
+      "defeated": [
+        "pursuer-a",
+        "pursuer-b",
+        "crossbow-a"
+      ],
+      "spawned": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal"
+      ],
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal"
+      ],
+      "resources": {
+        "guard": 1,
+        "focus": 0,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 0
+        }
+      }
+    },
+    {
+      "roomNumber": 2,
+      "phase": "reward",
+      "defeated": [
+        "shield-a",
+        "pursuer-b",
+        "crossbow-a"
+      ],
+      "spawned": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal"
+      ],
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal"
+      ],
+      "resources": {
+        "guard": 1,
+        "focus": 0,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 0
+        }
+      }
+    },
+    {
+      "roomNumber": 3,
+      "phase": "reward",
+      "defeated": [
+        "thorn-a",
+        "shield-a",
+        "crossbow-a"
+      ],
+      "spawned": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal",
+        "r3/thorn/iron",
+        "r3/shield/iron-crystal",
+        "r3/archer/iron"
+      ],
+      "claimed": [
+        "r1/pursuer-a/iron",
+        "r1/pursuer-b/iron",
+        "r1/archer/iron-crystal",
+        "r2/shield/iron",
+        "r2/pursuer/iron",
+        "r2/archer/iron-crystal",
+        "r3/thorn/iron",
+        "r3/shield/iron-crystal",
+        "r3/archer/iron"
+      ],
+      "resources": {
+        "guard": 1,
+        "focus": 0,
+        "cooldowns": {
+          "dodge": 0,
+          "characterSkill": 0
+        }
+      }
+    }
+  ],
+  "checkpoint": {
+    "phase": "checkpoint",
+    "experienceEvents": [
+      {
+        "eventId": "run-45abc618-21e6-47e4-b5fb-1316aacb12fa:r1",
+        "amount": 100
+      },
+      {
+        "eventId": "run-45abc618-21e6-47e4-b5fb-1316aacb12fa:r2",
+        "amount": 110
+      },
+      {
+        "eventId": "run-45abc618-21e6-47e4-b5fb-1316aacb12fa:r3",
+        "amount": 110
+      }
+    ],
+    "pendingMaterials": {
+      "ironScrap": 9,
+      "forestCrystal": 3,
+      "brokenTabletCore": 0
+    },
+    "resources": {
+      "guard": 1,
+      "focus": 0,
+      "cooldowns": {
+        "dodge": 0,
+        "characterSkill": 0
+      }
+    }
+  },
+  "settled": {
+    "phase": "camp",
+    "scene": "Camp",
+    "materials": {
+      "ironScrap": 9,
+      "forestCrystal": 3,
+      "brokenTabletCore": 0
+    }
+  },
+  "refreshStages": [
+    "reward",
+    "exit",
+    "checkpoint"
+  ],
+  "transactions": {
+    "reviveDeduplication": true,
+    "lastEnemyAtomicFailure": true,
+    "pickupAtomicFailure": true,
+    "drawAtomicFailure": true,
+    "unclaimedExitGate": true,
+    "withdrawalAtomicFailure": true
+  },
+  "errors": []
+}

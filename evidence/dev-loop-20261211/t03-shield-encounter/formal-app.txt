@@ -1,0 +1,7 @@
+npm notice run neka-blade@0.5.1 test:formal-app
+npm notice run node tests/formal-game.browser.mjs && node tests/shield-encounter.browser.mjs
+Formal Phaser app browser acceptance passed.
+Verified: lifecycle, movement/actions, pause/recovery, blade and bow hits, telegraphed parry, guard protection, two quick revives, and final failure return at 1280x720.
+Evidence: evidence/dev-loop-20261211/t03-multi-enemy/t03-actions-formal-app.json and screenshots.
+R2 shield browser acceptance passed: blade/bow front blocks, heavy breaks without body damage, unique attacks, 90-tick exposure, restoration, rear hits, lane release, live parry and arrow approach direction.
+Evidence: evidence/dev-loop-20261211/t03-shield-encounter/acceptance.json and screenshots.

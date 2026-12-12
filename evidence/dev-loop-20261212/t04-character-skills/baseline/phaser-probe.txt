@@ -1,0 +1,21 @@
+npm notice run neka-blade@0.5.1 test:phaser-probe
+npm notice run node --test phaser-probe/tests/simulation.test.mjs && node phaser-probe/tests/browser.mjs
+✔ the same two seconds of input produce the same 60 Hz simulation state (2.1812ms)
+✔ a long render stall is bounded and reports discarded simulation time (0.2192ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.8618
+PASS: real Phaser Arcade render-rate scenarios
+PASS: live movement, attack and hit stop
+PASS: manual pause and resume
+PASS: blur and no-backlog recovery
+PASS: bounded overload and exact physics step count
+PASS: scene restart call resolved
+Phaser probe browser acceptance passed.
+Verified: shared Arcade path at 30/60/120 Hz, platform/jump, hit stop, one-hit swing, same-tick kill, pause/blur, bounded overload, scene listener lifecycle.
+Evidence: evidence\dev-loop-20261211

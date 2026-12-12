@@ -1,0 +1,11 @@
+{
+  "checked": 58,
+  "failures": [],
+  "files": [
+    "README.md",
+    "ACCEPTANCE.md",
+    "docs/PHASER_MIGRATION.md",
+    "docs/DEVELOPMENT_DECISIONS.md",
+    "docs/design/CAMP_DESIGN.md"
+  ]
+}

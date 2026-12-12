@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101714">
+    <title>林境远征 · Phaser 技术探针</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/phaser.js"></script>
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">NEKA BLADE / ENGINEERING</p>
+          <h1>Phaser 技术探针</h1>
+          <p class="intro">固定模拟步进、平台物理与自定义战斗判定</p>
+        </div>
+        <span class="version-chip" id="phaser-version">加载中</span>
+      </header>
+
+      <div class="workspace">
+        <section class="game-panel" aria-label="Phaser 物理与战斗预览">
+          <div class="game-toolbar">
+            <span>灰盒遭遇场</span>
+            <span class="live-state"><i></i><span id="run-state">初始化</span></span>
+          </div>
+          <div id="game"></div>
+          <div class="game-caption">
+            <span>Arcade Body 管理实体移动与平台碰撞</span>
+            <span>攻击框、受击框由独立判定管理</span>
+          </div>
+        </section>
+
+        <aside class="inspector">
+          <section class="readout">
+            <div class="section-heading">
+              <h2>模拟状态</h2>
+              <span class="small-tag">60 Hz</span>
+            </div>
+            <dl>
+              <div><dt>模拟步数</dt><dd id="simulation-ticks">0</dd></div>
+              <div><dt>物理步数</dt><dd id="physics-steps">0</dd></div>
+              <div><dt>当前帧耗时</dt><dd id="frame-delta">0.0 ms</dd></div>
+              <div><dt>丢弃时间</dt><dd id="dropped-time">0.0 ms</dd></div>
+              <div><dt>角色位置</dt><dd id="player-position">—</dd></div>
+              <div><dt>有效命中</dt><dd id="dummy-hits">0</dd></div>
+              <div><dt>承受命中</dt><dd id="received-hits">0</dd></div>
+            </dl>
+          </section>
+
+          <section class="controls">
+            <h2>操作</h2>
+            <p><kbd>A</kbd><kbd>D</kbd> 或方向键移动</p>
+            <p><kbd>Space</kbd> 跳跃　<kbd>J</kbd> 攻击</p>
+            <p><kbd>P</kbd> 暂停／继续　<kbd>R</kbd> 重置</p>
+          </section>
+
+          <section class="acceptance">
+            <h2>帧率一致性</h2>
+            <p>用同一组输入分别模拟 30、60、120 Hz 渲染，再比较角色位置、落地状态与命中数。</p>
+            <button type="button" id="run-rate-check">运行 30 / 60 / 120 Hz 检查</button>
+            <output id="test-result" aria-live="polite">尚未运行</output>
+          </section>
+
+          <section class="scope-note">
+            <span class="scope-mark"></span>
+            <p>本探针验证框架时序与碰撞职责，不代表正式战斗、美术或数值已经完成。</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>林境武备 · 六武器外形研究</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0;background:#17222a;color:#e2ddd1;font:15px/1.75 "Microsoft YaHei",system-ui,sans-serif; }
+  main { max-width:1328px;margin:auto;padding:36px 24px 60px; }
+  h1 { font-size:32px;line-height:1.4;margin:8px 0 14px; }
+  h2 { font-size:22px;line-height:1.4;margin:0 0 12px; }
+  p { margin:0 0 16px;color:#a8b9bf; }
+  .eyebrow { font-size:12px;letter-spacing:3px;color:#a8dce1; }
+  a { color:#a8dce1;text-underline-offset:4px; }
+  section { margin-top:36px; }
+  .workbench { display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:24px; }
+  .scene { min-width:0;overflow:auto;border:1px solid #435660;border-radius:6px;background:#222c35;padding:24px; }
+  .scene svg { display:block;margin:auto;max-width:none;shape-rendering:crispEdges; }
+  .controls { min-width:0;padding:8px 0; }
+  .label { display:block;color:#b4c3c7;font-size:12px;letter-spacing:2px;margin:0 0 8px; }
+  .choices { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px; }
+  button { font:inherit;color:#c7d3d6;border:1px solid #4e6671;border-radius:4px;background:#263944;padding:6px 14px;cursor:pointer; }
+  button[aria-pressed="true"] { color:#17222a;background:#a8dce1;border-color:#a8dce1; }
+  button:focus-visible,a:focus-visible { outline:2px solid #d6b279;outline-offset:4px; }
+  #weapon-name { font-size:26px;margin:22px 0 4px; }
+  #weapon-meta { color:#d6b279;font-size:13px; }
+  .caption { font-size:13px;color:#a8b9bf;margin:12px 0 0; }
+  .board { width:100%;overflow-x:auto;border:1px solid #435660;border-radius:6px; }
+  .board img { display:block;max-width:none; }
+  .native { overflow-x:auto;padding:20px 0; }
+  .native img { display:block;max-width:none;image-rendering:pixelated; }
+  .rules { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid #435660;padding-top:24px; }
+  .rules strong { display:block;color:#d6b279;font-size:15px;margin-bottom:5px; }
+  @media(max-width:820px) { .workbench{grid-template-columns:1fr}.controls{padding:0}.rules{grid-template-columns:1fr;gap:10px} main{padding:24px 16px 40px} h1{font-size:27px} }
+</style>
+<main>
+  <p class="eyebrow">NEKA BLADE / FIELD ARMORY 01</p>
+  <h1>林境武备 · 六把共享武器</h1>
+  <p>沿用小尺寸像素人物、森林遗迹材料和原有武器辨识点。先看形态，再检查三人持握与尺寸。</p>
+  <p><a href="README.md">形态说明</a> · <a href="weapons.png">武器总览 PNG</a> · <a href="fits.png">十八种配装 PNG</a> · <a href="../character-references-20261210/revision3/index.html">角色参考</a></p>
+  <section aria-labelledby="fit-heading">
+    <h2 id="fit-heading">等比例试装</h2>
+    <div class="workbench">
+      <div class="scene"><svg id="fit-stage" viewBox="0 0 96 88" width="576" height="528" role="img" aria-label="角色武器配装示意"></svg></div>
+      <div class="controls">
+        <span class="label">角色 / 所有武器共用</span>
+        <div id="hero-choices" class="choices" role="group" aria-label="角色"></div>
+        <span class="label">武器</span>
+        <div id="weapon-choices" class="choices" role="group" aria-label="武器"></div>
+        <span class="label">整数倍率</span>
+        <div id="scale-choices" class="choices" role="group" aria-label="倍率">
+          <button type="button" data-scale="1" aria-pressed="false">1×</button><button type="button" data-scale="3" aria-pressed="false">3×</button><button type="button" data-scale="6" aria-pressed="true">6×</button>
+          <button type="button" id="silhouette" aria-pressed="false">看剪影</button>
+        </div>
+        <h3 id="weapon-name"></h3>
+        <p id="weapon-meta"></p>
+        <p id="weapon-note" aria-live="polite"></p>
+        <p class="caption">省略具象持械手；长刀低持拖地，弓身朝外、弦靠内。当前展示静态姿态。</p>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="weapons-heading">
+    <h2 id="weapons-heading">六武器形态</h2>
+    <p>主体统一 5× 整数放大。短刀、长刀、细剑分别用刃长、刃宽和护手区分；锤、弓、杖保留独立负形。</p>
+    <div class="board"><img src="weapons.svg" width="1280" height="1160" alt="六把武器的独立外形，钢青木褐和淡金材料"></div>
+    <p class="caption">原生 1× 对照，可横向滚动。</p>
+    <div class="native"><img src="native-scale.svg" width="384" height="72" alt="六武器原生像素对照"></div>
+  </section>
+  <section aria-labelledby="all-heading">
+    <h2 id="all-heading">三角色 × 六武器</h2>
+    <p>所有角色和武器均为 2×；各角色使用同尺寸武器。窄屏横向滚动。</p>
+    <div class="board"><img src="fits.svg" width="1280" height="1040" alt="浪客林卫星术师各自配装六种共享武器"></div>
+  </section>
+  <section class="rules">
+    <p><strong>统一材料</strong>钢青刃口、木褐构件、少量淡金；藤绿和青晶只用于辨识细节。</p>
+    <p><strong>轮廓优先</strong>保留柄坠带、符纹、弧护手、厚锤头、叶形弓梢、月冠枝托。</p>
+    <p><strong>当前边界</strong>静态形态提案；尚待验证攻击、转向、场景比例与游戏内判定适配。</p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script>
+  const study=window.WEAPON_STUDY;
+  let hero=study.heroes[0], weapon=study.weapons[0], scale=matchMedia('(max-width:820px)').matches?3:6, silhouette=false;
+  const stage=document.querySelector('#fit-stage');
+  function render() {
+    const fit=study.fits.find(f=>f.hero===hero.id&&f.weapon===weapon.id);
+    const weaponArt=study.weapons.find(w=>w.id===weapon.id);
+    stage.setAttribute('data-fit',fit.id);
+    stage.setAttribute('width',96*scale); stage.setAttribute('height',88*scale);
+    stage.setAttribute('aria-label',hero.name+'持'+weapon.name+'的正面配装示意');
+    stage.innerHTML='<rect x="10" y="72" width="77" height="1" fill="#4b6068"/>'+fit.boxes.map(r=>'<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+(silhouette?'#d2dce0':r.color)+'"/>').join('');
+    document.querySelector('#weapon-name').textContent=weapon.name;
+    document.querySelector('#weapon-meta').textContent=weapon.tag+' / '+weaponArt.bounds[2]+'×'+weaponArt.bounds[3]+'px / '+weaponArt.colors+' 色';
+    document.querySelector('#weapon-note').textContent=weapon.note;
+    for(const button of document.querySelectorAll('[data-hero]')) button.setAttribute('aria-pressed',String(button.dataset.hero===hero.id));
+    for(const button of document.querySelectorAll('[data-weapon]')) button.setAttribute('aria-pressed',String(button.dataset.weapon===weapon.id));
+    for(const button of document.querySelectorAll('[data-scale]')) button.setAttribute('aria-pressed',String(+button.dataset.scale===scale));
+    document.querySelector('#silhouette').setAttribute('aria-pressed',String(silhouette));
+  }
+  for(const item of study.heroes) {
+    const b=document.createElement('button');b.type='button';b.dataset.hero=item.id;b.textContent=item.name;
+    b.onclick=()=>{hero=item;render();};document.querySelector('#hero-choices').append(b);
+  }
+  for(const item of study.weapons) {
+    const b=document.createElement('button');b.type='button';b.dataset.weapon=item.id;b.textContent=item.name;
+    b.onclick=()=>{weapon=item;render();};document.querySelector('#weapon-choices').append(b);
+  }
+  for(const b of document.querySelectorAll('[data-scale]')) b.onclick=()=>{scale=+b.dataset.scale;render();};
+  document.querySelector('#silhouette').onclick=()=>{silhouette=!silhouette;render();};
+  render();
+</script>
+</html>

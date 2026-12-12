@@ -11,6 +11,17 @@ node_modules/
 # Generated test evidence and downloaded visual research stay local
 /evidence/*
 !/evidence/.gitkeep
+!/evidence/dev-loop-20261211/
+!/evidence/dev-loop-20261211/**
+!/evidence/dev-loop-20261212/
+!/evidence/dev-loop-20261212/t03-camp-workshop/
+!/evidence/dev-loop-20261212/t03-camp-workshop/**
+!/evidence/dev-loop-20261212/t04-map-access/
+!/evidence/dev-loop-20261212/t04-map-access/**
+!/evidence/dev-loop-20261212/t04-character-skills/
+!/evidence/dev-loop-20261212/t04-character-skills/**
+!/evidence/dev-loop-20261212/t05-camp-story/
+!/evidence/dev-loop-20261212/t05-camp-story/**
 /demo/evidence/*
 !/demo/evidence/.gitkeep
 

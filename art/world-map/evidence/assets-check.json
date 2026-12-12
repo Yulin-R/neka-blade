@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "name": "same seed rebuilds all ten files byte-identically",
+      "pass": true
+    },
+    {
+      "name": "two maps without invented regions",
+      "pass": true
+    },
+    {
+      "name": "world nodes and routes stay inside 640×360",
+      "pass": true
+    },
+    {
+      "name": "forest nodes and routes stay inside 640×360",
+      "pass": true
+    },
+    {
+      "name": "world-base.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "forest-base.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "world-routes.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "forest-routes.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "landmark-camp.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "landmark-court.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "landmark-stele.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "landmark-unknown.png resolution and transparency",
+      "pass": true
+    },
+    {
+      "name": "unreleased cannot turn into level lock",
+      "pass": true
+    },
+    {
+      "name": "missing level is not silently admitted",
+      "pass": true
+    },
+    {
+      "name": "level and story must both pass",
+      "pass": true
+    },
+    {
+      "name": "high difficulty also needs normal clear",
+      "pass": true
+    },
+    {
+      "name": "production thresholds not invented",
+      "pass": true
+    }
+  ],
+  "pass": 17,
+  "hashes": {
+    "world-base.png": "85d1c1f6cc0021e9490567a67b8278398aec039d5667cc4fde2293e2efe6a763",
+    "forest-base.png": "c7c08a8c03122e840ddf6a6e316d2f5c9b61c5bcc31daea7b723b2ad1fca23a7",
+    "world-routes.png": "9bfdea81480a3813a38726a1858fdad2e06b6f26fdf48d1f649f93da1a034b0c",
+    "forest-routes.png": "f635ba0bbaf63af45e2a0f01e72db6d2757438f2390243caee31d279806b933d",
+    "landmark-camp.png": "f4bd58a3d041174deff316972b90a26345b00aa04fc73d8f7cca120b9d089f50",
+    "landmark-court.png": "46ac5c59737dde2ce597927e9eeef3dbe458527b83133fd49d11de2fa111872a",
+    "landmark-stele.png": "d1049268457d61ef23f8ba1eda226ff37d9079b600608b4a16ccfa7c2768d32c",
+    "landmark-unknown.png": "820b761270a3598e14c904b8d90b6e890d4402b2c5b583f4f51ce50f81b296fc"
+  },
+  "note": "Asset/data checks only. Browser evidence is separate."
+}

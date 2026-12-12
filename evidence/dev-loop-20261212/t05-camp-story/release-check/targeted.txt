@@ -1,0 +1,38 @@
+✔ reading camp story uses the saved quest fact without changing a legacy save (1.344ms)
+✔ explicit camp acknowledgement persists once without rewards or mutation (0.3805ms)
+✔ only the current available camp dialogue can be acknowledged (0.477ms)
+✔ success unlocks the ending independently of intro acknowledgement and failure preserves it (0.5003ms)
+✔ optional v1 read receipts round trip and missing receipts never trigger an automatic write (0.7906ms)
+✔ malformed or unknown read receipts cannot overwrite valid bytes (0.8349ms)
+✔ failed receipt persistence leaves the pending dialogue and every saved resource unchanged (0.839ms)
+✔ new sessions use the formal save and leave the legacy Demo key untouched (2.5193ms)
+✔ successful transitions persist once and adopt the result with its metadata (2.5247ms)
+✔ rule and storage failures leave the current state unchanged (0.588ms)
+✔ a failed initial read blocks commits and never replaces the stored bytes (0.1659ms)
+✔ snapshots, transition inputs, and returned results cannot mutate session state (0.2774ms)
+✔ reload retries a failed read and recovers after storage becomes readable (0.2104ms)
+✔ failed reload preserves an already loaded snapshot and does not rewrite storage (0.27ms)
+✔ new save uses the formal key and leaves the legacy Demo key untouched (1.4664ms)
+✔ new character skill choices and expedition loadout round trip together (1.207ms)
+✔ malformed and unsupported saves fail without being replaced (0.1641ms)
+✔ a save is validated and written with one setItem call (0.2042ms)
+✔ version-one saves without optional source clues or skill loadout load unchanged without an automatic write (0.2387ms)
+✔ legacy character skills resolve at expedition start without rewriting profile configuration (0.347ms)
+✔ present character skill loadouts must contain one supported passive and active ID (0.7607ms)
+✔ supported source clues round trip independently of discovery and collection state (0.3125ms)
+✔ present source clues must be a unique array of supported IDs before load or write (0.252ms)
+✔ incomplete envelopes cannot load or overwrite an existing save (0.2238ms)
+✔ write or serialization failure preserves stored bytes and input state (0.2095ms)
+✔ corrupt progress and collections are rejected before any write (0.3714ms)
+✔ corrupt expedition fields and phase relationships cannot turn into rewardable state (1.8537ms)
+✔ a live boss snapshot cannot contain the core drop before defeat (1.1742ms)
+✔ read permission failures remain failures and never create a replacement save (0.1314ms)
+✔ a cyclic runtime snapshot is rejected without a write or uncaught serialization error (0.221ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.4272

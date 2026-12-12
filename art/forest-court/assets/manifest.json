@@ -1,0 +1,624 @@
+{
+  "region": "森之王庭",
+  "id": "forest-court",
+  "version": 3,
+  "seed": 20261210,
+  "tileSize": 32,
+  "columns": 8,
+  "margin": 0,
+  "spacing": 0,
+  "pixelsPerWorldUnit": 32,
+  "lighting": "terrain.png and props.png are unlit albedo for Phaser normal-mapped 2D lighting; matching -normal.png files are required",
+  "normalMaps": {
+    "terrain": "terrain-normal.png",
+    "props": "props-normal.png",
+    "hero": "reference-hero-normal.png"
+  },
+  "bakedFallbacks": {
+    "terrain": "terrain-baked.png",
+    "props": "props-baked.png"
+  },
+  "roomLighting": {
+    "shadow": "sample-room-shadow.png",
+    "direction": [
+      0.707107,
+      0.707107
+    ],
+    "shadowPx": 68530,
+    "scene": "sample-room.json",
+    "rebuildAfterLayoutChange": true
+  },
+  "palette": [
+    "#253634",
+    "#344340",
+    "#4b5143",
+    "#62604b",
+    "#79725a",
+    "#93866c",
+    "#ada17f",
+    "#153c38",
+    "#215344",
+    "#326c4d",
+    "#478555",
+    "#65a95c",
+    "#91c873",
+    "#c8df92",
+    "#394e51",
+    "#526667",
+    "#70817b",
+    "#93a293",
+    "#b5bea6",
+    "#d6d9b9",
+    "#f0e8c9",
+    "#2b3935",
+    "#3d4b3c",
+    "#596044",
+    "#747550",
+    "#939061",
+    "#b0a578",
+    "#d1c397",
+    "#1a454a",
+    "#26636a",
+    "#37858a",
+    "#55aca6",
+    "#8ed4be",
+    "#c7eed1",
+    "#f4f4ce",
+    "#65513c",
+    "#8b6d42",
+    "#af8c52",
+    "#d7b869",
+    "#f0daa0",
+    "#82b9c1",
+    "#9ac8cd",
+    "#add2cf",
+    "#c1ddd1",
+    "#d9e8d5",
+    "#e9edd8",
+    "#558d83",
+    "#6a9e8e",
+    "#7eaf9b",
+    "#9bc3aa",
+    "#b7d4b7"
+  ],
+  "tiles": [
+    {
+      "id": 0,
+      "name": "grass-top-a",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 1,
+      "name": "grass-top-b",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 2,
+      "name": "grass-top-c",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 3,
+      "name": "grass-top-d",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 4,
+      "name": "grass-left",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 5,
+      "name": "grass-right",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 6,
+      "name": "grass-inner-left",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 7,
+      "name": "grass-inner-right",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 8,
+      "name": "soil-a",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 9,
+      "name": "soil-b",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 10,
+      "name": "soil-c",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 11,
+      "name": "soil-root",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 12,
+      "name": "soil-left",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 13,
+      "name": "soil-right",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 14,
+      "name": "soil-bottom-left",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 15,
+      "name": "soil-bottom-right",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 16,
+      "name": "soil-bottom-a",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 17,
+      "name": "soil-bottom-b",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 18,
+      "name": "soil-bottom-c",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 19,
+      "name": "soil-bottom-d",
+      "family": "grass-soil",
+      "collision": "solid"
+    },
+    {
+      "id": 20,
+      "name": "stone-top-a",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 21,
+      "name": "stone-top-b",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 22,
+      "name": "stone-top-left",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 23,
+      "name": "stone-top-right",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 24,
+      "name": "stone-a",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 25,
+      "name": "stone-b",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 26,
+      "name": "stone-left",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 27,
+      "name": "stone-right",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 28,
+      "name": "stone-bottom-left",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 29,
+      "name": "stone-bottom",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 30,
+      "name": "stone-bottom-right",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 31,
+      "name": "stone-carved",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 32,
+      "name": "wood-left",
+      "family": "rootwood",
+      "collision": "oneWay"
+    },
+    {
+      "id": 33,
+      "name": "wood-a",
+      "family": "rootwood",
+      "collision": "oneWay"
+    },
+    {
+      "id": 34,
+      "name": "wood-b",
+      "family": "rootwood",
+      "collision": "oneWay"
+    },
+    {
+      "id": 35,
+      "name": "wood-right",
+      "family": "rootwood",
+      "collision": "oneWay"
+    },
+    {
+      "id": 36,
+      "name": "wood-post",
+      "family": "rootwood",
+      "collision": "none"
+    },
+    {
+      "id": 37,
+      "name": "wood-junction",
+      "family": "rootwood",
+      "collision": "oneWay"
+    },
+    {
+      "id": 38,
+      "name": "root-left",
+      "family": "rootwood",
+      "collision": "oneWay"
+    },
+    {
+      "id": 39,
+      "name": "root-right",
+      "family": "rootwood",
+      "collision": "oneWay"
+    },
+    {
+      "id": 40,
+      "name": "moss-top-a",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 41,
+      "name": "moss-top-b",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 42,
+      "name": "moss-left",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 43,
+      "name": "moss-right",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 44,
+      "name": "stone-inner-left",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 45,
+      "name": "stone-inner-right",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 46,
+      "name": "stone-step-left",
+      "family": "limestone",
+      "collision": "solid"
+    },
+    {
+      "id": 47,
+      "name": "stone-step-right",
+      "family": "limestone",
+      "collision": "solid"
+    }
+  ],
+  "props": [
+    {
+      "name": "court-arch",
+      "width": 240,
+      "height": 272,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "root-tree",
+      "width": 208,
+      "height": 352,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "column-tall",
+      "width": 64,
+      "height": 160,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "column-broken",
+      "width": 80,
+      "height": 112,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "crown-stele",
+      "width": 80,
+      "height": 112,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "fern-a",
+      "width": 64,
+      "height": 48,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "fern-b",
+      "width": 64,
+      "height": 48,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "bush-a",
+      "width": 96,
+      "height": 64,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "bush-b",
+      "width": 96,
+      "height": 64,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "grass-a",
+      "width": 48,
+      "height": 24,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "grass-b",
+      "width": 48,
+      "height": 24,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "root-fan",
+      "width": 128,
+      "height": 64,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "vine-long",
+      "width": 48,
+      "height": 144,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "vine-short",
+      "width": 48,
+      "height": 96,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "spring",
+      "width": 96,
+      "height": 80,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "court-banner",
+      "width": 64,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "mushrooms",
+      "width": 48,
+      "height": 40,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "flowers",
+      "width": 48,
+      "height": 40,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "boulder-a",
+      "width": 96,
+      "height": 64,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "boulder-b",
+      "width": 80,
+      "height": 48,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "root-crown",
+      "width": 128,
+      "height": 96,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "lantern",
+      "width": 32,
+      "height": 64,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "canopy-left",
+      "width": 288,
+      "height": 176,
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "canopy-right",
+      "width": 256,
+      "height": 160,
+      "origin": [
+        0.5,
+        1
+      ]
+    }
+  ],
+  "backgrounds": [
+    {
+      "file": "background-sky.png",
+      "parallax": 0
+    },
+    {
+      "file": "background-far.png",
+      "parallax": 0.22
+    },
+    {
+      "file": "background-mid.png",
+      "parallax": 0.5
+    }
+  ],
+  "files": [
+    "terrain.png",
+    "terrain-baked.png",
+    "terrain-normal.png",
+    "props.png",
+    "props-baked.png",
+    "props-normal.png",
+    "props.json",
+    "background-sky.png",
+    "background-far.png",
+    "background-mid.png",
+    "forest-court.tsj",
+    "sample-room.json",
+    "sample-room-shadow.png",
+    "reference-hero.png",
+    "reference-hero-normal.png",
+    "tile-names.json"
+  ]
+}

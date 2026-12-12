@@ -1,0 +1,34 @@
+{
+  "recordedAt": "2026-12-12T14:42:52.3307256+08:00",
+  "head": "9d3a1284baf88516608aa0b91893b9bc3a8d649f",
+  "pushRun": 48942320087,
+  "pullRequestRun": 48942326172,
+  "conclusion": "failure",
+  "passedBeforeFailure": [
+    "formal-game.browser.mjs",
+    "shield-encounter.browser.mjs",
+    "spear-encounter.browser.mjs",
+    "room-flow component transactions"
+  ],
+  "pullRequestFailure": {
+    "leg": "R1 close-range heavy after skill",
+    "crossbowDownedTick": 636,
+    "centralParryTick": 309,
+    "guardAfterCentralHit": 1,
+    "castTick": 619,
+    "guardAfterArrow": 0,
+    "centralIncomingHitTick": 252
+  },
+  "pushFailure": {
+    "leg": "R1 earned-focus skill cast",
+    "crossbowDownedTick": 656,
+    "liveFocusAfterDowned": 15,
+    "savedFocusAfterDowned": 0,
+    "castTick": 643,
+    "message": "the earned-focus cost is persisted"
+  },
+  "diagnosis": "Both routes suffered damage before the intended no-hit cast/counter acceptance; death correctly restored saved room-entry resources while exposing spent live focus. Keep original persistence and no-hit assertions; synchronize real inputs and observations with simulation ticks.",
+  "artifact": "test-failure-48942326172-1",
+  "rawArtifacts": "ci-9d3a128-pr",
+  "next": "Route package continuation1/1; final full three-skill acceptance pending."
+}

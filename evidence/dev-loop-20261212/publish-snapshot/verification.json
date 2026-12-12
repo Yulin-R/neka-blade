@@ -1,0 +1,116 @@
+{
+  "checkedAt": "2026-12-12T04:58:25.052Z",
+  "purpose": "user-requested commit and push of progress snapshot",
+  "baseCommit": "e8d4758bbcf8ebda37b0ae5b16a351f32c929995",
+  "branch": "codex/demo-sync",
+  "remote": "origin",
+  "checks": {
+    "syntax": "pass",
+    "routeSelector": "8 passed",
+    "runtimeAndTestFingerprints": "50 matched",
+    "localMarkdownLinks": "38 valid",
+    "credentialMarkerScan": "pass",
+    "runtimeDiffAgainstF9d70b8": "empty",
+    "diffCheck": "pass"
+  },
+  "knownFailure": "wind-wave R1 central melee; t08 incomplete; full formal browser CI may fail",
+  "reusedEvidence": "evidence/dev-loop-20261212/context-recovery/validation.json",
+  "newBrowserOrGameTestsRun": false,
+  "selectedFiles": [
+    {
+      "path": "STATUS.md",
+      "bytes": 7382,
+      "sha256": "d862269f81c2025e1a5c8e2e3f694de85c68881afeffc3674992bdd992820d68"
+    },
+    {
+      "path": "docs/DEVELOPMENT_DECISIONS.md",
+      "bytes": 40268,
+      "sha256": "8d2b85458fcf7ae05dd82cdbda71d1082c64593d0ef9ecc710188811c0f471d9"
+    },
+    {
+      "path": "docs/STATUS_HISTORY_2026-12-12.md",
+      "bytes": 97340,
+      "sha256": "65b3d0881a6be0389fb7a6697c3c1b797773962390592b9923fd4947d1a3482d"
+    },
+    {
+      "path": "tests/room-flow.browser.mjs",
+      "bytes": 42261,
+      "sha256": "ac902353819571e8e77d8cf5e40065b4f5990a4f4802f867002bc8a4ee05d63b"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/concentration.txt",
+      "bytes": 187,
+      "sha256": "54834d902552fa713fd5a1a4ec951a2279c2f053e89da3cc0096e276d9f5e291"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/final-checks.json",
+      "bytes": 923,
+      "sha256": "5929d93f173f09782769a482a1da8303a64304910111446372591ae02cd50a50"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/invalid-skill.txt",
+      "bytes": 621,
+      "sha256": "08dfa7f817359b90cb68522909ad63e133aa1abb42d37d0da8e772db4eede30b"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/selection-smoke.txt",
+      "bytes": 342,
+      "sha256": "c275aa8dbfbd312785a8af33f15941098eed244dc39357a24cf8e4db2f867286"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/skill-validation.txt",
+      "bytes": 586,
+      "sha256": "e6debf5583e2f372347b95970722f067aac6b9d8c8d961ee7dd7f6790df8d40b"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/t03-room-flow/concentration/playable-route.json",
+      "bytes": 7419,
+      "sha256": "037b8b432008382577bd01639f1f5efb42f39292551445889067e2dc96a2f8e6"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/t03-room-flow/concentration/route-r1-clear.png",
+      "bytes": 99929,
+      "sha256": "d17a06ee9629337c7f0dd2fe29f002e54233bcda2b71488a2becda389261b338"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/t03-room-flow/concentration/route-r1-skill-refresh.png",
+      "bytes": 94493,
+      "sha256": "01a3d598dd69f2e49872b8a29c71619d67676ad3f5af52446d1ae0855e352fe9"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/t03-room-flow/concentration/route-r2-clear.png",
+      "bytes": 100203,
+      "sha256": "c1ddf32321acbb1b097d1bf8f3ed717dc5a458ef6d77e337f15aaf04eaab2bca"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/t03-room-flow/concentration/route-r3-clear.png",
+      "bytes": 100179,
+      "sha256": "5e716a6f9a36fa74f10ffe4eaeadcfca72cdd93f8c0fac8c93d04868f67f4389"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/t03-room-flow/concentration/route-r3-skill-revive.png",
+      "bytes": 90270,
+      "sha256": "84d6bf2985291636fe0f9eb9f4dc20f61502caad0dadefaca07cab4d8ba60620"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/t03-room-flow/wind-wave/route-failure.png",
+      "bytes": 96082,
+      "sha256": "c9f00d08cc35e8a8ca5c36e563d0de46bb2d69fe63946710abf41e6240c480ee"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/validation.json",
+      "bytes": 10597,
+      "sha256": "66d0f88b9f44b2f636acb543ddffdd26b14222ca6a1cc15c939bc1b76457a02c"
+    },
+    {
+      "path": "evidence/dev-loop-20261212/context-recovery/wind-wave.txt",
+      "bytes": 10019,
+      "sha256": "9c9136898deccbb558438bab410716c57b5d9403af8583d9b8ccd19f1952cf9c"
+    },
+    {
+      "path": "evidence/forest-court-20261210/acceptance.json",
+      "bytes": 2339,
+      "sha256": "04921802004389b24b5ac996a371096a2259cbeab382fbdaee83a49dc2ee7482"
+    }
+  ]
+}

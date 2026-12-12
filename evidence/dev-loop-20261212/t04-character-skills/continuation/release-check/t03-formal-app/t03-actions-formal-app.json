@@ -1,0 +1,224 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1280,
+    "height": 720,
+    "deviceScaleFactor": 1
+  },
+  "phaserVersion": "4.2.1",
+  "initialCamp": {
+    "scene": "Camp",
+    "screenshot": "t03-actions-camp.png"
+  },
+  "expedition": {
+    "room": 1,
+    "weapon": "blade",
+    "xAfterMove": 110.13333333333334,
+    "yAfterJump": 441.84,
+    "screenshot": "t03-actions-expedition.png"
+  },
+  "combatInput": {
+    "light": {
+      "kind": "light1",
+      "frame": 5,
+      "id": 1,
+      "direction": 1,
+      "active": true,
+      "aimAngle": 0,
+      "fireProjectile": false,
+      "parryActive": false,
+      "invulnerable": false,
+      "movementScale": 0.6,
+      "dodgeSpeed": 0,
+      "jump": false,
+      "talentDamageBonus": 0
+    },
+    "dodge": {
+      "kind": "dodge",
+      "frame": 0,
+      "id": 2,
+      "direction": 1,
+      "active": true,
+      "aimAngle": 0,
+      "fireProjectile": false,
+      "parryActive": false,
+      "invulnerable": true,
+      "movementScale": 0,
+      "dodgeSpeed": 14,
+      "jump": false,
+      "talentDamageBonus": 0
+    },
+    "parryActive": true,
+    "screenshot": "t03-actions-combat.png"
+  },
+  "bow": {
+    "keyboardLeftAngle": 3.141592653589793,
+    "mouseLeftAngle": -1.9905639615703434,
+    "expectedLeftAngle": -1.9905639615703437,
+    "mouseRightAngle": -1.1967751682728411,
+    "expectedAngle": -1.1967751682728411,
+    "projectileCount": 1,
+    "meleeArcVisible": false,
+    "screenshot": "t03-actions-bow-shot.png"
+  },
+  "combatClosure": {
+    "blade": {
+      "parry": {
+        "type": "parry",
+        "tick": 74,
+        "attackId": "pursuer-a:attack:1",
+        "enemyId": "pursuer-a",
+        "focusGain": 20,
+        "focus": 20
+      },
+      "guardAfterParry": 2,
+      "enemyAfterCounter": 1
+    },
+    "bow": {
+      "enemyHealth": 1,
+      "playerProjectileCount": 0,
+      "meleeArcVisible": false
+    },
+    "coordination": {
+      "meleeTelegraph": {
+        "type": "enemy_telegraph",
+        "tick": 21,
+        "enemyId": "pursuer-b",
+        "lane": "melee",
+        "meleeSlot": "pursuer-b",
+        "rangedSlot": "crossbow-a"
+      },
+      "rangedTelegraph": {
+        "type": "enemy_telegraph",
+        "tick": 21,
+        "enemyId": "crossbow-a",
+        "lane": "ranged",
+        "meleeSlot": "pursuer-b",
+        "rangedSlot": "crossbow-a"
+      },
+      "slotsAfterStart": {
+        "melee": "pursuer-b",
+        "ranged": "crossbow-a"
+      }
+    },
+    "crossbow": {
+      "hit": {
+        "type": "player_attack_resolved",
+        "tick": 62,
+        "attackId": "crossbow-a:attack:1",
+        "enemyId": "crossbow-a",
+        "outcome": "hit"
+      },
+      "guard": 1,
+      "projectileAttack": {
+        "type": "enemy_attack",
+        "tick": 62,
+        "enemyId": "crossbow-a",
+        "lane": "ranged",
+        "kind": "projectile"
+      }
+    },
+    "bowCrossbowKill": {
+      "weapon": "bow",
+      "enemyHealth": 0,
+      "hit": {
+        "type": "enemy_hit",
+        "tick": 32,
+        "enemyId": "crossbow-a",
+        "attackId": "player-action:1",
+        "damage": 1,
+        "health": 1
+      }
+    },
+    "bladeCrossbowHit": {
+      "weapon": "blade",
+      "enemyId": "crossbow-a",
+      "health": 1,
+      "hit": {
+        "type": "enemy_hit",
+        "tick": 24,
+        "enemyId": "crossbow-a",
+        "attackId": "player-action:1",
+        "damage": 1,
+        "health": 1
+      }
+    },
+    "secondaryParry": {
+      "enemyId": "pursuer-b",
+      "guard": 2
+    },
+    "simultaneous": {
+      "guard": 1,
+      "outcomes": [
+        {
+          "type": "player_attack_resolved",
+          "tick": 18,
+          "attackId": "crossbow-a:attack:batch",
+          "enemyId": "crossbow-a",
+          "outcome": "hit"
+        },
+        {
+          "type": "player_attack_resolved",
+          "tick": 18,
+          "attackId": "pursuer-b:attack:batch",
+          "enemyId": "pursuer-b",
+          "outcome": "same_tick"
+        }
+      ]
+    },
+    "damage": {
+      "firstHit": {
+        "type": "player_hit",
+        "tick": 74,
+        "attackId": "pursuer-a:attack:1",
+        "enemyId": "pursuer-a",
+        "damage": 1,
+        "guard": 1
+      },
+      "downed": {
+        "guard": 0,
+        "maxGuard": 3,
+        "protectedUntil": 176,
+        "lastDamageTick": 131,
+        "dead": true,
+        "resolvedAttackIds": [
+          "pursuer-a:attack:1",
+          "pursuer-a:attack:2"
+        ]
+      },
+      "revivesRemainingAfterFirstDown": 1,
+      "revivesRemainingAfterSecondDown": 0,
+      "revivesRemainingAfterFinalDown": null,
+      "reviveCountAfterFirstRevive": 1,
+      "guardAfterRevive": 2,
+      "finalFailureReturnedToCamp": true
+    },
+    "consoleErrors": []
+  },
+  "sceneLifecycle": {
+    "campRunning": [
+      "Camp"
+    ],
+    "expeditionRunning": [
+      "Expedition"
+    ],
+    "pauseRunning": [
+      "Pause"
+    ],
+    "expeditionPausedDuringPauseScene": true,
+    "refreshedRunRecovered": true
+  },
+  "pauseResume": {
+    "manualPauseTick": 124,
+    "manualPauseSurvivedFocusReturn": true,
+    "focusPauseTick": 125,
+    "focusPauseStoppedSimulation": true,
+    "focusPauseAutomaticallyResumed": true
+  },
+  "resourceRetry": {
+    "failedAssetRequests": 3,
+    "recoveredToCamp": true,
+    "screenshot": "t03-actions-resource-retry.png"
+  },
+  "pageErrors": []
+}

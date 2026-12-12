@@ -1,0 +1,343 @@
+{
+  "recordedAt": "2026-12-12T07:37:53.970Z",
+  "basedOnCommit": "e1f1a4c9aee211d0e32516c347715b9001bec093",
+  "github": {
+    "prRun": "48946196823",
+    "pushRun": "48946191853",
+    "source": "gh run view, --log-failed, annotations and downloaded failure artifacts",
+    "guardianResult": "both complete guardian component checks and blade/bow victory routes pass",
+    "failure": {
+      "leg": "R1 ruin and crossbow",
+      "guard": 1,
+      "playerHit": {
+        "type": "player_hit",
+        "tick": 256,
+        "attackId": "pursuer-b:attack:1",
+        "enemyId": "pursuer-b",
+        "damage": 1,
+        "guard": 1
+      },
+      "laterParry": {
+        "type": "parry",
+        "tick": 313,
+        "attackId": "pursuer-b:attack:2",
+        "enemyId": "pursuer-b",
+        "focusGain": 20,
+        "focus": 40
+      },
+      "errors": []
+    }
+  },
+  "scope": "Only workshop input/observation timing and two character-skill reaction scenarios; no product, demo, dependency, assertion or value changes.",
+  "disclosure": "Held simulation ticks across browser transport and real input. Component fixtures unchanged. Full workshop route has no actor/resource/save fixtures; existing save-write fault injection preserved. Character rendering-rate/pause/focus tests keep existing controls and are verified in the full normal suite, not in the two-scenario stress subset.",
+  "environment": {
+    "node": "v24.18.1",
+    "chrome": "154.0.8037.98",
+    "phaser": "4.2.1",
+    "viewport": "1280x720",
+    "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": "C:/Program Files/Google/Chrome/Application/chrome.exe"
+  },
+  "results": [
+    {
+      "mode": "normal",
+      "command": "node tests/camp-workshop.browser.mjs",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T07:32:23.060Z",
+      "completedAt": "2026-12-12T07:33:01.397Z",
+      "browser": "154.0.8037.98",
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "revives": 2
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "revives": 2
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "revives": 2
+        }
+      ],
+      "inputReceipts": 36,
+      "inputTickDrift": 0,
+      "settlement": {
+        "materials": {
+          "ironScrap": 9,
+          "forestCrystal": 3,
+          "brokenTabletCore": 0
+        },
+        "settlementCount": 1
+      },
+      "craft": {
+        "failedWriteNotAdopted": true,
+        "duplicateNotCharged": true,
+        "survivesRefresh": true,
+        "materials": {
+          "ironScrap": 1,
+          "forestCrystal": 1,
+          "brokenTabletCore": 0
+        }
+      },
+      "bowBaseDamage": 1.05,
+      "errors": []
+    },
+    {
+      "mode": "stress",
+      "command": "WORKSHOP_STRESS_MODE=stress node evidence/pr6-fix-20261212/workshop/stress-runner.mjs",
+      "exitCode": 0,
+      "startedAt": "2026-12-12T07:33:14.997Z",
+      "completedAt": "2026-12-12T07:33:26.913Z",
+      "browser": "154.0.8037.98",
+      "rooms": [
+        {
+          "room": 1,
+          "guard": 2,
+          "revives": 2
+        },
+        {
+          "room": 2,
+          "guard": 2,
+          "revives": 2
+        },
+        {
+          "room": 3,
+          "guard": 2,
+          "revives": 2
+        }
+      ],
+      "inputReceipts": 36,
+      "inputTickDrift": 0,
+      "settlement": {
+        "materials": {
+          "ironScrap": 9,
+          "forestCrystal": 3,
+          "brokenTabletCore": 0
+        },
+        "settlementCount": 1
+      },
+      "craft": {
+        "failedWriteNotAdopted": true,
+        "duplicateNotCharged": true,
+        "survivesRefresh": true,
+        "materials": {
+          "ironScrap": 1,
+          "forestCrystal": 1,
+          "brokenTabletCore": 0
+        }
+      },
+      "bowBaseDamage": 1.05,
+      "errors": []
+    }
+  ],
+  "stress": {
+    "ticksPerRender": 5,
+    "keys": 33,
+    "screenshots": 99,
+    "tickDrift": 0
+  },
+  "characterRegression": {
+    "baseline": "Original e1f1a4c two-scenario pressure run fails with missed guardian slash, reflection of next attack and death; character-baseline.log and character-baseline/t04-character-skills/browser/acceptance.json",
+    "pressureCommand": "WORKSHOP_STRESS_MODE=stress STRESS_TEST=character-skills node evidence/pr6-fix-20261212/workshop/stress-runner.mjs",
+    "pressureSubsetOnly": [
+      "realReflectionDuringConcentration",
+      "earnedFocusAndRestore"
+    ],
+    "pressurePassed": true,
+    "pressureDetails": {
+      "realReflectionDuringConcentration": {
+        "fixture": "legal checkpoint; all boss counters from real Q/F input",
+        "castTick": 150,
+        "counterTick": 164,
+        "hitTick": 165,
+        "reflectionTravelTicks": 1,
+        "guardianHealth": 11,
+        "guard": 2,
+        "clockControl": "held simulation ticks during browser transport; real input and no actor mutations",
+        "timing": [
+          {
+            "key": "q",
+            "tick": 60,
+            "deliveredTick": 60,
+            "held": true,
+            "received": true
+          },
+          {
+            "key": "f",
+            "tick": 149,
+            "deliveredTick": 149,
+            "held": true,
+            "received": true
+          },
+          {
+            "key": "q",
+            "tick": 162,
+            "deliveredTick": 162,
+            "held": true,
+            "received": true
+          }
+        ]
+      },
+      "earnedFocusAndRestore": {
+        "fixture": "valid initial expedition with zero focus; real D/Q/F/R input; no actor mutations",
+        "focusAfterParries": [
+          20,
+          40
+        ],
+        "focusAfterCast": 15,
+        "focusAfterRevive": 0,
+        "cooldownAfterRevive": 0,
+        "repeatedAttackId": "pursuer-a:attack:1",
+        "retryFocusGain": 20,
+        "focusAfterReload": 0,
+        "focusAfterNewParry": 20,
+        "clockControl": "held simulation ticks during browser transport; real input and no actor/resource mutations",
+        "timing": [
+          {
+            "key": "q",
+            "tick": 69,
+            "deliveredTick": 69,
+            "held": true,
+            "received": true
+          },
+          {
+            "key": "q",
+            "tick": 124,
+            "deliveredTick": 124,
+            "held": true,
+            "received": true
+          },
+          {
+            "key": "f",
+            "tick": 138,
+            "deliveredTick": 138,
+            "held": true,
+            "received": true
+          },
+          {
+            "key": "r",
+            "tick": 255,
+            "deliveredTick": 255,
+            "held": true,
+            "received": true
+          },
+          {
+            "key": "q",
+            "tick": 295,
+            "deliveredTick": 295,
+            "held": true,
+            "received": true
+          },
+          {
+            "key": "q",
+            "tick": 49,
+            "deliveredTick": 49,
+            "held": true,
+            "received": true
+          }
+        ]
+      }
+    },
+    "normalCommand": "node tests/character-skills.browser.mjs",
+    "normalGroups": 16,
+    "normalPassed": true,
+    "telemetry": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "ignoredFaviconRequests": [
+        {
+          "page": "new-save-defaults",
+          "sourceUrl": "http://127.0.0.1:64769/favicon.ico",
+          "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "page": "boss-skill-concentration",
+          "sourceUrl": "http://127.0.0.1:64769/favicon.ico",
+          "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        }
+      ]
+    }
+  },
+  "integration": {
+    "map": {
+      "command": "node tests/map-access.browser.mjs",
+      "passed": true,
+      "groups": 6
+    },
+    "story": {
+      "command": "node tests/camp-story.browser.mjs",
+      "groups": 8,
+      "errors": []
+    }
+  },
+  "relevantFileHashes": [
+    {
+      "file": "tests/camp-workshop.browser.mjs",
+      "sha256": "52323a03fe0d6672823d91d7778682fa6e2a9d208d934dfdd3f01a0200dbc4b3"
+    },
+    {
+      "file": "tests/character-skills.browser.mjs",
+      "sha256": "86c6c50a648fd55accc11891757d71b851a8389aa474b935dfa997772f2658c0"
+    },
+    {
+      "file": "src/scenes/expedition-scene.js",
+      "sha256": "f2657031048027a5a05a59ce8425f3eab1b84f30a895ed5cddba7e35ac8c9d90"
+    },
+    {
+      "file": "src/runtime/fixed-step.js",
+      "sha256": "8c69fd0981cea02809456a6c449b710a675081407f9e76daf3d6eb4f70d71b4d"
+    },
+    {
+      "file": "package.json",
+      "sha256": "810982a36889a95117186d5ee164496d99ba6dccdef226a560780c0c91d2707f"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "2670443cf093038e922c633f343d26182f94937327641fc92b2d5303abc44c62"
+    }
+  ],
+  "protectedDirtyFiles": 19,
+  "remaining": "Final Ubuntu CI pending push",
+  "commandTimes": [
+    {
+      "log": "normal",
+      "startedAt": "2026-12-12T07:32:23.060Z",
+      "completedAt": "2026-12-12T07:33:01.397Z",
+      "exitCode": 0
+    },
+    {
+      "log": "stress",
+      "startedAt": "2026-12-12T07:33:14.997Z",
+      "completedAt": "2026-12-12T07:33:26.913Z",
+      "exitCode": 0
+    },
+    {
+      "log": "character-stress",
+      "startedAt": "2026-12-12T07:35:43.787Z",
+      "completedAt": "2026-12-12T07:35:48.567Z",
+      "exitCode": 0
+    },
+    {
+      "log": "map",
+      "startedAt": "2026-12-12T07:36:02.475Z",
+      "completedAt": "2026-12-12T07:36:06.289Z",
+      "exitCode": 0
+    },
+    {
+      "log": "character",
+      "startedAt": "2026-12-12T07:36:06.307Z",
+      "completedAt": "2026-12-12T07:36:47.153Z",
+      "exitCode": 0
+    },
+    {
+      "log": "story",
+      "startedAt": "2026-12-12T07:36:47.172Z",
+      "completedAt": "2026-12-12T07:36:55.172Z",
+      "exitCode": 0
+    }
+  ]
+}

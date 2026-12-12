@@ -1,0 +1,11 @@
+✔ active blade moves hit enemies touching the front of the player in both directions (0.9792ms)
+✔ close melee hits retain facing, action-active and living-target gates (0.652ms)
+✔ melee reach keeps its existing tip origin and its 0.95-radian facing sector (0.2424ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.1987
