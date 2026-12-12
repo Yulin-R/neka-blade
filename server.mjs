@@ -21,6 +21,7 @@ const files = new Map([
   ['/src/domain/player-actions.js', ['src/domain/player-actions.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/player-movement.js', ['src/domain/player-movement.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/talent-effects.js', ['src/domain/talent-effects.js', 'text/javascript; charset=utf-8']],
+  ['/src/domain/trinkets.js', ['src/domain/trinkets.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/character-skills.js', ['src/domain/character-skills.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/camp-story.js', ['src/domain/camp-story.js', 'text/javascript; charset=utf-8']],
   ['/src/domain/progression.js', ['src/domain/progression.js', 'text/javascript; charset=utf-8']],
