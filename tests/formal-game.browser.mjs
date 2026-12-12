@@ -103,15 +103,21 @@ try {
   }), [true, true, true], 'each R1 enemy starts over a colliding floor tile');
   await page.screenshot({ path: path.join(evidenceDirectory, 't03-actions-expedition.png'), fullPage: true });
 
-  await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(x => window.__nekaFormal.snapshot().player.x > x + 24, initial.player.x);
-  await page.keyboard.up('ArrowRight');
+  // Move away from the encounter: a slow render can overshoot a rightward
+  // movement poll into aggro range and let an enemy interrupt the action checks.
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(x => window.__nekaFormal.snapshot().player.x < x - 24, initial.player.x);
+  await page.keyboard.up('ArrowLeft');
   const moved = await page.evaluate(() => window.__nekaFormal.snapshot());
+  assert.ok(moved.player.x < initial.player.x - 24);
   await page.keyboard.press('Space');
   await page.waitForFunction(y => window.__nekaFormal.snapshot().player.y < y - 12, moved.player.y);
   const jumped = await page.evaluate(() => window.__nekaFormal.snapshot());
   assert.ok(jumped.player.y < moved.player.y - 12);
   await page.waitForFunction(() => window.__nekaFormal.snapshot().player.grounded);
+  const actionStart = await page.evaluate(() => window.__nekaFormal.snapshot());
+  assert.equal(actionStart.enemy.encounterStarted, false, 'action timing checks start outside enemy aggro range');
+  assert.equal(actionStart.playerCombat.guard, initial.playerCombat.guard);
   await page.evaluate(() => {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
     const tick = scene.tick;
@@ -124,7 +130,8 @@ try {
       const result = tick.apply(this, args);
       const combat = { ...this.lastAction };
       observation.samples.push({ tick: this.metrics.simulationTicks, ...combat });
-      if (observation.samples.length > 300) observation.samples.shift();
+      // Keep the triggering action as well as the latest ticks if a wait fails.
+      if (observation.samples.length > 300) observation.samples.splice(150, 1);
       const target = observation.target;
       if (target && combat.kind === target.kind
         && (!target.flag || combat[target.flag] === true)
@@ -141,6 +148,7 @@ try {
   let lightAction;
   let dodgeAction;
   let actionSamples;
+  let actionEnd;
   try {
     lightAction = await observeCombat(page, { kind: 'light1', flag: 'active' }, 'j');
     assert.equal(lightAction.kind, 'light1');
@@ -156,6 +164,10 @@ try {
     const parryAction = await observeCombat(page, { kind: 'parry', flag: 'parryActive' }, 'q');
     assert.equal(parryAction.parryActive, true);
     actionSamples = await page.evaluate(() => window.__combatObservation.samples);
+    actionEnd = await page.evaluate(() => window.__nekaFormal.snapshot());
+    assert.equal(actionEnd.enemy.encounterStarted, false, 'isolated action checks never activate the encounter');
+    assert.equal(actionEnd.playerCombat.guard, actionStart.playerCombat.guard);
+    assert.equal(actionEnd.combatEvents.some(event => event.type === 'player_hit'), false);
   } finally {
     await page.evaluate(() => window.__combatObservation.restore());
   }
@@ -647,7 +659,7 @@ try {
     phaserVersion: await page.evaluate(() => window.__nekaFormal.phaserVersion),
     initialCamp: { scene: 'Camp', screenshot: 't03-actions-camp.png' },
     expedition: { room: initial.roomNumber, weapon: initial.weaponId, xAfterMove: moved.player.x, yAfterJump: jumped.player.y, screenshot: 't03-actions-expedition.png' },
-    combatInput: { light: lightAction, dodge: dodgeAction, parryActive: true, catchUpSteps: 5, tickSamples: actionSamples, screenshot: 't03-actions-combat.png' },
+    combatInput: { light: lightAction, dodge: dodgeAction, parryActive: true, catchUpSteps: 5, tickSamples: actionSamples, isolation: { startX: actionStart.player.x, endX: actionEnd.player.x, encounterStartedBefore: actionStart.enemy.encounterStarted, encounterStartedAfter: actionEnd.enemy.encounterStarted, guardBefore: actionStart.playerCombat.guard, guardAfter: actionEnd.playerCombat.guard, playerHitCount: actionEnd.combatEvents.filter(event => event.type === 'player_hit').length }, screenshot: 't03-actions-combat.png' },
     bow: { keyboardLeftAngle: keyboardLeftShot.angle, mouseLeftAngle: mouseLeftEvent.angle, expectedLeftAngle, mouseRightAngle: bowShotEvent.angle, expectedAngle: expectedBowAngle, projectileCount: bowShot.projectiles.length, meleeArcVisible: bowShot.attackArcVisible, screenshot: 't03-actions-bow-shot.png' },
     combatClosure: combatEvidence,
     sceneLifecycle: { campRunning: ['Camp'], expeditionRunning: ['Expedition'], pauseRunning: ['Pause'], expeditionPausedDuringPauseScene: true, refreshedRunRecovered: true },

@@ -1,63 +1,60 @@
 # 开发状态
-Updated: 2026-12-12 12:58 (+08:00)
-Current task: 保存并推送当前开发进度快照；T03 / C08 t08风浪路线仍未完成
-Mode: workflow-maintenance / 主线程执行
+Updated: 2026-12-12 14:18 (+08:00)
+Current task: PR #6动作测试隔离修复已本地验证，待提交推送及Ubuntu完整CI
+Mode: pr-fix / subagent off（工作包已完成，主线程交付）
 
 ## 恢复入口
 
-先读本页、相关diff与验证表，再从下一步继续。压缩、换模型或新会话本身不触发测试。命令、相关源码／测试／锁文件、必要环境一致且证据存在时复用原结果；相关变更、证据缺失或未解决失败触发对应验证。最后一次相关修改后，交付所需门禁集中执行一次。普通文档、截图和日志变化不使运行测试失效。
+先读本页、相关diff与验证表。恢复或压缩本身不触发测试；相关源码、测试、锁文件和必要环境一致且证据存在时复用结果，相关修改或未解决失败只触发受影响验证。普通文档、截图和日志变化不使运行测试失效。
 
-- 根目录：`E:/Project/ai-game/neka-blade`；分支：`codex/demo-sync`；HEAD：`e8d4758`。工作区有既存未提交改动，不能整体覆盖、回退、暂存或清理。
-- 本页为当前状态唯一入口。[历史档案](docs/STATUS_HISTORY_2026-12-12.md)完整保留原620行状态、协作记录、条款矩阵、验证和交付记录；定位具体历史问题时按需读取。
-- 原开发聊天：`01a26792-bf49-78b0-8d78-0d36046f4a7d`，本轮核对为idle。本次维护无新子代理分派；原循环协作依据与分派见档案，恢复时核对资源归属。
+- 根目录：`E:/Project/ai-game/neka-blade`；分支：`codex/demo-sync`；PR #6，base `main`，不合并。
+- 实现提交：`4cc525426ca5001f9d7049e875bd5d5e1355cdb9`；CI环境设置修正：`f25d5cd6a1c387aa60394c89d16039e9f972e107`，均已推送并由`git ls-remote`核对。
+- 既存GDD与18份证据的SHA256均与接管基线一致，未暂存。既存用户服务保留，只结束本任务自启进程。
+- 当前状态唯一入口为本页；[完整历史](docs/STATUS_HISTORY_2026-12-12.md)保留原开发记录。此前维护、筛选入口和首次提交快照见`4a78f5a`版本的STATUS。
 
-## 当前开发目标与失败点
+## 本次修复与需求映射
 
-- 原循环：`20261211-playable-slice`。来源：[GDD](GDD.md)、[迁移顺序](docs/PHASER_MIGRATION.md)、[F01–F19验收](ACCEPTANCE.md)。T00–T02已完成；T03固定切片仍在推进，完成后进入T04扩展／生成。
-- t07默认疾风步真实三房路线及贴身刀招修复已提交`f9d70b8`；状态提交`e8d4758`，未推送。
-- t08目标：真实选择凝神／风浪，逐房招架赚取费用，验证施放、跨房资源／冷却、R1奖励刷新、R3倒下／复起回滚、拾取与撤离。现有t08脚本改动未提交。
-- 最新失败：本轮只跑风浪，在`R1: central melee`等待超时（12000ms），最终护势0、专注10。t08保持未完成；尚无证据证明产品运行时代码存在缺陷。
-- 凝神本轮三房路线通过，errors为空。默认疾风步保留t07历史通过记录，本轮未复跑该路线。
+| 问题／契约 | 实现 | 验证／证据 |
+|---|---|---|
+| PR #6普通攻击有效窗口被渲染轮询漏过 | `tests/formal-game.browser.mjs`逐模拟tick观察、匹配窗口暂停测试时钟，保留真实输入并恢复原方法 | 最大5tick渲染批次下捕获有效帧，轻击第12帧下一tick取消为闪避；完整入口通过 |
+| Ubuntu动作测试意外引敌，受伤中断轻击而永远等不到取消窗 | 初段真实向左移动并保留超过24px位移要求；动作前后核对遭遇未激活、护势不变与零伤害 | Ubuntu失败工件明确受伤链；最终完整入口及移动／跳跃／动作5tick/render受控验证通过 |
+| C08风浪击退后中央近战超时、冷却跨房与R3死亡复起 | `tests/room-flow.browser.mjs`复用中央招架反击，末尾弩手处施放并拾取；R3出生点等待冷却自然归零 | 三房专注10／20／30，无伤推开、非零冷却跨房、刷新、复起回滚、撤离9铁屑3林晶 |
+| Linux失败缺少现场工件 | `.github/workflows/tests.yml`步骤内设置专用证据目录，失败上传正式／Demo证据和服务日志，保留7天 | `f25d5cd`失败工件已上传并用于确定受伤中断原因 |
+
+游戏运行源码、技能数值、冻结Demo、依赖与锁文件未改。未加固定sleep、跳过路线或放宽原断言；三条技能路线均保持角色／敌人运行态修改0、出征后资源／进度夹具0。
 
 ## 验证表
 
-文件SHA256、环境、命令及证据见[本轮验证记录](evidence/dev-loop-20261212/context-recovery/validation.json)。当前环境：Node24.18.1／Chrome154.0.8037.98／Phaser4.2.1／1280×720。
+环境：Node24.18.1／Chrome154.0.8037.98／Phaser4.2.1／1280×720。完整门禁于2026-12-12 13:46–13:54执行；规则于13:37执行，相关62份文件指纹、命令与准确时间见[集成验证记录](evidence/pr6-fix-20261212/release/verification.json)，随后提交为`4cc5254`。最新仅修改formal-game测试；该完整单脚本及受控初段已于14:03重新通过，SHA256为`369ac58cb1c213739adecbf23d55616392c9635fb0620bda27ca80974ec5ff33`。未受影响门禁复用原证据，Ubuntu整套CI待推送后验证。
 
-| 命令／范围 | 最近结果与所测版本 | 证据／重跑条件 |
+| 命令 | 结果 | 证据 |
 |---|---|---|
-| `node --check tests/room-flow.browser.mjs`；筛选检查 | 本轮语法通过；默认选择3条、3种单技能、4类非法参数，共8项筛选检查通过；真实非法CLI提前失败 | validation.json／selection-smoke.txt／invalid-skill.txt；脚本变化后验证对应行为 |
-| `node tests/room-flow.browser.mjs --route-only --skill=concentration` | 本轮三房施放、资源／冷却、刷新、复起与撤离通过，运行态修改0 | [日志](evidence/dev-loop-20261212/context-recovery/concentration.txt)／[报告](evidence/dev-loop-20261212/context-recovery/t03-room-flow/concentration/playable-route.json)；相关脚本／源码／环境变化后重跑 |
-| `node tests/room-flow.browser.mjs --route-only --skill=wind-wave` | 本轮失败，R1中央近战超时；只有风浪被执行 | [失败日志](evidence/dev-loop-20261212/context-recovery/wind-wave.txt)；先定位具体等待断言，修正后只跑风浪 |
-| 技能格式、恢复规则、文档链接与diff | 两份技能格式通过；恢复规则审查通过；37个本地链接有效；历史与t08既有逻辑保留；diff检查通过 | validation.json／skill-validation.txt／final-checks.json；只验证变化的对象 |
-| `npm run test:formal`／`npm test`／`npm run verify:demo` | 历史169/169、132/132、77项SHA256；t07提交`f9d70b8`，10:51–10:59 +08:00；本轮未重跑 | [t07规则证据](evidence/dev-loop-20261212/t07-skill-route/release-rules/)；已核对运行源码／配置／锁文件与冻结Demo无相关diff，测试入口筛选不影响这些命令 |
-| `npm run test:phaser-probe`／`npm run test:formal-app` | t07历史探针2/2＋浏览器、完整正式浏览器通过；不代表当前t08完成 | [t07浏览器证据](evidence/dev-loop-20261212/t07-skill-route/release-check/)；room-flow已改变，t08修好后集中补交付所需集成门禁 |
+| `npm run test:formal` | 169/169，0失败 | [正式规则日志](evidence/pr6-fix-20261212/release/formal.txt) |
+| `npm test` | 132/132，0失败 | [Demo规则日志](evidence/pr6-fix-20261212/release/demo.txt) |
+| `npm run verify:demo` | 77项冻结SHA256通过 | [冻结校验](evidence/pr6-fix-20261212/release/freeze.txt) |
+| `npm run test:phaser-probe` | 规则2/2＋真实Phaser浏览器通过 | [探针日志](evidence/pr6-fix-20261212/release/probe.txt) |
+| `npm run test:formal-app` | 全部9个正式浏览器脚本通过，含疾风步／凝神／风浪三房及刀／弓胜利路线；角色技能16组、营地档案8组通过 | [完整日志](evidence/pr6-fix-20261212/release/formal-app.txt) |
+| 定向动作／风浪、语法与diff | 全部通过 | [动作记录](evidence/pr6-fix-20261212/action-sampling/verification.json)、[风浪记录](evidence/pr6-fix-20261212/wind-wave/verification.json) |
+| `node tests/formal-game.browser.mjs`及移动／跳跃也强制5tick/render的受控入口 | 最终测试版本均通过，含后续真实战斗；遭遇false、护势2→2、伤害0、页面错误0；light1第12帧tick104→dodge tick105 | [续接验证](evidence/pr6-fix-20261212/action-sampling/resume1/verification.json) |
 
-浏览器定向命令（`--route-only`跳过组件用例，`--skill`筛选真实技能路线；不传技能参数仍选择三条路线）：
+本次只提交必要日志、JSON报告和文件指纹；原始诊断、截图和失败尝试留在本地`evidence/pr6-fix-20261212/`。已通过的受影响脚本和未变门禁可复用；最终Ubuntu完整套件尚未通过。
 
-```powershell
-$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-$env:NEKA_EVIDENCE_ROOT = 'evidence/dev-loop-20261212/context-recovery'
-node tests/room-flow.browser.mjs --route-only --skill=wind-wave
-```
+## 远端交付
 
-## 本轮维护记录（2026-12-12，未提交）
+- `4cc5254`的push run `48938869991`在启动job前被工作流校验拒绝；job级env误用了runner上下文。已改为步骤内使用RUNNER_TEMP写GITHUB_ENV，记录见[工作流修正](evidence/pr6-fix-20261212/workflow-correction.json)。
+- `f25d5cd`：push run `48939006217`、pull_request run `48939010513`均在formal-game的轻击取消窗等待失败（line150）；Ubuntu Chromium159工件证实初段引敌、受伤中断的完整链，见[失败摘要](evidence/pr6-fix-20261212/ci-f25d5cd-observation.json)。
+- 最新修复与本地验证已完成，尚未提交／推送。下一步：选择性提交测试、决策与必要证据，推送`origin/codex/demo-sync`并确认两条远端完整套件结果。
 
-- 全局`standard-dev-loop/SKILL.md`：恢复核对证据，明确验证复用与定向重测，交付门禁去重，历史按链接读取，最终证据与调试产物按项目规则保留。
-- 全局`pragmatic-software-engineering/SKILL.md`及`references/engineering-playbook.md`：同步恢复与证据规则，保留最后一次相关修改后的实跑要求，消除参考文档的重复触发。
-- `tests/room-flow.browser.mjs`：保留既有t08改动，增加`--skill=<id>`；非法、空、缺失与重复参数在启动服务器／浏览器及生成证据前报错。
-- 原STATUS为97053字节，全部迁入`docs/STATUS_HISTORY_2026-12-12.md`；23个Markdown链接重新定位，反向还原后与原文逐字节一致。原文SHA256：`3442c775519e0e17fdb49ba1b5cfdc72506883c6aeff9dedec996182d1b2e1d5`。
-- 文件与diff摘要见validation.json；既存`docs/DEVELOPMENT_DECISIONS.md`及其他未提交内容保留。
+## 子代理协作（已收拢）
 
-## 本次代码快照（2026-12-12）
+开启依据：用户本次明确调用`subagent-dev`。容量4，模型／档位继承（主配置未知）。全部工作包已停止写入，自启测试／服务器／Playwright Chrome匹配进程为0；主线程接管交付，协作模式off。
 
-- 用户本次明确授权提交并远程push，目标为`origin/codex/demo-sync`；该授权覆盖此前尚未推送的本地提交。
-- 本次选择性提交路线测试、开发决策、精简状态与完整历史、context-recovery验证及成败证据；既存重跑截图、美术材料与临时文件不纳入本次提交。全局技能文件不属于本仓库。
-- 提交前复核：脚本语法、8项筛选检查、50个运行源码／测试指纹一致；已有凝神通过与风浪失败记录仍对应当前脚本。没有修改游戏运行源码，不将t08或完整浏览器验收标为完成。
-- 当前进度快照包含风浪已知失败；`npm run test:formal-app`会执行该路线，远程CI可能因此失败，后续从上方失败点继续。
+- `pr6_action_sampling`：续接1/1完成；向左移动隔离动作检查并加强断言，最终完整入口及受控初段通过，证据见上述续接验证。
+- `pr6_wind_wave`：风浪定向修复完成；共享脚本的三路线已由主线程集成通过。
+- `pr6_ci_portability`：只读审查完成；未发现额外确定的跨平台阻断。盾卫／棘枪短窗口保留静态风险描述，本地完整套件已通过，远端结果仍需核对。
 
-## 约束与下一步
+## 项目范围与后续缺口
 
-1. t08从风浪`R1: central melee`失败日志继续，确定超时断言与真实输入顺序；只在复现产品缺陷时最小修改源码，不注入敌我资源／进度使路线通过。
-2. 修正后先只跑风浪，共享脚本改变时回归受影响路线。t08最后修改后补交付所需集成门禁，更新[技能设计](docs/design/CHARACTER_SKILLS.md)、[验收](ACCEPTANCE.md)、[决策](docs/DEVELOPMENT_DECISIONS.md)，再选择性本地提交。
-3. F04其他角色／留怪治疗、F17未来地区门槛、F18实体NPC／完整动线、真人手感和手柄仍未完成；本轮维护不扩展这些功能。
-4. 使用已有Node／Chrome／Phaser4.2.1，不安装或升级依赖、不改冻结`demo/`；本次仅按用户授权推送`origin/codex/demo-sync`。浏览器／服务器串行，仅结束自己启动的PID，既有用户材料不清理。
+原循环`20261211-playable-slice`：T00–T02完成，T03固定切片仍在推进。t07／t08三技能真实三房子项已通过，不代表完整F04或切片完成。F04其他角色／留怪治疗／古木之心、F17未来地区门槛、F18实体NPC／完整动线、真人手感和手柄仍待后续授权目标。本次只修PR #6，不自动进入这些工作。
+
+约束：使用已有Node／Chrome／Phaser，不安装或升级依赖、不改冻结`demo/`、不清理用户材料、不force push、不修改main；仅向`origin/codex/demo-sync`推送本任务文件。
