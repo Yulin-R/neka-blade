@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111b17">
+    <title>Neka Blade | 守望营地</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/node_modules/phaser/dist/phaser.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">刃</span><div><h1>NEKA BLADE</h1><p>守望营地 · 森之王庭</p></div></div>
+        <div class="top-status"><span id="save-state" class="status-dot"></span><span id="save-label">正在读取存档</span><span class="divider"></span><span>← → 移动</span><span>Space 跳跃</span><span>J/K 攻击</span><span>Q 招架</span><span>Shift 翻滚</span><span>F 技能</span><span>P 暂停</span></div>
+      </header>
+
+      <div class="workspace">
+        <section class="play-column" aria-label="游戏场景">
+          <div class="scene-heading"><div><span id="scene-kicker">安全区域</span><h2 id="scene-title">守望营地</h2></div><span id="location-label">旧庭驿站 / 断碑外缘</span></div>
+          <div id="game" class="game-frame"></div>
+          <div class="scene-footer"><span id="run-message" role="status">营火尚未熄灭。</span><span id="run-phase">待出征</span></div>
+        </section>
+
+        <aside class="side-panel" aria-label="远征状态">
+          <section class="panel-section status-section">
+            <div class="section-title"><h2>浪客</h2><span id="level-label">Lv.1</span></div>
+            <div class="experience-track"><span id="experience-bar"></span></div>
+            <div class="meter-caption"><span>经验</span><span id="experience-label">0 / 100</span></div>
+            <div class="resource-row"><span>护势</span><span id="guard-value">2 / 3</span></div>
+            <div class="guard-pips" id="guard-pips" aria-label="护势"></div>
+            <div class="resource-row"><span>复起</span><span id="revives-value">—</span></div>
+            <div class="resource-row focus-row"><span>专注</span><span id="focus-value">0 / 100</span></div>
+            <div class="focus-track"><span id="focus-bar"></span></div>
+          </section>
+
+          <section id="camp-story-panel" class="panel-section story-section" hidden>
+            <div class="section-title"><h2>地图桌</h2><span class="mini-label">洛恩</span></div>
+            <p id="camp-story-objective" class="flow-status"></p>
+            <div id="camp-story-prompt" class="story-prompt" hidden>
+              <p id="camp-story-text" class="story-text"></p>
+              <button id="camp-story-ack" class="secondary-button" type="button">记下</button>
+              <p class="story-note">可直接出征；记下后不再自动提示。</p>
+            </div>
+            <details id="camp-briefing" class="story-details"><summary>重看出征嘱托</summary><p id="camp-briefing-text" class="story-text"></p></details>
+          </section>
+          <section id="camp-archive-panel" class="panel-section story-section" hidden>
+            <div class="section-title"><h2>树根书屋</h2><span class="mini-label">调查档案</span></div>
+            <details id="camp-archive" class="story-details"><summary>断碑外缘 · 调查档案</summary><p id="camp-archive-text" class="story-text"></p><p class="story-note">免费查阅 · 不发放奖励</p></details>
+          </section>
+          <section id="camp-return-panel" class="panel-section story-section" hidden>
+            <div class="section-title"><h2>本次回营</h2><span class="mini-label">洛恩</span></div>
+            <p id="camp-return-text" class="story-text"></p>
+            <p id="camp-return-summary" class="flow-status" role="status"></p>
+          </section>
+
+          <section id="camp-panel" class="panel-section action-section" hidden>
+            <div class="section-title"><h2>出征整备</h2><span class="mini-label">断碑外缘</span></div>
+            <section class="dungeon-card" aria-labelledby="dungeon-region-name">
+              <div class="section-title"><h3 id="dungeon-region-name">森之王庭</h3><span class="mini-label">已开放地区</span></div>
+              <img class="dungeon-map" src="/art/world-map/forest-preview.png" alt="森之王庭地图预览">
+              <p class="dungeon-name">断碑外缘</p>
+              <fieldset class="difficulty-choice">
+                <legend>副本难度</legend>
+                <label><input type="radio" name="difficulty" value="normal" checked><span>普通</span></label>
+                <label><input type="radio" name="difficulty" value="hard"><span>高难</span></label>
+              </fieldset>
+              <dl class="dungeon-requirements">
+                <div><dt>最低等级</dt><dd id="dungeon-minimum-level">Lv.1</dd></div>
+                <div><dt>推荐等级</dt><dd id="dungeon-recommended-level">Lv.1</dd></div>
+                <div><dt>当前角色等级</dt><dd id="dungeon-current-level">Lv.1</dd></div>
+                <div><dt>巡守主线结算</dt><dd id="dungeon-quest-state">尚未完成</dd></div>
+              </dl>
+              <p id="dungeon-access-status" class="access-status" role="status"></p>
+              <p class="dungeon-fact-note">巡守主线仅显示已结算事实，不作为本副本前置。</p>
+            </section>
+            <fieldset class="weapon-choice"><legend>起步武器</legend>
+              <label><input type="radio" name="weapon" value="blade" checked><span>巡行刀</span></label>
+              <label id="bow-option"><input type="radio" name="weapon" value="bow" disabled><i class="weapon-silhouette is-undiscovered" aria-hidden="true"></i><span id="bow-discovery-state" data-discovered="false">？？</span><small id="bow-start-state">待发现</small></label>
+            </fieldset>
+            <section id="character-skill-loadout" class="character-skill-loadout" aria-label="浪客角色技能配置">
+              <div class="section-title"><h3>角色技能</h3><span class="mini-label">出征后锁定</span></div>
+              <fieldset class="skill-choice-group">
+                <legend>被动 · 2 选 1</legend>
+                <label class="skill-choice-card"><input id="passive-flowing-mind" type="radio" name="character-passive" value="flowing-mind" data-skill-passive="flowing-mind" checked><span><strong>游心</strong><small>成功招架额外获得 5 专注</small></span></label>
+                <label class="skill-choice-card"><input id="passive-drifting" type="radio" name="character-passive" value="drifting" data-skill-passive="drifting"><span><strong>漂泊</strong><small>普通移动速度 +10%</small></span></label>
+              </fieldset>
+              <fieldset class="skill-choice-group">
+                <legend>主动 · 3 选 1</legend>
+                <label class="skill-choice-card"><input id="active-concentration" type="radio" name="character-active" value="concentration" data-skill-active="concentration"><span><strong>凝神</strong><small>敌人减速 · 50 专注 · 冷却 3 秒</small></span></label>
+                <label class="skill-choice-card"><input id="active-wind-step" type="radio" name="character-active" value="wind-step" data-skill-active="wind-step" checked><span><strong>疾风步</strong><small>向前突进 · 25 专注 · 冷却 5 秒</small></span></label>
+                <label class="skill-choice-card"><input id="active-wind-wave" type="radio" name="character-active" value="wind-wave" data-skill-active="wind-wave"><span><strong>风浪</strong><small>推开近敌 · 30 专注 · 冷却 7 秒</small></span></label>
+              </fieldset>
+              <p id="character-skill-legacy-hint" class="skill-legacy-hint" role="status" hidden>旧版存档当前使用兼容默认：游心＋疾风步。营地选择后才会保存角色技能配置。</p>
+              <p id="character-skill-loadout-status" class="skill-loadout-status" role="status"></p>
+            </section>
+            <button id="launch-button" class="primary-button" type="button"><span>出征</span><kbd>Enter</kbd></button>
+            <button id="continue-button" class="secondary-button" type="button" hidden>继续未结束的远征</button>
+          </section>
+
+          <section id="workshop-panel" class="panel-section workshop-section" hidden>
+            <div class="section-title"><h2>工坊</h2><span class="mini-label">工匠 · 布洛</span></div>
+            <p id="bow-recipe-state" class="flow-status">起步配方已知 · 尚未实际取得</p>
+            <p id="bow-recipe-cost" class="flow-status">所需：？？ × 8 · ？？ × 2</p>
+            <button id="craft-bow-button" class="secondary-button" type="button" disabled>制作起步武器</button>
+            <p id="craft-status" class="flow-status workshop-status" role="status">实际取得后可制作，永久解锁普通 Lv.1 起步版本。</p>
+            <div class="source-clue-actions">
+              <button id="ask-bow-clue" class="secondary-button" type="button">问武器来源</button>
+              <button id="ask-iron-clue" class="secondary-button" type="button">问素材一来源</button>
+              <button id="ask-crystal-clue" class="secondary-button" type="button">问素材二来源</button>
+              <button id="ask-core-clue" class="secondary-button" type="button">问素材三来源</button>
+            </div>
+            <p id="source-clue-status" class="flow-status workshop-status" role="status">向布洛询问来源，实际拿取后才会揭示。</p>
+          </section>
+
+          <section id="talent-panel" class="panel-section talent-section" hidden>
+            <div class="section-title"><h2>修习</h2><span id="talent-level" class="mini-label">Lv.1</span></div>
+            <p class="flow-status talent-points-line">可用天赋点 <strong id="talent-points">0</strong> / 4 · 每项 1 点，最多配置四项</p>
+            <p id="talent-status" class="flow-status talent-status" role="status">升级获得天赋点；营地可免费洗点。</p>
+            <div id="talent-list" class="talent-list">
+              <article class="talent-option" data-talent-id="keen-edge"><div><div class="talent-title"><strong>锋隙</strong><span class="talent-state"></span></div><p>基础轻攻击伤害 +5%；不作用于角色或武器主动。</p></div><button class="talent-learn-button" type="button" data-talent="keen-edge">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="heavy-commitment"><div><div class="talent-title"><strong>重势</strong><span class="talent-state"></span></div><p>基础重攻击伤害 +5%；不作用于角色或武器主动。</p></div><button class="talent-learn-button" type="button" data-talent="heavy-commitment">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="parry-opening"><div><div class="talent-title"><strong>破势乘隙</strong><span class="talent-state"></span></div><p>成功招架后 90 tick 内，下一次基础攻击伤害 +10%。</p></div><button class="talent-learn-button" type="button" data-talent="parry-opening">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="swift-step"><div><div class="talent-title"><strong>轻身行</strong><span class="talent-state"></span></div><p>移动速度 +5%；与漂泊被动按基础移速加算。</p></div><button class="talent-learn-button" type="button" data-talent="swift-step">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="evasive-focus"><div><div class="talent-title"><strong>退闪蓄势</strong><span class="talent-state"></span></div><p>每个敌方攻击 ID 首次成功闪避额外获得 5 专注。</p></div><button class="talent-learn-button" type="button" data-talent="evasive-focus">学习 · 1 点</button></article>
+              <article class="talent-option" data-talent-id="guarded-start"><div><div class="talent-title"><strong>备战护势</strong><span class="talent-state"></span></div><p>每趟初始护势 +1，上限 3；不因复起或重进重复增加。</p></div><button class="talent-learn-button" type="button" data-talent="guarded-start">学习 · 1 点</button></article>
+            </div>
+            <button id="reset-talents-button" class="secondary-button reset-talents-button" type="button" disabled>免费洗点</button>
+          </section>
+
+          <section id="field-panel" class="panel-section action-section" hidden>
+            <div class="section-title"><h2>远征</h2><span id="room-label" class="mini-label">第 1 房</span></div>
+            <div class="weapon-line"><span>当前武器</span><strong id="weapon-label">巡行刀 · I</strong></div>
+            <section id="character-skill-hud" class="character-skill-hud" aria-label="本趟角色技能">
+              <div class="skill-hud-row"><span>被动</span><strong id="character-passive-name">游心</strong></div>
+              <div class="skill-hud-row"><span>主动</span><strong id="character-skill-name">疾风步</strong></div>
+              <p id="character-skill-state" role="status">F 施放 · 25 专注 · 就绪</p>
+            </section>
+            <section id="reward-panel" class="flow-panel reward-flow" hidden>
+              <div class="section-title"><h3>清房奖励</h3><span class="mini-label">本房一次</span></div>
+              <p id="reward-drop-status" class="flow-status"></p>
+              <div class="flow-actions">
+                <button id="reward-start-draw" class="secondary-button" type="button">抽取武器 · 两个候选</button>
+                <button id="reward-draw-blade" class="secondary-button" type="button" hidden>抽取候选一</button>
+                <button id="reward-draw-bow" class="secondary-button" type="button">抽取候选二</button>
+                <button id="reward-upgrade" class="secondary-button" type="button">升级当前武器</button>
+                <button id="reward-keep" class="text-button" type="button">保留当前配置</button>
+              </div>
+            </section>
+            <section id="exit-panel" class="flow-panel exit-flow" hidden>
+              <div class="section-title"><h3>出口</h3><span class="mini-label">安全阶段</span></div>
+              <p id="exit-drop-status" class="flow-status"></p>
+              <button id="exit-button" class="primary-button" type="button"><span>进入下一房</span><kbd>E</kbd></button>
+            </section>
+            <section id="checkpoint-panel" class="flow-panel checkpoint-flow" hidden>
+              <div class="section-title"><h3>整备节点</h3><span class="mini-label">第 3 房后</span></div>
+              <p id="checkpoint-summary" class="flow-status"></p>
+              <p class="flow-status">撤离带回全部已拾取材料与本趟经验；继续挑战若最终失败，本段材料全失，已挣经验保留。核心与返响扣配方需击败首领并成功带出。</p>
+              <button id="challenge-boss-button" class="secondary-button" type="button">继续挑战 · 断碑守卫</button>
+              <button id="withdraw-button" class="primary-button" type="button"><span>撤离并结算</span><kbd>E</kbd></button>
+            </section>
+            <section id="boss-loot-panel" class="flow-panel" hidden>
+              <div class="section-title"><h3>守卫已倒下</h3><span class="mini-label">安全拾取</span></div>
+              <p id="boss-loot-status" class="flow-status"></p>
+              <button id="victory-button" class="primary-button" type="button"><span>安全带回 · 胜利结算</span><kbd>E</kbd></button>
+            </section>
+            <div class="run-buttons"><button id="pause-button" class="secondary-button" type="button">暂停</button><button id="abandon-button" class="text-button" type="button">放弃远征</button></div>
+          </section>
+
+          <section id="pause-panel" class="panel-section action-section pause-section" hidden>
+            <div class="section-title"><h2>暂停</h2><span class="mini-label">局势已冻结</span></div>
+            <button id="resume-button" class="primary-button" type="button">继续</button>
+          </section>
+
+          <section class="panel-section account-section">
+            <div class="section-title"><h2>营地物资</h2><span class="mini-label">安全保管</span></div>
+            <dl class="materials">
+              <div id="iron-discovery-state" data-discovered="false"><dt><i class="material iron is-undiscovered" aria-hidden="true"></i><span class="item-name">？？</span></dt><dd id="iron-value">？？</dd></div>
+              <div id="crystal-discovery-state" data-discovered="false"><dt><i class="material crystal is-undiscovered" aria-hidden="true"></i><span class="item-name">？？</span></dt><dd id="crystal-value">？？</dd></div>
+              <div id="core-discovery-state" data-discovered="false"><dt><i class="material core is-undiscovered" aria-hidden="true"></i><span class="item-name">？？</span></dt><dd id="core-value">？？</dd></div>
+            </dl>
+            <div class="route-progress"><span>巡守令</span><strong id="quest-state">未结束的巡守令</strong></div>
+          </section>
+
+          <section id="save-error" class="panel-section error-section" hidden>
+            <h2>存档暂不可用</h2><p id="error-message"></p><button id="retry-button" class="secondary-button" type="button">重新读取</button>
+          </section>
+        </aside>
+      </div>
+      <footer class="bottom-bar"><span id="phaser-version">Phaser 4.2.1</span><span id="tick-readout">60 Hz 模拟</span><span>正式版 · 单人远征</span></footer>
+    </main>
+  </body>
+</html>

@@ -8,6 +8,13 @@
     "start:demo": "npm --prefix demo start",
     "verify:demo": "node scripts/verify-demo.mjs",
     "test": "npm --prefix demo test",
+    "test:formal": "node --test tests/*.test.mjs",
+    "test:formal-app": "node tests/formal-game.browser.mjs && node tests/shield-encounter.browser.mjs && node tests/spear-encounter.browser.mjs && node tests/room-flow.browser.mjs && node tests/guardian-encounter.browser.mjs && node tests/camp-workshop.browser.mjs && node tests/map-access.browser.mjs && node tests/character-skills.browser.mjs && node tests/camp-story.browser.mjs",
+    "test:camp-story": "node tests/camp-story.browser.mjs",
+    "test:character-skills": "node tests/character-skills.browser.mjs",
+    "test:map-access": "node tests/map-access.browser.mjs",
+    "test:camp-workshop": "node tests/camp-workshop.browser.mjs",
+    "test:phaser-probe": "node --test phaser-probe/tests/simulation.test.mjs && node phaser-probe/tests/browser.mjs",
     "test:browser": "npm --prefix demo run test:browser",
     "test:animation": "npm --prefix demo run test:animation",
     "test:expedition": "npm --prefix demo run test:expedition",
@@ -17,5 +24,8 @@
   },
   "devDependencies": {
     "playwright": "^1.65.2"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
   }
 }
