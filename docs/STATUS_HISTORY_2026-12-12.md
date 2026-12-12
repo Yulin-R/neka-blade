@@ -574,7 +574,7 @@ Mode: spec / subagent on
 - 素材为草土／根木／苔石王庭遗迹；地区名沿用用户指定的“森之王庭”，不重排现有六层。此交付是素材包与碰撞样例，正式三房、战斗、首领及地图生成没有在本轮实现。
 - 按用户对光源过高的反馈，参考Pixelcore `references/light.md` §21–22将光线调整为树冠下方左上林隙的低位暖光，斜向右下照射；加入Phaser法线自阴影、柔光束和样例房间静态地面阴影。
 - `terrain.png` / `props.png`与法线图供Phaser实时二维光照；`*-baked.png`为静态替代。`sample-room-shadow.png`绑定样例布局，布局变化后重建/移除；角色有实时受光但无动态投地影。详情见[接入说明](../art/forest-court/README.md)。
-- `node art/forest-court/verify.mjs`及新解压包8860端口复验均通过：Phaser 4.2.1 WebGL，48个地形块、24个物件、103个非空tile、法线图、光照/白模切换、走跳、平台路线、桌面与390px布局；浏览器错误0。证据：[验收报告](../evidence/forest-court-20261210/acceptance.json)。
+- `node art/forest-court/verify.mjs`及新解压包8860端口复验均通过：Phaser 4.2.1 WebGL，48个地形块、24个物件、103个非空tile、法线图、光照/白模切换、走跳、平台路线、桌面与390px布局；浏览器错误0。证据：验收报告（历史产物，当前树不保存）。
 - [新版素材ZIP](../art/forest-court/forest-court-phaser.zip)22个文件、262680字节；SHA256 `10cc80397bdca844e3b43875daeb52e1ac7436c6a4b79ff77a8eb1e86995e87c`。包成员与源码逐项哈希一致，解压包在8860端口完整复验通过。
 - `npm run verify:demo`的77项冻结SHA256和`git diff --check`通过。Pixelcore NVIDIA源审阅路径曾遇着色器链接/上下文丢失；软件WebGL捕获通过，未声称跨GPU性能已验。正式三房与真人美术验收仍未进行。
 - 仅改本素材目录、对应evidence与本状态条目；保留其它并发工作。未暂存、未提交、未推送。

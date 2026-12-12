@@ -3,6 +3,8 @@ Updated: 2026-12-12 17:36 (+08:00)
 Current task: PR #8合入最新main，解决README冲突；T10仍未实施
 Mode: pr-fix / documentation merge
 
+> 历史 evidence 路径记录当时的验证产物；根 `evidence/` 已从当前主分支移除。后续测试脚本继续由 CI 运行，截图、报告和日志不提交到 Git。
+
 ## 项目开发画像
 
 - 任务来源：用户确认按设计文档继续开发游戏；GDD 第5–7节、ACCEPTANCE F08/F18、成长与营地专题。每轮只推进一个闭环。

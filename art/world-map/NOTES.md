@@ -13,8 +13,8 @@ Handed over at min 52 of 45 (116 %), OVER BUDGET. Open: none.
 
 ## 验证
 
-- `node art/world-map/verify.mjs`：17 项通过；同种子重建十份资源逐字节一致，检查 PNG 尺寸／透明／色数、地图节点边界和准入条件。报告：[assets-check.json](evidence/assets-check.json)。
-- `node art/world-map/browser-check.mjs`：最终版 16 项通过；真实 Phaser 加载、鼠标／快速键盘、禁用入口、地区与副本条件、白模／整数缩放、窄屏与静止帧检查通过；0 页面错误、0 失败请求。Chrome 154.0.8037.98、SwiftShader。报告：[browser-check.json](evidence/browser-check.json)。
+- `node art/world-map/verify.mjs`：17 项通过；同种子重建十份资源逐字节一致，检查 PNG 尺寸／透明／色数、地图节点边界和准入条件。报告写入本地忽略目录 `art/world-map/evidence/assets-check.json`。
+- `node art/world-map/browser-check.mjs`：最终版 16 项通过；真实 Phaser 加载、鼠标／快速键盘、禁用入口、地区与副本条件、白模／整数缩放、窄屏与静止帧检查通过；0 页面错误、0 失败请求。Chrome 154.0.8037.98、SwiftShader。截图和报告写入本地忽略目录 `art/world-map/evidence/`。
 - 快速 ArrowLeft→Enter 曾重放同一原生按键事件，导致选择跳过副本。Scene 现按 DOM 事件身份去重，测试保留无延迟按键并要求仅发一次副本选择。
 - pixelcore 最终四态捕获 `shots/ui-final-states.png` 的 strict 检查通过：0 console errors、0 exceptions、0 failed requests、0 GL errors。第 3 轮图在 `shots/rounds/r03/`；交接由技能脚本实际输出。
 - `node scripts/verify-demo.mjs`：77 份冻结文件 SHA256 通过；`git diff --check` 通过。未暂存、提交或推送。
