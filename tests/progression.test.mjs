@@ -21,6 +21,16 @@ function victory(save = checkpoint()) {
   return finishVictory(save);
 }
 
+test('new saves give the Wanderer an independent default skill loadout', () => {
+  const first = createInitialSave();
+  const second = createInitialSave();
+  assert.deepEqual(first.profile.characters.wanderer.skillLoadout, {
+    passiveId: 'flowing-mind', activeId: 'wind-step',
+  });
+  first.profile.characters.wanderer.skillLoadout.activeId = 'concentration';
+  assert.equal(second.profile.characters.wanderer.skillLoadout.activeId, 'wind-step');
+});
+
 test('zero material start has a free ordinary blade; unlocked bow also starts ordinary', () => {
   const save = createInitialSave();
   assert.deepEqual(start().expedition.weapon, { weaponId: 'blade', stage: 1 });

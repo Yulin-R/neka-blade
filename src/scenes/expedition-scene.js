@@ -15,6 +15,7 @@ import {
 import { PlayerActions } from '../domain/player-actions.js';
 import { PlayerMovement } from '../domain/player-movement.js';
 import { getParryOpeningExpiryTick, getTalentAttackDamageBonus, getTalentEvasionFocusGain, getTalentMoveSpeedBonus, isParryOpeningActive } from '../domain/talent-effects.js';
+import { attemptWandererSkillCast, getWandererPassiveEffects, resolveWandererSkillLoadout, WANDERER_ACTIVES, WANDERER_PASSIVES } from '../domain/character-skills.js';
 import { WEAPONS } from '../content/weapons/index.js';
 
 const WIDTH = 1024;
@@ -54,8 +55,23 @@ export class ExpeditionScene extends Phaser.Scene {
     this.roomNumber = run?.roomNumber ?? 1;
     this.flowPhase = run?.phase ?? 'combat';
     this.characterConfig = run?.characterConfig ?? { talents: [] };
-    this.moveSpeedMultiplier = 1 + getTalentMoveSpeedBonus(this.characterConfig);
+    const loadout = resolveWandererSkillLoadout(this.characterConfig);
+    this.skillLoadout = loadout.ok ? loadout.loadout : null;
+    const passiveEffects = getWandererPassiveEffects(this.characterConfig);
+    this.passiveSkillEffects = passiveEffects.ok ? passiveEffects : { parryFocusBonus: 0, additiveMoveSpeed: 0 };
+    this.moveSpeedMultiplier = 1 + getTalentMoveSpeedBonus(this.characterConfig) + this.passiveSkillEffects.additiveMoveSpeed;
     this.focus = run?.resources?.focus ?? 0;
+    this.focusRewardAttackIds = new Set();
+    this.characterSkillReadyAt = Math.max(0, run?.resources?.cooldowns?.characterSkill ?? 0);
+    this.lastSkillCast = null;
+    this.lastSkillFailureReason = null;
+    this.characterSkillFeedback = null;
+    this.activeSkillEffect = null;
+    this.enemySlowUntilTick = 0;
+    this.enemyTimeAccumulator = 0;
+    this.bossSlowUntilTick = 0;
+    this.windStep = null;
+    this.windWavePushes = new Map();
     this.evasionFocusAttackIds = new Set();
     this.parryOpeningTick = null;
     this.baseAttackActionId = null;
@@ -79,6 +95,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.enemies = this.flowPhase === 'combat' ? this.createEncounterEnemies() : [];
     this.enemyProjectiles = [];
     this.guardian = this.flowPhase === 'boss' ? createGuardianEncounter('guardian') : null;
+    this.guardianMoveVelocity = 0;
     this.guardianBody = null;
     this.guardianProjectiles = [];
     this.dropSprites = new Map();
@@ -156,6 +173,7 @@ export class ExpeditionScene extends Phaser.Scene {
       else if (event.code === 'KeyJ') this.pendingEdges.add('light');
       else if (event.code === 'KeyK') this.pendingEdges.add('heavy');
       else if (event.code === 'KeyQ') this.pendingEdges.add('parry');
+      else if (event.code === 'KeyF') this.pendingEdges.add('characterSkill');
       else if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') this.pendingEdges.add('dodge');
       else if (event.key?.toLowerCase() === 'p' || event.key === 'Escape') window.__nekaApp.pause();
     };
@@ -226,6 +244,7 @@ export class ExpeditionScene extends Phaser.Scene {
 
   tick(moveX) {
     this.metrics.simulationTicks += 1;
+    if (this.characterSkillFeedback && this.metrics.simulationTicks >= this.characterSkillFeedback.untilTick) this.characterSkillFeedback = null;
     if (this.playerTintUntil && this.metrics.simulationTicks >= this.playerTintUntil) {
       this.player.clearTint();
       this.playerTintUntil = 0;
@@ -250,17 +269,22 @@ export class ExpeditionScene extends Phaser.Scene {
     }
     const grounded = body.blocked.down || body.touching.down;
     const combatActive = ['combat', 'boss'].includes(window.__nekaApp.session.snapshot()?.expedition?.phase);
+    const skillMoving = Boolean(this.windStep);
     const actionInput = {
       moveX, grounded, jumpAvailable: this.movement.observeGround(grounded),
       aimAngle: this.weapon.kind === 'ranged' ? this.currentAimAngle(moveX) : undefined,
-      light: combatActive && this.pendingEdges.delete('light'),
-      heavy: combatActive && this.pendingEdges.delete('heavy'),
-      parry: this.pendingEdges.delete('parry'),
-      dodge: this.pendingEdges.delete('dodge'),
+      light: !skillMoving && combatActive && this.pendingEdges.delete('light'),
+      heavy: !skillMoving && combatActive && this.pendingEdges.delete('heavy'),
+      parry: !skillMoving && this.pendingEdges.delete('parry'),
+      dodge: !skillMoving && this.pendingEdges.delete('dodge'),
       jump: this.pendingEdges.delete('jump'),
     };
     this.pendingEdges.delete('light');
     this.pendingEdges.delete('heavy');
+    if (skillMoving) {
+      this.pendingEdges.delete('parry');
+      this.pendingEdges.delete('dodge');
+    }
     const action = this.actions.step(actionInput);
     const baseAttack = ['light1', 'light2', 'heavy', 'air'].includes(action.kind);
     if (baseAttack && action.id !== this.baseAttackActionId) {
@@ -275,8 +299,12 @@ export class ExpeditionScene extends Phaser.Scene {
       this.baseAttackDamageBonus = 0;
     }
     this.lastAction = { ...action, talentDamageBonus: baseAttack ? this.baseAttackDamageBonus : 0 };
-    this.player.setFlipX(this.actions.facing < 0);
-    body.setVelocityX(this.movement.velocity(body.velocity.x / UNIT, moveX, action, this.moveSpeedMultiplier) * UNIT);
+    if (this.pendingEdges.delete('characterSkill')) this.castCharacterSkill(action.kind, moveX);
+    this.player.setFlipX((this.windStep?.direction ?? this.actions.facing) < 0);
+    const windStepDistance = this.windStep ? this.getWindStepMovementDistance() : null;
+    body.setMaxVelocity(this.windStep ? 7 * this.moveSpeedMultiplier * WANDERER_ACTIVES['wind-step'].speedMultiplier * UNIT : 448, 700);
+    if (windStepDistance) body.setVelocityX(this.windStep.direction * windStepDistance.distance * 60);
+    else body.setVelocityX(this.movement.velocity(body.velocity.x / UNIT, moveX, action, this.moveSpeedMultiplier) * UNIT);
     body.setDragX(0);
     if (action.jump) {
       body.setVelocityY(-JUMP_SPEED);
@@ -284,31 +312,56 @@ export class ExpeditionScene extends Phaser.Scene {
       this.metrics.jumps += 1;
     }
     if (action.fireProjectile) this.spawnProjectile(action.aimAngle);
+    const playerXBeforePhysics = this.player.x;
+    if (this.guardianBody && this.guardian?.alive) {
+      const enemyTimeScale = this.metrics.simulationTicks < this.enemySlowUntilTick ? 0.4 : 1;
+      const bossMoveScale = this.metrics.simulationTicks < this.bossSlowUntilTick
+        ? WANDERER_ACTIVES['wind-wave'].bossMoveSpeedScale : 1;
+      this.guardianBody.body.setVelocityX(this.guardianMoveVelocity * enemyTimeScale * bossMoveScale);
+    }
     this.stepPhysics();
+    if (this.windStep && windStepDistance) {
+      const moved = Math.abs(this.player.x - playerXBeforePhysics);
+      this.windStep.remainingDistance = Math.max(0, this.windStep.remainingDistance - moved);
+      this.windStep.distanceTravelled += moved;
+      if (this.lastSkillCast?.skillId === 'wind-step') this.lastSkillCast.distance = this.windStep.distanceTravelled / UNIT;
+      this.windStep.elapsedTicks += 1;
+      if (windStepDistance.blocked || moved + 0.01 < windStepDistance.distance
+        || this.windStep.remainingDistance <= 0.01 || this.windStep.elapsedTicks >= 60) {
+        this.windStep = null;
+        body.setVelocityX(0);
+      }
+    }
     if (this.guardianBody && this.guardian?.alive) {
       this.guardian = { ...this.guardian, x: this.guardianBody.x, y: this.guardianBody.y };
     }
     this.updateDropPickups();
     if (this.storageBlocked) return;
+    this.updateWindWavePushes();
+    const enemyTimeAdvances = combatActive && this.advanceEnemyTime();
     if (combatActive) {
-      this.updateEnemyApproach();
+      if (enemyTimeAdvances) this.updateEnemyApproach();
       this.resolveMeleeHit();
       if (this.storageBlocked) return;
       if (['combat', 'boss'].includes(window.__nekaApp.session.snapshot()?.expedition?.phase)) {
         this.updateProjectiles();
         if (this.storageBlocked) return;
         if (window.__nekaApp.session.snapshot()?.expedition?.phase === 'combat') {
-          const meleeAttacks = this.stepEnemies();
-          const projectileAttacks = this.updateEnemyProjectiles();
-          this.resolveIncomingAttacks([...meleeAttacks, ...projectileAttacks]);
+          if (enemyTimeAdvances) {
+            const meleeAttacks = this.stepEnemies();
+            const projectileAttacks = this.updateEnemyProjectiles();
+            this.resolveIncomingAttacks([...meleeAttacks, ...projectileAttacks]);
+          }
         } else if (window.__nekaApp.session.snapshot()?.expedition?.phase === 'boss') {
-          this.resolveIncomingAttacks(this.stepGuardian());
+          if (enemyTimeAdvances) this.resolveIncomingAttacks(this.stepGuardian());
+          else this.updateGuardianProjectiles('reflected');
         } else this.clearCombatProjectiles();
       } else this.clearCombatProjectiles();
     }
     if (!['combat', 'boss'].includes(window.__nekaApp.session.snapshot()?.expedition?.phase)) this.clearCombatProjectiles();
     this.drawEnemy();
     if (this.combatFeedbackUntil <= this.metrics.simulationTicks) this.playerFeedback.setVisible(false);
+    if (this.metrics.simulationTicks % 6 === 0) window.__nekaApp.updateCharacterSkillHud?.();
     if (this.pendingEdges.delete('interact')) {
       const result = window.__nekaApp.interact();
       if (result?.ok) return;
@@ -388,8 +441,191 @@ export class ExpeditionScene extends Phaser.Scene {
   resourceSnapshot() {
     const run = window.__nekaApp.session.snapshot()?.expedition;
     const cooldowns = { ...(run?.resources?.cooldowns ?? {}),
-      dodge: this.actions ? Math.max(0, this.actions.dodgeReadyAt - this.actions.tick) : (run?.resources?.cooldowns?.dodge ?? 0) };
+      dodge: this.actions ? Math.max(0, this.actions.dodgeReadyAt - this.actions.tick) : (run?.resources?.cooldowns?.dodge ?? 0),
+      characterSkill: this.characterSkillReadyAt === undefined ? (run?.resources?.cooldowns?.characterSkill ?? 0)
+        : Math.max(0, this.characterSkillReadyAt - (this.metrics?.simulationTicks ?? 0)) };
     return { guard: this.playerCombat?.guard ?? run?.resources?.guard ?? 2, focus: this.focus ?? run?.resources?.focus ?? 0, cooldowns };
+  }
+
+  characterSkillSnapshot() {
+    const now = this.metrics?.simulationTicks ?? 0;
+    let activeEffect = null;
+    if (this.activeSkillEffect && now < this.activeSkillEffect.untilTick) {
+      activeEffect = { skillId: this.activeSkillEffect.skillId, remainingTicks: this.activeSkillEffect.untilTick - now };
+      if (this.activeSkillEffect.enemyTimeScale !== undefined) activeEffect.enemyTimeScale = this.activeSkillEffect.enemyTimeScale;
+    } else if (this.windStep) {
+      const speed = 7 * this.moveSpeedMultiplier * WANDERER_ACTIVES['wind-step'].speedMultiplier * UNIT;
+      activeEffect = { skillId: 'wind-step', remainingTicks: Math.max(1, Math.ceil(this.windStep.remainingDistance * 60 / speed)),
+        remainingDistance: this.windStep.remainingDistance / UNIT, startTick: this.windStep.startTick };
+    }
+    const passiveId = this.skillLoadout?.passiveId ?? null;
+    const activeId = this.skillLoadout?.activeId ?? null;
+    return {
+      passiveId, activeId,
+      passiveName: WANDERER_PASSIVES[passiveId]?.name ?? '',
+      activeName: WANDERER_ACTIVES[activeId]?.name ?? '',
+      cooldownTicks: this.resourceSnapshot().cooldowns.characterSkill,
+      activeEffect,
+      lastCast: this.lastSkillCast ? { skillId: this.lastSkillCast.skillId, tick: this.lastSkillCast.tick,
+        ...(this.lastSkillCast.skillId === 'wind-step' ? { distance: this.lastSkillCast.distance } : {}) } : null,
+      lastFailureReason: this.lastSkillFailureReason,
+    };
+  }
+
+  castCharacterSkill(actionKind, moveX) {
+    const phase = window.__nekaApp.session.snapshot()?.expedition?.phase;
+    const cast = attemptWandererSkillCast(this.characterConfig, this.resourceSnapshot(), { phase, actionKind });
+    if (!cast.ok) {
+      this.lastSkillFailureReason = cast.reason;
+      const messages = { insufficient_focus: '专注不足 · 需要' + WANDERER_ACTIVES[this.skillLoadout?.activeId]?.focusCost + '专注',
+        skill_on_cooldown: '冷却中 · 剩余' + Math.ceil(this.resourceSnapshot().cooldowns.characterSkill / 60) + '秒',
+        action_busy: '动作中 · 空闲后施放', not_in_combat: '当前无法施放' };
+      this.characterSkillFeedback = { message: messages[cast.reason] ?? '技能暂不可用', untilTick: this.metrics.simulationTicks + 90 };
+      window.__nekaApp.updateCharacterSkillHud?.();
+      return false;
+    }
+    const saved = window.__nekaApp.commitCharacterSkillCast?.(cast.resources);
+    if (!saved?.ok) {
+      this.lastSkillFailureReason = saved?.reason ?? 'save_failed';
+      this.characterSkillFeedback = { message: '保存失败 · 技能未施放', untilTick: this.metrics.simulationTicks + 90 };
+      this.showCombatFeedback('技能未保存 · 未消耗专注', '#ffb19e');
+      window.__nekaApp.updateCharacterSkillHud?.();
+      return false;
+    }
+    this.focus = cast.resources.focus;
+    this.characterSkillReadyAt = this.metrics.simulationTicks + cast.skill.cooldownTicks;
+    this.lastSkillCast = { skillId: cast.skillId, tick: this.metrics.simulationTicks, distance: 0 };
+    this.lastSkillFailureReason = null;
+    this.characterSkillFeedback = null;
+    this.applyCharacterSkill(cast.skillId, cast.skill, moveX);
+    this.recordCombatEvent('character_skill_cast', { skillId: cast.skillId, focus: this.focus, cooldownTicks: cast.skill.cooldownTicks });
+    window.__nekaApp.updateCharacterSkillHud?.();
+    return true;
+  }
+
+  applyCharacterSkill(skillId, skill, moveX) {
+    const tick = this.metrics.simulationTicks;
+    if (skillId === 'concentration') {
+      this.enemySlowUntilTick = tick + skill.durationTicks;
+      this.enemyTimeAccumulator = 0;
+      this.activeSkillEffect = { skillId, untilTick: this.enemySlowUntilTick, enemyTimeScale: skill.enemyTimeScale };
+      this.showCombatFeedback('凝神 · 敌势放缓', '#a8ead7');
+      return;
+    }
+    if (skillId === 'wind-step') {
+      this.windStep = {
+        direction: Math.sign(moveX) || this.actions.facing,
+        remainingDistance: skill.maxDistance * UNIT, distanceTravelled: 0,
+        elapsedTicks: 0, startTick: tick,
+      };
+      this.activeSkillEffect = null;
+      this.showCombatFeedback('疾风步', '#a8ead7');
+      return;
+    }
+    if (skillId !== 'wind-wave') return;
+
+    const center = this.player.body.center;
+    const radius = skill.radius * UNIT;
+    let affected = false;
+    for (const enemy of this.enemies) {
+      if (!this.isEnemyEnabled(enemy) || !enemy.combat.alive
+        || Math.hypot(enemy.state.x - center.x, enemy.state.y - center.y) > radius) continue;
+      affected = true;
+      if (enemy.definition.lane === 'melee' && enemy.state.phase === 'telegraph') {
+        const interrupted = interruptEnemyEncounter(enemy.state);
+        enemy.state = interrupted.state;
+        if (interrupted.releasedSlot) this.releaseEnemySlot(enemy.state.enemyId);
+      }
+      const away = Math.sign(enemy.state.x - center.x) || -this.actions.facing;
+      this.windWavePushes.set(enemy.state.enemyId, {
+        direction: away, remainingDistance: skill.pushDistance * UNIT,
+        remainingTicks: skill.pushDurationTicks,
+      });
+    }
+    let bossAffected = false;
+    if (this.guardian?.alive && Math.hypot(this.guardian.x - center.x, this.guardian.y - center.y) <= radius) {
+      this.bossSlowUntilTick = tick + skill.bossDurationTicks;
+      bossAffected = true;
+      affected = true;
+    }
+    this.activeSkillEffect = affected ? {
+      skillId, untilTick: Math.max(tick + skill.pushDurationTicks, bossAffected ? this.bossSlowUntilTick : 0),
+    } : null;
+    this.recordCombatEvent('wind_wave', { pushedEnemies: [...this.windWavePushes.keys()], bossSlowed: bossAffected });
+    this.showCombatFeedback(affected ? '风浪 · 推开威胁' : '风浪 · 无目标', '#a8ead7');
+  }
+
+  advanceEnemyTime() {
+    const slow = this.metrics.simulationTicks < this.enemySlowUntilTick;
+    this.enemyTimeAccumulator += slow ? 0.4 : 1;
+    if (this.enemyTimeAccumulator < 1 - 0.000001) return false;
+    this.enemyTimeAccumulator -= 1;
+    return true;
+  }
+
+  updateWindWavePushes() {
+    for (const [enemyId, push] of this.windWavePushes) {
+      const enemy = this.enemies.find(item => item.state.enemyId === enemyId);
+      if (!enemy?.combat.alive || push.remainingTicks <= 0 || push.remainingDistance <= 0.01) {
+        this.windWavePushes.delete(enemyId);
+        continue;
+      }
+      const step = push.remainingDistance / push.remainingTicks;
+      let x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.state.x + push.direction * step));
+      const leadingX = x + push.direction * 10;
+      if ([enemy.state.y - 24, enemy.state.y, enemy.state.y + 7]
+        .some(y => this.solid.getTileAtWorldXY(leadingX, y)?.collides)) x = enemy.state.x;
+      if (Math.abs(this.player.body.center.y - enemy.state.y) < 33) {
+        const playerLeft = this.player.body.left;
+        const playerRight = this.player.body.right;
+        if (x + 10 > playerLeft && x - 10 < playerRight) x = enemy.state.x;
+      }
+      if (this.enemies.some(other => other !== enemy && other.combat.alive
+        && Math.abs(other.state.y - enemy.state.y) < 33 && Math.abs(other.state.x - x) < 20)) x = enemy.state.x;
+      const moved = Math.abs(x - enemy.state.x);
+      enemy.state = { ...enemy.state, x };
+      push.remainingDistance = Math.max(0, push.remainingDistance - moved);
+      push.remainingTicks -= 1;
+      if (push.remainingTicks <= 0 || push.remainingDistance <= 0.01) this.windWavePushes.delete(enemyId);
+    }
+  }
+
+  getWindStepMovementDistance() {
+    const dash = this.windStep;
+    if (!dash) return null;
+    const skill = WANDERER_ACTIVES['wind-step'];
+    const requested = Math.min(7 * this.moveSpeedMultiplier * skill.speedMultiplier * UNIT / 60, dash.remainingDistance);
+    const body = this.player.body;
+    let allowed = requested;
+    let blocked = false;
+    const samples = Math.max(1, Math.ceil(requested / 4));
+    for (let index = 1; index <= samples; index += 1) {
+      const distance = requested * index / samples;
+      const edgeX = dash.direction > 0 ? body.right + distance : body.left - distance;
+      const ySamples = [body.top + 1, (body.top + body.bottom) / 2, body.bottom - 1];
+      if (ySamples.some(y => this.solid.getTileAtWorldXY(edgeX, y)?.collides)) {
+        allowed = Math.max(0, distance - requested / samples);
+        blocked = true;
+        break;
+      }
+    }
+    const verticalTop = body.top;
+    const verticalBottom = body.bottom;
+    const stopAt = (x, halfWidth, top, bottom) => {
+      const verticalOverlap = verticalBottom > top && verticalTop < bottom;
+      if (!verticalOverlap || (x - body.center.x) * dash.direction <= 0) return;
+      const gap = dash.direction > 0 ? x - halfWidth - body.right : body.left - (x + halfWidth);
+      if (gap < allowed) { allowed = Math.max(0, gap); blocked = true; }
+    };
+    for (const enemy of this.enemies) {
+      if (!this.isEnemyEnabled(enemy) || !enemy.combat.alive) continue;
+      stopAt(enemy.state.x, 10, enemy.state.y - 25, enemy.state.y + 8);
+    }
+    if (this.guardian?.alive && this.guardianBody?.body) {
+      stopAt(this.guardian.x, this.guardianBody.body.width / 2,
+        this.guardianBody.body.top, this.guardianBody.body.bottom);
+    }
+    return { distance: Math.max(0, allowed), blocked };
   }
 
   registerEnemyDefeat(enemy) {
@@ -430,7 +666,8 @@ export class ExpeditionScene extends Phaser.Scene {
       && Math.abs(targetX - enemy.state.x) <= 3.5 * UNIT)) return;
     this.encounterStarted = true;
     for (const enemy of this.enemies) {
-      if (!this.isEnemyEnabled(enemy) || !enemy.combat.alive || enemy.state.phase !== 'approach') continue;
+      if (!this.isEnemyEnabled(enemy) || !enemy.combat.alive || enemy.state.phase !== 'approach'
+        || this.windWavePushes.has(enemy.state.enemyId)) continue;
       const distance = targetX - enemy.state.x;
       const direction = Math.sign(distance) || enemy.state.direction;
       if (enemy.definition.lane === 'ranged') {
@@ -586,6 +823,10 @@ export class ExpeditionScene extends Phaser.Scene {
     for (const outcome of result.outcomes) {
       const attack = attacks.find(item => item.id === outcome.id);
       if (outcome.kind === 'parried') {
+        const attackKey = this.roomNumber + ':' + outcome.id;
+        const focusGain = this.focusRewardAttackIds.has(attackKey) ? 0 : 15 + this.passiveSkillEffects.parryFocusBonus;
+        this.focusRewardAttackIds.add(attackKey);
+        this.focus = Math.min(100, this.focus + focusGain);
         this.parryOpeningTick = this.metrics.simulationTicks;
         if (getParryOpeningExpiryTick(this.characterConfig, this.parryOpeningTick) === null) this.parryOpeningTick = null;
         this.actions.confirmParry();
@@ -598,9 +839,10 @@ export class ExpeditionScene extends Phaser.Scene {
           if (interrupted.releasedSlot) this.releaseEnemySlot(attack.enemyId);
           if (enemy.typeId === 'thornlancer') this.openR3MixedPressure('parry');
         }
-        this.recordCombatEvent('parry', { attackId: outcome.id, enemyId: attack.enemyId });
+        this.recordCombatEvent('parry', { attackId: outcome.id, enemyId: attack.enemyId, focusGain, focus: this.focus });
         if (!this.guardian || attack.enemyId !== this.guardian.enemyId) this.showCombatFeedback('招架成功 · 敌人失衡', '#a8ead7');
       } else if (outcome.kind === 'hit' || outcome.kind === 'killed') {
+        this.windStep = null;
         this.actions.hurt();
         this.lastAction = this.actions.snapshot();
         this.player.setTint(0xff7b68).setTintMode(Phaser.TintModes.FILL);
@@ -626,13 +868,15 @@ export class ExpeditionScene extends Phaser.Scene {
           this.downedText.setText(this.reviveAllowed ? '倒下\n按 R 快速复起' : '远征结束\n按 R 返回营地');
         }
       } else if (outcome.kind === 'dodged') {
-        this.recordCombatEvent('dodge', { attackId: outcome.id, enemyId: attack.enemyId });
         const attackKey = this.roomNumber + ':' + outcome.id;
-        const focusGain = getTalentEvasionFocusGain(this.characterConfig, { ...outcome, id: attackKey }, [...this.evasionFocusAttackIds]);
-        if (focusGain > 0) {
+        const talentFocusGain = getTalentEvasionFocusGain(this.characterConfig, { ...outcome, id: attackKey }, [...this.evasionFocusAttackIds]);
+        const focusGain = (this.focusRewardAttackIds.has(attackKey) ? 0 : 15) + talentFocusGain;
+        this.focusRewardAttackIds.add(attackKey);
+        if (talentFocusGain > 0) {
           this.evasionFocusAttackIds.add(attackKey);
-          this.focus = Math.min(100, this.focus + focusGain);
         }
+        this.focus = Math.min(100, this.focus + focusGain);
+        this.recordCombatEvent('dodge', { attackId: outcome.id, enemyId: attack.enemyId, focusGain, focus: this.focus });
         this.showCombatFeedback('避开攻击', '#b8dfca');
       }
       if (outcome.kind !== 'parried') this.recordCombatEvent('player_attack_resolved', { attackId: outcome.id, enemyId: attack.enemyId, outcome: outcome.kind });
@@ -682,7 +926,11 @@ export class ExpeditionScene extends Phaser.Scene {
     const previousStage = this.guardian.stage;
     const result = stepGuardianEncounter(this.guardian, { targetX: this.player.body.center.x, targetY: this.player.body.center.y, unit: UNIT });
     this.guardian = result.state;
-    this.guardianBody.body.setVelocityX(result.events.approachVelocityX);
+    this.guardianMoveVelocity = result.events.approachVelocityX;
+    const enemyTimeScale = this.metrics.simulationTicks < this.enemySlowUntilTick ? 0.4 : 1;
+    const bossMoveScale = this.metrics.simulationTicks < this.bossSlowUntilTick
+      ? WANDERER_ACTIVES['wind-wave'].bossMoveSpeedScale : 1;
+    this.guardianBody.body.setVelocityX(result.events.approachVelocityX * enemyTimeScale * bossMoveScale);
     if (previousStage !== this.guardian.stage) this.recordCombatEvent('guardian_stage', { stage: this.guardian.stage });
     if (result.events.telegraphStarted) {
       this.recordCombatEvent('guardian_telegraph', { attackId: result.events.attackId, moveId: result.events.moveId, lockedTarget: { ...result.events.lockedTarget } });
@@ -724,9 +972,10 @@ export class ExpeditionScene extends Phaser.Scene {
         : '劈击招架 · 共鸣 ' + this.guardian.countersTowardCore + '/3', '#a8ead7');
   }
 
-  updateGuardianProjectiles() {
+  updateGuardianProjectiles(selection = 'all') {
     const hits = [];
     for (const projectile of [...this.guardianProjectiles]) {
+      if (selection === 'reflected' && !projectile.reflected) continue;
       const dx = Math.cos(projectile.angle);
       const dy = Math.sin(projectile.angle);
       const distance = projectile.speed / 60;
@@ -968,6 +1217,20 @@ export class ExpeditionScene extends Phaser.Scene {
     if (!run) return;
     this.playerCombat = createPlayerCombatState({ guard: run.resources.guard, maxGuard: 3 });
     this.focus = run.resources.focus ?? 0;
+    // A retry restores the room-entry resource snapshot and starts a fresh
+    // combat attempt; attack IDs are recreated, so per-attempt rewards reset.
+    this.focusRewardAttackIds.clear();
+    this.evasionFocusAttackIds.clear();
+    this.characterSkillReadyAt = this.metrics.simulationTicks + (run.resources.cooldowns.characterSkill ?? 0);
+    this.activeSkillEffect = null;
+    this.enemySlowUntilTick = 0;
+    this.enemyTimeAccumulator = 0;
+    this.bossSlowUntilTick = 0;
+    this.windStep = null;
+    this.windWavePushes.clear();
+    this.lastSkillCast = null;
+    this.lastSkillFailureReason = null;
+    this.characterSkillFeedback = null;
     this.actions = new PlayerActions(this.weapon);
     this.actions.dodgeReadyAt = run.resources.cooldowns.dodge ?? 0;
     this.movement = new PlayerMovement();
@@ -980,6 +1243,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.flowPhase = run.phase;
     if (run.phase === 'boss') {
       this.guardian = createGuardianEncounter('guardian');
+      this.guardianMoveVelocity = 0;
       this.guardianBody.body.reset(this.guardian.x, this.guardian.y);
     }
     this.clearGuardianProjectiles();

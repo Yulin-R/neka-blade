@@ -1,4 +1,5 @@
 import { createInitialSave, getLevelProgress, MATERIAL_IDS, SOURCE_CLUE_IDS, TALENT_IDS } from './progression.js';
+import { resolveWandererSkillLoadout } from './character-skills.js';
 import { isValidExpedition } from './expedition.js';
 
 export const SAVE_KEY = 'neka-blade-save-v1';
@@ -26,6 +27,8 @@ function hasValidProfile(profile) {
     || !profile.discoveredMaterials.every(id => MATERIAL_IDS.includes(id))) return false;
   if (!profile.unlockedStartingWeapons.includes('blade') || !profile.discoveredWeapons.includes('blade')) return false;
   if (!isRecord(profile.characters.wanderer)) return false;
+  if (Object.hasOwn(profile.characters.wanderer, 'skillLoadout')
+    && !resolveWandererSkillLoadout(profile.characters.wanderer).ok) return false;
   return Object.values(profile.characters).every(character => {
     if (!isRecord(character) || !Number.isSafeInteger(character.experience) || character.experience < 0
       || !isStringSet(character.talents) || !character.talents.every(id => TALENT_IDS.includes(id))) return false;

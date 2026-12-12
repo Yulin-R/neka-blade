@@ -187,11 +187,13 @@ export function advanceRoom(save, resources) {
   return { ok: true, save: next };
 }
 
-export function chooseCheckpoint(save, action) {
+export function chooseCheckpoint(save, action, resources) {
   if (save.expedition?.phase !== 'checkpoint') return fail('not_at_checkpoint');
+  if (resources !== undefined && !isResourceSnapshot(resources)) return fail('invalid_resources');
   if (action === 'withdraw') return settleExpedition(save, 'withdraw');
   if (action !== 'continue') return fail('unknown_checkpoint_choice');
   const next = copy(save);
+  if (resources !== undefined) next.expedition.resources = copy(resources);
   Object.assign(next.expedition, { phase: 'boss', roomNumber: 4, encounterWasHit: false, roomEntryResources: copy(next.expedition.resources) });
   return { ok: true, save: next };
 }

@@ -17,6 +17,20 @@ test('new save uses the formal key and leaves the legacy Demo key untouched', ()
   assert.equal(storage.getItem('forestbound-collection-v1'), 'legacy-data');
 });
 
+test('new character skill choices and expedition loadout round trip together', () => {
+  const storage = new MemoryStorage();
+  const save = createInitialSave();
+  assert.deepEqual(save.profile.characters.wanderer.skillLoadout, {
+    passiveId: 'flowing-mind', activeId: 'wind-step',
+  });
+  save.profile.characters.wanderer.skillLoadout = { passiveId: 'drifting', activeId: 'wind-wave' };
+  const started = startExpedition(save, { runId: 'saved-skills' });
+  assert.equal(started.ok, true);
+  assert.deepEqual(started.save.expedition.characterConfig.skillLoadout, save.profile.characters.wanderer.skillLoadout);
+  assert.deepEqual(saveAtomically(storage, started.save), { ok: true });
+  assert.deepEqual(readSave(storage).save, started.save);
+});
+
 test('malformed and unsupported saves fail without being replaced', () => {
   const storage = new MemoryStorage();
   storage.setItem(SAVE_KEY, '{bad json');
@@ -37,10 +51,11 @@ test('a save is validated and written with one setItem call', () => {
   assert.deepEqual(JSON.parse(storage.getItem(SAVE_KEY)), save);
 });
 
-test('version-one saves without source clues load unchanged without an automatic write', () => {
+test('version-one saves without optional source clues or skill loadout load unchanged without an automatic write', () => {
   const storage = new MemoryStorage();
   const save = createInitialSave();
   delete save.profile.knownClues;
+  delete save.profile.characters.wanderer.skillLoadout;
   const contents = JSON.stringify(save);
   storage.values.set(SAVE_KEY, contents);
 
@@ -50,10 +65,47 @@ test('version-one saves without source clues load unchanged without an automatic
   assert.equal(result.isNew, false);
   assert.deepEqual(result.save, save);
   assert.equal(Object.hasOwn(result.save.profile, 'knownClues'), false);
+  assert.equal(Object.hasOwn(result.save.profile.characters.wanderer, 'skillLoadout'), false);
   assert.equal(storage.writes, 0);
   assert.equal(storage.getItem(SAVE_KEY), contents);
   assert.deepEqual(saveAtomically(storage, result.save), { ok: true });
   assert.equal(storage.getItem(SAVE_KEY), contents);
+});
+
+test('legacy character skills resolve at expedition start without rewriting profile configuration', () => {
+  const storage = new MemoryStorage();
+  const save = createInitialSave();
+  delete save.profile.characters.wanderer.skillLoadout;
+  const contents = JSON.stringify(save);
+  storage.values.set(SAVE_KEY, contents);
+  const loaded = readSave(storage);
+  assert.equal(loaded.ok, true);
+  const started = startExpedition(loaded.save, { runId: 'legacy-skills' });
+  assert.equal(started.ok, true);
+  assert.equal(Object.hasOwn(started.save.profile.characters.wanderer, 'skillLoadout'), false);
+  assert.equal(Object.hasOwn(started.save.expedition.characterConfig, 'skillLoadout'), false);
+  assert.deepEqual(saveAtomically(storage, started.save), { ok: true });
+  assert.deepEqual(readSave(storage).save, started.save);
+});
+
+test('present character skill loadouts must contain one supported passive and active ID', () => {
+  const invalidLoadouts = [
+    null, {}, { passiveId: 'drifting' },
+    { passiveId: 'unknown', activeId: 'wind-step' },
+    { passiveId: 'flowing-mind', activeId: 'unknown' },
+    { passiveId: 'drifting', activeId: 'wind-wave', extra: true },
+  ];
+  for (const skillLoadout of invalidLoadouts) {
+    const storage = new MemoryStorage();
+    const save = createInitialSave();
+    save.profile.characters.wanderer.skillLoadout = skillLoadout;
+    const contents = JSON.stringify(save);
+    storage.values.set(SAVE_KEY, contents);
+    assert.deepEqual(readSave(storage), { ok: false, reason: 'corrupt_save' });
+    assert.deepEqual(saveAtomically(storage, save), { ok: false, reason: 'invalid_save' });
+    assert.equal(storage.writes, 0);
+    assert.equal(storage.getItem(SAVE_KEY), contents);
+  }
 });
 
 test('supported source clues round trip independently of discovery and collection state', () => {
