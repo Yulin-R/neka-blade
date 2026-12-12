@@ -47,6 +47,13 @@ function enemy(id = 'pursuer-a', type = 'pursuer', x = 120, y = 420) {
     definition: getEnemyDefinition(type), combat: createEnemyCombatState({ health: 2 }), minX: 24, maxX: 900 };
 }
 
+const windWaveRangeCases = [
+  ['right-inside', 127, 0, true], ['right-boundary', 128, 0, true], ['right-outside', 129, 0, false],
+  ['up-inside', 0, -127, true], ['up-boundary', 0, -128, true], ['up-outside', 0, -129, false],
+  ['diagonal-inside', -76.2, 101.6, true], ['diagonal-boundary', -76.8, 102.4, true],
+  ['diagonal-outside', -77.4, 103.2, false], ['square-corner-outside', 100, 100, false],
+];
+
 function setup(activeId = 'concentration', { passiveId = 'flowing-mind', focus = 100, talents = [], phase = 'combat' } = {}) {
   const characterConfig = { talents, skillLoadout: { passiveId, activeId } };
   const resources = { guard: 2, focus, cooldowns: {} };
@@ -80,6 +87,20 @@ function setup(activeId = 'concentration', { passiveId = 'flowing-mind', focus =
     }
   };
   return { scene, run, app: window.__nekaApp };
+}
+
+function probeCreatedScene({ passiveId = 'drifting', talents = ['swift-step'] } = {}) {
+  const run = { phase: 'combat', roomNumber: 1, resources: { guard: 2, focus: 100, cooldowns: {} },
+    characterConfig: { talents, skillLoadout: { passiveId, activeId: 'wind-step' } } };
+  globalThis.window = { __nekaApp: {
+    currentScene: 'Expedition', session: { snapshot: () => ({ expedition: run }) },
+  } };
+  const scene = new ExpeditionScene();
+  // Stop at the first display adapter, after the real gameplay initialization.
+  const stop = {};
+  scene.add = { image: () => { throw stop; } };
+  assert.throws(() => scene.create(), error => error === stop);
+  return scene;
 }
 
 function parry(scene, id = 'pursuer-a:1') {
@@ -228,6 +249,56 @@ test('wind-step clips the final tick to 5U and a real hit interrupts it without 
   assert.equal(scene.actions.snapshot().kind, 'hurt');
 });
 
+test('scene initialization adds drifting and swift-step to normal movement, while dodge speed stays fixed', () => {
+  for (const [passiveId, talents, multiplier] of [
+    ['flowing-mind', [], 1], ['drifting', [], 1.1],
+    ['flowing-mind', ['swift-step'], 1.05], ['drifting', ['swift-step'], 1.15],
+  ]) {
+    for (const direction of [-1, 1]) {
+      const initialized = probeCreatedScene({ passiveId, talents });
+      assert.ok(Math.abs(initialized.moveSpeedMultiplier - multiplier) < 1e-12);
+      const { scene } = setup('wind-step', { passiveId, talents });
+      scene.moveSpeedMultiplier = initialized.moveSpeedMultiplier;
+      for (let tick = 0; tick < 9; tick += 1) scene.tick(direction);
+      assert.ok(Math.abs(scene.player.body.velocity.x - direction * 7 * multiplier * 32) < 1e-8);
+      scene.pendingEdges.add('dodge');
+      scene.tick(direction);
+      assert.equal(scene.lastAction.kind, 'dodge');
+      assert.equal(scene.player.body.velocity.x, direction * 14 * 32);
+      for (let tick = 1; tick < 18; tick += 1) {
+        scene.tick(-direction);
+        assert.equal(scene.player.body.velocity.x, direction * 14 * 32);
+      }
+    }
+  }
+});
+
+test('wind-step uses the initialized additive target speed times five and clips the final boosted tick to 5U', () => {
+  for (const direction of [-1, 1]) {
+    const initialized = probeCreatedScene();
+    const { scene } = setup('wind-step', { passiveId: 'drifting', talents: ['swift-step'] });
+    scene.moveSpeedMultiplier = initialized.moveSpeedMultiplier;
+    scene.player = actor(400, 420);
+    scene.applyCharacterSkill('wind-step', WANDERER_ACTIVES['wind-step'], direction);
+    scene.lastSkillCast = { skillId: 'wind-step', tick: 0, distance: 0 };
+    const fullStep = 7 * 1.15 * 5 * 32 / 60;
+    for (let tick = 0; tick < 7; tick += 1) {
+      const before = scene.player.x;
+      assert.ok(Math.abs(scene.getWindStepMovementDistance().distance - fullStep) < 1e-8);
+      scene.tick(0);
+      assert.ok(Math.abs(scene.player.x - before - direction * fullStep) < 1e-8);
+    }
+    const finalStep = 5 * 32 - fullStep * 7;
+    assert.ok(finalStep > 0 && finalStep < fullStep);
+    assert.ok(Math.abs(scene.getWindStepMovementDistance().distance - finalStep) < 1e-8);
+    scene.tick(0);
+    assert.ok(Math.abs(scene.player.x - 400 - direction * 160) < 1e-8);
+    assert.ok(Math.abs(scene.lastSkillCast.distance - 5) < 1e-8);
+    assert.equal(scene.windStep, null);
+    assert.equal(scene.player.body.velocity.x, 0);
+  }
+});
+
 test('wind-wave interrupts only melee telegraphs and pushes without damage for at most 2U', () => {
   const { scene } = setup('wind-wave');
   const melee = enemy('pursuer-a', 'pursuer', 140, 420);
@@ -266,6 +337,68 @@ test('wind-wave changes boss movement only, without pushing, damage or time slow
   assert.equal(scene.guardian.tick, 1);
   assert.equal(scene.guardianBody.body.velocity.x, -96 * 0.7);
   assert.equal(scene.enemySlowUntilTick, 0);
+});
+
+test('wind-wave uses the player body center and exact Euclidean radius for ordinary enemies', () => {
+  for (const [label, dx, dy, affected] of windWaveRangeCases) {
+    const { scene } = setup('wind-wave');
+    const center = { x: 512, y: 320 };
+    Object.assign(scene.player.body.center, center);
+    const target = enemy(label, 'pursuer', center.x + dx, center.y + dy);
+    scene.enemies = [target];
+    const before = { x: target.state.x, y: target.state.y, health: target.combat.health };
+    scene.applyCharacterSkill('wind-wave', WANDERER_ACTIVES['wind-wave'], 0);
+    assert.equal(scene.windWavePushes.has(label), affected, label);
+    assert.equal(target.state.x, before.x, label);
+    for (let tick = 0; tick < 12; tick += 1) scene.updateWindWavePushes();
+    const expectedX = before.x + (affected ? (Math.sign(dx) || -1) * 64 : 0);
+    assert.ok(Math.abs(target.state.x - expectedX) < 1e-8, label);
+    assert.equal(target.state.y, before.y, label);
+    assert.equal(target.combat.health, before.health, label);
+    assert.equal(scene.windWavePushes.size, 0, label);
+  }
+});
+
+test('wind-wave uses the same 4U Euclidean boundary for Boss movement slow without pushing or damage', () => {
+  for (const [label, dx, dy, affected] of windWaveRangeCases) {
+    const { scene } = setup('wind-wave', { phase: 'boss' });
+    scene.roomNumber = 4;
+    const center = { x: 512, y: 320 };
+    scene.player = actor(84, 420);
+    Object.assign(scene.player.body.center, center);
+    scene.guardian = createGuardianEncounter('guardian', { x: center.x + dx, y: center.y + dy });
+    const before = { x: scene.guardian.x, y: scene.guardian.y, health: scene.guardian.health };
+    scene.applyCharacterSkill('wind-wave', WANDERER_ACTIVES['wind-wave'], 0);
+    assert.equal(scene.bossSlowUntilTick, affected ? 180 : 0, label);
+    assert.deepEqual({ x: scene.guardian.x, y: scene.guardian.y, health: scene.guardian.health }, before, label);
+    assert.equal(scene.windWavePushes.size, 0, label);
+    assert.equal(scene.enemySlowUntilTick, 0, label);
+    assert.equal(scene.guardian.tick, 0, label);
+  }
+});
+
+test('wind-wave excludes dead and disabled ordinary targets and a defeated Boss inside its radius', () => {
+  const { scene, run } = setup('wind-wave');
+  scene.roomNumber = run.roomNumber = 3;
+  scene.r3MixedPressure = false;
+  const dead = enemy('dead', 'thornlancer', 120);
+  dead.combat.alive = false;
+  const disabled = enemy('disabled', 'pursuer', 140);
+  const enabled = enemy('enabled', 'thornlancer', 160);
+  scene.enemies = [dead, disabled, enabled];
+  scene.guardian = createGuardianEncounter('guardian', { x: 180, y: 420 });
+  scene.guardian.alive = false;
+  const deadBefore = structuredClone(dead);
+  const disabledBefore = structuredClone(disabled);
+  const bossBefore = structuredClone(scene.guardian);
+  scene.applyCharacterSkill('wind-wave', WANDERER_ACTIVES['wind-wave'], 0);
+  assert.deepEqual([...scene.windWavePushes.keys()], ['enabled']);
+  for (let tick = 0; tick < 12; tick += 1) scene.updateWindWavePushes();
+  assert.deepEqual(dead, deadBefore);
+  assert.deepEqual(disabled, disabledBefore);
+  assert.deepEqual(scene.guardian, bossBefore);
+  assert.equal(scene.bossSlowUntilTick, 0);
+  assert.equal(enabled.combat.health, 2);
 });
 
 test('boss entry adopts the latest checkpoint resources atomically and rejects invalid snapshots', () => {

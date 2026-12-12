@@ -9,7 +9,8 @@ import { createInitialSave } from '../src/domain/progression.js';
 import { SAVE_KEY } from '../src/domain/save-store.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const evidenceDirectory = path.join(root, 'evidence', 'dev-loop-20261212', 't04-map-access');
+const evidenceRoot = path.resolve(root, process.env.NEKA_EVIDENCE_ROOT ?? 'evidence/dev-loop-20261212');
+const evidenceDirectory = path.join(evidenceRoot, 't04-map-access');
 const telemetry = { consoleErrors: [], pageErrors: [], failedRequests: [], ignoredFaviconRequests: [] };
 const contexts = new Set();
 const report = {
