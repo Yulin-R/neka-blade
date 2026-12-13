@@ -26,11 +26,11 @@ Chrome 154.0.8037.98、Node v24.18.1、DPR 1。1×／3×／6×尺寸、十八组
 
 附加运行 `node evidence/weapon-references-20261210/check-artifacts.mjs`：核对本轮修改前清单，除弓外五武器像素和三个人物源完全一致，十二种无关配装像素不变；检查23个本地文档／页面链接。结果保存至本地 artifact-scope.json。最终另运行 `git diff --check`。本地预览从仓库根提供，相邻角色参考可访问。
 
-实跑证据为本地 [acceptance.json](../../../evidence/weapon-references-20261210/acceptance.json)、[桌面预览](../../../evidence/weapon-references-20261210/preview-1440.png)、[手机预览](../../../evidence/weapon-references-20261210/preview-390.png)。终稿 weapons.png SHA256 为 f0febdeac22f92a31a2e3f71491337ac250e4dd30be238c1f5d2cd9df8e0a108，fits.png 为 9aa20e31bdd0a496bc8c3b62def9f858f748975852cde6cb7f5a2a7c0323a4f9。
+实跑证据为本地 acceptance.json（历史产物，当前树不保存）、桌面预览（历史产物，当前树不保存）、手机预览（历史产物，当前树不保存）。终稿 weapons.png SHA256 为 f0febdeac22f92a31a2e3f71491337ac250e4dd30be238c1f5d2cd9df8e0a108，fits.png 为 9aa20e31bdd0a496bc8c3b62def9f858f748975852cde6cb7f5a2a7c0323a4f9。
 
 主线程目视总览、修改后的十八配装和 Pixelcore r04 图板；weapon_direction_review 核对历史方向，weapon_final_review 只读复核弱化手部，drag_bow_review 独立复核本轮长刀接地与弓臂/弦/箭关系，未见阻断问题。代理均已完成，本任务 subagent-dev 范围关闭。
 
-Pixelcore round4 和 handover 已完成；图板测量包含排版文字，787个整板颜色不能当作武器调色板色数。角色动画／侧视／动态阴影相关检查按本次静态范围记录为不适用，详见本地 [复核日志](../../../evidence/weapon-references-20261210/pixelcore-review/LOG.md)。
+Pixelcore round4 和 handover 已完成；图板测量包含排版文字，787个整板颜色不能当作武器调色板色数。角色动画／侧视／动态阴影相关检查按本次静态范围记录为不适用，详见本地 复核日志（历史产物，当前树不保存）。
 
 ## 尚未验证
 

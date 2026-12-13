@@ -8,22 +8,17 @@ node_modules/
 *.pem
 *.key
 
-# Generated test evidence and downloaded visual research stay local
-/evidence/*
-!/evidence/.gitkeep
-!/evidence/dev-loop-20261211/
-!/evidence/dev-loop-20261211/**
-!/evidence/dev-loop-20261212/
-!/evidence/dev-loop-20261212/t03-camp-workshop/
-!/evidence/dev-loop-20261212/t03-camp-workshop/**
-!/evidence/dev-loop-20261212/t04-map-access/
-!/evidence/dev-loop-20261212/t04-map-access/**
-!/evidence/dev-loop-20261212/t04-character-skills/
-!/evidence/dev-loop-20261212/t04-character-skills/**
-!/evidence/dev-loop-20261212/t05-camp-story/
-!/evidence/dev-loop-20261212/t05-camp-story/**
+# Keep test scripts tracked for CI, but do not commit their generated output.
+/evidence/
 /demo/evidence/*
 !/demo/evidence/.gitkeep
+/art/world-map/evidence/
+
+# Common generated test output directories
+**/coverage/
+**/.nyc_output/
+**/test-results/
+**/playwright-report/
 
 # Publish only the CC0 tiles used by the game and their license
 /assets/vendor/*
