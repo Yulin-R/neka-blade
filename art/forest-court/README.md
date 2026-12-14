@@ -26,7 +26,7 @@
 
 已在仓库锁定的Phaser 4.2.1 / WebGL中实跑。完整灯光、法线图加载及光束遮罩代码见`phaser/preview.js`。把`assets/`放到目标项目静态资源目录即可；运行时不依赖Pixelcore。
 
-下载包forest-court-phaser.zip包含assets/、phaser/示例、本地预览server.mjs、本说明和preview.png。解压到已有Phaser依赖的项目中，运行`node server.mjs`，打开终端打印的`/phaser/`地址即可预览。服务器从所在目录向上查找已安装的Phaser；可用环境变量PX_PORT更换默认8858端口。直接接入游戏时只需assets/。
+仓库保留assets/、phaser/示例、本地预览server.mjs、本说明和preview.png；生成的forest-court-phaser.zip仅作为本地导出，不随Git分发。在已有Phaser依赖的项目中，运行`node server.mjs`，打开终端打印的`/phaser/`地址即可预览。服务器从所在目录向上查找已安装的Phaser；可用环境变量PX_PORT更换默认8858端口。直接接入游戏时只需assets/。
 
 交付包中的`preview.png`为当前Phaser实景截图；可操作的二维光照样例位于`/phaser/`。在源目录运行`build.mjs`会生成静态拼装预览；真实运行截图由`verify.mjs`保存到evidence目录。
 

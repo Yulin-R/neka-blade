@@ -9,10 +9,11 @@ node_modules/
 *.key
 
 # Keep test scripts tracked for CI, but do not commit their generated output.
-/evidence/
-/demo/evidence/*
-!/demo/evidence/.gitkeep
-/art/world-map/evidence/
+**/evidence/
+/art/**/shots/
+/art/**/diagnostics/
+/art/**/daylight-review/
+/art/*/*-phaser.zip
 
 # Common generated test output directories
 **/coverage/

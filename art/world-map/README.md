@@ -27,7 +27,7 @@ node art/world-map/server.mjs
 | access.mjs | 预览准入校验；正式规则与存档仍由游戏提供 |
 | art.js / build.mjs | 固定种子 pixelcore 几何、材质、法线与 PNG 重建 |
 | world-preview.png / forest-preview.png | 无文字的素材组合示意 |
-| world-map-phaser.zip | 素材、Scene、接入说明与入口校验，不带 node_modules |
+| 本地导出（不入 Git） | world-map-phaser.zip；素材、Scene、接入说明与入口校验均保留在本目录 |
 
 原生 640×360；贴图只做整数倍 nearest 显示，避免非整数缩放。中文文字由 Phaser 实时渲染，未烘焙到地图。贴图已计算左上光照，不再叠第二遍场景光照；固定种子 20261210。地图尺寸独立于战斗关卡的 32px 网格。
 
