@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" style="font-family:Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<rect width="1280" height="720" fill="#101714"/>
+<path d="M52 30H1228V690H52Z" fill="#17231e" stroke="#71835f" stroke-width="2"/>
+<path d="M72 118H1208" stroke="#34443b" stroke-width="2"/>
+<text x="82" y="76" fill="#e1e7d9" font-size="28" font-weight="700">控件状态样张</text>
+<text x="1196" y="74" fill="#dbb66e" font-size="14" text-anchor="end" letter-spacing="2">COMPONENT STATES / 1280×720</text>
+<text x="82" y="158" fill="#93a197" font-size="16">同一按钮在鼠标、键盘和不可用状态下保持相同尺寸与位置，只改变明确的边框、底色或定位记号。</text>
+<g transform="translate(82 214)">
+<path d="M0 0H257V300H0Z" fill="#202d25" stroke="#34443b" stroke-width="2"/>
+<text x="20" y="38" fill="#dbb66e" font-size="14" font-weight="650">01 / 默认 IDLE</text>
+<text x="20" y="76" fill="#e1e7d9" font-size="16">可执行操作，没有抢焦点</text>
+<rect x="20" y="116" width="217" height="54" fill="#25352b" stroke="#71835f" stroke-width="2"/>
+<path d="M23 119H234M23 119V167" fill="none" stroke="#34443b" stroke-width="1"/>
+<text x="38" y="150" fill="#e1e7d9" font-size="18" font-weight="650">回到营地</text><rect x="190" y="128" width="32" height="30" fill="#202d25" stroke="#71835f"/><text x="206" y="149" fill="#dbb66e" font-size="15" font-weight="700" text-anchor="middle">E</text>
+<text x="20" y="215" fill="#93a197" font-size="14">底面：Raised</text><text x="20" y="244" fill="#93a197" font-size="14">边缘：Edge</text><text x="20" y="273" fill="#93a197" font-size="14">字色：Text</text>
+</g>
+<g transform="translate(365 214)">
+<path d="M0 0H257V300H0Z" fill="#202d25" stroke="#34443b" stroke-width="2"/>
+<text x="20" y="38" fill="#dbb66e" font-size="14" font-weight="650">02 / 悬停与焦点</text>
+<text x="20" y="76" fill="#e1e7d9" font-size="16">鼠标悬停或键盘聚焦</text>
+<rect x="20" y="116" width="217" height="54" fill="#28372e" stroke="#dbb66e" stroke-width="2"/>
+<path d="M25 121H232V165H25Z" fill="none" stroke="#71835f" stroke-width="1"/><path d="M25 116V170" stroke="#dbb66e" stroke-width="4"/>
+<text x="42" y="150" fill="#e1e7d9" font-size="18" font-weight="650">回到营地</text><rect x="190" y="128" width="32" height="30" fill="#202d25" stroke="#dbb66e"/><text x="206" y="149" fill="#dbb66e" font-size="15" font-weight="700" text-anchor="middle">E</text>
+<text x="20" y="215" fill="#93a197" font-size="14">1px 淡金外沿</text><text x="20" y="244" fill="#93a197" font-size="14">左侧定位短线</text><text x="20" y="273" fill="#93a197" font-size="14">不使用发光晕</text>
+</g>
+<g transform="translate(648 214)">
+<path d="M0 0H257V300H0Z" fill="#202d25" stroke="#34443b" stroke-width="2"/>
+<text x="20" y="38" fill="#dbb66e" font-size="14" font-weight="650">03 / 按下 PRESSED</text>
+<text x="20" y="76" fill="#e1e7d9" font-size="16">输入触发中的短暂反馈</text>
+<rect x="20" y="117" width="217" height="54" fill="#121c17" stroke="#71835f" stroke-width="2"/>
+<path d="M23 120H234M23 120V168" fill="none" stroke="#34443b" stroke-width="1"/>
+<text x="38" y="152" fill="#e1e7d9" font-size="18" font-weight="650">回到营地</text><rect x="190" y="129" width="32" height="30" fill="#202d25" stroke="#71835f"/><text x="206" y="150" fill="#dbb66e" font-size="15" font-weight="700" text-anchor="middle">E</text>
+<text x="20" y="215" fill="#93a197" font-size="14">内容下移 1px</text><text x="20" y="244" fill="#93a197" font-size="14">底面加深一级</text><text x="20" y="273" fill="#93a197" font-size="14">释放后返回默认</text>
+</g>
+<g transform="translate(931 214)">
+<path d="M0 0H257V300H0Z" fill="#202d25" stroke="#34443b" stroke-width="2"/>
+<text x="20" y="38" fill="#dbb66e" font-size="14" font-weight="650">04 / 禁用 DISABLED</text>
+<text x="20" y="76" fill="#e1e7d9" font-size="16">条件未满足，不能触发</text>
+<rect x="20" y="116" width="217" height="54" fill="#1a241e" stroke="#344039" stroke-width="2"/>
+<text x="38" y="150" fill="#748078" font-size="18" font-weight="650">挑战高难</text><path d="M201 137v-4a7 7 0 0 1 14 0v4M198 137h20v17h-20z" fill="none" stroke="#93a197" stroke-width="2"/>
+<text x="20" y="215" fill="#93a197" font-size="14">明示锁定原因</text><text x="20" y="244" fill="#93a197" font-size="14">锁标＋降明度</text><text x="20" y="273" fill="#93a197" font-size="14">不只靠透明度</text>
+</g>
+<path d="M82 548H1198" stroke="#34443b" stroke-width="2"/>
+<text x="82" y="591" fill="#e1e7d9" font-size="18" font-weight="650">规则</text>
+<text x="145" y="591" fill="#93a197" font-size="16">控件尺寸固定；hover 与键盘 focus 使用同一视觉态；禁用项保留原因；主要操作每窗只突出一个。</text>
+<path d="M82 630H1198" stroke="#34443b" stroke-width="1"/>
+<text x="82" y="661" fill="#66b6b5" font-size="14">林境远征 / UI 视觉提案 / 非运行时游戏截图</text>
+</svg>

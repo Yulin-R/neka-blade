@@ -8,6 +8,8 @@ import { chromium } from 'playwright';
 import { createInitialSave } from '../src/domain/progression.js';
 import { advanceRoom, recordRoomClear, resolveRoomReward, startExpedition } from '../src/domain/expedition.js';
 import { readSave, SAVE_KEY } from '../src/domain/save-store.js';
+import { moveMouseToWorldPoint } from './helpers/browser-coordinates.mjs';
+import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.join(
@@ -138,8 +140,7 @@ async function fixture(page, { playerX, facing = 1, enemies = {} }) {
 }
 
 async function aimAtSpear(page) {
-  const canvas = await page.locator('#game canvas').boundingBox();
-  await page.mouse.move(canvas.x + 230 / 1024 * canvas.width, canvas.y + 454 / 576 * canvas.height);
+  await moveMouseToWorldPoint(page, 'Expedition', { x: 230, y: 454 });
 }
 
 let server;
@@ -149,7 +150,11 @@ try {
   const started = await startServer();
   server = started.server;
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  browser = await chromium.launch({
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
+    ...(executablePath ? { executablePath } : {}),
+  });
   await mkdir(evidence, { recursive: true });
   const report = { viewport: { width: 1280, height: 720 }, roomTypes: ROOM_TYPES, runs: {} };
 
@@ -169,7 +174,7 @@ try {
       if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + response.url());
     });
     await page.goto(started.url);
-    await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition');
+    await resumeSavedRun(page);
     await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
     const initial = await snapshot(page);
     assert.equal(initial.roomNumber, 3);
@@ -179,10 +184,19 @@ try {
     assert.equal(initial.mixedPressureActive, false);
     const supports = await page.evaluate(() => {
       const scene = window.__nekaApp.game.scene.getScene('Expedition');
-      return scene.enemies.map(enemy => ({ id: enemy.state.enemyId,
-        tile: scene.solid.getTileAtWorldXY(enemy.state.x, enemy.state.y + 30)?.index ?? -1 }));
+      return scene.enemies.map(enemy => {
+        const x = enemy.state.x;
+        const footY = enemy.state.y + 30;
+        const solid = scene.solid.getTileAtWorldXY(x, footY);
+        const oneWay = scene.oneWay.getTileAtWorldXY(x, footY);
+        return {
+          id: enemy.state.enemyId,
+          solid: solid?.collides ? solid.index : -1,
+          oneWay: oneWay?.collides && oneWay.collideUp ? oneWay.index : -1,
+        };
+      });
     });
-    assert.ok(supports.every(support => support.tile >= 0), JSON.stringify(supports));
+    assert.ok(supports.every(support => support.solid >= 0 || support.oneWay >= 0), JSON.stringify(supports));
     report.platformSupports ??= supports;
     report.browser ??= await page.evaluate(() => navigator.userAgent);
     report.phaserVersion ??= await page.evaluate(() => window.__nekaFormal.phaserVersion);

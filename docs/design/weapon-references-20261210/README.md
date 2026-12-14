@@ -23,20 +23,13 @@
 
 本稿是待评审的静态外形方案。攻击轨迹、收招贴地、左右转身的主手关系、瞄准、拉满弓和场景内像素比例尚未验证；十八张正面站姿不能证明动画或战斗适配完成。
 
-## 文件与生成
+## 文件
 
-- draw.mjs：使用现有 Pixelcore createFigure 绘制原创几何并输出整数矩形；弦线保留单像素连续线。
 - assets.json：六武器、三角色及十八种配装的像素矩形和握位。data.js 是同一清单供独立HTML使用的脚本副本。
 - blade／longblade／rapier／hammer／bow／staff.svg 与 .png：透明单武器图。
 - weapons.svg／.png：六武器总览；fits.svg／.png：十八种配装；native-scale.svg／.png：原生对照。
 - [规格](DECISIONS.md)记录方向、尺寸、锚点语义和允许范围。
 
-在仓库根运行：
-
-~~~powershell
-node docs/design/weapon-references-20261210/verify.mjs
-~~~
-
-需要现有 Node、Playwright、Chrome 与本机 Pixelcore 技能；成图和预览独立打开即可。验证包括六种不同图形、十八种握位贴身、原站姿保留且无新增手臂或手掌、亮眼保留、长刀接地不穿地、弓的前后关系／弦端接梢／箭尾搭弦、整数边界、原人物源文件不变、SVG／PNG重复一致、透明背景、1×／3×／6×、桌面及手机无根页面溢出与加载错误。证据在本地 evidence/weapon-references-20261210/，不把软件检查当成用户审美验收。
+SVG、PNG、JSON 与交互预览是已生成并保留的成品。本项目不再包含生成器或自动验收脚本；先前的检查记录保留在本地 evidence/weapon-references-20261210/，不代表用户审美验收。
 
 依据为[现行武器动作方向](../../../GDD.md)、[最新数值口径](../WEAPON_BALANCE.md)、[历史四武器外形](../../../demo/assets/武器介绍/原有四把武器.md)、[细剑与重锤外形](../../../demo/assets/武器介绍/5.1版新增武器.md)及[现行人物参考](../character-references-20261210/revision3/index.html)。

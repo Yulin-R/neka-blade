@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1160" role="img" aria-labelledby="title desc">
+  <title id="title">守望营地与断碑外缘固定地图白模</title>
+  <desc id="desc">守望营地与断碑外缘四个副本房间的固定地图白模。营地为1536乘576，副本每房1024乘576。标出安全主路、可选平台、NPC、敌人、入口和出口；几何已接入正式运行场景，专属环境美术待评审。</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#82919a" stroke-opacity=".2" stroke-width="1"/>
+    </pattern>
+    <pattern id="soil" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#51443b"/>
+      <path d="M0 9H32M0 23H32" stroke="#75634f" stroke-width="3"/>
+      <path d="M6 16h8m8 10h7" stroke="#a58c68" stroke-width="2"/>
+    </pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M1 1l9 5-9 5" fill="none" stroke="#29b8be" stroke-width="2"/>
+    </marker>
+    <g id="scene-base">
+      <rect width="1024" height="576" fill="#b9ded7"/>
+      <path d="M0 250 120 128 250 242 410 105 548 228 700 110 842 240 950 120 1024 202V448H0Z" fill="#8bbba9"/>
+      <path d="M0 310 155 204 272 294 438 188 610 292 752 202 924 298 1024 218V448H0Z" fill="#a9d0bf"/>
+      <rect width="1024" height="576" fill="url(#grid)"/>
+      <rect y="448" width="1024" height="128" fill="url(#soil)"/>
+      <path d="M0 448H1024" stroke="#d5e68a" stroke-width="10"/>
+      <path d="M0 458H1024" stroke="#668157" stroke-width="4"/>
+    </g>
+    <g id="player">
+      <ellipse cx="0" cy="0" rx="18" ry="5" fill="#25323c" opacity=".45"/>
+      <path d="M-9-7v-22l9-9 10 9v22l-10 7z" fill="#344f69" stroke="#17212c" stroke-width="3"/>
+      <path d="M-7-31 0-39 8-31 4-27H-5Z" fill="#6a9db1" stroke="#17212c" stroke-width="2"/>
+      <circle cx="3" cy="-29" r="2" fill="#fff3dd"/>
+    </g>
+    <g id="enemy">
+      <ellipse cx="0" cy="0" rx="16" ry="5" fill="#25323c" opacity=".4"/>
+      <path d="M-8-7v-24l8-8 9 8v24l-9 5z" fill="#8e5746" stroke="#382b29" stroke-width="3"/>
+      <path d="M-11-30h22v5h-22z" fill="#d2b07a"/>
+      <circle cx="3" cy="-28" r="2" fill="#fff0cf"/>
+    </g>
+    <g id="platform">
+      <rect width="256" height="20" rx="2" fill="#856443" stroke="#493b30" stroke-width="4"/>
+      <path d="M5 7h246" stroke="#d3b477" stroke-width="6"/>
+      <path d="M25 20v26m80-26v26m88-26v26" stroke="#564837" stroke-width="8"/>
+    </g>
+    <g id="label">
+      <rect x="-6" y="-25" width="126" height="24" rx="3" fill="#171a20" opacity=".92"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="1160" fill="#e7e8e4"/>
+  <text x="28" y="43" fill="#252a31" font-family="Microsoft YaHei, sans-serif" font-size="27" font-weight="700">首个可玩切片 · 地图白模</text>
+  <text x="28" y="70" fill="#57616a" font-family="Microsoft YaHei, sans-serif" font-size="14">副本 1024×576 / 营地 1536×576 · 32×32 网格 · 白模路线提案，尚非正式版完成地图</text>
+
+  <!-- Camp -->
+  <g transform="translate(20 88)">
+    <rect width="610" height="350" rx="7" fill="#fbfaf6" stroke="#727d82" stroke-width="2"/>
+    <text x="16" y="27" fill="#22272d" font-family="Microsoft YaHei, sans-serif" font-size="19" font-weight="700">守望营地 · 连续安全主路</text>
+    <g transform="translate(16 90) scale(.375)">
+      <rect width="1536" height="576" fill="#b9ded7"/>
+      <path d="M0 250 160 112 320 244 490 100 680 235 850 95 1040 240 1220 110 1400 240 1536 140V448H0Z" fill="#8bbba9"/>
+      <path d="M0 310 210 204 390 294 590 188 800 292 1000 202 1200 298 1380 204 1536 270V448H0Z" fill="#a9d0bf"/>
+      <rect width="1536" height="576" fill="url(#grid)"/>
+      <rect y="448" width="1536" height="128" fill="url(#soil)"/>
+      <path d="M0 448H1536" stroke="#d5e68a" stroke-width="10"/>
+      <path d="M0 458H1536" stroke="#668157" stroke-width="4"/>
+      <path d="M38 448V216l72-96 74 96v232M1450 448V286l50-94 54 94v162" fill="#627a64" stroke="#374b43" stroke-width="8"/>
+      <path d="M610 448V328l88-74 95 74v120" fill="#8c8263" stroke="#655c4b" stroke-width="8"/>
+      <path d="M760 448l-12-28 12-18 13 18z" fill="#efb45f" stroke="#804e38" stroke-width="3"/>
+      <circle cx="760" cy="420" r="34" fill="#ffc86d" opacity=".2"/>
+      <path d="M16 426H1504" fill="none" stroke="#29b8be" stroke-width="7" stroke-dasharray="18 12" marker-end="url(#arrow)"/>
+      <g font-family="Microsoft YaHei, sans-serif" font-size="24" text-anchor="middle">
+        <circle cx="160" cy="441" r="18" fill="#c77a5a" stroke="#292c30" stroke-width="3"/><text x="160" y="397" fill="#20252b">岚枝／修习</text>
+        <circle cx="450" cy="441" r="19" fill="#d6a656" stroke="#292c30" stroke-width="3"/><text x="450" y="397" fill="#20252b">布洛／工坊</text>
+        <circle cx="1100" cy="441" r="18" fill="#a18b62" stroke="#292c30" stroke-width="3"/><text x="1100" y="397" fill="#20252b">洛恩／地图</text>
+        <circle cx="1400" cy="441" r="18" fill="#76b7b1" stroke="#292c30" stroke-width="3"/><text x="1400" y="397" fill="#20252b">弥露／档案</text>
+      </g>
+      <use href="#player" x="760" y="448"/>
+      <text x="760" y="368" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="24" text-anchor="middle">营火／回营</text>
+      <text x="1490" y="352" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="22" text-anchor="middle">鹿径出口</text>
+      <text x="32" y="405" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="20">安全入口</text>
+    </g>
+  </g>
+
+  <!-- R1 -->
+  <g transform="translate(650 88)">
+    <rect width="610" height="350" rx="7" fill="#fbfaf6" stroke="#727d82" stroke-width="2"/>
+    <text x="16" y="27" fill="#22272d" font-family="Microsoft YaHei, sans-serif" font-size="19" font-weight="700">R1 鹿径入口 · 观察与接近</text>
+    <g transform="translate(16 43) scale(.565)">
+      <rect width="1024" height="576" fill="#b9ded7"/>
+      <path d="M0 260 130 120 270 245 440 110 590 236 760 100 920 245 1024 160V480H0Z" fill="#93c2ad"/>
+      <rect width="1024" height="576" fill="url(#grid)"/>
+      <rect y="480" width="256" height="96" fill="url(#soil)"/><path d="M0 480H256" stroke="#d5e68a" stroke-width="10"/>
+      <rect x="416" y="480" width="224" height="96" fill="url(#soil)"/><path d="M416 480H640" stroke="#d5e68a" stroke-width="10"/>
+      <rect x="768" y="480" width="256" height="96" fill="url(#soil)"/><path d="M768 480H1024" stroke="#d5e68a" stroke-width="10"/>
+      <use href="#platform" x="256" y="416" width="192" height="20"/>
+      <rect x="512" y="352" width="160" height="64" fill="#9b8967" stroke="#625846" stroke-width="5"/>
+      <rect x="512" y="344" width="160" height="12" fill="#d3bf88"/>
+      <rect x="864" y="384" width="96" height="64" fill="#8f795a" stroke="#5a4a3c" stroke-width="4"/>
+      <path d="M90 440C210 430 260 402 360 394S520 324 600 324 775 410 960 432" fill="none" stroke="#29b8be" stroke-width="8" stroke-dasharray="18 12" marker-end="url(#arrow)"/>
+      <use href="#player" x="84" y="480"/>
+      <use href="#enemy" x="230" y="480"/><use href="#enemy" x="450" y="480"/><use href="#enemy" x="820" y="480"/>
+      <path d="M980 456l26 20-26 20" fill="none" stroke="#53e5e9" stroke-width="8"/>
+      <text x="84" y="420" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="19">安全出生</text>
+      <text x="974" y="418" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="18">出口</text>
+    </g>
+  </g>
+
+  <!-- R2 -->
+  <g transform="translate(20 448)">
+    <rect width="610" height="350" rx="7" fill="#fbfaf6" stroke="#727d82" stroke-width="2"/>
+    <text x="16" y="27" fill="#22272d" font-family="Microsoft YaHei, sans-serif" font-size="19" font-weight="700">R2 断桥夹道 · 高低两条接近路</text>
+    <g transform="translate(16 43) scale(.565)">
+      <use href="#scene-base"/>
+      <use href="#platform" x="256" y="416" width="160" height="20"/>
+      <use href="#platform" x="480" y="352" width="192" height="20"/>
+      <use href="#platform" x="736" y="416" width="160" height="20"/>
+      <path d="M80 440H945" fill="none" stroke="#29b8be" stroke-width="8" stroke-dasharray="18 12" marker-end="url(#arrow)"/>
+      <path d="M105 430C220 390 315 390 350 390M360 390C470 320 540 320 610 320M620 320C730 385 790 390 850 390" fill="none" stroke="#f1b24d" stroke-width="8" stroke-dasharray="12 10"/>
+      <path d="M492 352v-85h42v85m58 0v-68h30v68" fill="#80785e" stroke="#4a5045" stroke-width="7"/>
+      <use href="#player" x="84" y="448"/>
+      <use href="#enemy" x="230" y="448"/><use href="#enemy" x="450" y="448"/><use href="#enemy" x="820" y="448"/>
+      <path d="M980 426l26 20-26 20" fill="none" stroke="#53e5e9" stroke-width="8"/>
+      <text x="520" y="250" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="19">断桥残段</text>
+    </g>
+  </g>
+
+  <!-- R3 -->
+  <g transform="translate(650 448)">
+    <rect width="610" height="350" rx="7" fill="#fbfaf6" stroke="#727d82" stroke-width="2"/>
+    <text x="16" y="27" fill="#22272d" font-family="Microsoft YaHei, sans-serif" font-size="19" font-weight="700">R3 棘枪前庭 · 保留清晰枪线</text>
+    <g transform="translate(16 43) scale(.565)">
+      <use href="#scene-base"/>
+      <use href="#platform" x="160" y="400" width="160" height="20"/>
+      <use href="#platform" x="704" y="400" width="160" height="20"/>
+      <path d="M80 440H944" fill="none" stroke="#29b8be" stroke-width="8" stroke-dasharray="18 12" marker-end="url(#arrow)"/>
+      <path d="M352 448V288m0 0 22-28 20 28m-42 42h42m270 118V288m0 0-22-28-20 28m42 42h-42" fill="#87856b" stroke="#4d5448" stroke-width="9"/>
+      <path d="M300 444H760" stroke="#f1b24d" stroke-width="5" stroke-dasharray="12 9"/>
+      <use href="#player" x="84" y="448"/>
+      <use href="#enemy" x="230" y="448"/><use href="#enemy" x="450" y="448"/><use href="#enemy" x="820" y="448"/>
+      <path d="M980 426l26 20-26 20" fill="none" stroke="#53e5e9" stroke-width="8"/>
+      <text x="484" y="270" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="19" text-anchor="middle">中心枪线无遮挡</text>
+    </g>
+  </g>
+
+  <!-- Boss -->
+  <g transform="translate(20 808)">
+    <rect width="610" height="350" rx="7" fill="#fbfaf6" stroke="#727d82" stroke-width="2"/>
+    <text x="16" y="27" fill="#22272d" font-family="Microsoft YaHei, sans-serif" font-size="19" font-weight="700">断碑守卫 · 开阔首领舞台</text>
+    <g transform="translate(16 43) scale(.565)">
+      <use href="#scene-base"/>
+      <path d="M48 448V290l56-80 58 80v158M860 448V320l78-110 70 110v128" fill="#817c63" stroke="#454a42" stroke-width="9"/>
+      <path d="M450 448V210l62-64 64 64v238" fill="#9a8b69" stroke="#5e5848" stroke-width="9"/>
+      <path d="M64 430H960" fill="none" stroke="#29b8be" stroke-width="8" stroke-dasharray="18 12"/>
+      <path d="M510 435v-170m-48 66h98m-76-93 26-24 26 24" fill="none" stroke="#f1b24d" stroke-width="8"/>
+      <use href="#player" x="900" y="448"/>
+      <use href="#enemy" x="700" y="448"/>
+      <path d="M32 410v60m960-60v60" stroke="#53e5e9" stroke-width="8"/>
+      <text x="514" y="128" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="20" text-anchor="middle">断碑核心／首领地标（后景）</text>
+      <text x="70" y="395" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="18">边界</text>
+    </g>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(650 808)">
+    <rect width="610" height="350" rx="7" fill="#252a31"/>
+    <text x="24" y="38" fill="#fff3dd" font-family="Microsoft YaHei, sans-serif" font-size="21" font-weight="700">图例与验收合同</text>
+    <path d="M32 88h80" stroke="#29b8be" stroke-width="6" stroke-dasharray="12 8" marker-end="url(#arrow)"/>
+    <text x="132" y="94" fill="#f1eee7" font-family="Microsoft YaHei, sans-serif" font-size="17">安全主路／出口方向</text>
+    <path d="M32 132h80" stroke="#f1b24d" stroke-width="7"/>
+    <text x="132" y="138" fill="#f1eee7" font-family="Microsoft YaHei, sans-serif" font-size="17">可选平台／接近路线</text>
+    <circle cx="56" cy="176" r="12" fill="#344f69" stroke="#d8e8ed" stroke-width="3"/>
+    <text x="132" y="182" fill="#f1eee7" font-family="Microsoft YaHei, sans-serif" font-size="17">玩家出生或路线起点</text>
+    <circle cx="56" cy="220" r="12" fill="#8e5746" stroke="#f0d7bb" stroke-width="3"/>
+    <text x="132" y="226" fill="#f1eee7" font-family="Microsoft YaHei, sans-serif" font-size="17">敌人站位（非最终巡逻轨迹）</text>
+    <rect x="32" y="250" width="80" height="18" fill="#51443b" stroke="#d5e68a" stroke-width="4"/>
+    <text x="132" y="266" fill="#f1eee7" font-family="Microsoft YaHei, sans-serif" font-size="17">Solid 地面；平台材质为 OneWay</text>
+    <text x="24" y="308" fill="#b7c5c9" font-family="Microsoft YaHei, sans-serif" font-size="14">副本 1024×576；营地 1536×576；固定几何已接入正式场景，本阶段不做程序生成。</text>
+    <text x="24" y="331" fill="#b7c5c9" font-family="Microsoft YaHei, sans-serif" font-size="14">真实键盘路线与碰撞落点已验；R2／R3／首领仍复用样例场景装饰，专属画面评审待办。</text>
+  </g>
+</svg>

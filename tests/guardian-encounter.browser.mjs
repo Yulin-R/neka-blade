@@ -9,6 +9,8 @@ import { craftStartingBow, createInitialSave } from '../src/domain/progression.j
 import { advanceRoom, recordDropPickup, recordDropSpawn, recordRoomClear, resolveRoomReward, startExpedition, DROP_SLOTS } from '../src/domain/expedition.js';
 import { SAVE_KEY } from '../src/domain/save-store.js';
 import { createGuardianEncounter } from '../src/domain/guardian-encounter.js';
+import { openCampService } from './helpers/camp-service.mjs';
+import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.join(process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT) : path.join(root, 'evidence/dev-loop-20261211'), 't03-guardian');
@@ -122,7 +124,8 @@ async function fixture(browser, url, save = checkpointSave()) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + response.url()); });
   await page.goto(url);
-  await waitFor(page, scene => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === scene, save.expedition ? 'Expedition' : 'Camp').catch(error => {
+  if (save.expedition) await resumeSavedRun(page);
+  else await waitFor(page, scene => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === scene, 'Camp').catch(error => {
     throw new Error(error.message + ' | browser errors: ' + JSON.stringify(errors));
   });
   return { context, page, errors };
@@ -138,20 +141,47 @@ async function verifyEntry(browser, url) {
     assert.equal(state.roomNumber, 4);
     assert.ok(state.player.x >= 880);
     await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
+    const arena = await page.evaluate(() => {
+      const { solid, oneWay, player } = window.__nekaApp.game.scene.getScene('Expedition');
+      const solidTiles = [];
+      const platforms = [];
+      solid.forEachTile(tile => { if (tile.collides) solidTiles.push([tile.pixelX, tile.pixelY]); });
+      oneWay.forEachTile(tile => { if (tile.collides) platforms.push([tile.pixelX, tile.pixelY]); });
+      return { solidTiles, platforms, floor: player.body.bottom };
+    });
+    assert.deepEqual(arena.solidTiles, [480, 512, 544].flatMap(y =>
+      Array.from({ length: 32 }, (_, column) => [column * 32, y])),
+    'the only Guardian solids are the three continuous ground rows');
+    assert.deepEqual(arena.platforms, [], 'no upper platforms obstruct the Guardian arena');
+    assert.equal(arena.floor, 480, 'the player lands on the arena floor');
     await page.screenshot({ path: path.join(evidence, 'entry.png'), fullPage: true });
     await page.reload();
-    await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().guardian?.health === 12);
+    await resumeSavedRun(page);
+    await waitFor(page, () => window.__nekaFormal.snapshot().guardian?.health === 12);
     assert.equal((await snapshot(page)).revivesRemaining, 2);
     assert.deepEqual(errors, []);
-    return { entry: true, guardian: state.guardian };
+    return { entry: true, guardian: state.guardian, arena: { floor: arena.floor, solidTiles: arena.solidTiles.length, platforms: arena.platforms } };
   } finally { await context.close(); }
 }
 
-async function walkTo(page, x) {
+async function walkTo(page, x, floor = null) {
   const direction = (await snapshot(page)).player.x < x ? 1 : -1;
   const key = direction > 0 ? 'd' : 'a';
   await page.keyboard.down(key);
-  try { await waitFor(page, ({ x, direction }) => (window.__nekaFormal.snapshot().player.x - x) * direction >= 0, { x, direction }, 7000); }
+  try {
+    await waitFor(page, ({ x, direction, floor }) => {
+      const { player } = window.__nekaApp.game.scene.getScene('Expedition');
+      return (player.x - x) * direction >= 0 || (floor !== null && player.body.bottom !== floor);
+    }, { x, direction, floor }, 7000);
+    if (floor !== null) {
+      const player = await page.evaluate(() => {
+        const { player } = window.__nekaApp.game.scene.getScene('Expedition');
+        return { x: player.x, bottom: player.body.bottom };
+      });
+      assert.equal(player.bottom, floor, 'the player stays on the floor throughout the walk');
+      assert.ok((player.x - x) * direction >= 0, 'walking reaches the target on the arena floor');
+    }
+  }
   finally { await page.keyboard.up(key); }
   await waitFor(page, () => Math.abs(window.__nekaApp.game.scene.getScene('Expedition').player.body.velocity.x) < 0.01);
 }
@@ -298,6 +328,7 @@ async function verifyThunder(browser, url) {
     assert.deepEqual(failed.profile.completedMainQuests, []);
     assert.ok(!failed.profile.knownRecipes.includes('echo-buckle'));
     assert.equal(failed.profile.characters.wanderer.experience, 330);
+    await openCampService(page, 'loren');
     await page.locator('#launch-button').click();
     await waitForExpedition(page, 'combat');
     assert.equal((await snapshot(page)).guardian, null);
@@ -311,19 +342,22 @@ async function verifyHeadHits(browser, url) {
   const { context, page, errors } = fixtureState;
   try {
     await enter(page);
-    for (const [height, expectedHealth] of [[390, 11], [381, 12]]) {
+    await waitFor(page, () => window.__nekaApp.game.scene.getScene('Expedition').guardianBody.body.blocked.down);
+    const { y: groundedY } = (await snapshot(page)).guardian;
+    for (const [headOffset, expectedHealth] of [[-32, 11], [-41, 12]]) {
       await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
-      const guardian = createGuardianEncounter('guardian', { x: 820, y: 422 });
-      await page.evaluate(({ guardian, height }) => {
+      const guardian = createGuardianEncounter('guardian', { x: 820, y: groundedY });
+      await page.evaluate(({ guardian, headOffset }) => {
         const scene = window.__nekaApp.game.scene.getScene('Expedition');
-        scene.guardian = guardian; scene.guardianBody.body.reset(820, 422);
-        scene.player.body.reset(900, height + 9.2); scene.player.body.setAllowGravity(false);
+        scene.guardian = guardian; scene.guardianBody.body.reset(guardian.x, guardian.y);
+        scene.player.body.reset(900, guardian.y + headOffset + 9.2); scene.player.body.setAllowGravity(false);
         scene.actions.facing = -1; scene.pointerAim = null;
-      }, { guardian, height });
+      }, { guardian, headOffset });
       await page.keyboard.press('j');
       await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind !== 'idle');
       await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle' && window.__nekaFormal.snapshot().projectiles.length === 0);
-      assert.equal((await snapshot(page)).guardian.health, expectedHealth, height === 390 ? 'horizontal head shot must hit' : 'one pixel above the head must miss');
+      assert.equal((await snapshot(page)).guardian.health, expectedHealth,
+        expectedHealth === 11 ? 'horizontal head shot must hit' : 'one pixel above the head must miss');
     }
     assert.deepEqual(errors, []);
     return { headShot: true, aboveHeadMiss: true, errors };
@@ -345,6 +379,7 @@ async function blockWrites(page) {
 async function retryStorage(page, phase) {
   await page.evaluate(() => { window.__rejectWrites = false; });
   await page.locator('#retry-button').click();
+  await resumeSavedRun(page);
   await waitForExpedition(page, phase);
 }
 
@@ -378,6 +413,7 @@ async function verifyVictoryTransactions(browser, url) {
     assert.equal((await snapshot(page)).storageBlocked, false);
     assert.equal(await page.locator('#victory-button').isDisabled(), true);
     await page.reload();
+    await resumeSavedRun(page);
     await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().phase === 'boss-loot');
     assert.equal((await snapshot(page)).guardian, null);
     assert.equal((await snapshot(page)).activeDropSlots.length, 1);
@@ -394,6 +430,7 @@ async function verifyVictoryTransactions(browser, url) {
     await waitFor(page, () => window.__nekaFormal.snapshot().claimedDropSlots.includes('boss/guardian/core'));
     await page.screenshot({ path: path.join(evidence, 'core-picked.png'), fullPage: true });
     await page.reload();
+    await resumeSavedRun(page);
     await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().phase === 'boss-loot');
     assert.equal((await snapshot(page)).activeDropSlots.length, 0);
     assert.deepEqual((await snapshot(page)).pendingMaterials, { ironScrap: 12, forestCrystal: 3, brokenTabletCore: 1 });
@@ -490,6 +527,7 @@ async function verifyFullRoute(browser, url, weaponId) {
   const { context, page, errors } = await fixture(browser, url, initial);
   let leg = 'menu';
   try {
+    await openCampService(page, 'loren');
     await page.locator('input[name=weapon][value=' + weaponId + ']').check();
     await page.locator('#launch-button').click();
     const rooms = [];
@@ -506,12 +544,55 @@ async function verifyFullRoute(browser, url, weaponId) {
       await parryOrdinary(page, central.id); await walkTo(page, central.x - 10);
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), central.dropSlotId);
       leg = 'R' + room + ' ruin and crossbow';
-      await jumpTo(page, 417); await jumpTo(page, 585); await jumpTo(page, 776);
-      await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 400);
+      let shortPlatform = null;
+      if (room === 3) {
+        await walkTo(page, 550);
+        await jumpTo(page, 760);
+      } else {
+        await jumpTo(page, 417); await jumpTo(page, 585); await jumpTo(page, 776);
+      }
+      await waitFor(page, roomNumber => {
+        const player = window.__nekaFormal.snapshot().player;
+        const expectedY = roomNumber === 1 ? 422 : 390;
+        return player.grounded && Math.abs(player.y - expectedY) < 1;
+      }, room);
+      if (room === 3) {
+        const ranged = (await snapshot(page)).enemies[2];
+        const player = (await snapshot(page)).player;
+        assert.equal(player.y, 390, 'the player lands on the R3 short platform');
+        assert.equal(ranged.y, 390, 'the R3 crossbowman occupies the same platform height');
+        assert.ok(Math.abs(ranged.x - player.x) <= 110,
+          'the platform landing puts the player inside heavy attack range: ' + JSON.stringify({ player, ranged }));
+        await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
+        assert.equal((await snapshot(page)).playerCombat.dead, false,
+          'the player remains able to attack after reaching the short platform');
+        shortPlatform = {
+          playerX: player.x, playerY: player.y, crossbowX: ranged.x, crossbowY: ranged.y,
+          horizontalDistance: Math.abs(ranged.x - player.x),
+        };
+        await page.screenshot({ path: path.join(evidence, weaponId + '-r3-short-platform.png'), fullPage: true });
+      }
       await page.keyboard.press('k');
       await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward');
+      if (room === 3) await walkTo(page, (await snapshot(page)).enemies[2].x);
       await waitFor(page, () => window.__nekaFormal.snapshot().activeDropSlots.length === 0);
-      rooms.push({ room, guard: (await snapshot(page)).resources.guard, revivesRemaining: (await snapshot(page)).revivesRemaining });
+      const roomResult = await snapshot(page);
+      if (room === 3) {
+        assert.equal(roomResult.resources.guard, 1, 'the R3 elevated crossbow lands one real shot before its defeat');
+        assert.ok(roomResult.combatEvents.some(event => event.type === 'player_hit' && event.enemyId === 'crossbow-a'),
+          'R3 guard loss comes from a real crossbow projectile');
+        assert.equal(roomResult.experienceEvents.at(-1)?.amount, 100,
+          'the real R3 hit removes its no-hit experience bonus');
+        const platformHit = roomResult.combatEvents.findLast(event =>
+          event.type === 'enemy_hit' && event.enemyId === 'crossbow-a');
+        assert.ok(platformHit?.attackId.startsWith('player-action:'),
+          'the short-platform crossbow is defeated by real player input');
+        assert.equal(platformHit.damage, 2, 'the horizontal heavy hits the crossbow from actor y=390');
+        shortPlatform.attackId = platformHit.attackId;
+        shortPlatform.hitDamage = platformHit.damage;
+      }
+      rooms.push({ room, guard: roomResult.resources.guard, revivesRemaining: roomResult.revivesRemaining,
+        experience: roomResult.experienceEvents.at(-1)?.amount, shortPlatform });
       await page.locator('#reward-upgrade').click();
       leg = 'R' + room + ' exit';
       await jumpTo(page, 905); await walkTo(page, 982); await page.keyboard.press('e');
@@ -523,24 +604,32 @@ async function verifyFullRoute(browser, url, weaponId) {
     leg = 'guardian';
     const moves = await defeatGuardianByInput(page);
     await page.screenshot({ path: path.join(evidence, weaponId + '-route-defeated.png'), fullPage: true });
-    assert.equal((await snapshot(page)).playerCombat.guard, 2);
+    assert.equal((await snapshot(page)).playerCombat.guard, rooms.at(-1).guard,
+      'the Guardian inherits the guard saved after R3');
     assert.equal((await snapshot(page)).revivesRemaining, 2);
     assert.deepEqual((await snapshot(page)).guardianProjectiles, []);
     assert.deepEqual((await snapshot(page)).projectiles, []);
     leg = 'core and victory';
     await walkTo(page, 790);
     await waitFor(page, () => window.__nekaFormal.snapshot().claimedDropSlots.includes('boss/guardian/core'));
-    await walkTo(page, 982); await page.keyboard.press('e');
+    const arenaWalk = weaponId === 'blade' ? { floor: 480, leftTarget: 64, rightTarget: 982 } : null;
+    if (arenaWalk) {
+      await walkTo(page, arenaWalk.leftTarget, arenaWalk.floor);
+      await page.screenshot({ path: path.join(evidence, 'arena-left-ground.png'), fullPage: true });
+    }
+    await walkTo(page, 982, arenaWalk?.floor); await page.keyboard.press('e');
     await waitFor(page, () => window.__nekaFormal.snapshot().scene === 'Camp');
     const save = JSON.parse(await bytes(page));
     assert.deepEqual(save.profile.materials, { ironScrap: 12, forestCrystal: 3, brokenTabletCore: 1 });
-    assert.equal(save.profile.characters.wanderer.experience, 595);
+    const expectedExperience = rooms.reduce((total, room) => total + room.experience, 265);
+    assert.equal(save.profile.characters.wanderer.experience, expectedExperience);
     assert.deepEqual(errors, []);
     await page.screenshot({ path: path.join(evidence, weaponId + '-route-victory.png'), fullPage: true });
     return { weapon: weaponId, startsAtMenu: true, inputOnly: true, playerOrEnemyMutations: 0,
       clockControl: 'simulation ticks held between matching observations and real keyboard input; not wall-clock timing',
       timing: await page.evaluate(() => window.__guardianObservation.inputs),
-      bowStart: weaponId === 'bow' ? 'previously discovered and crafted ordinary bow' : null, rooms, guardianMoves: moves, experience: 595, materials: save.profile.materials, errors };
+      bowStart: weaponId === 'bow' ? 'previously discovered and crafted ordinary bow' : null, rooms,
+      guardianMoves: moves, arenaWalk, experience: expectedExperience, materials: save.profile.materials, errors };
   } catch (error) {
     await page.screenshot({ path: path.join(evidence, weaponId + '-route-failure.png'), fullPage: true });
     await writeFile(path.join(evidence, weaponId + '-route-failure.json'), JSON.stringify(await snapshot(page), null, 2));
@@ -554,7 +643,11 @@ try {
   const started = await startServer();
   server = started.server;
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  browser = await chromium.launch({
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
+    ...(executablePath ? { executablePath } : {}),
+  });
   await mkdir(evidence, { recursive: true });
   if (!process.argv.includes('--route-only')) {
   const entry = await verifyEntry(browser, started.url);

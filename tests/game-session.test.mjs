@@ -121,12 +121,46 @@ test('failed reload preserves an already loaded snapshot and does not rewrite st
   assert.equal(storage.getItem(SAVE_KEY), '{broken');
 });
 
+test('a failed reload blocks stale commits until a successful reload restores a trusted snapshot', () => {
+  const storage = new MemoryStorage();
+  const session = new GameSession(storage);
+  const before = session.snapshot();
+  const replacement = createInitialSave();
+  replacement.profile.materials.ironScrap = 12;
+  const replacementBytes = JSON.stringify(replacement);
+  storage.values.set(SAVE_KEY, replacementBytes);
+  storage.writes = 0;
+  storage.failReads = 1;
+
+  assert.deepEqual(session.reload(), { ok: false, reason: 'read_failed' });
+  let transitionCalled = false;
+  assert.deepEqual(session.commit(save => {
+    transitionCalled = true;
+    save.profile.materials.ironScrap = 99;
+    return { ok: true, save };
+  }), { ok: false, reason: 'read_failed' });
+
+  assert.equal(transitionCalled, false);
+  assert.deepEqual(session.snapshot(), before);
+  assert.equal(storage.getItem(SAVE_KEY), replacementBytes);
+  assert.equal(storage.writes, 0);
+  assert.equal(session.reload().ok, true);
+  assert.equal(session.snapshot().profile.materials.ironScrap, 12);
+});
+
 class MemoryStorage {
   values = new Map();
   writes = 0;
   failWrites = false;
+  failReads = 0;
 
-  getItem(key) { return this.values.get(key) ?? null; }
+  getItem(key) {
+    if (this.failReads > 0) {
+      this.failReads -= 1;
+      throw new Error('read blocked');
+    }
+    return this.values.get(key) ?? null;
+  }
   setItem(key, value) {
     this.writes += 1;
     if (this.failWrites) throw new Error('quota');

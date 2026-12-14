@@ -8,6 +8,9 @@ import { chromium } from 'playwright';
 import { createInitialSave } from '../src/domain/progression.js';
 import { craftEchoBuckle, upgradeEchoBuckle, equipTrinket } from '../src/domain/trinkets.js';
 import { SAVE_KEY, saveAtomically } from '../src/domain/save-store.js';
+import { openCampService } from './helpers/camp-service.mjs';
+import { moveMouseToWorldPoint } from './helpers/browser-coordinates.mjs';
+import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.resolve(root, process.env.NEKA_EVIDENCE_ROOT ?? 'evidence/t09-echo-buckle', 'combat-browser');
@@ -105,6 +108,7 @@ async function run(browser, url, level, weapon) {
     await page.goto(url);
     await page.waitForFunction(() => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Camp');
     report.environment ??= { node: process.version, browser: browser.version(), phaser: await page.evaluate(() => Phaser.VERSION), viewport: { width: 1280, height: 720 } };
+    await openCampService(page, 'loren');
     await page.locator('input[name="weapon"][value="' + weapon + '"]').check();
     await page.locator('#launch-button').click();
     await page.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Expedition' && window.__nekaFormal.snapshot().player.grounded);
@@ -130,8 +134,7 @@ async function run(browser, url, level, weapon) {
     await wait(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
     if (weapon === 'bow') {
       const target = (await state(page)).enemies.find(enemy => enemy.id === 'pursuer-a');
-      const box = await page.locator('canvas').boundingBox();
-      await page.mouse.move(box.x + target.x * box.width / 1024, box.y + target.y * box.height / 576);
+      await moveMouseToWorldPoint(page, 'Expedition', { x: target.x, y: target.y });
     }
     await press(page, 'k', receipts);
     await wait(page, () => window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'enemy_hit' && event.enemyId === 'pursuer-a'));
@@ -146,7 +149,7 @@ async function run(browser, url, level, weapon) {
     await page.screenshot({ path: path.join(evidence, label + '-counter.png') });
     await page.evaluate(() => window.__trinketObservation.restore());
     await page.reload();
-    await page.waitForFunction(() => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition');
+    await resumeSavedRun(page);
     await wait(page, () => true);
     const restored = await state(page);
     assert.equal(restored.liveResources.focus, 0, 'reload restores room-entry resources');
@@ -170,7 +173,11 @@ try {
   await mkdir(evidence, { recursive: true });
   server = await startServer();
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  browser = await chromium.launch({
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
+    ...(executablePath ? { executablePath } : {}),
+  });
   for (const [level, weapon] of [[null, 'blade'], [0, 'blade'], [1, 'blade'], [1, 'bow']]) await run(browser, server.url, level, weapon);
   assert.deepEqual(errors, []);
   await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify(report, null, 2) + '\n');

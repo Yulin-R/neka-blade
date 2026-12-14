@@ -14,7 +14,7 @@ export class BootScene extends Phaser.Scene {
     app.setReady(true);
     if (this.failedAsset) { app.showResourceError(); return; }
     if (app.session.snapshot() === null) { app.showStorageError(); return; }
-    if (app.session.snapshot().expedition) app.resumeSavedRun();
-    else app.navigate('Camp');
+    app.navigate('Camp');
+    if (app.session.snapshot()?.expedition) app.openSavedRunPrompt();
   }
 }

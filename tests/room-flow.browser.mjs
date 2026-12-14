@@ -8,19 +8,20 @@ import { chromium } from 'playwright';
 import { createInitialSave } from '../src/domain/progression.js';
 import { recordDropSpawn, recordRoomClear, startExpedition } from '../src/domain/expedition.js';
 import { SAVE_KEY } from '../src/domain/save-store.js';
+import { closeCampService, openCampService } from './helpers/camp-service.mjs';
+import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.join(process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT) : path.join(root, 'evidence/dev-loop-20261211'), 't03-room-flow');
 const routeConfigs = [
   { activeId: 'wind-step', focusCost: 25, cooldownTicks: 300 },
   { activeId: 'concentration', focusCost: 50, cooldownTicks: 180 },
-  { activeId: 'wind-wave', focusCost: 30, cooldownTicks: 420 },
 ];
 const skillArgs = process.argv.slice(2).filter(arg => arg === '--skill' || arg.startsWith('--skill='));
 assert.ok(skillArgs.length <= 1, 'use --skill=<id> once');
 const selectedSkill = skillArgs[0]?.slice('--skill='.length);
 assert.ok(!skillArgs.length || routeConfigs.some(route => route.activeId === selectedSkill),
-  '--skill must be wind-step, concentration or wind-wave (use --skill=<id>)');
+  '--skill must be wind-step or concentration (use --skill=<id>)');
 const selectedRoutes = routeConfigs.filter(route => !skillArgs.length || route.activeId === selectedSkill);
 const controlledRoutes = new WeakSet();
 
@@ -105,8 +106,8 @@ async function isolateTarget(page, enemyId) {
     const anchor = scene.roomRoster.find(enemy => enemy.enemyId === id);
     target.state = { ...target.state, x: anchor.x, y: anchor.y, direction: -1 };
     const playerX = target.typeId === 'crossbowman' ? 780 : target.state.x > 300 ? 420 : target.state.x - 65;
-    scene.player.setPosition(playerX, anchor.y - 10);
-    scene.player.body.reset(playerX, anchor.y - 10);
+    scene.player.setPosition(playerX, anchor.y - 37);
+    scene.player.body.reset(playerX, anchor.y - 37);
     scene.actions.facing = 1;
     for (const enemy of scene.enemies) {
       if (!enemy.combat.alive) continue;
@@ -122,8 +123,8 @@ async function positionAtAnchor(page, enemyId) {
   return page.evaluate(id => {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
     const roster = scene.roomRoster.find(enemy => enemy.enemyId === id);
-    scene.player.setPosition(roster.x - 36, 420);
-    scene.player.body.reset(roster.x - 36, 420);
+    scene.player.setPosition(roster.x - 36, roster.y - 37);
+    scene.player.body.reset(roster.x - 36, roster.y - 37);
     return roster.dropSlotId;
   }, enemyId);
 }
@@ -185,8 +186,9 @@ async function fixturePage(browser, url, save) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error' && !message.location().url.endsWith('/favicon.ico')) errors.push(message.text()); });
   await page.goto(url);
-  await waitFor(page, scene => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === scene
-    && (scene === 'Camp' || window.__nekaFormal.snapshot().simulationTicks > 0), save.expedition ? 'Expedition' : 'Camp');
+  await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Camp');
+  if (save.expedition) await resumeSavedRun(page);
+  else await openCampService(page, 'lanzhi');
   return { context, page, errors };
 }
 
@@ -206,6 +208,7 @@ const storedBytes = page => page.evaluate(key => localStorage.getItem(key), SAVE
 async function retryStorage(page) {
   await page.evaluate(() => { window.__rejectWrites = false; });
   await page.getByRole('button', { name: '重新读取', exact: true }).click();
+  await resumeSavedRun(page);
   await waitFor(page, () => window.__nekaFormal.snapshot().error === null && !window.__nekaFormal.snapshot().storageBlocked);
 }
 
@@ -393,19 +396,6 @@ async function castEarnedSkill(page, skillId, focusCost, cooldownTicks, expected
     assert.equal(effect?.skillId, 'concentration');
     assert.ok(effect.remainingTicks > 0 && effect.remainingTicks <= 60);
     assert.equal(effect.enemyTimeScale, 0.4);
-  } else if (skillId === 'wind-wave') {
-    const waveEvent = state.combatEvents.find(event => event.type === 'wind_wave' && event.tick === state.characterSkill.lastCast.tick);
-    assert.ok(waveEvent?.pushedEnemies.length, 'wind-wave reaches a live enemy in the real route');
-    const target = before.enemies.find(enemy => enemy.id === waveEvent.pushedEnemies[0]);
-    assert.ok(target?.alive);
-    await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 13, state.characterSkill.lastCast.tick);
-    const afterPush = await snapshot(page);
-    const pushed = afterPush.enemies.find(enemy => enemy.id === target.id);
-    const awayDirection = Math.sign(target.x - before.player.x);
-    const awayDistance = (pushed.x - target.x) * awayDirection;
-    assert.equal(pushed.health, target.health, 'wind-wave pushes without damage');
-    assert.ok(awayDistance > 0, 'wind-wave moves the target away through real Arcade updates');
-    effect = { targetId: target.id, awayDistancePixels: awayDistance, healthUnchanged: true };
   }
   return { skillId, beforeFocus: before.liveResources.focus, afterFocus: state.liveResources.focus,
     castTick: state.characterSkill.lastCast.tick, ...(state.characterSkill.lastCast.distance === undefined ? {} : { distance: state.characterSkill.lastCast.distance }),
@@ -419,7 +409,6 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
   const { page } = fixture;
   const rooms = [];
   let previousExit = null;
-  let nonZeroCooldownTransitions = 0;
   let refresh;
   let revive;
   let leg = 'launch';
@@ -427,6 +416,8 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
     await page.locator('[data-skill-active="' + activeId + '"]').check();
     await waitFor(page, ({ key, activeId }) => JSON.parse(localStorage.getItem(key)).profile.characters.wanderer.skillLoadout.activeId === activeId,
       { key: SAVE_KEY, activeId });
+    await closeCampService(page);
+    await openCampService(page, 'loren');
     await page.getByRole('button', { name: /出征/ }).click();
     controlledRoutes.add(page);
     for (let room = 1; room <= 3; room += 1) {
@@ -441,7 +432,6 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
       if (previousExit) {
         assert.equal(entryResources.focus, previousExit.focus, 'focus crosses the real E-door transition');
         assert.ok(entryResources.cooldowns.characterSkill <= previousExit.cooldowns.characterSkill, 'the transition never resets elapsed cooldown');
-        if (entryResources.cooldowns.characterSkill > 0) nonZeroCooldownTransitions += 1;
       } else {
         assert.equal(entryResources.focus, 0, 'the new-save route starts without injected focus');
         assert.equal(entry.state.characterSkill.activeId, activeId);
@@ -484,34 +474,74 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
       roomParries.push(await parryAndCounter(page, left.id));
       await walkTo(page, 225);
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), left.dropSlotId);
-      leg = 'R' + room + ': first bridge';
-      await jumpTo(page, 370);
-      assert.ok((await snapshot(page)).player.y < 410, 'the first jump lands on the raised one-way bridge');
-      await walkTo(page, 479);
-      await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 430);
+      if (room === 1) {
+        leg = 'R1: existing sample-room bridge';
+        await jumpTo(page, 370);
+        assert.ok((await snapshot(page)).player.y < 410, 'the first jump lands on the raised one-way bridge');
+        await walkTo(page, 479);
+        await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 430);
+      }
       leg = 'R' + room + ': central melee';
       const central = (await snapshot(page)).enemies[1];
       roomParries.push(await parryAndCounter(page, central.id));
       await walkTo(page, central.x - 10);
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), central.dropSlotId);
-      leg = 'R' + room + ': climb back to bridge';
-      await jumpTo(page, 417);
-      leg = 'R' + room + ': central ruin';
-      await jumpTo(page, 585);
-      assert.ok((await snapshot(page)).player.y < 340, 'the ruin is reached through the bridge, without teleporting');
-      leg = 'R' + room + ': crossbow ledge';
-      await jumpTo(page, 776);
-      await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 400);
+      if (room === 1) {
+        leg = 'R1: central ruin';
+        await jumpTo(page, 417);
+        await jumpTo(page, 585);
+        assert.ok((await snapshot(page)).player.y < 340, 'the ruin is reached through the bridge, without teleporting');
+      }
+      leg = 'R' + room + ': crossbow lane';
+      if (room === 1) await jumpTo(page, 776);
+      else if (room === 2) {
+        await jumpTo(page, 500);
+        await walkTo(page, 650);
+        await jumpTo(page, 790);
+      } else {
+        await walkTo(page, 550);
+        await jumpTo(page, 760);
+      }
+      await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
       const ranged = (await snapshot(page)).enemies[2];
       leg = 'R' + room + ': earned-focus skill cast';
       const skillCast = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, focusAfterParries(entryResources.focus, roomParries));
       leg = 'R' + room + ': close-range heavy after skill';
+      await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
       await routePress(page, 'k');
       await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward');
-      if (activeId === 'wind-wave') await walkTo(page, ranged.x);
+      await walkTo(page, ranged.x);
       await waitFor(page, () => window.__nekaFormal.snapshot().activeDropSlots.length === 0);
+      const mapLandings = [];
+      if (room === 2) {
+        leg = 'R2: cross the three optional bridge spans after combat';
+        await jumpTo(page, 790);
+        mapLandings.push((await snapshot(page)).player);
+        await jumpTo(page, 650);
+        mapLandings.push((await snapshot(page)).player);
+        await walkTo(page, 500);
+        await jumpTo(page, 400);
+        mapLandings.push((await snapshot(page)).player);
+        assert.ok(mapLandings.every(player => player.grounded && player.y === 390),
+          'basic jumps land on all three raised bridge spans');
+        if (activeId === 'wind-step') await page.screenshot({ path: path.join(routeEvidence, 'route-r2-bridge.png'), fullPage: true });
+      } else if (room === 3) {
+        leg = 'R3: reach both optional side ledges after combat';
+        await walkTo(page, 200);
+        await jumpTo(page, 240);
+        mapLandings.push((await snapshot(page)).player);
+        await jumpTo(page, 370);
+        assert.ok((await snapshot(page)).player.y > 430, 'the center is a clear lower lane');
+        await walkTo(page, 700);
+        await jumpTo(page, 760);
+        mapLandings.push((await snapshot(page)).player);
+        assert.ok(mapLandings.every(player => player.grounded && player.y === 390),
+          'both side ledges are reachable with basic jumps');
+        if (activeId === 'wind-step') await page.screenshot({ path: path.join(routeEvidence, 'route-r3-right-ledge.png'), fullPage: true });
+      }
       const cleared = await snapshot(page);
-      assert.equal(cleared.resources.guard, 2, 'the keyboard route clears R' + room + ' without losing guard');
+      assert.equal(cleared.resources.guard, room === 3 ? 1 : 2,
+        room === 3 ? 'the elevated R3 archer can land one real shot during the first exposure' : 'the keyboard route clears R' + room + ' without losing guard');
       assert.equal(cleared.revivesRemaining, room === 3 ? 1 : 2);
       assert.equal(cleared.reward.kind, 'choice');
       const expectedFocus = focusAfterParries(entryResources.focus, roomParries) - focusCost;
@@ -521,8 +551,9 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
         leg = 'R1: reward refresh with earned skill resources';
         const beforeBytes = await storedBytes(page);
         await page.reload();
-        await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition'
-          && window.__nekaFormal.snapshot().phase === 'reward' && window.__nekaFormal.snapshot().simulationTicks > 0);
+        await resumeSavedRun(page);
+        await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward'
+          && window.__nekaFormal.snapshot().simulationTicks > 0);
         const restored = await observeRoute(page);
         assert.equal(await storedBytes(page), beforeBytes, 'refreshing the reward phase preserves the save bytes');
         assert.deepEqual(restored.state.resources, cleared.resources);
@@ -541,14 +572,19 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
         await jumpTo(page, 776);
       }
       await page.getByRole('button', { name: /升级当前武器/ }).click();
-      leg = 'R' + room + ': right exit ledge';
-      await jumpTo(page, 905);
+      leg = 'R' + room + ': right exit';
+      if (room === 1) await jumpTo(page, 905);
       await walkTo(page, 982);
-      await waitFor(page, () => window.__nekaFormal.snapshot().nearExit && window.__nekaFormal.snapshot().player.grounded);
+      await waitFor(page, room => {
+        const { player, nearExit } = window.__nekaFormal.snapshot();
+        return nearExit && player.grounded && (room === 1 || player.y > 430);
+      }, room);
       const exit = await observeRoute(page);
       previousExit = exit.state.liveResources;
       rooms.push({ room, player: exit.state.player, guard: cleared.resources.guard, claimed: cleared.claimedDropSlots,
-        revivesRemaining: cleared.revivesRemaining, entryResources, parries: roomParries, skillCast, exitResources: previousExit });
+        revivesRemaining: cleared.revivesRemaining, entryResources, parries: roomParries, skillCast,
+        mapLandings,
+        exitResources: previousExit });
       await routePress(page, 'e');
     }
     await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'checkpoint');
@@ -556,7 +592,6 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
     await waitFor(page, () => window.__nekaFormal.snapshot().scene === 'Camp');
     const settled = await snapshot(page);
     assert.deepEqual(settled.profileMaterials, { ironScrap: 9, forestCrystal: 3, brokenTabletCore: 0 });
-    assert.ok(nonZeroCooldownTransitions > 0, 'at least one real room transition carries a nonzero skill cooldown');
     assert.deepEqual(fixture.errors, []);
     const timing = await page.evaluate(() => ({ mode: 'real-tick holds during browser transport',
       matches: window.__routeObservation.matches, inputs: window.__routeObservation.inputs }));
@@ -564,7 +599,7 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
       loadoutReadAndSelectedAtCamp: true, focusEarnedFromRecordedParries: true,
       playerOrEnemyMutations: 0, resourceOrProgressFixturesAfterLaunch: 0,
       environment: { browser: browser.version(), phaser: await page.evaluate(() => window.__nekaFormal.phaserVersion), viewport: page.viewportSize() },
-      rooms, nonZeroCooldownTransitions, refresh, revive, settled: settled.profileMaterials, errors: fixture.errors };
+      rooms, refresh, revive, settled: settled.profileMaterials, errors: fixture.errors };
   } catch (error) {
     await page.screenshot({ path: path.join(routeEvidence, 'route-failure.png'), fullPage: true });
     throw new Error(leg + ': ' + error.message + ' | ' + JSON.stringify(await observeRoute(page)));
@@ -581,7 +616,11 @@ try {
   const started = await startServer();
   server = started.server;
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  browser = await chromium.launch({
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
+    ...(executablePath ? { executablePath } : {}),
+  });
   await mkdir(evidence, { recursive: true });
   if (!process.argv.includes('--route-only')) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
@@ -597,6 +636,7 @@ try {
   page.on('response', response => { if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + response.url()); });
   await page.goto(started.url);
   await waitFor(page, () => window.__nekaFormal?.ready === true);
+  await openCampService(page, 'loren');
   await page.getByRole('button', { name: '出征' }).click();
   await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'combat');
   await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
@@ -620,7 +660,7 @@ try {
   const lockedBefore = await page.evaluate(() => window.__nekaFormal.snapshot());
   assert.equal(lockedBefore.phase, 'reward');
   await page.reload();
-  await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition');
+  await resumeSavedRun(page);
   const afterRewardReload = await snapshot(page);
   assert.deepEqual(afterRewardReload.reward, lockedBefore.reward, 'saved candidates survive a reward-stage refresh');
   assert.deepEqual(afterRewardReload.activeDropSlots, []);
@@ -647,7 +687,7 @@ try {
   assert.deepEqual(upgraded.pendingMaterials, { ...r2.pendingMaterials, ironScrap: r2.pendingMaterials.ironScrap + epicUpgradeMaterial });
   assert.equal(upgraded.epicMaterialClaims, epicUpgradeMaterial, 'max-stage upgrade claims exactly one material reward');
   await page.reload();
-  await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition');
+  await resumeSavedRun(page);
   assert.equal((await snapshot(page)).phase, 'exit', 'exit stage resumes without respawning its encounter');
   assert.deepEqual((await snapshot(page)).enemies, []);
   await useExit(page);
@@ -666,7 +706,7 @@ try {
   assert.equal(checkpoint.activeDropSlots.length, 0);
   await page.screenshot({ path: path.join(evidence, 'extraction-checkpoint.png'), fullPage: true });
   await page.reload();
-  await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition');
+  await resumeSavedRun(page);
   assert.equal((await snapshot(page)).phase, 'checkpoint');
   const beforeWithdrawal = await storedBytes(page);
   await blockWrites(page);

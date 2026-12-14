@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111b17">
+    <meta name="theme-color" content="#111116">
     <title>Neka Blade | 守望营地</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/node_modules/phaser/dist/phaser.js"></script>
@@ -18,13 +18,34 @@
 
       <div class="workspace">
         <section class="play-column" aria-label="游戏场景">
-          <div class="scene-heading"><div><span id="scene-kicker">安全区域</span><h2 id="scene-title">守望营地</h2></div><span id="location-label">旧庭驿站 / 断碑外缘</span></div>
-          <div id="game" class="game-frame"></div>
+          <div class="scene-heading" aria-label="场景与地点"><div><span id="scene-kicker">安全区域</span><h2 id="scene-title">守望营地</h2></div><span id="location-label">旧庭驿站 / 断碑外缘</span><button id="save-manager-open" class="secondary-button" type="button" hidden>存档中心</button></div>
+          <div id="game" class="game-frame" tabindex="-1" aria-label="游戏画面"></div>
+          <div id="camp-interaction-hint" class="camp-interaction-hint" role="status" aria-live="polite" hidden></div>
           <div class="scene-footer"><span id="run-message" role="status">营火尚未熄灭。</span><span id="run-phase">待出征</span></div>
+          <section id="hud-strip" class="hud-strip" aria-label="游戏状态与操作">
+            <div id="hud-status" class="hud-status" role="group" aria-label="角色与资源"></div>
+            <div class="hud-gear" role="group" aria-label="本趟装备与技能">
+              <div class="hud-weapon"><span>当前武器</span><strong id="hud-weapon-label">巡行刀 · 普通 I</strong></div>
+              <div id="hud-skill-slot"></div>
+            </div>
+            <div class="hud-controls" aria-label="操作提示">
+              <div class="hud-controls-heading"><span>操作</span><div id="hud-save" class="hud-save"><div id="hud-save-indicator"></div></div></div>
+              <div class="hud-controls-list">
+                <span><kbd>←</kbd><kbd>→</kbd> 移动</span>
+                <span><kbd>Space</kbd> 跳跃</span>
+                <span><kbd>J</kbd>/<kbd>K</kbd> 攻击</span>
+                <span><kbd>Q</kbd> 招架</span>
+                <span><kbd>Shift</kbd> 翻滚</span>
+                <span><kbd>F</kbd> 技能</span>
+                <span><kbd>E</kbd> 交互</span>
+                <span><kbd>P</kbd> 暂停</span>
+              </div>
+            </div>
+          </section>
         </section>
 
-        <aside class="side-panel" aria-label="远征状态">
-          <section class="panel-section status-section">
+        <aside id="panel-staging" class="side-panel" aria-label="游戏服务面板" hidden>
+          <section id="status-section" class="panel-section status-section">
             <div class="section-title"><h2>浪客</h2><span id="level-label">Lv.1</span></div>
             <div class="experience-track"><span id="experience-bar"></span></div>
             <div class="meter-caption"><span>经验</span><span id="experience-label">0 / 100</span></div>
@@ -95,8 +116,27 @@
               <p id="character-skill-legacy-hint" class="skill-legacy-hint" role="status" hidden>旧版存档当前使用兼容默认：游心＋疾风步。营地选择后才会保存角色技能配置。</p>
               <p id="character-skill-loadout-status" class="skill-loadout-status" role="status"></p>
             </section>
-            <button id="launch-button" class="primary-button" type="button"><span>出征</span><kbd>Enter</kbd></button>
-            <button id="continue-button" class="secondary-button" type="button" hidden>继续未结束的远征</button>
+            <button id="launch-button" class="primary-button" type="button"><span>出征</span></button>
+          </section>
+
+          <section id="saved-run-panel" class="panel-section saved-run-panel" hidden>
+            <p id="saved-run-summary" class="story-text"></p>
+            <p class="save-manager-intro">继续会恢复这份远征快照；留在营地不会结算、清除或扣除材料。</p>
+            <button id="continue-button" class="primary-button" type="button">继续本趟</button>
+            <button id="stay-in-camp-button" class="secondary-button" type="button">留在营地</button>
+          </section>
+
+          <section id="save-manager-panel" class="panel-section save-manager-panel" hidden>
+            <p class="save-manager-intro">本机三个存档槽各自保存进度与未结束远征。查看存档不会写入游戏数据。</p>
+            <div id="save-slot-list" class="save-slot-list" role="list" aria-label="本机存档槽"></div>
+            <section id="save-create-confirmation" class="save-create-confirmation" aria-labelledby="save-create-confirm-message" hidden>
+              <p id="save-create-confirm-message" role="status"></p>
+              <div class="save-create-actions">
+                <button id="save-create-confirm-button" class="primary-button" type="button">确认创建新档</button>
+                <button id="save-create-cancel-button" class="secondary-button" type="button">取消</button>
+              </div>
+            </section>
+            <p id="save-manager-status" class="save-manager-status" role="status" aria-live="polite"></p>
           </section>
 
           <section id="workshop-panel" class="panel-section workshop-section" hidden>
@@ -189,7 +229,7 @@
             <button id="resume-button" class="primary-button" type="button">继续</button>
           </section>
 
-          <section class="panel-section account-section">
+          <section id="account-section" class="panel-section account-section">
             <div class="section-title"><h2>营地物资</h2><span class="mini-label">安全保管</span></div>
             <dl class="materials">
               <div id="iron-discovery-state" data-discovered="false"><dt><i class="material iron is-undiscovered" aria-hidden="true"></i><span class="item-name">？？</span></dt><dd id="iron-value">？？</dd></div>
@@ -200,10 +240,22 @@
           </section>
 
           <section id="save-error" class="panel-section error-section" hidden>
-            <h2>存档暂不可用</h2><p id="error-message"></p><button id="retry-button" class="secondary-button" type="button">重新读取</button>
+            <h2>存档暂不可用</h2><p id="error-message"></p><button id="retry-button" class="secondary-button" type="button">重新读取</button><button id="save-manager-recovery" class="secondary-button" type="button" hidden>打开存档中心以切换存档</button>
           </section>
         </aside>
       </div>
+      <dialog id="service-window" class="service-window" aria-labelledby="service-window-title">
+        <header class="service-window-header">
+          <div><span id="service-window-role" class="service-window-role"></span><h2 id="service-window-title"></h2></div>
+          <button id="service-window-close" class="service-window-close" type="button" aria-label="关闭服务窗口">×</button>
+        </header>
+        <div id="service-content" class="service-content"></div>
+        <p class="service-window-hint"><span>内容可滚动查看更多</span><kbd>Esc</kbd> <span id="service-window-return-hint">返回营地</span></p>
+      </dialog>
+      <dialog id="error-window" class="error-window" aria-labelledby="error-title">
+        <div id="error-content"></div>
+      </dialog>
+      <div id="expedition-overlay" class="expedition-overlay" hidden></div>
       <footer class="bottom-bar"><span id="phaser-version">Phaser 4.2.1</span><span id="tick-readout">60 Hz 模拟</span><span>正式版 · 单人远征</span></footer>
     </main>
   </body>

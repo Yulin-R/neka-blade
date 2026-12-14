@@ -8,6 +8,8 @@ import { chromium } from 'playwright';
 import { advanceRoom, recordRoomClear, resolveRoomReward, startExpedition } from '../src/domain/expedition.js';
 import { applyExperience, createInitialSave, learnTalent } from '../src/domain/progression.js';
 import { SAVE_KEY } from '../src/domain/save-store.js';
+import { closeCampService, openCampService } from './helpers/camp-service.mjs';
+import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceRoot = process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT)
@@ -175,15 +177,21 @@ async function newPage(browser, url, label, initialSave) {
   watchPage(page, label);
   const response = await page.goto(url);
   assert.equal(response?.status(), 200, label + ' should load the formal application');
+  await waitFor(page, () => window.__nekaFormal?.ready
+    && window.__nekaFormal.snapshot().scene !== 'Boot');
+  const initial = await snapshot(page);
+  if (initial.activeCampService === 'saved-run') await resumeSavedRun(page);
   return { context, page };
 }
 
 async function readyInCamp(page) {
   await waitFor(page, () => window.__nekaFormal?.ready
     && window.__nekaFormal.snapshot().scene === 'Camp' && window.__nekaFormal.snapshot().error === null);
+  await openCampService(page, 'lanzhi');
 }
 
 async function readyInCombat(page) {
+  await resumeSavedRun(page);
   await waitFor(page, () => {
     const state = window.__nekaFormal?.snapshot();
     return window.__nekaFormal?.ready && state?.scene === 'Expedition'
@@ -264,6 +272,8 @@ async function verifyCampAndLegacyFlow(browser, url) {
     assert.equal(await fresh.page.locator('#character-skill-legacy-hint').isVisible(), false);
     await fresh.page.screenshot({ path: path.join(evidenceDirectory, '01-new-save-default-loadout.png'), fullPage: true });
 
+    await closeCampService(fresh.page);
+    await openCampService(fresh.page, 'loren');
     await fresh.page.locator('#launch-button').click();
     await readyInCombat(fresh.page);
     const freshRun = await saved(fresh.page);
@@ -312,6 +322,8 @@ async function verifyCampAndLegacyFlow(browser, url) {
     assert.equal(await legacy.page.locator('#character-skill-legacy-hint').isVisible(), false);
     await legacy.page.screenshot({ path: path.join(evidenceDirectory, '04-selected-loadout-after-refresh.png'), fullPage: true });
 
+    await closeCampService(legacy.page);
+    await openCampService(legacy.page, 'loren');
     await legacy.page.locator('#launch-button').click();
     await readyInCombat(legacy.page);
     const selectedRun = await saved(legacy.page);
@@ -988,7 +1000,8 @@ try {
   server = started.child;
   report.serverPid = server.pid;
   browser = await chromium.launch({
-    headless: true,
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}),
   });

@@ -8,6 +8,8 @@ import { chromium } from 'playwright';
 import { createInitialSave } from '../src/domain/progression.js';
 import { advanceRoom, recordRoomClear, resolveRoomReward, startExpedition } from '../src/domain/expedition.js';
 import { readSave, SAVE_KEY } from '../src/domain/save-store.js';
+import { moveMouseToWorldPoint } from './helpers/browser-coordinates.mjs';
+import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.join(
@@ -83,8 +85,7 @@ async function isolateShield(page, { playerX = 167, direction = -1, phase = 'sta
 }
 
 async function aimAtShield(page) {
-  const canvas = await page.locator('#game canvas').boundingBox();
-  await page.mouse.move(canvas.x + 230 / 1024 * canvas.width, canvas.y + 454 / 576 * canvas.height);
+  await moveMouseToWorldPoint(page, 'Expedition', { x: 230, y: 454 });
 }
 
 async function idle(page) { await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle'); }
@@ -96,7 +97,11 @@ try {
   const started = await startServer();
   server = started.server;
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  browser = await chromium.launch({
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
+    ...(executablePath ? { executablePath } : {}),
+  });
   await mkdir(evidence, { recursive: true });
   const report = { viewport: { width: 1280, height: 720 }, weapons: {} };
   async function startRun(weaponId) {
@@ -114,7 +119,7 @@ try {
       if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + response.url());
     });
     await page.goto(started.url);
-    await waitFor(page, () => window.__nekaFormal?.ready && window.__nekaFormal.snapshot().scene === 'Expedition');
+    await resumeSavedRun(page);
     await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
     const initial = await snapshot(page);
     assert.equal(initial.roomNumber, 2);

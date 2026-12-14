@@ -9,6 +9,8 @@ import { chromium } from 'playwright';
 import { createInitialSave, craftStartingBow } from '../src/domain/progression.js';
 import { SAVE_KEY, saveAtomically } from '../src/domain/save-store.js';
 import { startExpedition, recordDropSpawn, recordDropPickup, recordRoomClear, prepareRewardOffers, resolveRoomReward, advanceRoom, chooseCheckpoint, defeatBoss, finishVictory, DROP_SLOTS } from '../src/domain/expedition.js';
+import { closeCampService, openCampService } from './helpers/camp-service.mjs';
+import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.resolve(root, process.env.NEKA_EVIDENCE_ROOT ?? 'evidence/t09-echo-buckle', 'workshop');
@@ -75,12 +77,23 @@ async function open(browser, url, save) {
   page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) errors.push(response.status() + ' ' + response.url()); });
   await page.goto(url);
   await wait(page, () => window.__nekaFormal?.ready === true && window.__nekaFormal.snapshot().scene === 'Camp');
+  await openCampService(page, 'bulo');
   report.environment ??= await page.evaluate(() => ({ browser: navigator.userAgent, phaser: Phaser.VERSION, width: innerWidth, height: innerHeight }));
   return page;
+}
+async function closePage(page) {
+  const context = page.context();
+  contexts.delete(context);
+  await context.close();
 }
 async function reload(page) {
   await page.reload();
   await wait(page, () => window.__nekaFormal?.ready === true && window.__nekaFormal.snapshot().scene !== 'Boot');
+  const state = await page.evaluate(() => window.__nekaFormal.snapshot());
+  if (state.activeCampService === 'saved-run') await resumeSavedRun(page);
+  if ((await page.evaluate(() => window.__nekaFormal.snapshot().scene)) === 'Camp') {
+    await openCampService(page, 'bulo');
+  }
 }
 async function shot(page, name, panel = true) {
   if (panel) await page.locator('#trinket-panel').scrollIntoViewIfNeeded();
@@ -110,6 +123,7 @@ async function failThenRetry(page, selector, name) {
   await page.evaluate(() => { Storage.prototype.setItem = window.__trinketSetItem; delete window.__trinketSetItem; });
   await page.locator('#retry-button').click();
   await wait(page, () => window.__nekaFormal.snapshot().scene === 'Camp' && window.__nekaFormal.snapshot().error === null);
+  await openCampService(page, 'bulo');
   assert.equal(await bytes(page), before);
   await page.locator(selector).click();
   assert.notEqual(await bytes(page), before);
@@ -128,6 +142,7 @@ async function run(browser, url) {
   await reload(fresh);
   assert.equal(await bytes(fresh), freshBytes, 'old v1 profile must not be rewritten by rendering or reload');
   report.scenarios.push('old-v1 render/reload preserve bytes; recipe and unowned equipment gates do not become global save errors');
+  await closePage(fresh);
 
   const earned = victory('buckle-ui-first-win', createInitialSave(), true);
   const scarce = ok(craftStartingBow(earned));
@@ -137,6 +152,7 @@ async function run(browser, url) {
   await rejectUnchanged(poor, 'craftTrinket', 'insufficient_materials');
   await shot(poor, '02-known-recipe-short-inventory');
   report.scenarios.push('known recipe with legitimately spent bow materials shows exact cost/current inventory and rejects crafting without a debit');
+  await closePage(poor);
 
   const sufficient = victory('buckle-ui-second-win', earned);
   assert.deepEqual(sufficient.profile.materials, { ironScrap: 24, forestCrystal: 6, brokenTabletCore: 2 });
@@ -195,6 +211,8 @@ async function run(browser, url) {
   await shot(page, '11-keyboard-accessible-slot');
   report.scenarios.push('unequip write failure is atomic; keyboard Enter equips/unequips without accidental launch; controls are visible in 1280x720');
 
+  await closeCampService(page);
+  await openCampService(page, 'loren');
   await page.locator('#launch-button').click();
   await wait(page, () => window.__nekaFormal.snapshot().scene === 'Expedition');
   assert.equal(await page.locator('#trinket-hud-name').innerText(), '返响扣 +1');
@@ -221,7 +239,11 @@ try {
   await mkdir(evidence, { recursive: true });
   server = await startServer();
   report.serverPid = server.child.pid;
-  browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) });
+  browser = await chromium.launch({
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
+    ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}),
+  });
   await run(browser, server.url);
 } catch (error) { failure = error; report.failure = { message: error.message, stack: error.stack }; }
 finally {

@@ -7,6 +7,7 @@ export class GameSession {
     this.storage = storage;
     this.currentSave = null;
     this.error = null;
+    this.readError = null;
     this.reload();
   }
 
@@ -15,6 +16,7 @@ export class GameSession {
   }
 
   commit(transition, ...args) {
+    if (this.readError) return { ok: false, reason: this.readError };
     if (this.currentSave === null) return { ok: false, reason: this.error ?? 'read_failed' };
 
     const result = persistTransition(this.storage, transition(copy(this.currentSave), ...args));
@@ -32,11 +34,13 @@ export class GameSession {
     const result = readSave(this.storage);
     if (!result.ok) {
       this.error = result.reason;
+      this.readError = result.reason;
       return result;
     }
 
     this.currentSave = copy(result.save);
     this.error = null;
+    this.readError = null;
     return result;
   }
 }

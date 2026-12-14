@@ -6,6 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { SAVE_KEY } from '../src/domain/save-store.js';
+import { closeCampService, openCampService } from './helpers/camp-service.mjs';
+import { moveMouseToWorldPoint } from './helpers/browser-coordinates.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceRoot = process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT)
@@ -13,6 +15,18 @@ const evidenceRoot = process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.N
 const evidence = path.join(evidenceRoot, 't03-workshop');
 const talentEvidence = path.join(evidenceRoot, 't03-talents');
 const snapshot = page => page.evaluate(() => window.__nekaFormal.snapshot());
+async function platformSupport(page, x, y) {
+  return page.evaluate(({ x, y }) => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const footY = y + 30;
+    const solid = scene.solid.getTileAtWorldXY(x, footY);
+    const oneWay = scene.oneWay.getTileAtWorldXY(x, footY);
+    return {
+      solid: solid?.collides ? solid.index : -1,
+      oneWay: oneWay?.collides && oneWay.collideUp ? oneWay.index : -1,
+    };
+  }, { x, y });
+}
 const bytes = page => page.evaluate(key => localStorage.getItem(key), SAVE_KEY);
 const saved = async page => JSON.parse(await bytes(page));
 const bowInput = 'input[name="weapon"][value="bow"]';
@@ -83,6 +97,7 @@ async function waitFor(page, predicate, argument, timeout = 12_000) {
 async function readyInCamp(page) {
   await waitFor(page, () => window.__nekaFormal?.ready
     && window.__nekaFormal.snapshot().scene === 'Camp' && window.__nekaFormal.snapshot().error === null);
+  await openCampService(page, 'bulo');
 }
 
 async function assertMasked(page) {
@@ -129,9 +144,7 @@ async function jumpTo(page, x) {
 }
 
 async function aimAtWorldPoint(page, x, y) {
-  const canvas = await page.locator('canvas').boundingBox();
-  assert.ok(canvas, 'the active game canvas is visible');
-  await page.mouse.move(canvas.x + x * canvas.width / 1024, canvas.y + y * canvas.height / 576);
+  await moveMouseToWorldPoint(page, 'Expedition', { x, y });
 }
 
 async function parryAndCounter(page, enemyId) {
@@ -224,6 +237,8 @@ async function verifyWorkshop(browser, url) {
 
     leg = 'free blade launch';
     assert.equal(await page.locator('input[name="weapon"][value="blade"]').isChecked(), true);
+    await closeCampService(page);
+    await openCampService(page, 'loren');
     await page.locator('#launch-button').click();
     await waitFor(page, () => window.__nekaFormal.snapshot().scene === 'Expedition' && window.__nekaFormal.snapshot().simulationTicks > 0);
     assert.deepEqual((await saved(page)).expedition.weapon, { weaponId: 'blade', stage: 1 });
@@ -233,6 +248,7 @@ async function verifyWorkshop(browser, url) {
         const state = window.__nekaFormal.snapshot();
         return state.roomNumber === room && state.phase === 'combat' && state.enemies.length === 3 && state.enemies.every(enemy => enemy.alive);
       }, room);
+      const mapLandings = [];
       leg = 'R' + room + ' left melee and pickup';
       const left = (await snapshot(page)).enemies[0];
       await parryAndCounter(page, left.id);
@@ -240,29 +256,89 @@ async function verifyWorkshop(browser, url) {
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), left.dropSlotId);
       assert.ok((await saved(page)).profile.discoveredMaterials.includes('ironScrap'));
       leg = 'R' + room + ' bridge and central melee';
-      await jumpTo(page, 370);
-      assert.ok((await snapshot(page)).player.y < 410, 'the bridge is reached with a real jump');
+      if (room < 3) {
+        await jumpTo(page, 370);
+        assert.ok((await snapshot(page)).player.y < 410, 'the bridge is reached with a real jump');
+      }
       await walkTo(page, 479);
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 430);
+      if (room === 3) {
+        leg = 'R3 central lower lane';
+        const player = (await snapshot(page)).player;
+        const support = await platformSupport(page, player.x, player.y);
+        assert.ok(support.solid >= 0 || support.oneWay >= 0, JSON.stringify({ player, support }));
+        mapLandings.push({ ...player, support });
+      }
       const central = (await snapshot(page)).enemies[1];
       await parryAndCounter(page, central.id);
       await walkTo(page, central.x - 10);
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), central.dropSlotId);
-      leg = 'R' + room + ' ruin and crossbow';
-      await jumpTo(page, 417);
-      await jumpTo(page, 585);
-      assert.ok((await snapshot(page)).player.y < 340, 'the ruin is reached through the bridge');
-      await jumpTo(page, 776);
-      await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 400);
+      if (room === 1) {
+        leg = 'R1 ruin and crossbow';
+        await jumpTo(page, 417);
+        await jumpTo(page, 585);
+        assert.ok((await snapshot(page)).player.y < 340, 'the ruin is reached through the bridge');
+        await jumpTo(page, 776);
+        await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded
+          && window.__nekaFormal.snapshot().player.y > 400);
+      } else if (room === 2) {
+        leg = 'R2 cross all three bridge spans';
+        for (const x of [370, 585, 776]) {
+          await jumpTo(page, x);
+          const player = (await snapshot(page)).player;
+          assert.equal(player.grounded, true);
+          assert.equal(player.y, 390, 'the player lands on the R2 one-way bridge surface');
+          const support = await platformSupport(page, player.x, player.y);
+          assert.ok(support.oneWay >= 0 || support.solid >= 0, JSON.stringify({ player, support }));
+          assert.ok(support.oneWay >= 0, JSON.stringify({ player, support }));
+          mapLandings.push({ ...player, support });
+        }
+        const crossbow = (await snapshot(page)).enemies.find(enemy => enemy.type === 'crossbowman');
+        const support = await platformSupport(page, crossbow.x, crossbow.y);
+        assert.ok(support.oneWay >= 0 || support.solid >= 0, JSON.stringify({ crossbow, support }));
+        assert.ok(support.oneWay >= 0, JSON.stringify({ crossbow, support }),
+          'the R2 crossbow stands on the collidable one-way bridge');
+        await page.screenshot({ path: path.join(evidence, 'r2-bridge-landings.png'), fullPage: true });
+      } else {
+        leg = 'R3 right ledge and crossbow';
+        await walkTo(page, 550);
+        await jumpTo(page, 760);
+        const player = (await snapshot(page)).player;
+        assert.equal(player.grounded, true);
+        assert.equal(player.y, 390, 'the player lands on the R3 one-way side ledge');
+        const support = await platformSupport(page, player.x, player.y);
+        assert.ok(support.oneWay >= 0 || support.solid >= 0, JSON.stringify({ player, support }));
+        assert.ok(support.oneWay >= 0, JSON.stringify({ player, support }));
+        mapLandings.push({ ...player, support });
+        const crossbow = (await snapshot(page)).enemies.find(enemy => enemy.type === 'crossbowman');
+        const enemySupport = await platformSupport(page, crossbow.x, crossbow.y);
+        assert.ok(enemySupport.oneWay >= 0 || enemySupport.solid >= 0,
+          JSON.stringify({ crossbow, support: enemySupport }));
+        assert.ok(enemySupport.oneWay >= 0, JSON.stringify({ crossbow, support: enemySupport }),
+          'the R3 crossbow stands on the collidable one-way side ledge');
+      }
       await page.keyboard.press('k');
-      await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward' && window.__nekaFormal.snapshot().activeDropSlots.length === 0);
+      await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward');
+      const ranged = (await snapshot(page)).enemies.find(enemy => enemy.type === 'crossbowman');
+      await walkTo(page, ranged.x);
+      await waitFor(page, () => window.__nekaFormal.snapshot().activeDropSlots.length === 0);
       const cleared = await snapshot(page);
-      assert.equal(cleared.resources.guard, 2);
+      assert.equal(cleared.resources.guard, room === 3 ? 1 : 2);
       assert.equal(cleared.revivesRemaining, 2);
       assert.equal(cleared.claimedDropSlots.filter(id => id.startsWith('r' + room + '/')).length, 3);
       assert.deepEqual(cleared.pendingMaterials, { ironScrap: room * 3, forestCrystal: room, brokenTabletCore: 0 });
       assert.deepEqual((await saved(page)).profile.discoveredWeapons, ['blade']);
-      rooms.push({ room, guard: cleared.resources.guard, revivesRemaining: cleared.revivesRemaining, claimed: cleared.claimedDropSlots, materials: cleared.pendingMaterials });
+      if (room === 3) {
+        assert.ok(cleared.combatEvents.some(event => event.type === 'player_hit' && event.enemyId === 'crossbow-a'),
+          'the R3 crossbow creates the single accepted real-hit tradeoff');
+        const crossbowHit = cleared.combatEvents.findLast(event =>
+          event.type === 'enemy_hit' && event.enemyId === 'crossbow-a');
+        assert.ok(crossbowHit?.attackId.startsWith('player-action:'),
+          'the R3 crossbow is defeated with real keyboard attack input');
+        assert.equal(crossbowHit.damage, 2, 'the short-platform heavy reaches the crossbow from the lower whitebox route');
+      }
+      rooms.push({ room, guard: cleared.resources.guard, revivesRemaining: cleared.revivesRemaining,
+        claimed: cleared.claimedDropSlots, materials: cleared.pendingMaterials, mapLandings });
       if (room < 3) await page.locator('#reward-upgrade').click();
       else {
         leg = 'R3 bow preview and actual selection';
@@ -279,6 +355,13 @@ async function verifyWorkshop(browser, url) {
       await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'exit');
       leg = 'R' + room + ' exit';
       await jumpTo(page, 905);
+      if (room === 2) {
+        const player = (await snapshot(page)).player;
+        assert.equal(player.grounded, true);
+        assert.ok(player.y > 430, 'the route returns from the bridge to the lower solid floor before the exit');
+        const support = await platformSupport(page, player.x, player.y);
+        assert.ok(support.solid >= 0, JSON.stringify({ player, support }));
+      }
       await walkTo(page, 982);
       await waitFor(page, () => window.__nekaFormal.snapshot().nearExit && window.__nekaFormal.snapshot().player.grounded);
       await page.keyboard.press('e');
@@ -305,6 +388,7 @@ async function verifyWorkshop(browser, url) {
     await page.screenshot({ path: path.join(evidence, 'camp-found-and-funded.png'), fullPage: true });
 
     leg = 'talent guarded-start learning and persistence';
+    await openCampService(page, 'lanzhi');
     const earnedCharacter = settled.profile.characters.wanderer;
     assert.ok(earnedCharacter.availableTalentPoints >= 1, 'the real expedition settlement earned a talent point');
     await page.locator('[data-talent="guarded-start"]').click();
@@ -315,9 +399,12 @@ async function verifyWorkshop(browser, url) {
     await page.screenshot({ path: path.join(talentEvidence, 'camp-guarded-start.png'), fullPage: true });
     await page.reload();
     await readyInCamp(page);
+    await openCampService(page, 'lanzhi');
     assert.equal(await bytes(page), guardedBytes, 'the learned talent survives reload');
 
     leg = 'talent guarded-start expedition lock and initial guard';
+    await closeCampService(page);
+    await openCampService(page, 'loren');
     await page.locator('#launch-button').click();
     await waitFor(page, () => {
       const state = window.__nekaFormal.snapshot();
@@ -342,6 +429,7 @@ async function verifyWorkshop(browser, url) {
     assert.equal((await saved(page)).expedition, null);
 
     leg = 'talent free reset and keen-edge learning';
+    await openCampService(page, 'lanzhi');
     await page.locator('#reset-talents-button').click();
     await waitFor(page, ({ key, points }) => {
       const character = JSON.parse(localStorage.getItem(key))?.profile.characters.wanderer;
@@ -354,6 +442,7 @@ async function verifyWorkshop(browser, url) {
     await page.screenshot({ path: path.join(talentEvidence, 'camp-talent-reset.png'), fullPage: true });
     await page.reload();
     await readyInCamp(page);
+    await openCampService(page, 'lanzhi');
     assert.equal(await bytes(page), resetBytes, 'free reset and refunded point survive reload');
     await page.locator('[data-talent="keen-edge"]').click();
     await waitFor(page, ({ key }) => JSON.parse(localStorage.getItem(key))?.profile.characters.wanderer.talents.includes('keen-edge'), { key: SAVE_KEY });
@@ -363,6 +452,8 @@ async function verifyWorkshop(browser, url) {
     await page.screenshot({ path: path.join(talentEvidence, 'camp-keen-edge.png'), fullPage: true });
 
     leg = 'craft storage failure';
+    await closeCampService(page);
+    await openCampService(page, 'bulo');
     const beforeCraft = await bytes(page);
     // Fault injection replaces only the next save write; it never seeds or edits game state.
     await page.evaluate(key => {
@@ -405,10 +496,14 @@ async function verifyWorkshop(browser, url) {
     await page.reload();
     await readyInCamp(page);
     assert.equal(await bytes(page), craftedBytes);
+    await closeCampService(page);
+    await openCampService(page, 'loren');
     assert.equal(await page.locator(bowInput).isEnabled(), true);
 
     leg = 'ordinary bow next expedition';
     await page.locator(bowInput).check();
+    await closeCampService(page);
+    await openCampService(page, 'loren');
     await page.locator('#launch-button').click();
     await waitFor(page, () => {
       const state = window.__nekaFormal.snapshot();
@@ -499,7 +594,11 @@ try {
   const started = await startServer();
   server = started.server;
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+  browser = await chromium.launch({
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
+    ...(executablePath ? { executablePath } : {}),
+  });
   await mkdir(evidence, { recursive: true });
   await mkdir(talentEvidence, { recursive: true });
   const report = await verifyWorkshop(browser, started.url);

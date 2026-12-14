@@ -16,12 +16,16 @@ import { PlayerActions } from '../domain/player-actions.js';
 import { PlayerMovement } from '../domain/player-movement.js';
 import { getParryOpeningExpiryTick, getTalentAttackDamageBonus, getTalentEvasionFocusGain, getTalentMoveSpeedBonus, isParryOpeningActive } from '../domain/talent-effects.js';
 import { attemptWandererSkillCast, getWandererPassiveEffects, resolveWandererSkillLoadout, WANDERER_ACTIVES, WANDERER_PASSIVES } from '../domain/character-skills.js';
+import { getFirstSliceRoomLayout } from '../content/first-slice-room-layouts.js';
 import { WEAPONS } from '../content/weapons/index.js';
 import { getEquippedTrinket, getEchoBuckleFocusGain } from '../domain/trinkets.js';
+import { getCoverZoom } from '../runtime/cover-zoom.js';
+import { drawPlayerCharacter, getPlayerAnimationPose } from '../presentation/character-animation.js';
 
 const WIDTH = 1024;
 const HEIGHT = 576;
 const UNIT = 32;
+const PLAYER_GROUND_Y = 420;
 const JUMP_SPEED = 12 * UNIT;
 const GRAVITY = 24 * UNIT;
 const EXIT = Object.freeze({ x: 992, y: 422, radius: 2 * UNIT });
@@ -33,12 +37,12 @@ const ROOM_ONE_ENEMIES = Object.freeze([
 const ROOM_TWO_ENEMIES = Object.freeze([
   Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 230, minX: 24, maxX: 248, y: 454, dropSlotId: 'r2/shield/iron' }),
   Object.freeze({ enemyId: 'pursuer-b', typeId: 'pursuer', x: 450, minX: 426, maxX: 630, y: 454, dropSlotId: 'r2/pursuer/iron' }),
-  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422, dropSlotId: 'r2/archer/iron-crystal' }),
+  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 390, dropSlotId: 'r2/archer/iron-crystal' }),
 ]);
 const ROOM_THREE_ENEMIES = Object.freeze([
   Object.freeze({ enemyId: 'thorn-a', typeId: 'thornlancer', x: 230, minX: 24, maxX: 248, y: 454, dropSlotId: 'r3/thorn/iron' }),
   Object.freeze({ enemyId: 'shield-a', typeId: 'shieldbearer', x: 450, minX: 426, maxX: 630, y: 454, dropSlotId: 'r3/shield/iron-crystal' }),
-  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 422, dropSlotId: 'r3/archer/iron' }),
+  Object.freeze({ enemyId: 'crossbow-a', typeId: 'crossbowman', x: 820, minX: 704, maxX: 1000, y: 390, dropSlotId: 'r3/archer/iron' }),
 ]);
 const ROOM_ROSTERS = Object.freeze([ROOM_ONE_ENEMIES, ROOM_TWO_ENEMIES, ROOM_THREE_ENEMIES]);
 
@@ -89,6 +93,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.actions.dodgeReadyAt = run?.resources?.cooldowns?.dodge ?? 0;
     this.movement = new PlayerMovement();
     this.playerCombat = createPlayerCombatState({ guard: run?.resources?.guard ?? 2, maxGuard: 3 });
+    this.playerWalkPhase = 0;
     this.sessionHitRecorded = Boolean(run?.encounterWasHit);
     this.combatEvents = [];
     this.reviveCount = 0;
@@ -100,6 +105,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.enemyProjectiles = [];
     this.guardian = this.flowPhase === 'boss' ? createGuardianEncounter('guardian') : null;
     this.guardianMoveVelocity = 0;
+    this.guardianWalkPhase = 0;
     this.guardianBody = null;
     this.guardianProjectiles = [];
     this.dropSprites = new Map();
@@ -113,20 +119,17 @@ export class ExpeditionScene extends Phaser.Scene {
     const tileset = map.addTilesetImage('forest-court', 'terrain', 32, 32, 0, 0);
     this.solid = map.createLayer('Solid', tileset, 0, 0).setDepth(5);
     this.oneWay = map.createLayer('OneWay', tileset, 0, 0).setDepth(5);
+    this.configureRoomGeometry(map);
     this.solid.setCollisionByExclusion([-1]);
-    if (this.roomNumber === 4) {
-      const floorIndex = this.solid.getTileAt(24, 14).index;
-      this.solid.fill(floorIndex, 22, 14, 10, 4);
-      for (let x = 27; x <= 29; x += 1) for (let y = 12; y <= 13; y += 1) this.solid.removeTileAt(x, y);
-      this.solid.setCollisionByExclusion([-1]);
-    }
     this.oneWay.forEachTile(tile => { if (tile.index >= 0) tile.setCollision(false, false, true, false); });
     for (const object of map.getObjectLayer('Props').objects) {
       const behind = /court-arch|root-tree|column|banner/.test(object.name);
       this.add.image(object.x, object.y, 'props', object.name).setOrigin(0.5, 1).setDepth(behind ? 4 : 8);
     }
 
-    this.player = this.physics.add.image(this.flowPhase === 'checkpoint' || this.roomNumber === 4 ? 900 : 84, 420, 'hero').setDepth(12).setCollideWorldBounds(true);
+    this.player = this.physics.add.image(this.flowPhase === 'checkpoint' || this.roomNumber === 4 ? 900 : 84, 420, 'hero')
+      .setDepth(12).setCollideWorldBounds(true).setVisible(false);
+    this.playerArt = this.add.graphics().setDepth(12);
     this.player.body.setSize(22, 50).setOffset(25, 12).setMaxVelocity(448, 700);
     this.physics.add.collider(this.player, this.solid);
     this.physics.add.collider(this.player, this.oneWay);
@@ -139,6 +142,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.physics.world.fixedStep = false;
     this.physics.world.timeScale = 1;
     this.physics.world.gravity.y = GRAVITY;
+    this.physics.world.setBounds(0, 0, WIDTH, HEIGHT);
     this.physics.world.update(0, 0);
     this.physics.world.postUpdate();
 
@@ -146,23 +150,23 @@ export class ExpeditionScene extends Phaser.Scene {
     this.enemyArt = this.add.graphics().setDepth(13);
     this.enemyWarning = this.add.graphics().setDepth(14);
     this.guardianLabel = this.add.text(WIDTH / 2, 66, '', {
-      color: '#f1d9a4', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '14px',
-      backgroundColor: '#17201c', padding: { x: 7, y: 4 },
-    }).setOrigin(0.5, 0).setDepth(20).setVisible(this.roomNumber === 4);
+      color: '#53e5e9', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '14px',
+      backgroundColor: '#1c1d24', padding: { x: 7, y: 4 },
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(20).setVisible(this.roomNumber === 4);
     this.enemyLabels = new Map(this.enemies.map(enemy => [enemy.state.enemyId, this.add.text(0, 0, '', {
       color: '#f0d7bb', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '11px',
-      backgroundColor: '#17201c', padding: { x: 5, y: 3 },
+      backgroundColor: '#1c1d24', padding: { x: 5, y: 3 },
     }).setOrigin(0.5, 1).setDepth(15)]));
     this.playerFeedback = this.add.text(0, 0, '', {
       color: '#f0d7bb', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '13px',
-      stroke: '#14201b', strokeThickness: 3,
-    }).setOrigin(0.5, 0).setDepth(20).setVisible(false);
-    this.downedOverlay = this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x07110e, 0.68)
-      .setDepth(28).setVisible(false);
+      stroke: '#111116', strokeThickness: 3,
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(20).setVisible(false);
+    this.downedOverlay = this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x111116, 0.76)
+      .setOrigin(0.5).setScrollFactor(0).setDepth(28).setVisible(false);
     this.downedText = this.add.text(WIDTH / 2, HEIGHT / 2, '倒下\n按 R 快速复起', {
       color: '#f3e5d2', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '24px',
-      align: 'center', lineSpacing: 12, stroke: '#101814', strokeThickness: 4,
-    }).setOrigin(0.5).setDepth(29).setVisible(false);
+      align: 'center', lineSpacing: 12, stroke: '#111116', strokeThickness: 4,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(29).setVisible(false);
     this.keys = this.input.keyboard.addKeys({
       left: 'A', leftArrow: 'LEFT', right: 'D', rightArrow: 'RIGHT',
       jump: 'SPACE', light: 'J', heavy: 'K', parry: 'Q', dodge: 'SHIFT', pause: 'P',
@@ -194,10 +198,37 @@ export class ExpeditionScene extends Phaser.Scene {
     this.game.canvas.addEventListener('contextmenu', this.onContextMenu);
     this.game.canvas.addEventListener('pointerleave', this.onPointerLeave);
     this.drawHud();
+    this.resizeCamera = gameSize => {
+      const width = gameSize?.width ?? this.scale.width;
+      const height = gameSize?.height ?? this.scale.height;
+      const zoom = getCoverZoom(width, height, WIDTH, HEIGHT);
+      const visibleHeight = height / zoom;
+      const camera = this.cameras.main;
+      camera.setBounds(0, 0, WIDTH, HEIGHT);
+      camera.setZoom(zoom);
+      camera.centerOn(this.player.x, PLAYER_GROUND_Y - visibleHeight / 4);
+      this.viewportZoom = zoom;
+      this.resizeHudCopy(width);
+      this.hudBackground.setPosition(width / 2, 18).setSize(width, 36).setScale(1 / zoom);
+      this.hudInstruction.setPosition(width < 420 ? 12 : 24, 10)
+        .setFontSize(width < 420 ? '10px' : '12px').setScale(1 / zoom);
+      this.hudRoom.setPosition(width - (width < 420 ? 12 : 28), 10)
+        .setFontSize(width < 420 ? '10px' : '12px').setScale(1 / zoom);
+      this.guardianLabel.setPosition(width / 2, 66).setScale(1 / zoom);
+      this.playerFeedback.setPosition(width / 2, 44).setScale(1 / zoom);
+      this.downedOverlay.setPosition(width / 2, height / 2).setSize(width, height).setScale(1 / zoom);
+      this.downedText.setPosition(width / 2, height / 2).setScale(1 / zoom);
+    };
+    this.resizeCamera();
+    this.cameras.main.startFollow(this.player, true, 0.12, 0);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeCamera, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.resizeCamera, this);
+    });
     this.exitArt = this.add.graphics().setDepth(9);
     this.exitLabel = this.add.text(EXIT.x - 8, 376, '', {
-      color: '#b5eee5', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
-      backgroundColor: '#17201c', padding: { x: 5, y: 3 },
+      color: '#53e5e9', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
+      backgroundColor: '#1c1d24', padding: { x: 5, y: 3 },
     }).setOrigin(1, 1).setDepth(15);
     this.attackArc = this.add.graphics().setDepth(18).setVisible(false);
     this.aimLine = this.add.graphics().setDepth(16);
@@ -226,13 +257,62 @@ export class ExpeditionScene extends Phaser.Scene {
     window.__nekaApp.render();
   }
 
+  configureRoomGeometry(map) {
+    const layout = getFirstSliceRoomLayout(this.roomNumber);
+    if (!layout) return;
+
+    const tilePattern = (layer, row) => Array.from({ length: map.width }, (_, x) => layer.getTileAt(x, row)?.index)
+      .filter(index => Number.isInteger(index) && index >= 0);
+    const clearLayer = layer => {
+      for (let y = 0; y < map.height; y += 1) {
+        for (let x = 0; x < map.width; x += 1) {
+          if (layer.getTileAt(x, y)) layer.removeTileAt(x, y);
+        }
+      }
+    };
+    const paintRects = (layer, rects, patterns) => {
+      for (const rect of rects) {
+        for (let y = rect.y; y < rect.y + (rect.height ?? 1); y += 1) {
+          const pattern = patterns[y];
+          for (let x = rect.x; x < rect.x + rect.width; x += 1) {
+            layer.putTileAt(pattern[(x - rect.x) % pattern.length], x, y);
+          }
+        }
+      }
+    };
+    const solidPatterns = Object.fromEntries([15, 16, 17].map(row => [row, tilePattern(this.solid, row)]));
+    const oneWayPattern = tilePattern(this.oneWay, 13);
+    clearLayer(this.solid);
+    clearLayer(this.oneWay);
+    paintRects(this.solid, layout.solid, solidPatterns);
+    paintRects(this.oneWay, layout.oneWay, { 13: oneWayPattern });
+  }
+
   drawHud() {
     const run = window.__nekaApp.session.snapshot()?.expedition;
-    this.add.rectangle(WIDTH / 2, 18, WIDTH, 36, 0x0d1b17, 0.72).setDepth(15);
-    this.add.text(24, 10, this.roomNumber === 4 ? '劈击可架 · 符箭可返 · 落雷快离开' : this.roomNumber === 3 ? '先看枪线 · 越过枪尖或招架' : '读招 · 换位 · 出手', {
-      color: '#e5e8d8', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
-    }).setDepth(16);
-    this.add.text(WIDTH - 28, 10, '断碑外缘 · 第 ' + (run?.roomNumber ?? 1) + ' 房', { color: '#e2d0a4', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px' }).setOrigin(1, 0).setDepth(16);
+    const instruction = this.roomNumber === 4 ? '劈击可架 · 符箭可返 · 落雷快离开'
+      : this.roomNumber === 3 ? '先看枪线 · 越过枪尖或招架' : '读招 · 换位 · 出手';
+    const roomLabel = '断碑外缘 · 第 ' + (run?.roomNumber ?? 1) + ' 房';
+    this.hudBackground = this.add.rectangle(WIDTH / 2, 18, WIDTH, 36, 0x1c1d24, 0.94)
+      .setScrollFactor(0).setDepth(15);
+    this.hudInstruction = this.add.text(24, 10, instruction, {
+      color: '#fff3dd', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
+    }).setScrollFactor(0).setDepth(16);
+    this.hudRoom = this.add.text(WIDTH - 28, 10, roomLabel, {
+      color: '#ffb12b', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
+    }).setOrigin(1, 0).setScrollFactor(0).setDepth(16);
+    this.hudNarrowCopy = { instruction: this.roomNumber === 4 ? '招架劈击 · 反射符箭' : '读招 · 闪避 · 出手',
+      roomLabel: '第 ' + (run?.roomNumber ?? 1) + ' 房' };
+    this.resizeHudCopy = width => {
+      if (width >= 420) {
+        this.hudInstruction.setText(instruction);
+        this.hudRoom.setText(roomLabel);
+      } else {
+        this.hudInstruction.setText(this.hudNarrowCopy.instruction);
+        this.hudRoom.setText(this.hudNarrowCopy.roomLabel);
+      }
+    };
+    this.resizeHudCopy(this.scale.width);
   }
 
   update(_time, delta) {
@@ -269,6 +349,7 @@ export class ExpeditionScene extends Phaser.Scene {
       body.setVelocity(0, 0);
       this.guardianBody?.body.setVelocity(0, 0);
       this.stepPhysics();
+      this.syncPlayerAnimation();
       return;
     }
     const grounded = body.blocked.down || body.touching.down;
@@ -317,6 +398,7 @@ export class ExpeditionScene extends Phaser.Scene {
     }
     if (action.fireProjectile) this.spawnProjectile(action.aimAngle);
     const playerXBeforePhysics = this.player.x;
+    const guardianXBeforePhysics = this.guardian?.x ?? null;
     if (this.guardianBody && this.guardian?.alive) {
       const enemyTimeScale = this.metrics.simulationTicks < this.enemySlowUntilTick ? 0.4 : 1;
       const bossMoveScale = this.metrics.simulationTicks < this.bossSlowUntilTick
@@ -324,6 +406,8 @@ export class ExpeditionScene extends Phaser.Scene {
       this.guardianBody.body.setVelocityX(this.guardianMoveVelocity * enemyTimeScale * bossMoveScale);
     }
     this.stepPhysics();
+    this.playerWalkPhase += Math.abs(this.player.x - playerXBeforePhysics) * 0.13;
+    this.syncPlayerAnimation();
     if (this.windStep && windStepDistance) {
       const moved = Math.abs(this.player.x - playerXBeforePhysics);
       this.windStep.remainingDistance = Math.max(0, this.windStep.remainingDistance - moved);
@@ -338,6 +422,7 @@ export class ExpeditionScene extends Phaser.Scene {
     }
     if (this.guardianBody && this.guardian?.alive) {
       this.guardian = { ...this.guardian, x: this.guardianBody.x, y: this.guardianBody.y };
+      this.guardianWalkPhase += Math.abs(this.guardian.x - guardianXBeforePhysics) * 0.2;
     }
     this.updateDropPickups();
     if (this.storageBlocked) return;
@@ -378,6 +463,29 @@ export class ExpeditionScene extends Phaser.Scene {
     this.physics.world.postUpdate();
   }
 
+  syncPlayerAnimation() {
+    if (!this.playerArt || !this.player?.body) return;
+    const action = this.lastAction ?? this.actions.snapshot();
+    const move = this.weapon.moves[action.kind] ?? null;
+    const velocityX = this.player.body.velocity.x / UNIT;
+    const pose = getPlayerAnimationPose({
+      tick: this.metrics.simulationTicks,
+      facing: this.windStep?.direction ?? action.direction ?? this.actions.facing,
+      moving: Math.abs(velocityX) > 0.08,
+      moveSpeed: Math.abs(velocityX),
+      walkPhase: this.playerWalkPhase,
+      grounded: this.player.body.blocked.down || this.player.body.touching.down,
+      velocityY: this.player.body.velocity.y / UNIT,
+      action,
+      move,
+      weaponId: this.weaponId,
+      hurtDirection: this.playerHitDirection,
+      downed: this.playerCombat.dead,
+      hit: this.metrics.simulationTicks < (this.playerTintUntil ?? 0),
+    });
+    drawPlayerCharacter(this.playerArt, this.player.body.center.x, this.player.body.bottom, pose, this.weaponId);
+  }
+
   createEncounterEnemies() {
     return this.roomRoster.map(({ enemyId, typeId, x, minX, maxX, y, dropSlotId }) => {
       const definition = getEnemyDefinition(typeId);
@@ -403,17 +511,17 @@ export class ExpeditionScene extends Phaser.Scene {
     const run = window.__nekaApp.session.snapshot()?.expedition;
     if (this.dropSprites.has(slotId) || run?.claimedDropSlots.includes(slotId)) return;
     const anchor = this.roomRoster.find(enemy => enemy.dropSlotId === slotId);
-    const position = anchor ?? (slotId === 'boss/guardian/core' ? { x: 790, y: 422 } : null);
+    const position = anchor ?? (slotId === 'boss/guardian/core' ? { x: 790, y: 454 } : null);
     if (!position) return;
     const crystal = DROP_SLOTS[slotId].materials.forestCrystal > 0;
     const core = DROP_SLOTS[slotId].materials.brokenTabletCore > 0;
     const color = core ? 0xf4d981 : crystal ? 0x78cfc1 : 0xc1a16b;
     const graphics = this.add.graphics().setDepth(11);
     graphics.fillStyle(color, 1).fillRect(position.x - 5, position.y - 16, 10, 10);
-    graphics.lineStyle(1, 0x17201c, 1).strokeRect(position.x - 5, position.y - 16, 10, 10);
+    graphics.lineStyle(1, 0x111116, 1).strokeRect(position.x - 5, position.y - 16, 10, 10);
     const label = this.add.text(position.x, position.y - 18, core ? '断碑核心' : crystal ? '林晶' : '铁屑', {
-      color: crystal ? '#b5eee5' : '#e8d3a0', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '9px',
-      backgroundColor: '#17201c', padding: { x: 3, y: 2 },
+      color: crystal ? '#53e5e9' : '#ffb12b', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '9px',
+      backgroundColor: '#1c1d24', padding: { x: 3, y: 2 },
     }).setOrigin(0.5, 1).setDepth(12);
     this.dropSprites.set(slotId, { x: position.x, y: position.y - 11, graphics, label });
   }
@@ -438,7 +546,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.removeDropSprite(slotId);
       const materials = DROP_SLOTS[slotId].materials;
       this.recordCombatEvent('drop_picked', { slotId, materials });
-      this.showCombatFeedback(materials.brokenTabletCore ? '拾取 · 3铁屑 + 断碑核心' : materials.forestCrystal ? '拾取 · 铁屑 + 林晶' : '拾取 · 铁屑', '#b5eee5');
+      this.showCombatFeedback(materials.brokenTabletCore ? '拾取 · 3铁屑 + 断碑核心' : materials.forestCrystal ? '拾取 · 铁屑 + 林晶' : '拾取 · 铁屑', '#53e5e9');
     }
   }
 
@@ -492,7 +600,7 @@ export class ExpeditionScene extends Phaser.Scene {
     if (!saved?.ok) {
       this.lastSkillFailureReason = saved?.reason ?? 'save_failed';
       this.characterSkillFeedback = { message: '保存失败 · 技能未施放', untilTick: this.metrics.simulationTicks + 90 };
-      this.showCombatFeedback('技能未保存 · 未消耗专注', '#ffb19e');
+      this.showCombatFeedback('技能未保存 · 未消耗专注', '#ff5b58');
       window.__nekaApp.updateCharacterSkillHud?.();
       return false;
     }
@@ -513,7 +621,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.enemySlowUntilTick = tick + skill.durationTicks;
       this.enemyTimeAccumulator = 0;
       this.activeSkillEffect = { skillId, untilTick: this.enemySlowUntilTick, enemyTimeScale: skill.enemyTimeScale };
-      this.showCombatFeedback('凝神 · 敌势放缓', '#a8ead7');
+      this.showCombatFeedback('凝神 · 敌势放缓', '#53e5e9');
       return;
     }
     if (skillId === 'wind-step') {
@@ -523,7 +631,7 @@ export class ExpeditionScene extends Phaser.Scene {
         elapsedTicks: 0, startTick: tick,
       };
       this.activeSkillEffect = null;
-      this.showCombatFeedback('疾风步', '#a8ead7');
+      this.showCombatFeedback('疾风步', '#53e5e9');
       return;
     }
     if (skillId !== 'wind-wave') return;
@@ -556,7 +664,7 @@ export class ExpeditionScene extends Phaser.Scene {
       skillId, untilTick: Math.max(tick + skill.pushDurationTicks, bossAffected ? this.bossSlowUntilTick : 0),
     } : null;
     this.recordCombatEvent('wind_wave', { pushedEnemies: [...this.windWavePushes.keys()], bossSlowed: bossAffected });
-    this.showCombatFeedback(affected ? '风浪 · 推开威胁' : '风浪 · 无目标', '#a8ead7');
+    this.showCombatFeedback(affected ? '风浪 · 推开威胁' : '风浪 · 无目标', '#53e5e9');
   }
 
   advanceEnemyTime() {
@@ -659,8 +767,8 @@ export class ExpeditionScene extends Phaser.Scene {
     this.exitArt.clear();
     this.exitLabel.setVisible(phase !== 'checkpoint');
     if (phase === 'checkpoint') return;
-    this.exitArt.lineStyle(3, open ? 0x78cfc1 : 0x66756a, open ? 1 : 0.55).strokeRect(EXIT.x - 18, 384, 36, 64);
-    if (open) this.exitArt.fillStyle(0x78cfc1, 0.16).fillRect(EXIT.x - 16, 386, 32, 60);
+    this.exitArt.lineStyle(3, open ? 0x53e5e9 : 0x55535b, open ? 1 : 0.55).strokeRect(EXIT.x - 18, 384, 36, 64);
+    if (open) this.exitArt.fillStyle(0x53e5e9, 0.16).fillRect(EXIT.x - 16, 386, 32, 60);
     this.exitLabel.setText(open ? (this.isNearExit() ? (phase === 'boss-loot' ? 'E · 安全带回' : 'E · 通过出口') : '出口 →') : '出口 · 待清房／拾取');
   }
 
@@ -681,7 +789,9 @@ export class ExpeditionScene extends Phaser.Scene {
       const stopDistance = enemy.definition.attackRange * UNIT * 0.7;
       if (Math.abs(distance) > stopDistance) {
         const step = Math.min((enemy.definition.approachSpeed ?? 4.2) * UNIT / 60, Math.abs(distance) - stopDistance);
-        enemy.state = { ...enemy.state, x: Math.max(enemy.minX, Math.min(enemy.maxX, enemy.state.x + direction * step)), direction };
+        const x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.state.x + direction * step));
+        enemy.walkPhase = (enemy.walkPhase ?? 0) + Math.abs(x - enemy.state.x) * 0.2;
+        enemy.state = { ...enemy.state, x, direction };
       } else if (direction !== enemy.state.direction) {
         enemy.state = { ...enemy.state, direction };
       }
@@ -696,7 +806,7 @@ export class ExpeditionScene extends Phaser.Scene {
     if (this.roomNumber !== 3 || this.r3MixedPressure) return;
     this.r3MixedPressure = true;
     this.recordCombatEvent('r3_mixed_pressure_started', { reason });
-    this.showCombatFeedback('盾卫与弩手加入 · 注意双路出手', '#f3d18d');
+    this.showCombatFeedback('盾卫与弩手加入 · 注意双路出手', '#ffb12b');
   }
 
   resolveMeleeHit() {
@@ -743,7 +853,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.recordCombatEvent('enemy_shield', { enemyId: enemy.state.enemyId, attackId: id, outcome: result.outcome,
         health: enemy.combat.health, brokenUntil: enemy.combat.shieldBrokenUntil });
       this.showCombatFeedback(result.outcome === 'blocked' ? '正面格挡 · 重击或绕背' : '破盾 · 反击窗口',
-        result.outcome === 'blocked' ? '#b8c8ce' : '#a8ead7');
+        result.outcome === 'blocked' ? '#fff3dd' : '#53e5e9');
       if (result.outcome === 'shield_broken') {
         const interrupted = interruptEnemyEncounter(enemy.state, { staggerTicks: move.shieldStaggerTicks });
         enemy.state = interrupted.state;
@@ -754,7 +864,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.rewardEchoBuckle(echoReward);
       enemy.hitUntil = this.metrics.simulationTicks + 7;
       this.recordCombatEvent('enemy_hit', { enemyId: enemy.state.enemyId, attackId: id, damage, health: enemy.combat.health });
-      this.showCombatFeedback(result.outcome === 'killed' ? '威胁清除' : '命中', '#f3d18d');
+      this.showCombatFeedback(result.outcome === 'killed' ? '威胁清除' : '命中', '#ffb12b');
       if (enemy.typeId !== 'thornlancer') this.openR3MixedPressure('disturbed');
     }
     if (result.outcome === 'hit' && interruptTelegraph) {
@@ -849,16 +959,18 @@ export class ExpeditionScene extends Phaser.Scene {
           if (enemy.typeId === 'thornlancer') this.openR3MixedPressure('parry');
         }
         this.recordCombatEvent('parry', { attackId: outcome.id, enemyId: attack.enemyId, focusGain, focus: this.focus });
-        if (!this.guardian || attack.enemyId !== this.guardian.enemyId) this.showCombatFeedback('招架成功 · 敌人失衡', '#a8ead7');
+        if (!this.guardian || attack.enemyId !== this.guardian.enemyId) this.showCombatFeedback('招架成功 · 敌人失衡', '#53e5e9');
       } else if (outcome.kind === 'hit' || outcome.kind === 'killed') {
         this.windStep = null;
         this.actions.hurt();
         this.lastAction = this.actions.snapshot();
+        // Attack direction points toward the player; the pose leans away from its source.
+        this.playerHitDirection = Math.sign(attack?.direction ?? 0) || -this.lastAction.direction;
         this.player.setTint(0xff7b68).setTintMode(Phaser.TintModes.FILL);
         this.playerTintUntil = this.metrics.simulationTicks + 8;
         this.recordCombatEvent('player_hit', { attackId: outcome.id, enemyId: attack.enemyId, damage: attack?.damage ?? 1, guard: this.playerCombat.guard });
         this.showCombatFeedback(attack?.moveId === 'fallingThunder' ? '落雷命中 · 护势 -' + (attack?.damage ?? 1)
-          : '护势 -' + (attack?.damage ?? 1), '#ffb19e');
+          : '护势 -' + (attack?.damage ?? 1), '#ff5b58');
         if (!this.sessionHitRecorded) {
           const saved = window.__nekaApp.session.commit(recordEncounterHit);
           this.sessionHitRecorded = saved.ok;
@@ -886,7 +998,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         this.focus = Math.min(100, this.focus + focusGain);
         this.recordCombatEvent('dodge', { attackId: outcome.id, enemyId: attack.enemyId, focusGain, focus: this.focus });
-        this.showCombatFeedback('避开攻击', '#b8dfca');
+        this.showCombatFeedback('避开攻击', '#53e5e9');
       }
       if (outcome.kind !== 'parried') this.recordCombatEvent('player_attack_resolved', { attackId: outcome.id, enemyId: attack.enemyId, outcome: outcome.kind });
     }
@@ -951,7 +1063,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.recordCombatEvent('guardian_hit', { attackId: id, damage: result.baseDamage + result.bonusDamage,
       bonusDamage: result.bonusDamage, health: this.guardian.health });
     this.showCombatFeedback(result.outcome === 'killed' ? '守卫已倒下 · 拾取核心后从出口带回'
-      : result.bonusDamage ? '核心命中 · 额外伤害' : '命中守卫', '#f3d18d');
+      : result.bonusDamage ? '核心命中 · 额外伤害' : '命中守卫', '#ffb12b');
   }
 
   stepGuardian() {
@@ -970,7 +1082,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.playGuardianCue(result.events.moveId);
       this.showCombatFeedback(result.events.moveId === 'fallingThunder' ? '落雷预警 · 离开标记！'
         : result.events.moveId === 'sigilArrow' ? '符箭锁线 · 移动或反射' : '劈击锁向 · 招架或后撤',
-      result.events.moveId === 'fallingThunder' ? '#e4bcff' : '#f3d18d');
+      result.events.moveId === 'fallingThunder' ? '#ff5b58' : '#ffb12b');
     }
     const attacks = [];
     const attack = result.events.attack;
@@ -1002,7 +1114,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.recordCombatEvent('guardian_counter', { attackId: attack.id, kind, coreOpened: result.events.coreOpened, counters: this.guardian.countersTowardCore });
     this.showCombatFeedback(result.events.coreOpened ? '共鸣三次 · 核心暴露 2 秒！'
       : kind === 'reflect' ? '符箭反射 · 共鸣 ' + this.guardian.countersTowardCore + '/3'
-        : '劈击招架 · 共鸣 ' + this.guardian.countersTowardCore + '/3', '#a8ead7');
+        : '劈击招架 · 共鸣 ' + this.guardian.countersTowardCore + '/3', '#53e5e9');
   }
 
   updateGuardianProjectiles(selection = 'all') {
@@ -1030,7 +1142,7 @@ export class ExpeditionScene extends Phaser.Scene {
         blocked = true;
       } else if (!blocked) {
         projectile.x += dx * distance; projectile.y += dy * distance; projectile.ticks -= 1;
-        projectile.graphics.clear().lineStyle(4, projectile.reflected ? 0xa8ead7 : 0xc4a4f5, 1).beginPath()
+        projectile.graphics.clear().lineStyle(4, projectile.reflected ? 0x53e5e9 : 0xc4a4f5, 1).beginPath()
           .moveTo(projectile.x - dx * 8, projectile.y - dy * 8).lineTo(projectile.x + dx * 8, projectile.y + dy * 8).strokePath();
         blocked = projectile.ticks <= 0 || projectile.x < 0 || projectile.x > WIDTH || projectile.y < 0 || projectile.y > HEIGHT;
       }
@@ -1075,20 +1187,66 @@ export class ExpeditionScene extends Phaser.Scene {
     const definition = getGuardianDefinition();
     const exposed = state.tick < state.coreOpenUntil;
     const { x, y, direction } = state;
-    graphics.fillStyle(0x243b36, 1).fillRect(x - 19, y - 30, 38, 48);
-    graphics.fillStyle(this.metrics.simulationTicks < this.guardianHitUntil ? 0xf6e8c2 : 0x718778, 1).fillRect(x - 17, y - 28, 34, 34);
-    graphics.fillStyle(0xb7b08c, 1).fillRect(x - 13, y - 40, 26, 15);
-    graphics.fillStyle(0xe8ca75, 1).fillRect(x + direction * 4 - 3, y - 34, 7, 3);
-    graphics.fillStyle(0x40584c, 1).fillRect(x - 15, y + 6, 11, 20).fillRect(x + 4, y + 6, 11, 20);
-    graphics.fillStyle(exposed ? 0xffdf77 : 0x9bb5ab, 1).fillRect(x - 5, y - 18, 10, 12);
-    if (exposed) warning.lineStyle(2, 0xffdf77, 1).strokeCircle(x, y - 12, 16);
-    graphics.fillStyle(0x151f1b, 1).fillRect(704, 104, 296, 7);
-    graphics.fillStyle(exposed ? 0xf4d27d : 0x9bb9aa, 1).fillRect(704, 104, 296 * state.health / definition.health, 7);
-    this.guardianLabel.setText('断碑守卫 ' + state.health + '/12 · 阶段 ' + state.stage + ' · '
-      + (exposed ? '核心暴露 ' + Math.ceil((state.coreOpenUntil - state.tick) / 60) + 's' : '共鸣 ' + state.countersTowardCore + '/3'));
     const move = definition.moves[state.moveId];
     const telegraph = state.phase === 'telegraph';
     const active = state.phase === 'active';
+    const recovery = state.phase === 'recovery';
+    const charge = telegraph && move ? Math.min(1, state.phaseTick / move.telegraphTicks) : active ? 1
+      : recovery && move ? Math.max(0, 1 - state.phaseTick / move.recoveryTicks) : 0;
+    const lunge = active && state.moveId === 'stoneSlash' ? direction * 5 : 0;
+    const bodyX = x + lunge;
+    const bodyY = y + (state.phase === 'approach' ? (state.tick % 24 < 12 ? 0 : -1) : telegraph ? charge * 3 : recovery ? 2 : 0);
+    const hit = this.metrics.simulationTicks < this.guardianHitUntil;
+    const bodyColor = hit ? 0xf6e8c2 : 0x718778;
+    const step = state.phase === 'approach' ? Math.round(Math.sin(this.guardianWalkPhase) * 2) : 0;
+    graphics.fillStyle(0x243b36, 1).fillRect(bodyX - 19, bodyY - 30, 38, 48);
+    graphics.fillStyle(bodyColor, 1).fillRect(bodyX - 17, bodyY - 28, 34, 34);
+    graphics.fillStyle(0xb7b08c, 1).fillRect(bodyX - 13, bodyY - 40 + (telegraph ? -Math.round(charge * 2) : 0), 26, 15);
+    graphics.fillStyle(0xe8ca75, 1).fillRect(bodyX + direction * 4 - 3, bodyY - 34, 7, 3);
+    graphics.fillStyle(0x40584c, 1)
+      .fillRect(bodyX - 15 - step, bodyY + 6, 11, 20)
+      .fillRect(bodyX + 4 + step, bodyY + 6, 11, 20);
+    graphics.fillStyle(exposed ? 0xffdf77 : 0x9bb5ab, 1).fillRect(bodyX - 5, bodyY - 18, 10, 12);
+    graphics.fillStyle(0x243b36, 1).fillRect(bodyX - 16, bodyY - 7, 7, 3);
+    graphics.fillStyle(exposed ? 0xffdf77 : 0x66786c, 1).fillRect(bodyX - 14, bodyY - 8, 4, 2);
+
+    const leftShoulder = bodyX - direction * 10;
+    const rightShoulder = bodyX + direction * 10;
+    let leftHand = { x: leftShoulder - direction * 2, y: bodyY - 4 };
+    let rightHand = { x: rightShoulder + direction * 2, y: bodyY - 5 };
+    if (state.moveId === 'stoneSlash') {
+      rightHand = { x: bodyX + direction * (12 + charge * 4), y: bodyY - 18 - charge * 10 + (active ? 18 : 0) };
+    } else if (state.moveId === 'sigilArrow') {
+      leftHand = { x: bodyX - direction * 7, y: bodyY - 17 - charge * 3 };
+      rightHand = { x: bodyX + direction * 7, y: bodyY - 17 - charge * 3 };
+    } else if (state.moveId === 'fallingThunder') {
+      leftHand = { x: bodyX - direction * 13, y: bodyY - 15 - charge * 8 };
+      rightHand = { x: bodyX + direction * 13, y: bodyY - 15 - charge * 8 };
+    }
+    graphics.lineStyle(8, 0x243b36, 1).lineBetween(leftShoulder, bodyY - 15, leftHand.x, leftHand.y);
+    graphics.lineStyle(5, bodyColor, 1).lineBetween(leftShoulder, bodyY - 15, leftHand.x, leftHand.y);
+    graphics.lineStyle(8, 0x243b36, 1).lineBetween(rightShoulder, bodyY - 15, rightHand.x, rightHand.y);
+    graphics.lineStyle(5, bodyColor, 1).lineBetween(rightShoulder, bodyY - 15, rightHand.x, rightHand.y);
+    if (state.moveId === 'stoneSlash') {
+      const tipX = rightHand.x + direction * 25;
+      const tipY = rightHand.y + (active ? 12 : -7);
+      graphics.lineStyle(7, 0x49382e, 1).lineBetween(rightHand.x, rightHand.y, tipX, tipY);
+      graphics.lineStyle(4, 0xb7b08c, 1).lineBetween(rightHand.x, rightHand.y, tipX, tipY);
+      graphics.fillStyle(0xe8ca75, 1).fillTriangle(tipX, tipY - 5, tipX + direction * 10, tipY, tipX, tipY + 5);
+    } else if (state.moveId === 'sigilArrow' && (telegraph || active)) {
+      graphics.lineStyle(2, exposed ? 0xffdf77 : 0xc4a4f5, 0.9).lineBetween(leftHand.x, leftHand.y, rightHand.x, rightHand.y);
+      graphics.fillStyle(0xc4a4f5, active ? 1 : 0.45 + charge * 0.45)
+        .fillTriangle(bodyX + direction * 20, bodyY - 18, bodyX + direction * 13, bodyY - 22, bodyX + direction * 13, bodyY - 14);
+    } else if (state.moveId === 'fallingThunder' && (telegraph || active)) {
+      graphics.lineStyle(2, 0xf3baff, 0.85).beginPath()
+        .moveTo(bodyX, bodyY - 36).lineTo(bodyX - 4, bodyY - 29).lineTo(bodyX + 3, bodyY - 27)
+        .lineTo(bodyX - 2, bodyY - 20).strokePath();
+    }
+    if (exposed) warning.lineStyle(2, 0xffdf77, 1).strokeCircle(x, y - 12, 16);
+    graphics.fillStyle(0x111116, 1).fillRect(704, 104, 296, 7);
+    graphics.fillStyle(exposed ? 0xffb12b : 0xff5b58, 1).fillRect(704, 104, 296 * state.health / definition.health, 7);
+    this.guardianLabel.setText('断碑守卫 ' + state.health + '/12 · 阶段 ' + state.stage + ' · '
+      + (exposed ? '核心暴露 ' + Math.ceil((state.coreOpenUntil - state.tick) / 60) + 's' : '共鸣 ' + state.countersTowardCore + '/3'));
     if (!move || (!telegraph && !active)) return;
     if (state.moveId === 'stoneSlash') {
       const left = x + direction * move.minimumRange * UNIT;
@@ -1164,7 +1322,7 @@ export class ExpeditionScene extends Phaser.Scene {
   }
 
   showCombatFeedback(text, color) {
-    this.playerFeedback.setText(text).setColor(color).setPosition(WIDTH / 2, 44).setVisible(true);
+    this.playerFeedback.setText(text).setColor(color).setVisible(true);
     this.combatFeedbackUntil = this.metrics.simulationTicks + 48;
   }
 
@@ -1186,33 +1344,98 @@ export class ExpeditionScene extends Phaser.Scene {
         continue;
       }
       const facing = state.direction;
-      const stride = state.phase === 'approach' && this.encounterStarted && this.metrics.simulationTicks % 12 < 6 ? 2 : 0;
+      const phaseTime = state.phase === 'telegraph'
+        ? Math.min(1, state.phaseTick / definition.telegraphTicks)
+        : state.phase === 'active' ? 1
+          : state.phase === 'recovery' ? Math.max(0, 1 - state.phaseTick / definition.recoveryTicks) : 0;
+      const walking = state.phase === 'approach' && this.encounterStarted;
+      const stride = walking ? Math.round(Math.sin(enemy.walkPhase ?? 0) * 2) : 0;
+      const recoil = this.metrics.simulationTicks < enemy.hitUntil ? -facing * 3 : 0;
+      const lunge = state.phase === 'active' ? facing * 4 : 0;
+      const crouch = state.phase === 'telegraph' ? phaseTime * (enemy.typeId === 'thornlancer' ? 1 : 2)
+        : state.phase === 'staggered' ? 2 : state.phase === 'recovery' ? 1 : 0;
+      const bodyX = x + recoil + lunge;
+      const bodyTop = top + crouch;
       const bodyColor = this.metrics.simulationTicks < enemy.hitUntil ? 0xf4d4ae
-        : definition.lane === 'ranged' ? 0x46605b : 0x543d39;
-      graphics.fillStyle(0x332b28, 1).fillRect(x - 8, top + 6, 16, 22);
-      graphics.fillStyle(bodyColor, 1).fillRect(x - 7, top + 9, 14, 15);
-      graphics.fillStyle(0x75604e, 1).fillRect(x - 9, top + 7, 18, 5);
-      graphics.fillStyle(0x806b56, 1).fillRect(x - 6, top, 12, 9);
-      graphics.fillStyle(0xb85e4d, 1).fillRect(x + facing * 2 - 1, top + 4, 4, 2);
-      graphics.fillStyle(0x302724, 1).fillRect(x - 7, top + 25, 5, 8 + stride);
-      graphics.fillRect(x + 2, top + 25, 5, 8 - stride);
+        : enemy.typeId === 'crossbowman' ? 0x46605b
+          : enemy.typeId === 'shieldbearer' ? 0x626758
+            : enemy.typeId === 'thornlancer' ? 0x5d4940 : 0x543d39;
+      graphics.fillStyle(0x332b28, 1).fillRect(bodyX - 8, bodyTop + 6, 16, 22);
+      graphics.fillStyle(bodyColor, 1).fillRect(bodyX - 7, bodyTop + 9, 14, 15);
+      graphics.fillStyle(0x75604e, 1).fillRect(bodyX - 9, bodyTop + 7, 18, 5);
+      graphics.fillStyle(0x806b56, 1).fillRect(bodyX - 6, bodyTop, 12, 9);
+      graphics.fillStyle(0xb85e4d, 1).fillRect(bodyX + facing * 2 - 1, bodyTop + 4, 4, 2);
+      if (enemy.typeId === 'pursuer') {
+        graphics.fillStyle(0x2c292b, 1).fillTriangle(
+          bodyX + facing * 2, bodyTop - 5,
+          bodyX + facing * 8, bodyTop + 2,
+          bodyX - facing * 7, bodyTop + 1,
+        );
+        graphics.fillStyle(0xb85e4d, 1).fillRect(bodyX + facing * 3, bodyTop + 3, 3, 2);
+      } else if (enemy.typeId === 'crossbowman') {
+        graphics.fillStyle(0x302724, 1).fillRect(bodyX - 8, bodyTop - 2, 16, 4);
+        graphics.fillStyle(0x8a765d, 1).fillRect(bodyX - 6, bodyTop - 5, 12, 4);
+        graphics.fillStyle(0x9f805b, 1).fillRect(bodyX - facing * 11, bodyTop + 10, 3, 13);
+        for (let bolt = 0; bolt < 3; bolt += 1) {
+          graphics.lineStyle(1, 0xd8c491, 1).lineBetween(
+            bodyX - facing * (10 + bolt * 2), bodyTop + 11,
+            bodyX - facing * (10 + bolt * 2), bodyTop + 7,
+          );
+        }
+      } else if (enemy.typeId === 'shieldbearer') {
+        graphics.fillStyle(0x827052, 1)
+          .fillRect(bodyX - 11, bodyTop + 7, 5, 8)
+          .fillRect(bodyX + 6, bodyTop + 7, 5, 8);
+        graphics.fillStyle(0xc2aa76, 1).fillRect(bodyX - 2, bodyTop + 13, 4, 8);
+      } else if (enemy.typeId === 'thornlancer') {
+        graphics.fillStyle(0x9f805b, 1)
+          .fillTriangle(bodyX - 4, bodyTop - 2, bodyX - 1, bodyTop - 11, bodyX + 1, bodyTop - 2)
+          .fillTriangle(bodyX + 2, bodyTop - 2, bodyX + 6, bodyTop - 8, bodyX + 7, bodyTop - 2);
+        graphics.fillStyle(0xb7a064, 1).fillRect(bodyX - 2, bodyTop + 13, 4, 8);
+      }
+      graphics.fillStyle(0x302724, 1).fillRect(bodyX - 7 + stride, bodyTop + 25, 5, 8 - Math.max(0, stride));
+      graphics.fillRect(bodyX + 2 - stride, bodyTop + 25, 5, 8 - Math.max(0, -stride));
+      const handX = bodyX + facing * (state.phase === 'active' ? 10 : 7);
+      const handY = bodyTop + (enemy.typeId === 'crossbowman' ? 16 : 17)
+        + (state.phase === 'telegraph' ? -Math.round(phaseTime * 7) : state.phase === 'recovery' ? 3 : 0);
+      graphics.lineStyle(5, 0x332b28, 1).lineBetween(bodyX + facing * 3, bodyTop + 13, handX, handY);
+      graphics.lineStyle(3, 0xa17d5d, 1).lineBetween(bodyX + facing * 3, bodyTop + 13, handX, handY);
       if (enemy.typeId === 'thornlancer') {
-        const tipX = x + facing * definition.attackRange * UNIT;
-        graphics.fillStyle(0x9eab8b, 1).fillRect(Math.min(x + facing * 5, tipX), y - 1, Math.abs(tipX - (x + facing * 5)), 2);
-        graphics.fillStyle(0xd0c08d, 1).fillRect(tipX - 2, y - 3, 4, 6);
+        const reach = definition.attackRange * UNIT * (state.phase === 'telegraph' ? 0.38 + phaseTime * 0.62
+          : state.phase === 'active' ? 1 : state.phase === 'recovery' ? 0.72 : 0.85);
+        const tipX = bodyX + facing * reach;
+        graphics.lineStyle(4, 0x49382e, 1).lineBetween(handX, handY, tipX, y - 1);
+        graphics.lineStyle(2, 0x9eab8b, 1).lineBetween(handX, handY, tipX, y - 1);
+        graphics.fillStyle(0xd0c08d, 1).fillTriangle(tipX, y - 5, tipX + facing * 7, y - 1, tipX, y + 3);
+      } else if (enemy.typeId === 'crossbowman') {
+        graphics.lineStyle(4, 0x403832, 1).lineBetween(handX - facing * 8, handY - 2, handX + facing * 13, handY - 2);
+        graphics.lineStyle(2, 0xc2aa76, 1).lineBetween(handX - facing * 7, handY - 2, handX, handY + 7);
+        graphics.lineStyle(2, 0xc2aa76, 1).lineBetween(handX, handY + 7, handX + facing * 7, handY - 2);
+        if (state.phase === 'telegraph') {
+          graphics.lineStyle(1, 0xe8b75f, 1).lineBetween(handX - facing * 3, handY - 2, handX - facing * (8 + phaseTime * 5), handY - 2);
+        }
       } else {
-        graphics.fillStyle(definition.lane === 'ranged' ? 0xc2aa76 : 0x9a8061, 1)
-          .fillRect(x + facing * 7, top + 15, facing * (definition.lane === 'ranged' ? 18 : 15), 3);
+        const weaponAngle = state.phase === 'telegraph' ? -1.65 + phaseTime * 0.25
+          : state.phase === 'active' ? 0.72 : state.phase === 'recovery' ? 0.72 - phaseTime * 1.1 : 0.12;
+        const weaponLength = enemy.typeId === 'shieldbearer' ? 14 : 17;
+        const tipX = handX + facing * Math.cos(weaponAngle) * weaponLength;
+        const tipY = handY + Math.sin(weaponAngle) * weaponLength;
+        graphics.lineStyle(5, 0x342b28, 1).lineBetween(handX, handY, tipX, tipY);
+        graphics.lineStyle(3, enemy.typeId === 'shieldbearer' ? 0x9a8061 : 0xc2aa76, 1)
+          .lineBetween(handX, handY, tipX, tipY);
+        graphics.fillStyle(0xd0c08d, 1).fillTriangle(tipX, tipY - 3, tipX + facing * 6, tipY, tipX, tipY + 3);
       }
       const shieldBroken = combat.shielded && this.metrics.simulationTicks < combat.shieldBrokenUntil;
       if (combat.shielded) {
-        const shieldX = x + facing * 14 - 4;
+        const shieldX = bodyX + facing * (14 + Math.round(phaseTime * (state.phase === 'telegraph' ? 2 : 0))) - 4;
+        const shieldY = bodyTop + 8 - (state.phase === 'telegraph' ? Math.round(phaseTime * 4) : 0)
+          + (state.phase === 'active' ? 2 : 0);
         graphics.fillStyle(shieldBroken ? 0x565f58 : 0x788a80, 1);
         if (shieldBroken) {
-          graphics.fillRect(shieldX, top + 8, 8, 8).fillRect(shieldX + facing * 3, top + 20, 8, 10);
+          graphics.fillRect(shieldX, shieldY, 8, 8).fillRect(shieldX + facing * 3, shieldY + 12, 8, 10);
         } else {
-          graphics.fillRect(shieldX, top + 6, 8, 26);
-          graphics.lineStyle(2, 0xd0ba83, 1).strokeRect(shieldX, top + 6, 8, 26);
+          graphics.fillRect(shieldX, shieldY - 2, 8, 26);
+          graphics.lineStyle(2, 0xd0ba83, 1).strokeRect(shieldX, shieldY - 2, 8, 26);
         }
       }
       for (let i = 0; i < definition.health; i += 1) {
@@ -1273,12 +1496,14 @@ export class ExpeditionScene extends Phaser.Scene {
     this.baseAttackActionId = null;
     this.baseAttackDamageBonus = 0;
     this.lastAction = this.actions.snapshot();
+    this.playerHitDirection = 0;
     this.enemies = this.createEncounterEnemies();
     this.defeatedEnemyIds.clear();
     this.flowPhase = run.phase;
     if (run.phase === 'boss') {
       this.guardian = createGuardianEncounter('guardian');
       this.guardianMoveVelocity = 0;
+      this.guardianWalkPhase = 0;
       this.guardianBody.body.reset(this.guardian.x, this.guardian.y);
     }
     this.clearGuardianProjectiles();

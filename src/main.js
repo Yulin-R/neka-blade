@@ -1,4 +1,5 @@
 import { GameSession } from './application/game-session.js';
+import { SaveSlotManager, SAVE_SLOT_IDS } from './application/save-slot-manager.js';
 import {
   startExpedition, recoverExpedition, abandonExpedition, advanceRoom, chooseCheckpoint,
   DROP_SLOTS, defeatBoss, finishVictory, prepareRewardOffers, recordDropPickup, recordDropSpawn, recordRoomClear,
@@ -22,6 +23,7 @@ const campDialogues = {
   S12: '旧路还需要巡查。带上合手的武器，再走一趟。',
 };
 const storyMaterialNames = { ironScrap: '铁屑', forestCrystal: '林晶', brokenTabletCore: '断碑核心' };
+const weaponNames = { blade: '巡行刀', bow: '林弦弓' };
 const describeStoryMaterials = materials => Object.entries(storyMaterialNames)
   .filter(([id]) => materials[id] > 0).map(([id, name]) => name + ' ' + materials[id]).join('、') || '无';
 const errorText = {
@@ -30,6 +32,31 @@ const errorText = {
   read_failed: '浏览器未能读取本机存档。',
   write_failed: '本机存储写入失败，本次状态没有采用。',
   asset_load_failed: '场景素材加载失败。存档未变更，请重试。',
+};
+const saveSlotStatusText = {
+  valid: '可用存档',
+  empty: '空槽',
+  corrupt: '内容损坏',
+  unsupported: '版本不支持',
+  unavailable: '无法读取',
+};
+const saveSlotErrorText = {
+  invalid_slot: '没有找到这个存档槽。',
+  slot_empty: '空槽尚未创建存档。',
+  slot_not_empty: '此槽已有内容，创建已取消，原档未变。',
+  corrupt_save: '该槽内容无法识别，原始数据已保留。',
+  unsupported_save_version: '该槽的存档版本暂不支持，原始数据已保留。',
+  read_failed: '浏览器未能读取该槽。',
+  write_failed: '本机存储写入失败，当前活动槽未切换。',
+};
+const saveSlotMaterialNames = { ironScrap: '铁屑', forestCrystal: '林晶', brokenTabletCore: '断碑核心' };
+const expeditionPhaseNames = {
+  combat: '战斗中',
+  reward: '待选择奖励',
+  exit: '出口已开',
+  checkpoint: '整备节点',
+  boss: '首领战',
+  'boss-loot': '首领掉落待带回',
 };
 const sourceClues = {
   bow: '布洛：断碑外缘每房清理后选“抽取武器”，实际选中远程候选即可发现；预览不算取得。',
@@ -73,12 +100,23 @@ const talentResultText = {
   read_failed: '存档不可用；天赋配置与点数未改变。',
 };
 let session;
-try { session = new GameSession(window.localStorage); } catch { session = null; }
+let saveSlots;
+try {
+  saveSlots = new SaveSlotManager(window.localStorage);
+  session = new GameSession(saveSlots.sessionStorage);
+} catch {
+  saveSlots = null;
+  session = null;
+}
 
 const app = {
   session: session ?? { snapshot: () => null, error: 'read_failed', reload: () => ({ ok: false, reason: 'read_failed' }), commit: () => ({ ok: false, reason: 'read_failed' }) },
+  saveSlots,
   game: null,
   currentScene: 'Boot',
+  activeCampService: null,
+  pendingSaveSlotId: null,
+  saveManagerStatus: null,
   ready: false,
   resourceError: false,
   pauseReason: null,
@@ -91,7 +129,148 @@ const app = {
   setReady(value) { this.ready = value; this.render(); },
   showStorageError() { this.currentScene = 'Boot'; this.render(); },
   showResourceError() { this.resourceError = true; this.currentScene = 'Boot'; this.render(); },
+  setCampInteractionHint(npc) {
+    const hint = byId('camp-interaction-hint');
+    hint.hidden = !npc || Boolean(this.activeCampService);
+    hint.textContent = npc ? `${npc.name} · ${npc.service}　按 E 交谈` : '';
+  },
+  openCampService(id) {
+    const scene = this.game?.scene.getScene('Camp');
+    const npc = scene?.getNpc(id);
+    if (this.currentScene !== 'Camp' || this.session.error || !npc || scene.nearbyNpc?.id !== id) return false;
+    this.activeCampService = id;
+    scene.clearInput();
+    this.setCampInteractionHint(null);
+    const headings = {
+      loren: ['巡守长', '洛恩'],
+      lanzhi: ['教官', '岚枝'],
+      bulo: ['工匠', '布洛'],
+      miru: ['守灯人', '弥露'],
+    };
+    const [role, name] = headings[id];
+    byId('service-window-role').textContent = role;
+    byId('service-window-title').textContent = name;
+    const dialog = byId('service-window');
+    if (!dialog.open) dialog.showModal();
+    this.render();
+    byId('service-window-close').focus();
+    return true;
+  },
+  openSaveManager() {
+    const campOpen = this.currentScene === 'Camp' && !this.session.error;
+    const errorRecoveryOpen = this.currentScene === 'Boot' && Boolean(this.session.error) && !this.resourceError;
+    if (!this.saveSlots || (!campOpen && !errorRecoveryOpen)) return false;
+    this.activeCampService = 'save-manager';
+    this.pendingSaveSlotId = null;
+    this.saveManagerStatus = null;
+    const campScene = this.game?.scene.getScene('Camp');
+    if (campScene?.sys.isActive()) campScene.clearInput();
+    this.setCampInteractionHint(null);
+    byId('service-window-role').textContent = '本机存档';
+    byId('service-window-title').textContent = '存档中心';
+    const errorDialog = byId('error-window');
+    if (errorDialog.open) errorDialog.close();
+    const dialog = byId('service-window');
+    if (!dialog.open) dialog.showModal();
+    this.render();
+    byId('service-window-close').focus();
+    return true;
+  },
+  selectSaveSlot(slotId) {
+    if (this.activeCampService !== 'save-manager' || !this.saveSlots) return { ok: false, reason: 'invalid_slot' };
+    const previousSlotId = this.saveSlots.activeSlotId;
+    const selected = this.saveSlots.select(slotId);
+    if (!selected.ok) {
+      this.saveManagerStatus = saveSlotErrorText[selected.reason] ?? '存档槽未切换，当前状态保持不变。';
+      this.render();
+      return selected;
+    }
+    const loaded = this.session.reload();
+    if (!loaded.ok) {
+      this.saveSlots.select(previousSlotId);
+      this.session.reload();
+      this.saveManagerStatus = saveSlotErrorText[loaded.reason] ?? '存档读取失败，当前状态保持不变。';
+      this.render();
+      return loaded;
+    }
+    this.pendingSaveSlotId = null;
+    this.campReturn = null;
+    if (this.currentScene === 'Boot') this.navigate('Camp');
+    else this.render();
+    if (this.session.snapshot()?.expedition) this.openSavedRunPrompt();
+    else this.saveManagerStatus = '已切换到存档槽 ' + (SAVE_SLOT_IDS.indexOf(slotId) + 1) + '。';
+    this.render();
+    return selected;
+  },
+  requestCreateSaveSlot(slotId) {
+    if (this.activeCampService !== 'save-manager' || !this.saveSlots) return false;
+    this.pendingSaveSlotId = slotId;
+    this.saveManagerStatus = null;
+    this.render();
+    byId('save-create-confirm-button').focus();
+    return true;
+  },
+  cancelCreateSaveSlot() {
+    this.pendingSaveSlotId = null;
+    this.render();
+  },
+  confirmCreateSaveSlot() {
+    if (this.activeCampService !== 'save-manager' || !this.saveSlots || !this.pendingSaveSlotId) return { ok: false, reason: 'invalid_slot' };
+    const slotId = this.pendingSaveSlotId;
+    const previousSlotId = this.saveSlots.activeSlotId;
+    const previousSlot = this.saveSlots.listSlots().find(slot => slot.id === previousSlotId);
+    const created = this.saveSlots.create(slotId);
+    if (!created.ok) {
+      this.pendingSaveSlotId = null;
+      this.saveManagerStatus = created.slotCreated
+        ? '新档数据已写入，但当前槽切换失败；原活动槽未改变，请检查存储后再选择。'
+        : saveSlotErrorText[created.reason] ?? '新档创建失败，原有存档保持不变。';
+      this.render();
+      return created;
+    }
+    let loaded = this.session.reload();
+    if (!loaded.ok) {
+      if (previousSlot?.status === 'valid') {
+        const restoredSlot = this.saveSlots.select(previousSlotId);
+        const restoredSession = restoredSlot.ok ? this.session.reload() : restoredSlot;
+        this.pendingSaveSlotId = null;
+        this.saveManagerStatus = restoredSession.ok
+          ? '新档已创建但读取未确认；已恢复到原存档槽，新档保留，可重新选择。'
+          : '新档已创建但读取失败；原活动槽恢复未确认，请重新读取。';
+        this.render();
+        return loaded;
+      }
+      loaded = this.session.reload();
+      if (!loaded.ok) {
+        this.pendingSaveSlotId = null;
+        this.saveManagerStatus = saveSlotErrorText[loaded.reason] ?? '新档已创建，但读取失败；新档仍保留，请重新读取。';
+        this.render();
+        return loaded;
+      }
+    }
+    this.pendingSaveSlotId = null;
+    this.campReturn = null;
+    this.saveManagerStatus = '存档槽 ' + (SAVE_SLOT_IDS.indexOf(slotId) + 1) + ' 已创建并设为当前存档。';
+    if (this.currentScene === 'Boot') this.navigate('Camp');
+    else this.render();
+    return created;
+  },
+  closeCampService() {
+    if (!this.activeCampService) return;
+    this.activeCampService = null;
+    this.pendingSaveSlotId = null;
+    const dialog = byId('service-window');
+    if (dialog.open) dialog.close();
+    const scene = this.game?.scene.getScene('Camp');
+    if (this.currentScene === 'Camp') {
+      scene?.clearInput();
+      if (scene) scene.nearbyNpc = null;
+    }
+    this.render();
+    byId(this.currentScene === 'Boot' ? 'retry-button' : 'game').focus({ preventScroll: true });
+  },
   navigate(scene) {
+    if (scene !== 'Camp' && this.activeCampService) this.closeCampService();
     const current = this.game.scene.getScene(this.currentScene);
     this.currentScene = scene;
     if (current) current.scene.start(scene);
@@ -103,6 +282,26 @@ const app = {
     if (!recovered.ok) { this.showStorageError(); return recovered; }
     this.navigate('Expedition');
     return recovered;
+  },
+  openSavedRunPrompt() {
+    const run = this.session.snapshot()?.expedition;
+    if (this.currentScene !== 'Camp' || !run) return false;
+    this.activeCampService = 'saved-run';
+    const campScene = this.game?.scene.getScene('Camp');
+    if (campScene?.sys.isActive()) campScene.clearInput();
+    this.setCampInteractionHint(null);
+    byId('service-window-role').textContent = '本机存档';
+    byId('service-window-title').textContent = '发现未结束的远征';
+    const dungeonName = run.dungeonId === 'forest-court-outer-edge' ? '断碑外缘' : '未知副本';
+    const difficulty = run.difficulty === 'hard' ? '高难' : '普通';
+    byId('saved-run-summary').textContent = dungeonName + ' · ' + difficulty + ' · 第 ' + run.roomNumber
+      + ' 房 · ' + (expeditionPhaseNames[run.phase] ?? '阶段未知') + ' · '
+      + (weaponNames[run.weapon.weaponId] ?? '武器未知');
+    const dialog = byId('service-window');
+    if (!dialog.open) dialog.showModal();
+    this.render();
+    byId('continue-button').focus();
+    return true;
   },
   launch() {
     const selected = document.querySelector('input[name="weapon"]:checked')?.value ?? 'blade';
@@ -329,10 +528,135 @@ const app = {
     const result = this.session.reload();
     if (result.ok) {
       this.campReturn = null;
-      if (this.session.snapshot().expedition) this.resumeSavedRun();
-      else this.navigate('Camp');
+      this.navigate('Camp');
+      if (this.session.snapshot()?.expedition) this.openSavedRunPrompt();
     }
     this.render();
+  },
+  renderSaveManager() {
+    const list = byId('save-slot-list');
+    list.replaceChildren();
+    const slots = this.saveSlots?.listSlots() ?? [];
+    slots.forEach((slot, index) => {
+      const card = document.createElement('article');
+      card.className = 'save-slot-card';
+      card.dataset.slotId = slot.id;
+      card.dataset.slotState = slot.status;
+      card.setAttribute('role', 'listitem');
+
+      const heading = document.createElement('div');
+      heading.className = 'save-slot-heading';
+      const title = document.createElement('h3');
+      title.textContent = '存档槽 ' + (index + 1);
+      heading.append(title);
+      if (slot.active) {
+        const active = document.createElement('span');
+        active.className = 'save-slot-active';
+        active.textContent = '当前使用';
+        heading.append(active);
+      }
+      card.append(heading);
+
+      const status = document.createElement('p');
+      status.className = 'save-slot-state';
+      status.textContent = saveSlotStatusText[slot.status] ?? '状态未知';
+      card.append(status);
+
+      if (slot.status === 'valid') {
+        const summary = slot.summary;
+        const details = document.createElement('div');
+        details.className = 'save-slot-details';
+        const progress = document.createElement('p');
+        progress.textContent = '浪客 Lv.' + summary.level + ' · 经验 ' + summary.experience
+          + ' · 天赋点 ' + summary.availableTalentPoints;
+        details.append(progress);
+        const weapons = document.createElement('p');
+        weapons.textContent = '已发现武器：' + (summary.discoveredWeapons.map(id => weaponNames[id]).join('、') || '暂无');
+        details.append(weapons);
+        const startingWeapons = document.createElement('p');
+        startingWeapons.textContent = '已解锁起步武器：'
+          + (summary.unlockedStartingWeapons.map(id => weaponNames[id]).join('、') || '暂无');
+        details.append(startingWeapons);
+        const materials = document.createElement('p');
+        const materialText = Object.entries(summary.materials)
+          .map(([id, amount]) => saveSlotMaterialNames[id] + ' ' + amount).join('、');
+        materials.textContent = '营地材料：' + (materialText || '暂无已发现材料');
+        details.append(materials);
+        const permanent = document.createElement('p');
+        permanent.textContent = '永久记录：已发现地区 ' + summary.discoveredRegions.length
+          + ' · 普通通关 ' + summary.completedNormalDungeons.length
+          + ' · 主线结算 ' + summary.completedMainQuestCount;
+        details.append(permanent);
+        if (summary.expedition) {
+          const run = summary.expedition;
+          const expedition = document.createElement('p');
+          const dungeonName = run.dungeonId === 'forest-court-outer-edge' ? '断碑外缘' : '未知副本';
+          const difficulty = run.difficulty === 'hard' ? '高难' : '普通';
+          expedition.textContent = '未结束远征：' + dungeonName + ' · ' + difficulty + ' · 第 ' + run.roomNumber
+            + ' 房 · ' + (expeditionPhaseNames[run.phase] ?? '阶段未知') + ' · '
+            + (weaponNames[run.weaponId] ?? '武器未知');
+          details.append(expedition);
+          const pending = document.createElement('p');
+          const pendingText = Object.entries(run.pendingMaterials)
+            .map(([id, amount]) => saveSlotMaterialNames[id] + ' ' + amount).join('、');
+          pending.textContent = '已发现待带回材料：' + (pendingText || '无');
+          details.append(pending);
+        } else {
+          const expedition = document.createElement('p');
+          expedition.textContent = '无未结束远征';
+          details.append(expedition);
+        }
+        card.append(details);
+
+        if (slot.active && summary.expedition && this.currentScene === 'Camp') {
+          const resume = document.createElement('button');
+          resume.className = 'primary-button';
+          resume.type = 'button';
+          resume.dataset.saveSlotAction = 'continue';
+          resume.dataset.slotId = slot.id;
+          resume.textContent = '继续本趟';
+          resume.addEventListener('click', () => this.resumeSavedRun());
+          card.append(resume);
+        } else if (!slot.active) {
+          const select = document.createElement('button');
+          select.className = 'secondary-button';
+          select.type = 'button';
+          select.dataset.saveSlotAction = 'select';
+          select.dataset.slotId = slot.id;
+          select.textContent = '切换到此存档';
+          select.addEventListener('click', () => this.selectSaveSlot(slot.id));
+          card.append(select);
+        }
+      } else if (slot.status === 'empty') {
+        const create = document.createElement('button');
+        create.className = 'secondary-button';
+        create.type = 'button';
+        create.dataset.saveSlotAction = 'create';
+        create.dataset.slotId = slot.id;
+        create.textContent = '在此新建存档';
+        create.addEventListener('click', () => this.requestCreateSaveSlot(slot.id));
+        card.append(create);
+      } else {
+        const explanation = document.createElement('p');
+        explanation.className = 'save-slot-warning';
+        explanation.textContent = slot.status === 'corrupt' ? '原始数据已保留；此槽不能新建或切换。'
+          : slot.status === 'unsupported' ? '此版本暂不支持；原始数据已保留。'
+            : '请检查浏览器本机存储后重试。';
+        card.append(explanation);
+      }
+      list.append(card);
+    });
+
+    const confirm = byId('save-create-confirmation');
+    confirm.hidden = !this.pendingSaveSlotId;
+    byId('save-create-confirm-message').textContent = this.pendingSaveSlotId
+      ? '确认在存档槽 ' + (SAVE_SLOT_IDS.indexOf(this.pendingSaveSlotId) + 1)
+        + ' 创建新档？此操作只会写入空槽，不会覆盖其他存档。'
+      : '';
+    byId('save-create-confirm-button').textContent = this.pendingSaveSlotId
+      ? '确认创建存档槽 ' + (SAVE_SLOT_IDS.indexOf(this.pendingSaveSlotId) + 1) : '确认创建新档';
+    byId('save-manager-status').textContent = this.saveManagerStatus ?? '';
+    byId('service-window-return-hint').textContent = this.currentScene === 'Boot' ? '返回存档错误提示' : '返回营地';
   },
   updateCharacterSkillHud() {
     const save = this.session.snapshot();
@@ -360,6 +684,16 @@ const app = {
     const error = this.resourceError ? 'asset_load_failed' : this.session.error;
     const run = save?.expedition;
     const paused = Boolean(this.game?.scene.isActive('Pause'));
+    if (error && this.activeCampService && this.activeCampService !== 'save-manager') {
+      this.activeCampService = null;
+      const serviceDialog = byId('service-window');
+      if (serviceDialog.open) serviceDialog.close();
+      this.game?.scene.getScene('Camp')?.clearInput();
+    }
+    const campActive = this.currentScene === 'Camp' && !error;
+    const activeService = this.activeCampService;
+    const saveManagerActive = activeService === 'save-manager'
+      && (campActive || (this.currentScene === 'Boot' && Boolean(error) && !this.resourceError));
     const character = save?.profile.characters.wanderer;
     const storedLoadout = character ? resolveWandererSkillLoadout(character) : null;
     const campLoadout = storedLoadout?.ok ? storedLoadout.loadout : DEFAULT_WANDERER_SKILL_LOADOUT;
@@ -367,20 +701,32 @@ const app = {
     byId('save-label').textContent = this.resourceError ? '资源加载受阻' : error ? '存档读取受阻' : (save ? '本机存档已就绪' : '正在读取存档');
     byId('save-state').classList.toggle('is-error', Boolean(error));
     byId('save-error').hidden = !error;
+    const errorDialog = byId('error-window');
+    const showErrorDialog = Boolean(error) && !saveManagerActive;
+    if (showErrorDialog && !errorDialog.open) errorDialog.showModal();
+    else if (!showErrorDialog && errorDialog.open) errorDialog.close();
     byId('save-error').querySelector('h2').textContent = this.resourceError ? '场景素材暂不可用' : '存档暂不可用';
     byId('error-message').textContent = errorText[error] ?? '本机存档不可用，请检查浏览器存储后重试。';
     byId('retry-button').textContent = this.resourceError ? '重新加载素材' : '重新读取';
-    byId('camp-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
-    byId('workshop-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
-    byId('trinket-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
-    byId('talent-panel').hidden = Boolean(error) || this.currentScene !== 'Camp';
+    byId('save-manager-recovery').hidden = !(error && !this.resourceError && this.currentScene === 'Boot' && this.saveSlots);
+    byId('save-manager-open').hidden = !campActive;
+    byId('save-manager-panel').hidden = !saveManagerActive;
+    byId('saved-run-panel').hidden = !campActive || activeService !== 'saved-run' || !run;
+    byId('camp-panel').hidden = !campActive || activeService !== 'loren';
+    byId('character-skill-loadout').hidden = !campActive || activeService !== 'lanzhi';
+    byId('workshop-panel').hidden = !campActive || activeService !== 'bulo';
+    byId('trinket-panel').hidden = !campActive || activeService !== 'bulo';
+    byId('talent-panel').hidden = !campActive || activeService !== 'lanzhi';
+    byId('account-section').hidden = !campActive || activeService !== 'bulo';
+    byId('camp-story-panel').hidden = !campActive || activeService !== 'loren';
+    byId('camp-archive-panel').hidden = !campActive || activeService !== 'miru';
+    byId('service-window').dataset.service = activeService ?? '';
+    if (saveManagerActive) this.renderSaveManager();
     const story = save && getCampStoryState(save);
-    for (const id of ['camp-story-panel', 'camp-archive-panel']) {
-      byId(id).hidden = Boolean(error) || this.currentScene !== 'Camp';
-    }
-    byId('camp-story-objective').textContent = story?.completed
+    const campObjective = story?.completed
       ? '调查已完成。巡查旧路、补充物资，磨练打法。'
       : '巡查断碑外缘。抵达整备点后，可撤离或继续挑战守卫。';
+    byId('camp-story-objective').textContent = campObjective;
     byId('camp-story-prompt').hidden = !story?.dialogueId;
     byId('camp-story-prompt').dataset.dialogueId = story?.dialogueId ?? '';
     byId('camp-story-text').textContent = campDialogues[story?.dialogueId] ?? '';
@@ -389,7 +735,7 @@ const app = {
     byId('camp-archive').dataset.unlocked = String(Boolean(story?.archiveUnlocked));
     byId('camp-archive-text').textContent = story?.archiveUnlocked ? campDialogues.S11
       : '调查尚未完成。击败断碑守卫并安全带回后，可在这里查阅线索。';
-    byId('camp-return-panel').hidden = Boolean(error) || this.currentScene !== 'Camp' || !this.campReturn;
+    byId('camp-return-panel').hidden = !campActive || activeService !== 'loren' || !this.campReturn;
     const returned = this.campReturn;
     byId('camp-return-text').dataset.dialogueId = returned?.dialogueId ?? '';
     byId('camp-return-text').textContent = campDialogues[returned?.dialogueId] ?? '本次远征已安全结算。';
@@ -397,6 +743,7 @@ const app = {
       + (returned.creditedExperience < returned.experience ? '（本趟获得 ' + returned.experience + '，已达经验上限）' : '')
       + '；带回：' + describeStoryMaterials(returned.materials) + '；损失：' + describeStoryMaterials(returned.lost) : '';
     byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
+    byId('expedition-overlay').hidden = Boolean(error) || this.currentScene !== 'Expedition';
     for (const input of document.querySelectorAll('[data-skill-passive]')) {
       input.checked = input.value === campLoadout.passiveId;
       input.disabled = Boolean(error || run);
@@ -424,10 +771,14 @@ const app = {
     else accessStatus.textContent = '准入满足，可以出征。';
     accessStatus.classList.toggle('is-locked', !dungeonAccess?.ok);
     byId('launch-button').disabled = Boolean(error || run || !dungeonAccess?.ok);
-    byId('continue-button').hidden = !run || this.currentScene !== 'Camp';
+    byId('continue-button').hidden = !run || this.currentScene !== 'Camp' || activeService !== 'saved-run';
+    byId('stay-in-camp-button').hidden = !run || this.currentScene !== 'Camp' || activeService !== 'saved-run';
     byId('scene-kicker').textContent = this.currentScene === 'Expedition' ? '远征进行中' : '安全区域';
     byId('scene-title').textContent = this.currentScene !== 'Expedition' ? '守望营地'
       : run?.phase === 'checkpoint' ? '整备节点' : run?.roomNumber === 4 ? '断碑守卫' : '断碑外缘';
+    byId('hud-weapon-label').textContent = run
+      ? weaponNames[run.weapon.weaponId] + ' · ' + ['I', 'II', 'III', 'IV'][run.weapon.stage - 1]
+      : '巡行刀 · 普通 I';
     byId('run-phase').textContent = paused ? '已暂停' : run ? '第 ' + run.roomNumber + ' 房 · ' + run.phase : '待出征';
     const drops = this.dropStatus();
     byId('run-message').textContent = error ? '存档状态未改变。' : run?.phase === 'reward' ? '清房完成 · 选择一次成长。'
@@ -435,9 +786,8 @@ const app = {
         : run?.phase === 'checkpoint' ? '本趟经验与风险材料等待结算。'
           : run?.phase === 'boss-loot' ? (drops.remaining ? '守卫已倒下 · 拾取核心后从出口带回。' : '核心已拾取 · 从出口安全带回。')
             : run?.phase === 'boss' ? '劈击可招架，符箭可反射；落雷锁定后离开光柱，命中扣1护势。'
-              : run ? '本趟进度已写入本机。' : '营火尚未熄灭。';
+              : run ? '本趟进度已写入本机。' : campObjective;
     byId('room-label').textContent = run ? '第 ' + run.roomNumber + ' 房' : '未出征';
-    const weaponNames = { blade: '巡行刀', bow: '林弦弓' };
     byId('weapon-label').textContent = run ? weaponNames[run.weapon.weaponId] + ' · ' + ['I', 'II', 'III', 'IV'][run.weapon.stage - 1] : '—';
     byId('level-label').textContent = 'Lv.' + (progress?.level ?? 1);
     byId('experience-label').textContent = progress ? progress.currentLevelExperience + ' / ' + progress.nextLevelExperience : '0 / 100';
@@ -572,6 +922,25 @@ const app = {
   },
 };
 
+const movePanel = (id, target) => {
+  const panel = byId(id);
+  const container = byId(target);
+  if (!panel || !container) throw new Error('Missing game UI node: ' + (!panel ? id : target));
+  container.append(panel);
+};
+movePanel('status-section', 'hud-status');
+movePanel('save-state', 'hud-save-indicator');
+movePanel('save-label', 'hud-save');
+movePanel('character-skill-hud', 'hud-skill-slot');
+for (const id of ['camp-story-panel', 'camp-return-panel', 'camp-panel', 'character-skill-loadout',
+  'workshop-panel', 'trinket-panel', 'talent-panel', 'camp-archive-panel', 'account-section',
+  'save-manager-panel', 'saved-run-panel']) {
+  movePanel(id, 'service-content');
+}
+movePanel('field-panel', 'expedition-overlay');
+movePanel('pause-panel', 'expedition-overlay');
+movePanel('save-error', 'error-content');
+
 window.__nekaApp = app;
 window.__nekaFormal = {
   ready: false,
@@ -579,6 +948,7 @@ window.__nekaFormal = {
   snapshot() {
     const save = app.session.snapshot();
     const expeditionScene = app.game?.scene.getScene('Expedition');
+    const campScene = app.game?.scene.getScene('Camp');
     const enemies = expeditionScene?.enemies?.map(enemy => ({
       id: enemy.state.enemyId, type: enemy.typeId, lane: enemy.definition.lane,
       dropSlotId: enemy.dropSlotId, alive: enemy.combat.alive,
@@ -590,6 +960,9 @@ window.__nekaFormal = {
     const primaryEnemy = enemies.find(enemy => enemy.id === 'pursuer-a');
     return {
       scene: app.currentScene,
+      activeCampService: app.activeCampService,
+      nearbyCampNpc: campScene?.nearbyNpc?.id ?? null,
+      campNpcPositions: campScene?.npcs ? Object.fromEntries(campScene.npcs.map(npc => [npc.id, npc.x])) : {},
       paused: Boolean(app.game?.scene.isActive('Pause')),
       phase: save?.expedition?.phase ?? 'camp',
       roomNumber: save?.expedition?.roomNumber ?? 0,
@@ -603,7 +976,9 @@ window.__nekaFormal = {
       profileMaterials: save?.profile?.materials ?? null,
       weaponId: save?.expedition?.weapon?.weaponId ?? null,
       simulationTicks: expeditionScene?.metrics?.simulationTicks ?? 0,
-      player: expeditionScene?.player ? {
+      player: app.currentScene === 'Camp' && campScene?.player ? {
+        x: campScene.player.x, y: campScene.player.y, facing: campScene.facing, grounded: true,
+      } : expeditionScene?.player ? {
         x: expeditionScene.player.x,
         y: expeditionScene.player.y,
         facing: expeditionScene.actions.facing,
@@ -636,6 +1011,15 @@ window.__nekaFormal = {
 };
 
 byId('launch-button').addEventListener('click', () => app.launch());
+byId('save-manager-open').addEventListener('click', () => app.openSaveManager());
+byId('save-manager-recovery').addEventListener('click', () => app.openSaveManager());
+byId('save-create-confirm-button').addEventListener('click', () => app.confirmCreateSaveSlot());
+byId('save-create-cancel-button').addEventListener('click', () => app.cancelCreateSaveSlot());
+byId('service-window-close').addEventListener('click', () => app.closeCampService());
+byId('service-window').addEventListener('cancel', event => {
+  event.preventDefault();
+  app.closeCampService();
+});
 byId('camp-story-ack').addEventListener('click', () => app.acknowledgeStory());
 for (const input of document.querySelectorAll('input[name="difficulty"]')) input.addEventListener('change', () => app.render());
 for (const input of document.querySelectorAll('[data-skill-passive]')) input.addEventListener('change', () => app.saveCharacterSkill('passiveId', input.value));
@@ -654,6 +1038,7 @@ for (const button of byId('talent-list').querySelectorAll('[data-talent]')) {
 }
 byId('reset-talents-button').addEventListener('click', () => app.resetTalents());
 byId('continue-button').addEventListener('click', () => app.resumeSavedRun());
+byId('stay-in-camp-button').addEventListener('click', () => app.closeCampService());
 byId('pause-button').addEventListener('click', () => app.pause());
 byId('resume-button').addEventListener('click', () => app.resume());
 byId('abandon-button').addEventListener('click', () => app.abandon());
@@ -667,15 +1052,12 @@ byId('exit-button').addEventListener('click', () => app.advanceRoom());
 byId('withdraw-button').addEventListener('click', () => app.withdraw());
 byId('challenge-boss-button').addEventListener('click', () => app.challengeBoss());
 byId('victory-button').addEventListener('click', () => app.finishVictory());
-document.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && !['BUTTON', 'SUMMARY'].includes(event.target?.tagName) && app.currentScene === 'Camp' && !app.session.error) app.launch();
-});
 
 app.render();
 app.game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', width: 1024, height: 576,
-  backgroundColor: '#18322c', pixelArt: true, antialias: false, roundPixels: true, banner: false,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  backgroundColor: '#111116', pixelArt: true, antialias: false, roundPixels: true, banner: false,
+  scale: { mode: Phaser.Scale.RESIZE },
   physics: { default: 'arcade', arcade: { customUpdate: true, fixedStep: false, gravity: { x: 0, y: 768 }, debug: false } },
   scene: [BootScene, CampScene, ExpeditionScene, PauseScene],
 });

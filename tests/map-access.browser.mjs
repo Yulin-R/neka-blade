@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createInitialSave } from '../src/domain/progression.js';
 import { SAVE_KEY } from '../src/domain/save-store.js';
+import { openCampService } from './helpers/camp-service.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidenceRoot = path.resolve(root, process.env.NEKA_EVIDENCE_ROOT ?? 'evidence/dev-loop-20261212');
@@ -153,6 +154,7 @@ async function openCamp(browser, url, save, label) {
   assert.equal(response.status(), 200);
   await page.waitForFunction(() => window.__nekaFormal?.ready === true
     && window.__nekaFormal.snapshot().scene === 'Camp', null, { timeout: 15_000 });
+  await openCampService(page, 'loren');
   report.environment ??= await page.evaluate(() => ({
     browser: navigator.userAgent,
     viewport: { width: innerWidth, height: innerHeight, deviceScaleFactor: devicePixelRatio },
@@ -332,7 +334,8 @@ try {
   server = started.child;
   report.serverPid = server.pid;
   browser = await chromium.launch({
-    headless: true,
+    headless: process.env.NEKA_TEST_HEADED !== '1',
+    slowMo: Number(process.env.NEKA_TEST_SLOW_MO_MS ?? 0),
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}),
   });
