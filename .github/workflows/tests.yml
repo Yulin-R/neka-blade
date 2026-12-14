@@ -2,6 +2,8 @@ name: Automated tests
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -135,7 +137,7 @@ jobs:
 
   test:
     name: Automated tests
-    if: ${{ always() }}
+    if: ${{ always() && (github.event_name != 'push' || github.ref == 'refs/heads/main') }}
     needs:
       - formal-modules
       - formal-app
