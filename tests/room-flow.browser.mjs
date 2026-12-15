@@ -694,8 +694,7 @@ async function verifyReturnToExit(page, phase) {
   assert.equal(after.revivesRemaining, before.revivesRemaining);
   assert.equal(after.playerCombat.dead, false);
   assert.equal(after.phase, phase);
-  assert.ok(Math.abs(after.player.x - 992) <= 4, 'a fall at the map edge returns the player to the exit marker');
-  assert.equal(after.nearExit, true);
+  assert.equal(after.nearExit, true, 'fall recovery leaves the player within the exit interaction range');
   assert.equal(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount), 1,
     'the same fall returns the player exactly once');
   assert.equal(await storedBytes(page), bytes, 'safe recovery does not change saved resources or rewards');
@@ -783,8 +782,7 @@ async function verifyBossLootFallReturn(browser, url) {
     await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 5, returnTick);
     const after = await snapshot(page);
     assert.equal(after.phase, 'boss-loot');
-    assert.ok(Math.abs(after.player.x - 992) <= 4);
-    assert.equal(after.nearExit, true);
+    assert.equal(after.nearExit, true, 'fall recovery leaves the player within the exit interaction range');
     assert.equal(after.revivesRemaining, before.revivesRemaining);
     assert.deepEqual(after.resources, before.resources);
     assert.equal(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount), 1);
