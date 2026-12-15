@@ -14,6 +14,7 @@ const files = new Map([
   ['/src/runtime/fixed-step.js', ['src/runtime/fixed-step.js', 'text/javascript; charset=utf-8']],
   ['/src/runtime/cover-zoom.js', ['src/runtime/cover-zoom.js', 'text/javascript; charset=utf-8']],
   ['/src/presentation/character-animation.js', ['src/presentation/character-animation.js', 'text/javascript; charset=utf-8']],
+  ['/src/presentation/weapon-animation.js', ['src/presentation/weapon-animation.js', 'text/javascript; charset=utf-8']],
   ['/src/presentation/wanderer-pixels.js', ['src/presentation/wanderer-pixels.js', 'text/javascript; charset=utf-8']],
   ['/src/scenes/boot-scene.js', ['src/scenes/boot-scene.js', 'text/javascript; charset=utf-8']],
   ['/src/scenes/camp-scene.js', ['src/scenes/camp-scene.js', 'text/javascript; charset=utf-8']],
