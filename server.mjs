@@ -10,6 +10,7 @@ const files = new Map([
   ['/src/main.js', ['src/main.js', 'text/javascript; charset=utf-8']],
   ['/src/application/game-session.js', ['src/application/game-session.js', 'text/javascript; charset=utf-8']],
   ['/src/application/save-slot-manager.js', ['src/application/save-slot-manager.js', 'text/javascript; charset=utf-8']],
+  ['/src/ui/save-manager-view.js', ['src/ui/save-manager-view.js', 'text/javascript; charset=utf-8']],
   ['/src/runtime/fixed-step.js', ['src/runtime/fixed-step.js', 'text/javascript; charset=utf-8']],
   ['/src/runtime/cover-zoom.js', ['src/runtime/cover-zoom.js', 'text/javascript; charset=utf-8']],
   ['/src/presentation/character-animation.js', ['src/presentation/character-animation.js', 'text/javascript; charset=utf-8']],
