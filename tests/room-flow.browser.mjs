@@ -6,7 +6,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createInitialSave } from '../src/domain/progression.js';
-import { recordDropSpawn, recordRoomClear, startExpedition } from '../src/domain/expedition.js';
+import {
+  advanceRoom, chooseCheckpoint, defeatBoss, recordDropPickup, recordDropSpawn, recordRoomClear,
+  resolveRoomReward, startExpedition,
+} from '../src/domain/expedition.js';
 import { SAVE_KEY } from '../src/domain/save-store.js';
 import { closeCampService, openCampService } from './helpers/camp-service.mjs';
 import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
@@ -610,6 +613,180 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
   }
 }
 
+async function verifyFallDeath(browser, url) {
+  let save = startExpedition(createInitialSave(), { runId: 'fall-death-browser' }).save;
+  save = recordDropSpawn(save, 'r1/archer/iron-crystal').save;
+  save = recordDropPickup(save, 'r1/archer/iron-crystal').save;
+  const fixture = await fixturePage(browser, url, save);
+  const { page } = fixture;
+  const falls = [];
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
+      await page.evaluate(() => {
+        const scene = window.__nekaApp.game.scene.getScene('Expedition');
+        for (const enemy of scene.enemies) {
+          enemy.minX = enemy.state.x;
+          enemy.maxX = enemy.state.x;
+          enemy.state = { ...enemy.state, phase: 'staggered', phaseTick: 0, staggerTicks: 999, attackId: null };
+        }
+      });
+      await page.keyboard.down('d');
+      try { await waitFor(page, () => window.__nekaFormal.snapshot().playerCombat.dead); }
+      finally { await page.keyboard.up('d'); }
+      const downed = await snapshot(page);
+      const bodyTop = await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').player.body.top);
+      assert.ok(bodyTop > 576, 'real keyboard movement falls completely below the map');
+      assert.equal(downed.playerCombat.guard, 0);
+      assert.equal(downed.combatEvents.filter(event => event.type === 'player_downed' && event.cause === 'fall').length, attempt + 1);
+      await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 20, downed.simulationTicks);
+      if (attempt < 2) {
+        assert.equal((await snapshot(page)).revivesRemaining, 1 - attempt, 'a fall consumes exactly one revive');
+      }
+      falls.push({ attempt: attempt + 1, bodyTop, revivesRemaining: downed.revivesRemaining });
+      await page.screenshot({ path: path.join(evidence, 'fall-death-' + (attempt + 1) + '.png') });
+      await page.keyboard.press('r');
+      if (attempt < 2) {
+        await waitFor(page, count => {
+          const state = window.__nekaFormal.snapshot();
+          return !state.playerCombat.dead && state.reviveCount === count;
+        }, attempt + 1);
+        const revived = await snapshot(page);
+        assert.equal(revived.playerCombat.guard, 2);
+        assert.ok(revived.player.x < 100, 'revive returns to the room entrance');
+      } else {
+        await waitFor(page, () => window.__nekaFormal.snapshot().scene === 'Camp');
+        const settled = JSON.parse(await storedBytes(page));
+        assert.equal(settled.expedition, null);
+        assert.deepEqual(settled.settlementIds, ['fall-death-browser']);
+        assert.deepEqual(settled.profile.materials, { ironScrap: 0, forestCrystal: 0, brokenTabletCore: 0 });
+      }
+    }
+    assert.deepEqual(fixture.errors, []);
+    return { falls, exhaustedRevivesSettleFailureOnce: true };
+  } finally { await fixture.context.close(); }
+}
+
+async function verifyReturnToExit(page, phase) {
+  const before = await snapshot(page);
+  const bytes = await storedBytes(page);
+  assert.equal(before.phase, phase);
+  await page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const original = scene.returnPlayerToExit;
+    scene.fallReturnCount = 0;
+    scene.returnPlayerToExit = function (...args) {
+      this.fallReturnCount += 1;
+      return original.apply(this, args);
+    };
+  });
+  const key = before.player.x < 512 ? 'd' : 'a';
+  await page.keyboard.down(key);
+  try {
+    await waitFor(page, () => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount === 1);
+  } finally { await page.keyboard.up(key); }
+  await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 5, before.simulationTicks);
+  const after = await snapshot(page);
+  assert.equal(after.playerCombat.guard, before.playerCombat.guard);
+  assert.equal(after.revivesRemaining, before.revivesRemaining);
+  assert.equal(after.playerCombat.dead, false);
+  assert.equal(after.phase, phase);
+  assert.equal(after.player.x, 992, 'a fall at the map edge returns the player to the exit marker');
+  assert.equal(after.nearExit, true);
+  assert.equal(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount), 1,
+    'the same fall returns the player exactly once');
+  assert.equal(await storedBytes(page), bytes, 'safe recovery does not change saved resources or rewards');
+  await page.screenshot({ path: path.join(evidence, phase + '-returned-to-exit.png') });
+  await page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    scene.player.setPosition(84, 420);
+    scene.player.body.reset(84, 420);
+  });
+  return { phase, mapBottom: 576, exit: { x: 992, y: 422 }, saveUnchanged: true };
+}
+
+async function verifyR2LowerLane(browser, url) {
+  let save = startExpedition(createInitialSave(), { runId: 'r2-lower-lane-browser' }).save;
+  save = recordRoomClear(save).save;
+  save = resolveRoomReward(save, { kind: 'upgrade' }).save;
+  save = advanceRoom(save).save;
+  save = recordRoomClear(save).save;
+  const fixture = await fixturePage(browser, url, save);
+  const { page } = fixture;
+  try {
+    await page.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      scene.player.setPosition(360, 340);
+      scene.player.body.reset(360, 340);
+      const original = scene.returnPlayerToExit;
+      scene.fallReturnCount = 0;
+      scene.returnPlayerToExit = function (...args) {
+        this.fallReturnCount += 1;
+        return original.apply(this, args);
+      };
+    });
+    await waitFor(page, () => {
+      const body = window.__nekaApp.game.scene.getScene('Expedition').player.body;
+      return body.blocked.down && Math.abs(body.bottom - 416) < 0.1;
+    });
+    await walkTo(page, 450);
+    await waitFor(page, () => {
+      const body = window.__nekaApp.game.scene.getScene('Expedition').player.body;
+      return body.blocked.down && Math.abs(body.bottom - 480) < 0.1;
+    });
+    const landed = await snapshot(page);
+    assert.equal(landed.phase, 'reward');
+    assert.ok(landed.player.x >= 440 && landed.player.x < 500);
+    assert.equal(landed.playerCombat.dead, false);
+    assert.equal(landed.revivesRemaining, 2);
+    assert.equal(landed.combatEvents.some(event => event.type === 'player_downed'), false);
+    assert.equal(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount), 0,
+      'the R2 physical lower floor is not mistaken for the map bottom');
+    assert.deepEqual(fixture.errors, []);
+    return { platform: 416, lowerLane: 480, revivesRemaining: landed.revivesRemaining };
+  } finally { await fixture.context.close(); }
+}
+
+async function verifyBossLootFallReturn(browser, url) {
+  let save = startExpedition(createInitialSave(), { runId: 'boss-loot-fall-return-browser' }).save;
+  for (let room = 1; room <= 3; room++) {
+    save = recordRoomClear(save).save;
+    save = resolveRoomReward(save, { kind: 'upgrade' }).save;
+    save = advanceRoom(save).save;
+  }
+  save = chooseCheckpoint(save, 'continue').save;
+  save = defeatBoss(save).save;
+  const fixture = await fixturePage(browser, url, save);
+  const { page } = fixture;
+  try {
+    const before = await snapshot(page);
+    const bytes = await storedBytes(page);
+    await page.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const original = scene.returnPlayerToExit;
+      scene.fallReturnCount = 0;
+      scene.returnPlayerToExit = function (...args) {
+        this.fallReturnCount += 1;
+        return original.apply(this, args);
+      };
+      scene.solid.forEachTile(tile => {
+        if (tile.index >= 0) tile.setCollision(false, false, false, false);
+      });
+    });
+    await waitFor(page, () => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount === 1);
+    const after = await snapshot(page);
+    assert.equal(after.phase, 'boss-loot');
+    assert.equal(after.player.x, 992);
+    assert.equal(after.nearExit, true);
+    assert.equal(after.revivesRemaining, before.revivesRemaining);
+    assert.deepEqual(after.resources, before.resources);
+    assert.equal(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount), 1);
+    assert.equal(await storedBytes(page), bytes);
+    assert.deepEqual(fixture.errors, []);
+    return { phase: 'boss-loot', exit: { x: 992, y: 422 }, saveUnchanged: true };
+  } finally { await fixture.context.close(); }
+}
+
 let server;
 let browser;
 try {
@@ -623,6 +800,9 @@ try {
   });
   await mkdir(evidence, { recursive: true });
   if (!process.argv.includes('--route-only')) {
+  const fallDeath = await verifyFallDeath(browser, started.url);
+  const r2LowerLane = await verifyR2LowerLane(browser, started.url);
+  const bossLootFallReturn = await verifyBossLootFallReturn(browser, started.url);
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   await context.addInitScript(({ key, save }) => {
     if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(save));
@@ -653,6 +833,7 @@ try {
   await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
   const r1 = await fightRoom(page, 1);
   assert.equal(r1.resources.guard, 1, 'clearing the room saves the remaining guard');
+  const rewardFallReturn = await verifyReturnToExit(page, 'reward');
   await page.screenshot({ path: path.join(evidence, 'r1-reward.png'), fullPage: true });
   assert.equal(r1.reward.kind, 'choice', 'room clear leaves the upgrade option available');
   await page.getByRole('button', { name: '抽取武器 · 两个候选' }).click();
@@ -672,6 +853,7 @@ try {
   await page.keyboard.press('e');
   assert.equal((await snapshot(page)).roomNumber, 1, 'E away from the exit does not advance');
   assert.equal(await page.locator('#exit-button').isDisabled(), true);
+  const exitFallReturn = await verifyReturnToExit(page, 'exit');
   await useExit(page);
   await waitFor(page, () => window.__nekaFormal.snapshot().roomNumber === 2 && window.__nekaFormal.snapshot().phase === 'combat');
   assert.equal((await snapshot(page)).playerCombat.guard, 1, 'remaining guard carries into R2');
@@ -740,6 +922,7 @@ try {
     refreshStages: ['reward', 'exit', 'checkpoint'],
     transactions: { ...transactions, withdrawalAtomicFailure: true },
     upgradeReward: { stageBefore: weaponBeforeUpgrade.stage, stageAfter: upgraded.weapon.stage, ironScrapBonus: epicUpgradeMaterial },
+    worldBounds: { fallDeath, r2LowerLane, exitFallReturn: [rewardFallReturn, exitFallReturn], bossLootFallReturn },
     errors,
   };
   await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify(report, null, 2) + '\n');
