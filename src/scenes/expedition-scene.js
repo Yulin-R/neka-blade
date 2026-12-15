@@ -14,6 +14,7 @@ import {
 } from '../domain/guardian-encounter.js';
 import { PlayerActions } from '../domain/player-actions.js';
 import { PlayerMovement } from '../domain/player-movement.js';
+import { isMeleeTargetInArc, MELEE_ARC_HALF_ANGLE } from '../domain/melee-targeting.js';
 import { getParryOpeningExpiryTick, getTalentAttackDamageBonus, getTalentEvasionFocusGain, getTalentMoveSpeedBonus, isParryOpeningActive } from '../domain/talent-effects.js';
 import { attemptWandererSkillCast, getWandererPassiveEffects, resolveWandererSkillLoadout, WANDERER_ACTIVES, WANDERER_PASSIVES } from '../domain/character-skills.js';
 import { getFirstSliceRoomLayout } from '../content/first-slice-room-layouts.js';
@@ -825,12 +826,13 @@ export class ExpeditionScene extends Phaser.Scene {
       if (!enemy.combat.alive) continue;
       const damage = getPlayerAttackDamage(enemy.typeId, this.weaponId, action.kind);
       if (damage === null) continue;
-      const dx = enemy.state.x - originX;
-      const dy = enemy.state.y - originY;
-      const distance = Math.hypot(dx, dy);
-      const forward = (enemy.state.x - this.player.body.center.x) * action.direction;
-      const angle = Math.atan2(Math.abs(dy), Math.max(0.001, forward));
-      if (forward < 0 || distance > range || angle > 0.95) continue;
+      if (!isMeleeTargetInArc({
+        playerX: this.player.body.center.x,
+        originX,
+        originY,
+        direction: action.direction,
+        range,
+      }, { x: enemy.state.x, y: enemy.state.y })) continue;
       this.applyEnemyHit(enemy, 'player-action:' + action.id, action.kind,
         (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0, action.talentDamageBonus, true);
       if (this.storageBlocked) return;
@@ -1567,7 +1569,8 @@ export class ExpeditionScene extends Phaser.Scene {
       const range = (this.weapon.moves[action.kind]?.range ?? 1.8) * UNIT;
       this.attackArc.lineStyle(action.kind === 'heavy' ? 6 : 4, action.kind === 'heavy' ? 0xf0a86c : 0xe7d294, 0.9);
       this.attackArc.beginPath();
-      this.attackArc.arc(x, y, range, action.direction > 0 ? -0.95 : 2.19, action.direction > 0 ? 0.95 : 4.09, false);
+      this.attackArc.arc(x, y, range, action.direction > 0 ? -MELEE_ARC_HALF_ANGLE : 2.19,
+        action.direction > 0 ? MELEE_ARC_HALF_ANGLE : 4.09, false);
       this.attackArc.strokePath();
     } else if (action.parryActive) {
       this.attackArc.lineStyle(4, 0x9be4d2, 0.95);
