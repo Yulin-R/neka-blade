@@ -27,6 +27,7 @@ const WIDTH = 1024;
 const HEIGHT = 576;
 const UNIT = 32;
 const PLAYER_GROUND_Y = 420;
+const SAFE_FLOOR_Y = 480;
 const JUMP_SPEED = 12 * UNIT;
 const GRAVITY = 24 * UNIT;
 const EXIT = Object.freeze({ x: 992, y: 422, radius: 2 * UNIT });
@@ -143,7 +144,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.physics.world.fixedStep = false;
     this.physics.world.timeScale = 1;
     this.physics.world.gravity.y = GRAVITY;
-    this.physics.world.setBounds(0, 0, WIDTH, HEIGHT);
+    this.syncWorldBounds(this.flowPhase);
     this.physics.world.update(0, 0);
     this.physics.world.postUpdate();
 
@@ -354,7 +355,9 @@ export class ExpeditionScene extends Phaser.Scene {
       return;
     }
     const grounded = body.blocked.down || body.touching.down;
-    const combatActive = ['combat', 'boss'].includes(window.__nekaApp.session.snapshot()?.expedition?.phase);
+    const phase = window.__nekaApp.session.snapshot()?.expedition?.phase ?? this.flowPhase;
+    const combatActive = ['combat', 'boss'].includes(phase);
+    this.syncWorldBounds(phase);
     const skillMoving = Boolean(this.windStep);
     const actionInput = {
       moveX, grounded, jumpAvailable: this.movement.observeGround(grounded),
@@ -407,6 +410,20 @@ export class ExpeditionScene extends Phaser.Scene {
       this.guardianBody.body.setVelocityX(this.guardianMoveVelocity * enemyTimeScale * bossMoveScale);
     }
     this.stepPhysics();
+    if (['reward', 'exit', 'boss-loot'].includes(phase) && body.blocked.down && body.bottom >= HEIGHT - 0.01) {
+      this.returnPlayerToExit();
+      this.syncPlayerAnimation();
+      return;
+    }
+    if (combatActive && body.top > HEIGHT) {
+      this.playerCombat = { ...this.playerCombat, guard: 0, dead: true };
+      this.windStep = null;
+      this.actions.hurt();
+      this.lastAction = this.actions.snapshot();
+      this.commitPlayerDeath({ cause: 'fall' });
+      this.syncPlayerAnimation();
+      return;
+    }
     this.playerWalkPhase += Math.abs(this.player.x - playerXBeforePhysics) * 0.13;
     this.syncPlayerAnimation();
     if (this.windStep && windStepDistance) {
@@ -456,6 +473,34 @@ export class ExpeditionScene extends Phaser.Scene {
       const result = window.__nekaApp.interact();
       if (result?.ok) return;
     }
+  }
+
+  syncWorldBounds(phase) {
+    if (!this.physics?.world) return;
+    const combatActive = ['combat', 'boss'].includes(phase);
+    const safeCheckpoint = phase === 'checkpoint';
+    const boundsHeight = safeCheckpoint ? SAFE_FLOOR_Y : HEIGHT;
+    const mode = boundsHeight + ':' + Number(!combatActive);
+    if (this.worldBoundsMode === mode) return;
+    this.worldBoundsMode = mode;
+    this.physics.world.setBounds(0, 0, WIDTH, boundsHeight);
+    this.physics.world.setBoundsCollision(true, true, true, !combatActive);
+  }
+
+  returnPlayerToExit() {
+    this.player.setPosition(EXIT.x, EXIT.y);
+    this.player.body.reset(EXIT.x, EXIT.y);
+    this.player.body.setVelocity(0, 0);
+    this.pendingEdges.clear();
+    this.input?.keyboard?.resetKeys();
+    this.actions.clearInput();
+    this.actions.action = null;
+    this.actions.jumpRequested = false;
+    this.movement.consumeJump();
+    this.windStep = null;
+    this.baseAttackActionId = null;
+    this.baseAttackDamageBonus = 0;
+    this.lastAction = this.actions.snapshot();
   }
 
   stepPhysics() {
@@ -979,16 +1024,8 @@ export class ExpeditionScene extends Phaser.Scene {
           if (!saved.ok) { window.__nekaApp.setStorageBlocked(); return; }
         }
         if (this.playerCombat.dead) {
-          this.retryReadyTick = this.metrics.simulationTicks + 9;
-          this.player.body.setVelocity(0, 0);
-          this.downedOverlay.setVisible(true);
-          this.downedText.setVisible(true);
-          this.recordCombatEvent('player_downed', { attackId: outcome.id });
-          const death = window.__nekaApp.commitCampSettlement(die);
-          if (!death.ok) { window.__nekaApp.setStorageBlocked(); return; }
-          this.deathCommitted = death.ok;
-          this.reviveAllowed = death.ok && death.retry === true;
-          this.downedText.setText(this.reviveAllowed ? '倒下\n按 R 快速复起' : '远征结束\n按 R 返回营地');
+          this.commitPlayerDeath({ attackId: outcome.id });
+          if (this.storageBlocked) return;
         }
       } else if (outcome.kind === 'dodged') {
         const attackKey = this.roomNumber + ':' + outcome.id;
@@ -1004,6 +1041,20 @@ export class ExpeditionScene extends Phaser.Scene {
       }
       if (outcome.kind !== 'parried') this.recordCombatEvent('player_attack_resolved', { attackId: outcome.id, enemyId: attack.enemyId, outcome: outcome.kind });
     }
+  }
+
+  commitPlayerDeath(details) {
+    if (this.deathCommitted || this.storageBlocked) return;
+    this.retryReadyTick = this.metrics.simulationTicks + 9;
+    this.player.body.setVelocity(0, 0);
+    this.downedOverlay.setVisible(true);
+    this.downedText.setVisible(true);
+    this.recordCombatEvent('player_downed', details);
+    const death = window.__nekaApp.commitCampSettlement(die);
+    if (!death.ok) { window.__nekaApp.setStorageBlocked(); return; }
+    this.deathCommitted = true;
+    this.reviveAllowed = death.retry === true;
+    this.downedText.setText(this.reviveAllowed ? '倒下\n按 R 快速复起' : '远征结束\n按 R 返回营地');
   }
 
   isAttackInParryArc(attack) {
