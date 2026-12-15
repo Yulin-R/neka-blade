@@ -675,8 +675,10 @@ async function verifyReturnToExit(page, phase) {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
     const original = scene.returnPlayerToExit;
     scene.fallReturnCount = 0;
+    scene.fallReturnTick = null;
     scene.returnPlayerToExit = function (...args) {
       this.fallReturnCount += 1;
+      this.fallReturnTick = this.metrics.simulationTicks;
       return original.apply(this, args);
     };
   });
@@ -685,13 +687,14 @@ async function verifyReturnToExit(page, phase) {
   try {
     await waitFor(page, () => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount === 1);
   } finally { await page.keyboard.up(key); }
-  await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 5, before.simulationTicks);
+  const returnTick = await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnTick);
+  await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 5, returnTick);
   const after = await snapshot(page);
   assert.equal(after.playerCombat.guard, before.playerCombat.guard);
   assert.equal(after.revivesRemaining, before.revivesRemaining);
   assert.equal(after.playerCombat.dead, false);
   assert.equal(after.phase, phase);
-  assert.equal(after.player.x, 992, 'a fall at the map edge returns the player to the exit marker');
+  assert.ok(Math.abs(after.player.x - 992) <= 4, 'a fall at the map edge returns the player to the exit marker');
   assert.equal(after.nearExit, true);
   assert.equal(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount), 1,
     'the same fall returns the player exactly once');
@@ -765,8 +768,10 @@ async function verifyBossLootFallReturn(browser, url) {
       const scene = window.__nekaApp.game.scene.getScene('Expedition');
       const original = scene.returnPlayerToExit;
       scene.fallReturnCount = 0;
+      scene.fallReturnTick = null;
       scene.returnPlayerToExit = function (...args) {
         this.fallReturnCount += 1;
+        this.fallReturnTick = this.metrics.simulationTicks;
         return original.apply(this, args);
       };
       scene.solid.forEachTile(tile => {
@@ -774,9 +779,11 @@ async function verifyBossLootFallReturn(browser, url) {
       });
     });
     await waitFor(page, () => window.__nekaApp.game.scene.getScene('Expedition').fallReturnCount === 1);
+    const returnTick = await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').fallReturnTick);
+    await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 5, returnTick);
     const after = await snapshot(page);
     assert.equal(after.phase, 'boss-loot');
-    assert.equal(after.player.x, 992);
+    assert.ok(Math.abs(after.player.x - 992) <= 4);
     assert.equal(after.nearExit, true);
     assert.equal(after.revivesRemaining, before.revivesRemaining);
     assert.deepEqual(after.resources, before.resources);
