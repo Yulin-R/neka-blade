@@ -18,7 +18,7 @@ const { ExpeditionScene } = await import('../src/scenes/expedition-scene.js');
 
 function display() {
   const value = {};
-  for (const name of ['destroy', 'setVisible', 'setText', 'setColor', 'setPosition', 'clearTint']) value[name] = () => value;
+  for (const name of ['destroy', 'setVisible', 'setText', 'setColor', 'setPosition', 'clearTint', 'setTint', 'setTintMode']) value[name] = () => value;
   return value;
 }
 function target(id = 'pursuer-a', health = 6, type = 'pursuer') {
@@ -65,7 +65,7 @@ function setup({ level = 0, equipped = true, focus = 30, boss = false, weaponId 
     playerCombat: createPlayerCombatState(), metrics: { simulationTicks: 30 },
     enemies: boss ? [] : [target()], guardian: boss ? createGuardianEncounter('guardian', { x: 130, y: 420 }) : null,
     guardianBody: { body }, attackSlots: { melee: null, ranged: null }, defeatedEnemyIds: new Set(),
-    combatEvents: [], storageBlocked: false, flowPhase: run.phase, projectiles: [], enemyProjectiles: [], guardianProjectiles: [],
+    combatEvents: [], contactEffects: [], storageBlocked: false, flowPhase: run.phase, projectiles: [], enemyProjectiles: [], guardianProjectiles: [],
     solid: { getTileAtWorldXY: () => null }, pendingEdges: new Set(), windWavePushes: new Map(),
     playerFeedback: display(), downedOverlay: display(), downedText: display(), reviveCount: 0,
   });
@@ -126,6 +126,87 @@ test('light hits, front shield block and break preserve the window for a heavy b
   assert.equal(scene.focus, 55);
 });
 
+test('shield contacts distinguish block from break without body damage or duplicate flashes', () => {
+  const { scene } = setup();
+  const shield = target('shield', 6, 'shieldbearer');
+  shield.state.direction = -1;
+  assert.equal(scene.applyEnemyHit(shield, 'shield:light', 'light1', true), 'blocked');
+  assert.deepEqual(scene.contactEffects, [
+    { kind: 'shield_block', x: 112, y: 410, sourceSide: -1, tick: 30 },
+  ]);
+  assert.equal(scene.applyEnemyHit(shield, 'shield:light', 'light1', true), 'already_resolved');
+  assert.equal(scene.contactEffects.length, 1);
+  assert.equal(scene.applyEnemyHit(shield, 'shield:heavy', 'heavy', true), 'shield_broken');
+  assert.equal(scene.contactEffects.at(-1).kind, 'shield_break');
+  assert.equal(shield.combat.health, 6);
+  assert.equal(scene.applyEnemyHit(shield, 'shield:heavy', 'heavy', true), 'already_resolved');
+  assert.equal(scene.contactEffects.length, 2);
+});
+
+test('player contact follows a real hit, suppressing duplicate, protected and same-tick outcomes', () => {
+  const { scene } = setup();
+  scene.resolveIncomingAttacks([
+    { id: 'arrow:1', enemyId: 'crossbow-a', kind: 'projectile', x: 110, y: 414,
+      direction: -1, angle: Math.PI, damage: 1, parryable: false },
+    { id: 'arrow:2', enemyId: 'crossbow-a', direction: -1, damage: 1, parryable: false },
+  ]);
+  assert.equal(scene.playerCombat.guard, 1);
+  assert.deepEqual(scene.contactEffects, [
+    { kind: 'player_hit', x: 110, y: 414, sourceSide: 1, tick: 30 },
+  ]);
+  scene.resolveIncomingAttacks([{ id: 'arrow:1', direction: -1, damage: 1 }]);
+  scene.metrics.simulationTicks++;
+  scene.resolveIncomingAttacks([{ id: 'arrow:3', direction: -1, damage: 1 }]);
+  assert.equal(scene.contactEffects.length, 1);
+  assert.equal(scene.playerCombat.guard, 1);
+});
+
+test('a diagonal projectile uses its flight direction and lightning contacts the player from above', () => {
+  const projectile = setup().scene;
+  projectile.resolveIncomingAttacks([{ id: 'diagonal:1', kind: 'projectile', enemyId: 'guardian',
+    x: 90, y: 418, angle: 0.3, direction: -1, damage: 1, parryable: false }]);
+  assert.equal(projectile.playerHitDirection, 1);
+  assert.equal(projectile.contactEffects[0].sourceSide, -1);
+  const lightning = setup().scene;
+  lightning.resolveIncomingAttacks([{ id: 'thunder:1', kind: 'ground', moveId: 'fallingThunder',
+    enemyId: 'guardian', direction: -1, damage: 1, parryable: false }]);
+  assert.deepEqual(lightning.contactEffects, [
+    { kind: 'player_hit', x: 100, y: 401, sourceSide: 0, tick: 30 },
+  ]);
+});
+
+test('an empty parry and a real dodge have no contact flash; a unique successful parry does', () => {
+  const { scene } = setup();
+  scene.resolveIncomingAttacks([]);
+  assert.deepEqual(scene.contactEffects, []);
+  scene.lastAction = { invulnerable: true, direction: 1 };
+  scene.resolveIncomingAttacks([{ id: 'dodge:1', direction: -1, damage: 1 }]);
+  assert.deepEqual(scene.contactEffects, []);
+  parry(scene);
+  assert.deepEqual(scene.contactEffects.map(effect => effect.kind), ['parry']);
+  parry(scene);
+  assert.equal(scene.contactEffects.length, 1);
+});
+
+test('contact animation freezes at the simulation tick and clears after its short lifetime', () => {
+  const { scene } = setup();
+  const calls = [];
+  const graphics = {};
+  for (const name of ['clear', 'fillStyle', 'fillRect', 'lineStyle', 'beginPath', 'moveTo', 'lineTo', 'strokePath']) {
+    graphics[name] = (...args) => { calls.push([name, ...args]); return graphics; };
+  }
+  scene.contactArt = graphics;
+  scene.recordContactEffect('shield_break', 100, 420, 1);
+  scene.drawCombatContacts();
+  const frozen = [...calls];
+  calls.length = 0;
+  scene.drawCombatContacts();
+  assert.deepEqual(calls, frozen, 'rendering without advancing simulation keeps the same contact frame');
+  scene.metrics.simulationTicks += 12;
+  scene.drawCombatContacts();
+  assert.deepEqual(scene.contactEffects, []);
+});
+
 test('new unique parry refreshes the window without stacking or rewarding the same heavy action again', () => {
   const { scene } = setup();
   parry(scene);
@@ -175,6 +256,9 @@ test('real Guardian sigil reflection opens the window but reflected damage canno
   assert.equal(scene.echoBuckleParryTick, 30);
   assert.equal(scene.guardianProjectiles.length, 1);
   assert.equal(scene.combatEvents.find(event => event.type === 'guardian_counter').kind, 'reflect');
+  assert.deepEqual(scene.contactEffects, [
+    { kind: 'reflect', x: 120, y: 420, sourceSide: 1, tick: 30 },
+  ], 'a confirmed reflection draws one contact at the actual projectile collision point');
   scene.updateGuardianProjectiles();
   assert.equal(scene.guardian.health, 11);
   assert.equal(scene.focus, 50);
@@ -197,9 +281,17 @@ test('last ordinary kill stores returned focus in its atomic clear and failure k
       assert.equal(scene.focus, 50);
       assert.equal(scene.echoBuckleParryTick, 30);
       assert.equal(scene.enemies[0].combat.alive, true);
+      assert.equal(scene.enemies[0].defeatedAt, undefined,
+        'a failed kill settlement never starts the target defeat presentation');
       assert.equal(scene.combatEvents.filter(event => event.type === 'trinket_focus').length, 0);
     } else {
       assert.equal(result, 'killed');
+      assert.equal(scene.enemies[0].defeatedAt, scene.metrics.simulationTicks,
+        'the defeat cue starts on the authoritative kill tick');
+      assert.equal(scene.enemies[0].hitEffectTick, scene.metrics.simulationTicks,
+        'the contact cue starts on the actual hit tick');
+      assert.equal(scene.enemies[0].hitSourceSide, -1,
+        'a rear hit records its real source side for recoil');
       assert.equal(scene.focus, 55);
       assert.equal(session.snapshot().expedition.resources.focus, 55);
       assert.equal(JSON.parse(storage.contents).expedition.resources.focus, 55);
@@ -254,6 +346,7 @@ test('retry restores entry focus, clears the temporary window and resets attack 
   scene.reviveAllowed = true;
   scene.createEncounterEnemies = () => [target()];
   scene.retryEncounter();
+  assert.deepEqual(scene.contactEffects, [], 'a fresh attempt cannot inherit old contact effects');
   assert.equal(scene.focus, 30);
   assert.equal(scene.echoBuckleParryTick, null);
   assert.equal(scene.echoBuckleRewardedAttackIds.size, 0);

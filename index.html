@@ -18,8 +18,24 @@
 
       <div class="workspace">
         <section class="play-column" aria-label="游戏场景">
-          <div class="scene-heading" aria-label="场景与地点"><div><span id="scene-kicker">安全区域</span><h2 id="scene-title">守望营地</h2></div><span id="location-label">旧庭驿站 / 断碑外缘</span><button id="save-manager-open" class="secondary-button" type="button" hidden>存档中心</button></div>
+          <div class="scene-heading" aria-label="场景与地点"><div class="scene-heading-title"><div><span id="scene-kicker">安全区域</span><h2 id="scene-title">守望营地</h2></div><button id="pause-button" class="secondary-button" type="button" aria-label="暂停" title="暂停 · P / Esc" hidden>Ⅱ <kbd>P</kbd></button></div><span id="location-label">旧庭驿站 / 断碑外缘</span><button id="resume-saved-run-button" class="primary-button" type="button" hidden>继续本趟</button><button id="save-manager-open" class="secondary-button" type="button" hidden>存档中心</button></div>
           <div id="game" class="game-frame" tabindex="-1" aria-label="游戏画面"></div>
+          <div id="touch-controls" class="touch-controls" aria-label="触控操作" hidden>
+            <div class="touch-movement" aria-label="移动">
+              <button type="button" class="touch-button touch-direction" data-touch-action="left" aria-label="向左移动">←</button>
+              <button type="button" class="touch-button touch-direction" data-touch-action="right" aria-label="向右移动">→</button>
+            </div>
+            <div class="touch-actions" aria-label="战斗与交互">
+              <button type="button" class="touch-button touch-small" data-touch-action="interact" aria-label="交互">E</button>
+              <button type="button" class="touch-button touch-small" data-touch-action="pause" aria-label="暂停">Ⅱ</button>
+              <button type="button" class="touch-button touch-action touch-jump" data-touch-action="jump" aria-label="跳跃或复起">跳</button>
+              <button type="button" class="touch-button touch-action touch-light" data-touch-action="light" aria-label="轻击">轻</button>
+              <button type="button" class="touch-button touch-action touch-heavy" data-touch-action="heavy" aria-label="重击">重</button>
+              <button type="button" class="touch-button touch-action touch-parry" data-touch-action="parry" aria-label="招架">架</button>
+              <button type="button" class="touch-button touch-action touch-dodge" data-touch-action="dodge" aria-label="闪避">闪</button>
+              <button type="button" class="touch-button touch-action touch-skill" data-touch-action="characterSkill" aria-label="角色技能">技</button>
+            </div>
+          </div>
           <div id="camp-interaction-hint" class="camp-interaction-hint" role="status" aria-live="polite" hidden></div>
           <div class="scene-footer"><span id="run-message" role="status">营火尚未熄灭。</span><span id="run-phase">待出征</span></div>
           <section id="hud-strip" class="hud-strip" aria-label="游戏状态与操作">
@@ -221,12 +237,12 @@
               <p id="boss-loot-status" class="flow-status"></p>
               <button id="victory-button" class="primary-button" type="button"><span>安全带回 · 胜利结算</span><kbd>E</kbd></button>
             </section>
-            <div class="run-buttons"><button id="pause-button" class="secondary-button" type="button">暂停</button><button id="abandon-button" class="text-button" type="button">放弃远征</button></div>
           </section>
 
           <section id="pause-panel" class="panel-section action-section pause-section" hidden>
             <div class="section-title"><h2>暂停</h2><span class="mini-label">局势已冻结</span></div>
             <button id="resume-button" class="primary-button" type="button">继续</button>
+            <button id="abandon-button" class="secondary-button" type="button">放弃并回营</button>
           </section>
 
           <section id="account-section" class="panel-section account-section">

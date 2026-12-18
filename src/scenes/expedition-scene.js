@@ -14,14 +14,15 @@ import {
 } from '../domain/guardian-encounter.js';
 import { PlayerActions } from '../domain/player-actions.js';
 import { PlayerMovement } from '../domain/player-movement.js';
-import { isMeleeTargetInArc, MELEE_ARC_HALF_ANGLE } from '../domain/melee-targeting.js';
+import { isMeleeBladeTouchingRect, isMeleeTargetInArc, MELEE_ARC_HALF_ANGLE } from '../domain/melee-targeting.js';
 import { getParryOpeningExpiryTick, getTalentAttackDamageBonus, getTalentEvasionFocusGain, getTalentMoveSpeedBonus, isParryOpeningActive } from '../domain/talent-effects.js';
 import { attemptWandererSkillCast, getWandererPassiveEffects, resolveWandererSkillLoadout, WANDERER_ACTIVES, WANDERER_PASSIVES } from '../domain/character-skills.js';
 import { getFirstSliceRoomLayout } from '../content/first-slice-room-layouts.js';
 import { WEAPONS } from '../content/weapons/index.js';
 import { getEquippedTrinket, getEchoBuckleFocusGain } from '../domain/trinkets.js';
 import { getCoverZoom } from '../runtime/cover-zoom.js';
-import { drawPlayerCharacter, getPlayerAnimationPose } from '../presentation/character-animation.js';
+import { drawPlayerCharacter, getPlayerAnimationPose, getPlayerBladeSegment, getPlayerBladeTrail } from '../presentation/character-animation.js';
+import { sampleInputIntent, sampleGamepadMenu } from '../input/gamepad-intent.js';
 
 const WIDTH = 1024;
 const HEIGHT = 576;
@@ -48,11 +49,57 @@ const ROOM_THREE_ENEMIES = Object.freeze([
 ]);
 const ROOM_ROSTERS = Object.freeze([ROOM_ONE_ENEMIES, ROOM_TWO_ENEMIES, ROOM_THREE_ENEMIES]);
 
+function drawEnemyContactSpark(graphics, x, y, sourceSide, age, lethal = false) {
+  if (age < 0 || age >= 7) return;
+  const alpha = 1 - age / 7;
+  const spread = 4 + Math.floor(age / 2);
+  const color = lethal ? 0xffc566 : 0xf4d4ae;
+  graphics.fillStyle(color, alpha).fillRect(x - 2, y - 2, 5, 5);
+  graphics.lineStyle(2, color, alpha)
+    .beginPath()
+    .moveTo(x - sourceSide * spread, y - spread)
+    .lineTo(x + sourceSide * spread, y + spread)
+    .strokePath();
+}
+
+function drawEnemyDefeat(graphics, enemy, tick) {
+  const age = tick - enemy.defeatedAt;
+  if (age < 0 || age >= 18) return;
+  const collapse = Math.min(1, age / 5);
+  const fade = 1 - Math.max(0, age - 8) / 10;
+  const facing = enemy.state.direction;
+  const hitSourceSide = enemy.hitSourceSide ?? facing;
+  const direction = -hitSourceSide;
+  const x = enemy.state.x + direction * Math.round(collapse * 8);
+  const bodyWidth = 14 + Math.round(collapse * 10);
+  const bodyHeight = 20 - Math.round(collapse * 12);
+  const bodyLeft = x - Math.floor(bodyWidth / 2);
+  const bodyTop = enemy.state.y - 19 + Math.round(collapse * 11);
+  const bodyColor = enemy.typeId === 'crossbowman' ? 0x46605b
+    : enemy.typeId === 'shieldbearer' ? 0x626758
+      : enemy.typeId === 'thornlancer' ? 0x5d4940 : 0x543d39;
+  const headX = x + direction * Math.round(collapse * 10);
+  const headY = enemy.state.y - 25 + Math.round(collapse * 11);
+  graphics.fillStyle(0x302724, fade).fillRect(bodyLeft - 1, bodyTop, bodyWidth + 2, bodyHeight + 3);
+  graphics.fillStyle(bodyColor, fade).fillRect(bodyLeft, bodyTop + 1, bodyWidth, bodyHeight);
+  graphics.fillStyle(0xb7a064, fade).fillRect(bodyLeft + 2, bodyTop + 2, Math.max(2, bodyWidth - 8), 2);
+  graphics.fillStyle(0x332b28, fade).fillRect(headX - 4, headY - 1, 9, 8);
+  graphics.fillStyle(0x806b56, fade).fillRect(headX - 3, headY, 7, 6);
+  graphics.fillStyle(0xb85e4d, fade).fillRect(headX + facing, headY + 2, 2, 2);
+  graphics.fillStyle(0x302724, fade).fillRect(bodyLeft - 5, bodyTop + bodyHeight, 7, 3);
+  graphics.fillStyle(0x302724, fade).fillRect(bodyLeft + bodyWidth - 2, bodyTop + bodyHeight, 7, 3);
+  graphics.fillStyle(0x202924, fade).fillRect(bodyLeft - 4, enemy.state.y + 2, bodyWidth + 10, 3);
+  drawEnemyContactSpark(graphics, x + hitSourceSide * 10, enemy.state.y - 8, hitSourceSide, age, true);
+}
+
 export class ExpeditionScene extends Phaser.Scene {
   constructor() { super('Expedition'); }
 
   create() {
     this.clock = new FixedStepClock();
+    this.gamepadHeld = {};
+    this.gamepadMenuHeld = {};
+    this.gamepadSuppressedUntilRelease = new Map();
     this.worldTime = 0;
     this.metrics = { droppedMilliseconds: 0, simulationTicks: 0, jumps: 0 };
     this.pendingEdges = new Set();
@@ -98,6 +145,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.playerWalkPhase = 0;
     this.sessionHitRecorded = Boolean(run?.encounterWasHit);
     this.combatEvents = [];
+    this.contactEffects = [];
     this.reviveCount = 0;
     this.defeatedEnemyIds = new Set();
     this.storageBlocked = false;
@@ -193,13 +241,14 @@ export class ExpeditionScene extends Phaser.Scene {
       this.onPointerMove(pointer);
       if (pointer.button === 0 || pointer.button === 2) this.pendingEdges.add(pointer.button === 2 ? 'heavy' : 'light');
     };
-    this.onPointerLeave = () => { this.pointerAim = null; };
+    this.onPointerLeave = event => {
+      if (event.pointerType !== 'touch') this.pointerAim = null;
+    };
     this.onContextMenu = event => event.preventDefault();
     this.input.on(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove);
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown);
     this.game.canvas.addEventListener('contextmenu', this.onContextMenu);
     this.game.canvas.addEventListener('pointerleave', this.onPointerLeave);
-    this.drawHud();
     this.resizeCamera = gameSize => {
       const width = gameSize?.width ?? this.scale.width;
       const height = gameSize?.height ?? this.scale.height;
@@ -210,14 +259,8 @@ export class ExpeditionScene extends Phaser.Scene {
       camera.setZoom(zoom);
       camera.centerOn(this.player.x, PLAYER_GROUND_Y - visibleHeight / 4);
       this.viewportZoom = zoom;
-      this.resizeHudCopy(width);
-      this.hudBackground.setPosition(width / 2, 18).setSize(width, 36).setScale(1 / zoom);
-      this.hudInstruction.setPosition(width < 420 ? 12 : 24, 10)
-        .setFontSize(width < 420 ? '10px' : '12px').setScale(1 / zoom);
-      this.hudRoom.setPosition(width - (width < 420 ? 12 : 28), 10)
-        .setFontSize(width < 420 ? '10px' : '12px').setScale(1 / zoom);
       this.guardianLabel.setPosition(width / 2, 66).setScale(1 / zoom);
-      this.playerFeedback.setPosition(width / 2, 44).setScale(1 / zoom);
+      this.playerFeedback.setPosition(width / 2, 92).setScale(1 / zoom);
       this.downedOverlay.setPosition(width / 2, height / 2).setSize(width, height).setScale(1 / zoom);
       this.downedText.setPosition(width / 2, height / 2).setScale(1 / zoom);
     };
@@ -232,7 +275,8 @@ export class ExpeditionScene extends Phaser.Scene {
       color: '#53e5e9', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
       backgroundColor: '#1c1d24', padding: { x: 5, y: 3 },
     }).setOrigin(1, 1).setDepth(15);
-    this.attackArc = this.add.graphics().setDepth(18).setVisible(false);
+    this.attackArc = this.add.graphics().setDepth(11).setVisible(false);
+    this.contactArt = this.add.graphics().setDepth(19);
     this.aimLine = this.add.graphics().setDepth(16);
     this.onBlur = () => {
       if (!this.focusPaused && window.__nekaApp.currentScene === 'Expedition' && !window.__nekaApp.isPaused()) {
@@ -290,40 +334,49 @@ export class ExpeditionScene extends Phaser.Scene {
     paintRects(this.oneWay, layout.oneWay, { 13: oneWayPattern });
   }
 
-  drawHud() {
-    const run = window.__nekaApp.session.snapshot()?.expedition;
-    const instruction = this.roomNumber === 4 ? '劈击可架 · 符箭可返 · 落雷快离开'
-      : this.roomNumber === 3 ? '先看枪线 · 越过枪尖或招架' : '读招 · 换位 · 出手';
-    const roomLabel = '断碑外缘 · 第 ' + (run?.roomNumber ?? 1) + ' 房';
-    this.hudBackground = this.add.rectangle(WIDTH / 2, 18, WIDTH, 36, 0x1c1d24, 0.94)
-      .setScrollFactor(0).setDepth(15);
-    this.hudInstruction = this.add.text(24, 10, instruction, {
-      color: '#fff3dd', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
-    }).setScrollFactor(0).setDepth(16);
-    this.hudRoom = this.add.text(WIDTH - 28, 10, roomLabel, {
-      color: '#ffb12b', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '12px',
-    }).setOrigin(1, 0).setScrollFactor(0).setDepth(16);
-    this.hudNarrowCopy = { instruction: this.roomNumber === 4 ? '招架劈击 · 反射符箭' : '读招 · 闪避 · 出手',
-      roomLabel: '第 ' + (run?.roomNumber ?? 1) + ' 房' };
-    this.resizeHudCopy = width => {
-      if (width >= 420) {
-        this.hudInstruction.setText(instruction);
-        this.hudRoom.setText(roomLabel);
-      } else {
-        this.hudInstruction.setText(this.hudNarrowCopy.instruction);
-        this.hudRoom.setText(this.hudNarrowCopy.roomLabel);
-      }
-    };
-    this.resizeHudCopy(this.scale.width);
-  }
-
   update(_time, delta) {
-    const moveX = Number(this.keys.right.isDown || this.keys.rightArrow.isDown)
+    const pad = this.input.gamepad?.getAll?.()[0];
+    const phase = window.__nekaApp.session.snapshot()?.expedition?.phase;
+    const menuActive = ['reward', 'checkpoint', 'boss-loot'].includes(phase);
+    const keyboardMoveX = Number(this.keys.right.isDown || this.keys.rightArrow.isDown)
       - Number(this.keys.left.isDown || this.keys.leftArrow.isDown);
+    const input = sampleInputIntent({
+      pad,
+      previousGamepadHeld: this.gamepadHeld,
+      keyboardMoveX,
+      touchInput: window.__nekaApp.touchInput,
+      menuActive,
+    });
+    for (const [name, graceFrames] of this.gamepadSuppressedUntilRelease) {
+      if (graceFrames > 0) this.gamepadSuppressedUntilRelease.set(name, graceFrames - 1);
+      else if (!input.held[name]) {
+        this.gamepadSuppressedUntilRelease.delete(name);
+        continue;
+      }
+      input.pressed[name] = false;
+    }
+    this.gamepadHeld = input.held;
+    const menu = sampleGamepadMenu(pad, this.gamepadMenuHeld);
+    this.gamepadMenuHeld = menu.held;
+    if (menuActive) {
+      window.__nekaApp.handleGamepadMenu(menu.pressed, 'field-panel');
+    }
+    for (const [name, pressed] of Object.entries(input.pressed)) {
+      if (!pressed) continue;
+      if (name === 'pause') {
+        window.__nekaApp.pause();
+        return;
+      }
+      this.pendingEdges.add(name === 'jump' && this.playerCombat.dead ? 'retry' : name);
+    }
+    const moveX = input.moveX;
+    this.gamepadAim = !menuActive && Math.hypot(input.aimX, input.aimY) > 0
+      ? { x: input.aimX, y: input.aimY } : null;
     const result = this.clock.advance(delta, () => this.tick(moveX));
     this.metrics.droppedMilliseconds += result.droppedMilliseconds;
     this.syncAttackArc();
     this.syncAimLine();
+    this.drawCombatContacts();
     this.drawExit();
     window.__nekaApp.render();
   }
@@ -529,6 +582,13 @@ export class ExpeditionScene extends Phaser.Scene {
       downed: this.playerCombat.dead,
       hit: this.metrics.simulationTicks < (this.playerTintUntil ?? 0),
     });
+    this.playerAnimationPose = pose;
+    const bladeSegment = this.weaponId === 'blade' && ['light1', 'light2', 'heavy', 'air'].includes(action.kind)
+      ? getPlayerBladeSegment(this.player.body.center.x, this.player.body.bottom, pose) : null;
+    this.previousPlayerBladeSegment = this.playerBladeSegment
+      ? { actionId: this.playerBladeActionId, segment: this.playerBladeSegment } : null;
+    this.playerBladeSegment = bladeSegment;
+    this.playerBladeActionId = action.id;
     drawPlayerCharacter(this.playerArt, this.player.body.center.x, this.player.body.bottom, pose, this.weaponId);
   }
 
@@ -862,8 +922,13 @@ export class ExpeditionScene extends Phaser.Scene {
     const originX = this.player.body.center.x + action.direction * 22;
     const originY = this.player.y - 2;
     const range = (this.weapon.moves[action.kind]?.range ?? 1.8) * UNIT;
+    const bladeSegment = this.weaponId === 'blade' ? this.playerBladeSegment : null;
+    const previousBladeSegment = this.previousPlayerBladeSegment?.actionId === action.id
+      ? this.previousPlayerBladeSegment.segment : null;
     if (this.guardian?.alive) {
-      if (guardianMeleeHits(this.guardian, { x: originX, y: originY, direction: action.direction, range }, UNIT)) {
+      const guardianBox = getGuardianHurtbox(this.guardian, UNIT);
+      if (guardianMeleeHits(this.guardian, { x: originX, y: originY, direction: action.direction, range }, UNIT)
+        && (!bladeSegment || isMeleeBladeTouchingRect(bladeSegment, previousBladeSegment, guardianBox, 2))) {
         this.applyGuardianHit('player-action:' + action.id, getGuardianPlayerDamage(this.weaponId, action.kind) * (1 + action.talentDamageBonus), action.kind, true);
       }
     }
@@ -878,6 +943,12 @@ export class ExpeditionScene extends Phaser.Scene {
         direction: action.direction,
         range,
       }, { x: enemy.state.x, y: enemy.state.y })) continue;
+      if (bladeSegment && !isMeleeBladeTouchingRect(bladeSegment, previousBladeSegment, {
+        left: enemy.state.x - 9,
+        right: enemy.state.x + 9,
+        top: enemy.state.y - 25,
+        bottom: enemy.state.y + 33,
+      }, 2)) continue;
       this.applyEnemyHit(enemy, 'player-action:' + action.id, action.kind,
         (this.player.body.center.x - enemy.state.x) * enemy.state.direction >= 0, action.talentDamageBonus, true);
       if (this.storageBlocked) return;
@@ -896,6 +967,8 @@ export class ExpeditionScene extends Phaser.Scene {
     if (result.outcome === 'killed' && !this.registerEnemyDefeat(enemy, resources)) return 'save_failed';
     enemy.combat = result.state;
     if (result.outcome === 'blocked' || result.outcome === 'shield_broken') {
+      this.recordContactEffect(result.outcome === 'blocked' ? 'shield_block' : 'shield_break',
+        enemy.state.x + enemy.state.direction * 18, enemy.state.y - 10, enemy.state.direction);
       this.openR3MixedPressure('disturbed');
       this.recordCombatEvent('enemy_shield', { enemyId: enemy.state.enemyId, attackId: id, outcome: result.outcome,
         health: enemy.combat.health, brokenUntil: enemy.combat.shieldBrokenUntil });
@@ -910,6 +983,8 @@ export class ExpeditionScene extends Phaser.Scene {
     if (result.outcome === 'hit' || result.outcome === 'killed') {
       this.rewardEchoBuckle(echoReward);
       enemy.hitUntil = this.metrics.simulationTicks + 7;
+      enemy.hitSourceSide = fromFront ? enemy.state.direction : -enemy.state.direction;
+      enemy.hitEffectTick = this.metrics.simulationTicks;
       this.recordCombatEvent('enemy_hit', { enemyId: enemy.state.enemyId, attackId: id, damage, health: enemy.combat.health });
       this.showCombatFeedback(result.outcome === 'killed' ? '威胁清除' : '命中', '#ffb12b');
       if (enemy.typeId !== 'thornlancer') this.openR3MixedPressure('disturbed');
@@ -922,6 +997,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.openR3MixedPressure('telegraph_hit');
     }
     if (result.outcome === 'killed') {
+      enemy.defeatedAt = this.metrics.simulationTicks;
       const defeated = defeatEnemyEncounter(enemy.state);
       enemy.state = defeated.state;
       if (defeated.releasedSlot) this.releaseEnemySlot(enemy.state.enemyId);
@@ -998,6 +1074,7 @@ export class ExpeditionScene extends Phaser.Scene {
         this.actions.confirmParry();
         this.lastAction = this.actions.snapshot();
         if (this.guardian && attack.enemyId === this.guardian.enemyId) this.counterGuardian(attack);
+        else this.recordIncomingContact('parry', attack);
         const enemy = this.enemies.find(item => item.state.enemyId === attack.enemyId);
         if (enemy) {
           const interrupted = interruptEnemyEncounter(enemy.state);
@@ -1012,9 +1089,12 @@ export class ExpeditionScene extends Phaser.Scene {
         this.actions.hurt();
         this.lastAction = this.actions.snapshot();
         // Attack direction points toward the player; the pose leans away from its source.
-        this.playerHitDirection = Math.sign(attack?.direction ?? 0) || -this.lastAction.direction;
+        this.playerHitDirection = attack?.kind === 'projectile' && Number.isFinite(attack.angle)
+          ? Math.sign(Math.cos(attack.angle)) : Math.sign(attack?.direction ?? 0) || -this.lastAction.direction;
+        this.recordIncomingContact('player_hit', attack);
         this.player.setTint(0xff7b68).setTintMode(Phaser.TintModes.FILL);
         this.playerTintUntil = this.metrics.simulationTicks + 8;
+        this.syncPlayerAnimation();
         this.recordCombatEvent('player_hit', { attackId: outcome.id, enemyId: attack.enemyId, damage: attack?.damage ?? 1, guard: this.playerCombat.guard });
         this.showCombatFeedback(attack?.moveId === 'fallingThunder' ? '落雷命中 · 护势 -' + (attack?.damage ?? 1)
           : '护势 -' + (attack?.damage ?? 1), '#ff5b58');
@@ -1113,6 +1193,10 @@ export class ExpeditionScene extends Phaser.Scene {
     this.guardian = result.state;
     this.rewardEchoBuckle(echoReward);
     this.guardianHitUntil = this.metrics.simulationTicks + 7;
+    const sourceSide = Math.sign(this.player.body.center.x - this.guardian.x) || this.guardian.direction || 1;
+    this.guardianHitSourceSide = sourceSide;
+    this.recordContactEffect('guardian_hit',
+      this.guardian.x + sourceSide * 20, this.guardian.y - 12, sourceSide);
     this.recordCombatEvent('guardian_hit', { attackId: id, damage: result.baseDamage + result.bonusDamage,
       bonusDamage: result.bonusDamage, health: this.guardian.health });
     this.showCombatFeedback(result.outcome === 'killed' ? '守卫已倒下 · 拾取核心后从出口带回'
@@ -1158,6 +1242,10 @@ export class ExpeditionScene extends Phaser.Scene {
     const result = resolveGuardianCounter(this.guardian, { attackId: attack.id, kind });
     if (result.outcome !== 'countered') return;
     this.guardian = result.state;
+    if (result.reflectedAttack) {
+      this.recordContactEffect('reflect', attack.x, attack.y,
+        -Math.sign(Math.cos(attack.angle ?? (attack.direction < 0 ? Math.PI : 0))));
+    } else this.recordIncomingContact('parry', attack);
     if (result.reflectedAttack) {
       this.guardianProjectiles.push({ ...result.reflectedAttack, x: attack.x, y: attack.y,
         angle: Math.atan2(this.guardian.y - attack.y, this.guardian.x - attack.x),
@@ -1247,9 +1335,10 @@ export class ExpeditionScene extends Phaser.Scene {
     const charge = telegraph && move ? Math.min(1, state.phaseTick / move.telegraphTicks) : active ? 1
       : recovery && move ? Math.max(0, 1 - state.phaseTick / move.recoveryTicks) : 0;
     const lunge = active && state.moveId === 'stoneSlash' ? direction * 5 : 0;
-    const bodyX = x + lunge;
     const bodyY = y + (state.phase === 'approach' ? (state.tick % 24 < 12 ? 0 : -1) : telegraph ? charge * 3 : recovery ? 2 : 0);
     const hit = this.metrics.simulationTicks < this.guardianHitUntil;
+    const hitRecoil = hit ? -(this.guardianHitSourceSide ?? direction) * 4 : 0;
+    const bodyX = x + lunge + hitRecoil;
     const bodyColor = hit ? 0xf6e8c2 : 0x718778;
     const step = state.phase === 'approach' ? Math.round(Math.sin(this.guardianWalkPhase) * 2) : 0;
     graphics.fillStyle(0x243b36, 1).fillRect(bodyX - 19, bodyY - 30, 38, 48);
@@ -1296,8 +1385,6 @@ export class ExpeditionScene extends Phaser.Scene {
         .lineTo(bodyX - 2, bodyY - 20).strokePath();
     }
     if (exposed) warning.lineStyle(2, 0xffdf77, 1).strokeCircle(x, y - 12, 16);
-    graphics.fillStyle(0x111116, 1).fillRect(704, 104, 296, 7);
-    graphics.fillStyle(exposed ? 0xffb12b : 0xff5b58, 1).fillRect(704, 104, 296 * state.health / definition.health, 7);
     this.guardianLabel.setText('断碑守卫 ' + state.health + '/12 · 阶段 ' + state.stage + ' · '
       + (exposed ? '核心暴露 ' + Math.ceil((state.coreOpenUntil - state.tick) / 60) + 's' : '共鸣 ' + state.countersTowardCore + '/3'));
     if (!move || (!telegraph && !active)) return;
@@ -1379,6 +1466,69 @@ export class ExpeditionScene extends Phaser.Scene {
     this.combatFeedbackUntil = this.metrics.simulationTicks + 48;
   }
 
+  recordContactEffect(kind, x, y, sourceSide) {
+    this.contactEffects.push({ kind, x: Math.round(x), y: Math.round(y), sourceSide,
+      tick: this.metrics.simulationTicks });
+  }
+
+  recordIncomingContact(kind, attack) {
+    const body = this.player.body;
+    if (attack.kind === 'ground') {
+      this.recordContactEffect(kind, body.center.x, body.bottom - 44, 0);
+      return;
+    }
+    const direction = attack.kind === 'projectile' && Number.isFinite(attack.angle)
+      ? Math.sign(Math.cos(attack.angle)) : Math.sign(attack.direction);
+    const sourceSide = -direction || this.lastAction.direction;
+    const x = body.center.x + sourceSide * (kind === 'parry' ? 22 : 10);
+    const y = attack.kind === 'projectile' && Number.isFinite(attack.y)
+      ? Math.max(body.bottom - 44, Math.min(body.bottom - 6, attack.y)) : body.center.y;
+    this.recordContactEffect(kind, x, y - (kind === 'parry' ? 4 : 0), sourceSide);
+  }
+
+  drawCombatContacts() {
+    const graphics = this.contactArt;
+    graphics.clear();
+    this.contactEffects = this.contactEffects.filter(effect =>
+      this.metrics.simulationTicks - effect.tick < 12);
+    for (const effect of this.contactEffects) {
+      const age = this.metrics.simulationTicks - effect.tick;
+      if (age < 0) continue;
+      const { kind, x, y, sourceSide } = effect;
+      const alpha = 1 - age / 12;
+      const spread = 4 + Math.floor(age / 2);
+      const color = kind === 'player_hit' || kind === 'guardian_hit' ? 0xffa58a
+        : kind === 'shield_block' ? 0xf4d4ae : 0x7ef0df;
+      const impactSize = kind === 'player_hit' || kind === 'guardian_hit' ? 6 : 4;
+      graphics.fillStyle(0xfff3dd, alpha)
+        .fillRect(x - impactSize / 2, y - impactSize / 2, impactSize, impactSize);
+      graphics.lineStyle(2, color, alpha).beginPath();
+      if (kind === 'shield_block') {
+        graphics.moveTo(x + sourceSide * spread, y - spread)
+          .lineTo(x + sourceSide * 2, y).lineTo(x + sourceSide * spread, y + spread);
+      } else if (kind === 'reflect') {
+        graphics.moveTo(x, y - spread).lineTo(x + spread, y)
+          .lineTo(x, y + spread).lineTo(x - spread, y).lineTo(x, y - spread);
+        graphics.moveTo(x, y).lineTo(x + sourceSide * (spread + 7), y);
+      } else if (kind === 'parry') {
+        graphics.moveTo(x - spread, y - spread).lineTo(x + spread, y + spread)
+          .moveTo(x - spread, y + spread).lineTo(x + spread, y - spread);
+      } else {
+        const dx = sourceSide === 0 ? spread : sourceSide * spread;
+        graphics.moveTo(x - dx, y - spread).lineTo(x + dx, y + spread)
+          .moveTo(x - spread, y + 2).lineTo(x + spread, y - 2);
+      }
+      graphics.strokePath();
+      if (kind === 'shield_break') {
+        graphics.fillStyle(0xe7c184, alpha);
+        for (let index = -1; index <= 1; index += 1) {
+          graphics.fillRect(x + sourceSide * (spread + 3) - 2,
+            y + index * (spread + 3) + Math.floor(age * age / 18), 4, 3);
+        }
+      }
+    }
+  }
+
   drawEnemy() {
     const graphics = this.enemyArt;
     const warning = this.enemyWarning;
@@ -1393,6 +1543,7 @@ export class ExpeditionScene extends Phaser.Scene {
       const y = state.y;
       const top = y - 25;
       if (!combat.alive) {
+        drawEnemyDefeat(graphics, enemy, this.metrics.simulationTicks);
         label.setText(definition.name + ' · 清除').setPosition(x, top - 11);
         continue;
       }
@@ -1403,7 +1554,8 @@ export class ExpeditionScene extends Phaser.Scene {
           : state.phase === 'recovery' ? Math.max(0, 1 - state.phaseTick / definition.recoveryTicks) : 0;
       const walking = state.phase === 'approach' && this.encounterStarted;
       const stride = walking ? Math.round(Math.sin(enemy.walkPhase ?? 0) * 2) : 0;
-      const recoil = this.metrics.simulationTicks < enemy.hitUntil ? -facing * 3 : 0;
+      const recoil = this.metrics.simulationTicks < enemy.hitUntil
+        ? -(enemy.hitSourceSide ?? facing) * 3 : 0;
       const lunge = state.phase === 'active' ? facing * 4 : 0;
       const crouch = state.phase === 'telegraph' ? phaseTime * (enemy.typeId === 'thornlancer' ? 1 : 2)
         : state.phase === 'staggered' ? 2 : state.phase === 'recovery' ? 1 : 0;
@@ -1491,6 +1643,11 @@ export class ExpeditionScene extends Phaser.Scene {
           graphics.lineStyle(2, 0xd0ba83, 1).strokeRect(shieldX, shieldY - 2, 8, 26);
         }
       }
+      const hitAge = this.metrics.simulationTicks - enemy.hitEffectTick;
+      if (hitAge >= 0 && hitAge < 7) {
+        const sourceSide = enemy.hitSourceSide ?? facing;
+        drawEnemyContactSpark(graphics, bodyX + sourceSide * 8, bodyTop + 13, sourceSide, hitAge);
+      }
       for (let i = 0; i < definition.health; i += 1) {
         graphics.fillStyle(i < combat.health ? 0xe7c184 : 0x4a4941, 1)
           .fillRect(x - 10 + i * 12, top - 8, 8, 3);
@@ -1574,6 +1731,8 @@ export class ExpeditionScene extends Phaser.Scene {
     this.playerTintUntil = 0;
     this.playerFeedback.setVisible(false);
     this.combatFeedbackUntil = 0;
+    this.contactEffects.length = 0;
+    this.contactArt?.clear();
     this.downedOverlay.setVisible(false);
     this.downedText.setVisible(false);
     this.reviveCount += 1;
@@ -1588,6 +1747,7 @@ export class ExpeditionScene extends Phaser.Scene {
 
   currentAimAngle(moveX = 0) {
     const origin = this.projectileOrigin();
+    if (this.gamepadAim) return Math.atan2(this.gamepadAim.y, this.gamepadAim.x);
     if (this.pointerAim) return Math.atan2(this.pointerAim.y - origin.y, this.pointerAim.x - origin.x);
     const vertical = Number(this.keys.aimDown.isDown) - Number(this.keys.aimUp.isDown);
     return Math.atan2(vertical, moveX || this.actions.facing);
@@ -1618,11 +1778,18 @@ export class ExpeditionScene extends Phaser.Scene {
     const y = this.player.y - 2;
     if (meleeMove && action.active) {
       const range = (this.weapon.moves[action.kind]?.range ?? 1.8) * UNIT;
-      this.attackArc.lineStyle(action.kind === 'heavy' ? 6 : 4, action.kind === 'heavy' ? 0xf0a86c : 0xe7d294, 0.9);
-      this.attackArc.beginPath();
-      this.attackArc.arc(x, y, range, action.direction > 0 ? -MELEE_ARC_HALF_ANGLE : 2.19,
-        action.direction > 0 ? MELEE_ARC_HALF_ANGLE : 4.09, false);
-      this.attackArc.strokePath();
+      const start = action.direction > 0 ? -MELEE_ARC_HALF_ANGLE : Math.PI - MELEE_ARC_HALF_ANGLE;
+      if (this.weaponId !== 'blade') {
+        this.attackArc.lineStyle(1, 0xe7d294, 0.2).beginPath()
+          .arc(this.player.body.center.x + action.direction * 22, y, range,
+            start, start + MELEE_ARC_HALF_ANGLE * 2, false).strokePath();
+      }
+      const trail = getPlayerBladeTrail(this.player.body.center.x, this.player.body.bottom,
+        this.playerAnimationPose, this.weaponId);
+      for (let index = 1; index < trail.length; index += 1) {
+        this.attackArc.lineStyle(action.kind === 'heavy' ? 3 : 2, 0xe7d294, 0.15 + index / trail.length * 0.55)
+          .beginPath().moveTo(...trail[index - 1]).lineTo(...trail[index]).strokePath();
+      }
     } else if (action.parryActive) {
       this.attackArc.lineStyle(4, 0x9be4d2, 0.95);
       this.attackArc.strokeCircle(this.player.x + action.direction * 16, y, 36);
@@ -1707,9 +1874,17 @@ export class ExpeditionScene extends Phaser.Scene {
   resetAfterPause() {
     this.clock.reset();
     this.pendingEdges.clear();
+    this.gamepadHeld = sampleInputIntent({ pad: this.input.gamepad?.getAll?.()[0] }).held;
+    this.gamepadMenuHeld = sampleGamepadMenu(this.input.gamepad?.getAll?.()[0]).held;
+    this.gamepadAim = null;
     this.actions.clearInput();
+    window.__nekaApp.touchInput?.clear?.();
     this.pointerAim = null;
     this.input.keyboard.resetKeys();
+  }
+
+  suppressGamepadUntilRelease(intents) {
+    for (const intent of intents) this.gamepadSuppressedUntilRelease.set(intent, 3);
   }
 
   shutdown() {
@@ -1725,6 +1900,8 @@ export class ExpeditionScene extends Phaser.Scene {
     this.events.off(Phaser.Scenes.Events.PAUSE, this.resetAfterPause, this);
     this.events.off(Phaser.Scenes.Events.RESUME, this.resetAfterPause, this);
     this.pendingEdges.clear();
+    this.gamepadHeld = {};
+    window.__nekaApp.touchInput?.clear?.();
     for (const projectile of this.projectiles) projectile.graphics.destroy();
     this.projectiles.length = 0;
     for (const projectile of this.enemyProjectiles) projectile.graphics.destroy();

@@ -1,0 +1,10 @@
+Use case: stylized-concept
+Asset type: professional prop reference sheet for the NEKA-BLADE camp training mentor Lanzhi
+Primary request: Create a clean, readable pixel-art prop sheet with generously spaced individual objects for a fantasy training area: one long wooden practice staff, one short blunt wooden practice sword, a pair of cloth hand wraps, a pair of bound lower-leg wraps, a simple freestanding cloth training target with a small round target mark, and a spare cloth target panel on two stakes. Show each object as a separate isolated item with no character.
+Composition/framing: wide landscape catalog sheet, all items fully in frame, front or simple three-quarter view, balanced spacing, quiet flat dark blue-gray backing with ample negative space.
+Style/medium: crisp chunky pixel art, hard pixel edges, dark outline, sparse readable pixel clusters, restrained shading and simple color blocks; original fantasy-game asset reference.
+Lighting/mood: cool soft camp light and restrained warm highlights on worn wood.
+Color palette: indigo / blue-gray fabric, charcoal outline, muted wood brown, ochre ties and tiny rust accents; no dominant green.
+Materials/textures: worn wood, wrapped grip, stitched cloth, simple rope bindings; keep surface noise sparse so shapes stay readable when reduced to small sprites.
+Constraints: each prop needs a distinct clear silhouette; the training target should be cloth, not armor or a combat dummy; every item is a training tool or garment accessory.
+Avoid: characters, hands, text, labels, numbers, logos, watermark, UI, weapons intended for combat, extra clutter, smooth vector art, 3D render, photorealism, green-dominant palette.

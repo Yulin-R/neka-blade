@@ -61,9 +61,45 @@ async function waitFor(page, predicate, argument) {
 
 async function snapshot(page) { return page.evaluate(() => window.__nekaFormal.snapshot()); }
 const shieldOf = state => state.enemies.find(enemy => enemy.id === 'shield-a');
+async function shieldResolution(page, outcome) {
+  return page.evaluate(outcome => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const state = window.__nekaFormal.snapshot();
+    const event = state.combatEvents.findLast(candidate =>
+      candidate.type === 'enemy_shield' && candidate.outcome === outcome);
+    const enemy = scene.enemies.find(candidate => candidate.state.enemyId === 'shield-a');
+    const contact = event && scene.contactEffects.findLast(candidate => candidate.tick === event.tick);
+    return {
+      state,
+      event,
+      contact: contact ? { ...contact } : null,
+      shield: enemy ? { x: enemy.state.x, y: enemy.state.y, direction: enemy.state.direction } : null,
+    };
+  }, outcome);
+}
+function assertContact(effect, event, kind, expected) {
+  assert.ok(effect, kind + ' must create a visible contact effect');
+  assert.equal(effect.kind, kind);
+  assert.equal(effect.tick, event.tick, kind + ' must share the resolved event tick');
+  assert.equal(effect.sourceSide, expected.sourceSide, kind + ' must preserve the resolved approach side');
+  assert.ok(Math.abs(effect.x - expected.x) <= 2, kind + ' x must stay at the real contact point');
+  assert.ok(Math.abs(effect.y - expected.y) <= 2, kind + ' y must stay at the real contact point');
+}
+
+async function assertContactLifetime(page, effectTick, kind) {
+  await waitFor(page, ({ effectTick, kind }) => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return scene.metrics.simulationTicks >= effectTick + 12
+      && !scene.contactEffects.some(effect => effect.kind === kind && effect.tick === effectTick);
+  }, { effectTick, kind });
+  assert.equal(await page.evaluate(({ effectTick, kind }) => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return scene.contactEffects.some(effect => effect.kind === kind && effect.tick === effectTick);
+  }, { effectTick, kind }), false, kind + ' clears after its short contact animation');
+}
 
 // Component fixtures position the actors; keyboard inputs still run the real action, projectile and hit paths.
-async function isolateShield(page, { playerX = 167, direction = -1, phase = 'staggered' } = {}) {
+async function isolateShield(page, { playerX = 198, direction = -1, phase = 'staggered' } = {}) {
   await page.evaluate(({ playerX, direction, phase }) => {
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
     scene.player.setPosition(playerX, 415);
@@ -137,11 +173,32 @@ try {
     const { page } = run;
     await capture(page, 'r2-' + weaponId + '-roster.png');
     await isolateShield(page);
+    let distantWhiff = null;
+    if (weaponId === 'blade') {
+      await isolateShield(page, { playerX: 167 });
+      await page.keyboard.press('j');
+      await idle(page);
+      distantWhiff = await snapshot(page);
+      assert.equal(shieldOf(distantWhiff).health, 2, 'a short blade cannot hit from the old 63 px test distance');
+      assert.equal(distantWhiff.combatEvents.some(event => event.type === 'enemy_shield'
+        || event.type === 'enemy_hit'), false, 'a distant blade swing resolves no contact');
+      await isolateShield(page);
+    }
     if (weaponId === 'bow') await aimAtShield(page);
     await page.keyboard.press('j');
     await waitFor(page, () => window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'enemy_shield' && event.outcome === 'blocked'));
-    const blocked = await snapshot(page);
+    const block = await shieldResolution(page, 'blocked');
+    const blocked = block.state;
+    const blockEvent = block.event;
+    const blockContact = block.contact;
+    const blockShield = block.shield;
     assert.equal(shieldOf(blocked).health, 2);
+    assertContact(blockContact, blockEvent, 'shield_block', {
+      x: blockShield.x + blockShield.direction * 18,
+      y: blockShield.y - 10,
+      sourceSide: blockShield.direction,
+    });
+    if (weaponId === 'blade') await assertContactLifetime(page, blockEvent.tick, 'shield_block');
     await capture(page, 'r2-' + weaponId + '-blocked.png');
     await idle(page);
 
@@ -149,12 +206,21 @@ try {
     await isolateShield(page, { phase: 'recovery' });
     await page.keyboard.press('k');
     await waitFor(page, () => window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'enemy_shield' && event.outcome === 'shield_broken'));
-    const broken = await snapshot(page);
-    const breakEvent = broken.combatEvents.find(event => event.type === 'enemy_shield' && event.outcome === 'shield_broken');
+    const brokenResult = await shieldResolution(page, 'shield_broken');
+    const broken = brokenResult.state;
+    const breakEvent = brokenResult.event;
+    const breakContact = brokenResult.contact;
+    const breakShield = brokenResult.shield;
     assert.equal(shieldOf(broken).health, 2, 'breaking the shield must not damage its owner');
     assert.equal(shieldOf(broken).phase, 'staggered');
     assert.equal(broken.attackSlots.melee, null);
     assert.equal(breakEvent.brokenUntil, breakEvent.tick + 90);
+    assertContact(breakContact, breakEvent, 'shield_break', {
+      x: breakShield.x + breakShield.direction * 18,
+      y: breakShield.y - 10,
+      sourceSide: breakShield.direction,
+    });
+    if (weaponId === 'blade') await assertContactLifetime(page, breakEvent.tick, 'shield_break');
     await capture(page, 'r2-' + weaponId + '-broken.png');
     await idle(page);
     const afterHeavy = await snapshot(page);
@@ -184,9 +250,12 @@ try {
     assert.equal(shieldOf(rear).phase, 'dead');
     assert.deepEqual(run.errors, [], 'browser errors: ' + JSON.stringify(run.errors));
     await capture(page, 'r2-' + weaponId + '-rear-hit.png');
-    report.weapons[weaponId] = { roster: run.initial.enemies, block: blocked.combatEvents.find(event => event.type === 'enemy_shield'),
-      break: breakEvent, guardAfterBreak: broken.playerCombat.guard, slotAfterBreak: broken.attackSlots.melee,
+    report.weapons[weaponId] = { roster: run.initial.enemies,
+      block: { event: blockEvent, contact: blockContact, lifetimeTicks: 12 },
+      break: { event: breakEvent, contact: breakContact, lifetimeTicks: 12 },
+      guardAfterBreak: broken.playerCombat.guard, slotAfterBreak: broken.attackSlots.melee,
       bodyHealthAfterHeavy: shieldOf(afterHeavy).health, followUp, restoredHealth: shieldOf(restored).health,
+      ...(distantWhiff ? { distantWhiff: { playerX: distantWhiff.player.x, shieldX: shieldOf(distantWhiff).x } } : {}),
       rearHealth: shieldOf(rear).health, errors: run.errors };
     await run.context.close();
   }
@@ -199,13 +268,37 @@ try {
   });
   await parryRun.page.keyboard.press('q');
   await waitFor(parryRun.page, () => window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'parry' && event.enemyId === 'shield-a'));
-  const parried = await snapshot(parryRun.page);
+  const parryObservation = await parryRun.page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const state = window.__nekaFormal.snapshot();
+    const event = state.combatEvents.findLast(candidate => candidate.type === 'parry' && candidate.enemyId === 'shield-a');
+    const enemy = scene.enemies.find(candidate => candidate.state.enemyId === 'shield-a');
+    const contact = event && scene.contactEffects.findLast(candidate => candidate.tick === event.tick);
+    return {
+      state,
+      event,
+      contact: contact ? { ...contact } : null,
+      shield: enemy ? { x: enemy.state.x, y: enemy.state.y, direction: enemy.state.direction } : null,
+      player: { x: scene.player.body.center.x, y: scene.player.body.center.y },
+    };
+  });
+  const parried = parryObservation.state;
+  const parryEvent = parryObservation.event;
+  const parryContact = parryObservation.contact;
+  const parryShield = parryObservation.shield;
+  const parryBody = parryObservation.player;
   assert.equal(parried.playerCombat.guard, 2);
   assert.equal(shieldOf(parried).phase, 'staggered');
   assert.equal(parried.attackSlots.melee, null);
+  assertContact(parryContact, parryEvent, 'parry', {
+    x: parryBody.x - parryShield.direction * 22,
+    y: parryBody.y - 4,
+    sourceSide: -parryShield.direction,
+  });
   assert.deepEqual(parryRun.errors, []);
+  await assertContactLifetime(parryRun.page, parryEvent.tick, 'parry');
   await capture(parryRun.page, 'r2-shield-parry.png');
-  report.parry = { guard: parried.playerCombat.guard, event: parried.combatEvents.find(event => event.type === 'parry') };
+  report.parry = { guard: parried.playerCombat.guard, event: parryEvent, contact: parryContact, lifetimeTicks: 12 };
   await parryRun.context.close();
 
   const flightRun = await startRun('bow');

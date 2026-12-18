@@ -8,6 +8,8 @@ const PALETTE = {
 };
 
 const round = value => Math.round(value);
+const clamp = value => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
+const smooth = value => value * value * (3 - 2 * value);
 
 function polygon(graphics, points, color, alpha = 1) {
   graphics.fillStyle(color, alpha).beginPath();
@@ -35,6 +37,10 @@ export function drawBowWeapon(graphics, {
   drawArm,
 }) {
   const aiming = Boolean(pose.attackStage);
+  const draw = pose.attackStage === 'windup' ? clamp(pose.bowDraw) : 0;
+  const recoil = pose.fireProjectile ? 1
+    : pose.attackStage === 'recovery' ? 1 - smooth(clamp((pose.recovery ?? 0) / 0.2))
+      : 0;
   const forward = aiming ? [Math.cos(pose.aimAngle), Math.sin(pose.aimAngle)] : [facing, 0];
   const across = [-forward[1], forward[0]];
   const grip = aiming
@@ -44,14 +50,16 @@ export function drawBowWeapon(graphics, {
     grip[1] + forward[1] * ahead + across[1] * side];
   const tip1 = bowPoint(-4, -13);
   const tip2 = bowPoint(-4, 13);
-  const nock = bowPoint(-4 - pose.bowDraw * 10, 0);
-  drawArm(grip, aiming ? [6, 5] : [6, 8]);
-  const span = [tip1, bowPoint(1, -7), grip, bowPoint(1, 7), tip2];
+  const nock = bowPoint(-4 - draw * (10 + draw * 4) + recoil * 2, 0);
+  drawArm(grip, aiming ? [6 + draw * 2, 5 - draw] : [6, 8]);
+  const flex = draw * 5.5 - recoil * 2;
+  const span = [tip1, bowPoint(1 + flex, -7), grip, bowPoint(1 + flex, 7), tip2];
   for (let i = 1; i < span.length; i += 1) stroke(graphics, span[i - 1], span[i], 3, PALETTE.bow);
-  line(graphics, tip1, nock, 1, PALETTE.edge);
-  line(graphics, tip2, nock, 1, PALETTE.edge);
+  const stringColor = draw >= 0.42 || recoil > 0 ? PALETTE.brass : PALETTE.edge;
+  line(graphics, tip1, nock, 1, stringColor);
+  line(graphics, tip2, nock, 1, stringColor);
   if (pose.attackStage === 'windup') {
-    drawArm(nock, [-1, 6], point(4, 1));
+    drawArm(nock, [-1 - draw * 2, 6], point(4, 1));
     line(graphics, nock, bowPoint(10, 0), 1, PALETTE.brass);
   }
 }

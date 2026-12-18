@@ -76,7 +76,7 @@ function setup(activeId = 'concentration', { passiveId = 'flowing-mind', focus =
     playerFeedback: display(), downedOverlay: display(), downedText: display(),
     enemies: [], projectiles: [], enemyProjectiles: [], guardianProjectiles: [], guardian: null,
     attackSlots: { melee: null, ranged: null }, defeatedEnemyIds: new Set(),
-    combatEvents: [], combatFeedbackUntil: 0, parryOpeningTick: null, reviveCount: 0,
+    combatEvents: [], contactEffects: [], combatFeedbackUntil: 0, parryOpeningTick: null, reviveCount: 0,
     solid: { getTileAtWorldXY: () => null }, storageBlocked: false,
   });
   scene.showCombatFeedback = () => {};

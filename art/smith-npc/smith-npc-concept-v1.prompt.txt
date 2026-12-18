@@ -1,0 +1,13 @@
+Use case: stylized-concept
+Asset type: reference concept sheet for a 2D pixel-art game NPC
+Primary request: Create an original full-body female blacksmith NPC for NEKA-BLADE, a 2D pixel-art action game. She should be a compact, short-bodied, large-headed silhouette with broad shoulders and sturdy legs, clearly distinct from the archivist NPC. Give her a low forge cap with small brass side plates, a heavy leather apron over layered charcoal and muted cobalt work clothes, a wide but tidy tool belt, wrapped forearms, thick work boots, a short handled hammer at her side, and one small glowing coal ember near the forge tool. Her posture should feel grounded and practical, with a slightly forward working stance.
+Scene/backdrop: a quiet fantasy camp forge corner, a small stone anvil and low brazier behind her, a few hanging tools, no crowd.
+Subject: one front-facing full-body female blacksmith, centered, readable as a small game sprite.
+Style/medium: crisp chunky pixel art, hard pixel edges, sparse readable pixel clusters, dark outline, restrained shading, simple color blocks, broad Soul’s Remnant direction while remaining original.
+Composition/framing: portrait composition, entire figure and feet visible, centered with clear silhouette and a little breathing room; no turntable, no collage, no UI layout.
+Lighting/mood: warm orange forge glow against a cool blue-violet camp shadow; high contrast but restrained.
+Color palette: charcoal, steel blue, muted cobalt, warm leather brown, brass, parchment highlights, tiny orange ember accents; avoid dominant green.
+Materials/textures: readable leather apron, steel hammer head, stone anvil, simple pixel smoke and ember clusters.
+Text (verbatim): ""
+Constraints: keep proportions compact and coordinated, avoid long legs, keep hands small and close to tools, make the blacksmith profession obvious through apron, hammer, anvil and tool belt.
+Avoid: text, logos, watermark, UI, weapons beyond the work hammer, extra people, copied characters, realistic 3D rendering, smooth vector art, photorealism, oversized hands, long limbs, muddy low-contrast green palette.

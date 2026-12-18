@@ -211,6 +211,16 @@ try {
   assert.equal(await legacy.page.evaluate(() => window.__nekaFormal.snapshot().roomNumber), 1);
   assert.equal(await legacy.page.evaluate(key => localStorage.getItem(key), SAVE_KEY), legacyRun,
     'staying in Camp leaves the unfinished expedition bytes unchanged');
+  assert.equal(await legacy.page.locator('#resume-saved-run-button').isVisible(), true);
+  const legacyRunId = await legacy.page.evaluate(() => window.__nekaApp.session.snapshot().expedition.runId);
+  await legacy.page.locator('#resume-saved-run-button').click();
+  await legacy.page.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Expedition');
+  assert.equal(await legacy.page.evaluate(() => window.__nekaApp.session.snapshot().expedition.runId), legacyRunId);
+  await legacy.page.reload();
+  await legacy.page.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Camp'
+    && window.__nekaFormal.snapshot().activeCampService === 'saved-run');
+  await legacy.page.getByRole('button', { name: '留在营地' }).click();
+  await legacy.page.waitForFunction(() => window.__nekaFormal.snapshot().activeCampService === null);
 
   await legacy.page.locator('#save-manager-open').click();
   const legacyCard = slotCard(legacy.page, 'slot-1');

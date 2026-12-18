@@ -1,7 +1,13 @@
+import { sampleGamepadMenu } from '../input/gamepad-intent.js';
+
 export class PauseScene extends Phaser.Scene {
   constructor() { super('Pause'); }
 
   create() {
+    this.gamepadResumeArmed = false;
+    this.gamepadResumeHeld = { cancel: false, start: false };
+    this.gamepadMenuArmed = false;
+    this.gamepadMenuHeld = {};
     this.overlay = this.add.rectangle(0, 0, 1, 1, 0x111116, 0.76).setOrigin(0).setScrollFactor(0).setDepth(30);
     this.rule = this.add.rectangle(0, 0, 2, 80, 0xffb12b, 0.9).setScrollFactor(0).setDepth(31);
     this.title = this.add.text(0, 0, '暂停', { color: '#fff3dd', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '28px' })
@@ -27,5 +33,36 @@ export class PauseScene extends Phaser.Scene {
       window.removeEventListener('keydown', this.onPauseKey);
     });
     window.__nekaApp.render();
+  }
+
+  update() {
+    const pad = this.input.gamepad?.getAll?.()[0];
+    const buttons = pad?.buttons ?? [];
+    const cancelHeld = Boolean(buttons[1]?.pressed);
+    const startHeld = Boolean(buttons[9]?.pressed);
+    if (!this.gamepadResumeArmed) {
+      this.gamepadResumeArmed = !cancelHeld && !startHeld;
+      this.gamepadResumeHeld = { cancel: cancelHeld, start: startHeld };
+    }
+    const resumedByCancel = cancelHeld && !this.gamepadResumeHeld.cancel;
+    const resumedByStart = startHeld && !this.gamepadResumeHeld.start;
+    if (resumedByCancel || resumedByStart) {
+      window.__nekaApp.resume('manual', {
+        suppressGamepadIntents: [resumedByCancel ? 'dodge' : 'pause'],
+      });
+      return;
+    }
+    this.gamepadResumeHeld = { cancel: cancelHeld, start: startHeld };
+    const menu = sampleGamepadMenu(pad, this.gamepadMenuHeld);
+    this.gamepadMenuHeld = menu.held;
+    if (!this.gamepadMenuArmed) {
+      this.gamepadMenuArmed = !menu.held.confirm && !menu.held.cancel && !startHeld;
+      return;
+    }
+    if (menu.pressed.confirm && document.activeElement?.id === 'resume-button') {
+      window.__nekaApp.resume('manual', { suppressGamepadIntents: ['jump'] });
+      return;
+    }
+    window.__nekaApp.handleGamepadMenu(menu.pressed, 'pause-panel');
   }
 }

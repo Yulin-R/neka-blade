@@ -62,8 +62,8 @@
       <path d="M0 458H1536" stroke="#668157" stroke-width="4"/>
       <path d="M38 448V216l72-96 74 96v232M1450 448V286l50-94 54 94v162" fill="#627a64" stroke="#374b43" stroke-width="8"/>
       <path d="M610 448V328l88-74 95 74v120" fill="#8c8263" stroke="#655c4b" stroke-width="8"/>
-      <path d="M760 448l-12-28 12-18 13 18z" fill="#efb45f" stroke="#804e38" stroke-width="3"/>
-      <circle cx="760" cy="420" r="34" fill="#ffc86d" opacity=".2"/>
+      <path d="M700 448l-12-28 12-18 13 18z" fill="#efb45f" stroke="#804e38" stroke-width="3"/>
+      <circle cx="700" cy="420" r="34" fill="#ffc86d" opacity=".2"/>
       <path d="M16 426H1504" fill="none" stroke="#29b8be" stroke-width="7" stroke-dasharray="18 12" marker-end="url(#arrow)"/>
       <g font-family="Microsoft YaHei, sans-serif" font-size="24" text-anchor="middle">
         <circle cx="160" cy="441" r="18" fill="#c77a5a" stroke="#292c30" stroke-width="3"/><text x="160" y="397" fill="#20252b">岚枝／修习</text>
@@ -72,7 +72,7 @@
         <circle cx="1400" cy="441" r="18" fill="#76b7b1" stroke="#292c30" stroke-width="3"/><text x="1400" y="397" fill="#20252b">弥露／档案</text>
       </g>
       <use href="#player" x="760" y="448"/>
-      <text x="760" y="368" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="24" text-anchor="middle">营火／回营</text>
+      <text x="700" y="368" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="24" text-anchor="middle">营火／回营</text>
       <text x="1490" y="352" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="22" text-anchor="middle">鹿径出口</text>
       <text x="32" y="405" fill="#fff3dd" stroke="#20252b" stroke-width="4" paint-order="stroke" font-family="Microsoft YaHei, sans-serif" font-size="20">安全入口</text>
     </g>

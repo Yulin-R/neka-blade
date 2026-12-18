@@ -423,6 +423,8 @@ async function verifyWorkshop(browser, url) {
     assert.equal(guardedConfigLocked, true);
     assert.equal(guardedControlDisabled, true);
     await page.screenshot({ path: path.join(talentEvidence, 'expedition-guarded-start.png'), fullPage: true });
+    await page.locator('#pause-button').click();
+    await waitFor(page, () => window.__nekaFormal.snapshot().paused === true);
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#abandon-button').click();
     await readyInCamp(page);

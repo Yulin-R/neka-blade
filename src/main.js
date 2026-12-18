@@ -91,6 +91,35 @@ const trinketText = {
   insufficient_materials: '营地材料不足；请先拾取并安全带回所需物资。',
   write_failed: '存档写入失败，材料、饰物与装备均未改变；重新读取后可重试。',
 };
+const touchInput = {
+  held: new Set(),
+  edges: new Set(),
+  press(action) {
+    if (action === 'pause') {
+      if (app.isPaused()) app.resume('manual');
+      else app.pause();
+      return;
+    }
+    this.held.add(action);
+    this.edges.add(action);
+  },
+  release(action) {
+    this.held.delete(action);
+  },
+  isHeld(action) {
+    return this.held.has(action);
+  },
+  consumeEdge(action) {
+    const pressed = this.edges.has(action);
+    this.edges.delete(action);
+    return pressed;
+  },
+  clear() {
+    this.held.clear();
+    this.edges.clear();
+    for (const button of document.querySelectorAll?.('[data-touch-action]') ?? []) button.classList.remove('is-held');
+  },
+};
 const talentResultText = {
   configuration_locked: '远征中不能更改天赋，请回营后配置。',
   no_talent_points: '没有可用天赋点；升级后可继续修习。',
@@ -127,6 +156,26 @@ const app = {
   talentResult: null,
   skillLoadoutResult: null,
   campReturn: null,
+  touchInput,
+  handleGamepadMenu(input, containerId) {
+    const container = byId(containerId);
+    if (!container) return;
+    const controls = [...container.querySelectorAll('button, input, select, summary')]
+      .filter(control => !control.disabled && control.getClientRects().length > 0);
+    if (!controls.length) return;
+    if (input.cancel && this.activeCampService) {
+      this.closeCampService();
+      return;
+    }
+    const current = controls.indexOf(document.activeElement);
+    if (input.previous || input.next) {
+      const direction = input.next ? 1 : -1;
+      const next = current < 0 ? 0 : (current + direction + controls.length) % controls.length;
+      controls[next].focus();
+      return;
+    }
+    if (input.confirm && current >= 0) controls[current].click();
+  },
   setReady(value) { this.ready = value; this.render(); },
   showStorageError() { this.currentScene = 'Boot'; this.render(); },
   showResourceError() { this.resourceError = true; this.currentScene = 'Boot'; this.render(); },
@@ -271,6 +320,7 @@ const app = {
     byId(this.currentScene === 'Boot' ? 'retry-button' : 'game').focus({ preventScroll: true });
   },
   navigate(scene) {
+    this.touchInput.clear();
     if (scene !== 'Camp' && this.activeCampService) this.closeCampService();
     const current = this.game.scene.getScene(this.currentScene);
     this.currentScene = scene;
@@ -410,17 +460,19 @@ const app = {
     this.game.scene.pause('Expedition');
     this.game.scene.run('Pause');
     this.render();
+    byId('resume-button').focus({ preventScroll: true });
   },
-  resume(reason = 'manual') {
+  resume(reason = 'manual', { suppressGamepadIntents = [] } = {}) {
     if (!this.isPaused() || (reason === 'focus' && this.pauseReason !== 'focus')) return;
     this.pauseReason = null;
+    this.game.scene.getScene('Expedition')?.suppressGamepadUntilRelease(suppressGamepadIntents);
     this.game.scene.stop('Pause');
     this.game.scene.resume('Expedition');
     this.render();
   },
   abandon() {
     const runId = this.session.snapshot()?.expedition?.runId;
-    if (!runId || !window.confirm('放弃本次远征？尚未带出的材料会按失败规则结算。')) return;
+    if (!runId || !window.confirm('放弃本趟并回到营地？本趟经验会结算，未带回材料按失败规则损失。')) return;
     const result = this.commitCampSettlement(save => abandonExpedition(save, runId));
     if (result.ok) this.navigate('Camp');
     else this.setStorageBlocked();
@@ -574,6 +626,26 @@ const app = {
     const error = this.resourceError ? 'asset_load_failed' : this.session.error;
     const run = save?.expedition;
     const paused = Boolean(this.game?.scene.isActive('Pause'));
+    const touchControls = byId('touch-controls');
+    if (touchControls) {
+      const mobileViewport = window.innerWidth <= 720
+        || (window.innerWidth <= 1024 && window.matchMedia?.('(any-pointer: coarse)').matches);
+      touchControls.hidden = !mobileViewport
+        || !['Camp', 'Expedition'].includes(this.currentScene)
+        || Boolean(this.activeCampService);
+      document.body.dataset.touchControls = String(!touchControls.hidden);
+      touchControls.dataset.scene = this.currentScene;
+      touchControls.dataset.paused = String(paused);
+      for (const button of touchControls.querySelectorAll('[data-touch-action]')) {
+        button.hidden = this.currentScene === 'Camp'
+          && !['left', 'right', 'interact'].includes(button.dataset.touchAction);
+      }
+      const pauseButton = touchControls.querySelector('[data-touch-action="pause"]');
+      if (pauseButton) {
+        pauseButton.textContent = paused ? '▶' : 'Ⅱ';
+        pauseButton.setAttribute('aria-label', paused ? '继续游戏' : '暂停');
+      }
+    }
     if (error && this.activeCampService && this.activeCampService !== 'save-manager') {
       this.activeCampService = null;
       const serviceDialog = byId('service-window');
@@ -600,6 +672,7 @@ const app = {
     byId('retry-button').textContent = this.resourceError ? '重新加载素材' : '重新读取';
     byId('save-manager-recovery').hidden = !(error && !this.resourceError && this.currentScene === 'Boot' && this.saveSlots);
     byId('save-manager-open').hidden = !campActive;
+    byId('resume-saved-run-button').hidden = !campActive || !run || Boolean(activeService);
     byId('save-manager-panel').hidden = !saveManagerActive;
     byId('saved-run-panel').hidden = !campActive || activeService !== 'saved-run' || !run;
     byId('camp-panel').hidden = !campActive || activeService !== 'loren';
@@ -632,8 +705,10 @@ const app = {
     byId('camp-return-summary').textContent = returned ? '本次结算 · 经验 +' + returned.creditedExperience
       + (returned.creditedExperience < returned.experience ? '（本趟获得 ' + returned.experience + '，已达经验上限）' : '')
       + '；带回：' + describeStoryMaterials(returned.materials) + '；损失：' + describeStoryMaterials(returned.lost) : '';
-    byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
+    byId('field-panel').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused
+      || ['combat', 'boss'].includes(run?.phase);
     byId('expedition-overlay').hidden = Boolean(error) || this.currentScene !== 'Expedition';
+    byId('pause-button').hidden = Boolean(error) || this.currentScene !== 'Expedition' || paused;
     for (const input of document.querySelectorAll('[data-skill-passive]')) {
       input.checked = input.value === campLoadout.passiveId;
       input.disabled = Boolean(error || run);
@@ -676,7 +751,8 @@ const app = {
         : run?.phase === 'checkpoint' ? '本趟经验与风险材料等待结算。'
           : run?.phase === 'boss-loot' ? (drops.remaining ? '守卫已倒下 · 拾取核心后从出口带回。' : '核心已拾取 · 从出口安全带回。')
             : run?.phase === 'boss' ? '劈击可招架，符箭可反射；落雷锁定后离开光柱，命中扣1护势。'
-              : run ? '本趟进度已写入本机。' : campObjective;
+          : run?.phase === 'combat' ? '读预警 · 闪避或招架 · 抓住收招。'
+            : run ? '本趟进度已写入本机。' : campObjective;
     byId('room-label').textContent = run ? '第 ' + run.roomNumber + ' 房' : '未出征';
     byId('weapon-label').textContent = run ? weaponNames[run.weapon.weaponId] + ' · ' + ['I', 'II', 'III', 'IV'][run.weapon.stage - 1] : '—';
     byId('level-label').textContent = 'Lv.' + (progress?.level ?? 1);
@@ -832,6 +908,34 @@ movePanel('pause-panel', 'expedition-overlay');
 movePanel('save-error', 'error-content');
 
 window.__nekaApp = app;
+const touchControlPointers = new Map();
+for (const button of document.querySelectorAll('[data-touch-action]')) {
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    const action = button.dataset.touchAction;
+    touchControlPointers.set(event.pointerId, action);
+    button.setPointerCapture?.(event.pointerId);
+    button.classList.add('is-held');
+    touchInput.press(action);
+  });
+}
+const releaseTouchControl = event => {
+  const action = touchControlPointers.get(event.pointerId);
+  if (!action) return;
+  touchControlPointers.delete(event.pointerId);
+  if (![...touchControlPointers.values()].includes(action)) touchInput.release(action);
+  const button = document.querySelector('[data-touch-action="' + action + '"]');
+  if (button) button.classList.toggle('is-held',
+    [...touchControlPointers.values()].includes(action));
+};
+window.addEventListener('pointerup', releaseTouchControl);
+window.addEventListener('pointercancel', releaseTouchControl);
+window.addEventListener('blur', () => {
+  touchControlPointers.clear();
+  touchInput.clear();
+  for (const button of document.querySelectorAll('[data-touch-action]')) button.classList.remove('is-held');
+});
+window.addEventListener('resize', () => app.render());
 window.__nekaFormal = {
   ready: false,
   phaserVersion: Phaser.VERSION,
@@ -902,6 +1006,7 @@ window.__nekaFormal = {
 
 byId('launch-button').addEventListener('click', () => app.launch());
 byId('save-manager-open').addEventListener('click', () => app.openSaveManager());
+byId('resume-saved-run-button').addEventListener('click', () => app.resumeSavedRun());
 byId('save-manager-recovery').addEventListener('click', () => app.openSaveManager());
 byId('save-create-confirm-button').addEventListener('click', () => app.confirmCreateSaveSlot());
 byId('save-create-cancel-button').addEventListener('click', () => app.cancelCreateSaveSlot());
@@ -947,6 +1052,7 @@ app.render();
 app.game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', width: 1024, height: 576,
   backgroundColor: '#111116', pixelArt: true, antialias: false, roundPixels: true, banner: false,
+  input: { gamepad: true, touch: { capture: true } },
   scale: { mode: Phaser.Scale.RESIZE },
   physics: { default: 'arcade', arcade: { customUpdate: true, fixedStep: false, gravity: { x: 0, y: 768 }, debug: false } },
   scene: [BootScene, CampScene, ExpeditionScene, PauseScene],

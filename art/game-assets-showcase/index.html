@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111323">
+    <title>游戏资产总览 · NEKA-BLADE</title>
+    <link rel="stylesheet" href="/art/game-assets-showcase/showcase.css">
+    <script src="/node_modules/phaser/dist/phaser.js"></script>
+    <script type="module" src="/art/game-assets-showcase/showcase.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="返回 NEKA-BLADE">
+          <span class="brand-mark">N</span>
+          <span>NEKA-BLADE <small>GAME ASSETS</small></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="engine-badge"><i></i> ASSET CATALOG</span>
+        </div>
+      </header>
+
+      <nav class="asset-nav" role="tablist" aria-label="游戏资产分类">
+        <button id="tab-npc-bulo" class="asset-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="page-npc-profile" data-page="npc-bulo">布洛 · 铁匠</button>
+        <button id="tab-npc-miru" class="asset-tab" type="button" role="tab" aria-selected="false" aria-controls="page-npc-profile" data-page="npc-miru" tabindex="-1">弥露 · 档案员</button>
+        <button id="tab-npc-lanzhi" class="asset-tab" type="button" role="tab" aria-selected="false" aria-controls="page-npc-profile" data-page="npc-lanzhi" tabindex="-1">岚枝 · 导师</button>
+        <button id="tab-npc-loren" class="asset-tab" type="button" role="tab" aria-selected="false" aria-controls="page-npc-profile" data-page="npc-loren" tabindex="-1">洛恩 · 守卫</button>
+        <button id="tab-characters" class="asset-tab" type="button" role="tab" aria-selected="false" aria-controls="page-characters" data-page="characters" tabindex="-1">角色与武器</button>
+        <button id="tab-forest" class="asset-tab" type="button" role="tab" aria-selected="false" aria-controls="page-forest" data-page="forest" tabindex="-1">森之王庭</button>
+        <button id="tab-world" class="asset-tab" type="button" role="tab" aria-selected="false" aria-controls="page-world" data-page="world" tabindex="-1">世界地图</button>
+        <button id="tab-ui" class="asset-tab" type="button" role="tab" aria-selected="false" aria-controls="page-ui" data-page="ui" tabindex="-1">UI 设计</button>
+        <span id="asset-count" class="asset-count">正在读取资产索引</span>
+      </nav>
+
+      <section id="page-npc-profile" class="page-panel npc-profile-page is-active" role="tabpanel" aria-labelledby="tab-npc-bulo" data-page-panel="npc-profile"></section>
+      <section id="page-characters" class="page-panel catalog-page" role="tabpanel" aria-labelledby="tab-characters" data-page-panel="characters" hidden></section>
+      <section id="page-forest" class="page-panel catalog-page" role="tabpanel" aria-labelledby="tab-forest" data-page-panel="forest" hidden></section>
+      <section id="page-world" class="page-panel catalog-page" role="tabpanel" aria-labelledby="tab-world" data-page-panel="world" hidden></section>
+      <section id="page-ui" class="page-panel catalog-page" role="tabpanel" aria-labelledby="tab-ui" data-page-panel="ui" hidden></section>
+
+      <footer class="page-footer">
+        <span>NEKA-BLADE · GAME ASSET CATALOG</span>
+        <span>图片为设定、制作或运行时参考；状态标签说明其用途</span>
+      </footer>
+    </main>
+  </body>
+</html>

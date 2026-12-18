@@ -243,6 +243,8 @@ body { min-width: 320px; min-height: 0; background: var(--ink); }
   image-rendering: pixelated;
 }
 
+.touch-controls { display: none; }
+
 .scene-heading {
   position: absolute;
   z-index: 15;
@@ -261,6 +263,24 @@ body { min-width: 320px; min-height: 0; background: var(--ink); }
   clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
 }
 .scene-heading > div { display: grid; gap: 2px; }
+.scene-heading-title { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; }
+.scene-heading-title > div { justify-items: start; text-align: left; }
+.scene-heading-title #pause-button {
+  pointer-events: auto;
+  min-width: 42px;
+  min-height: 30px;
+  padding: 2px 6px;
+  border-color: var(--divider);
+  font-size: 13px;
+  line-height: 1;
+}
+.scene-heading-title #pause-button kbd {
+  margin-left: 4px;
+  border: 1px solid var(--edge);
+  padding: 1px 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
 #scene-kicker { color: var(--focus); font-size: 11px; letter-spacing: 0.12em; }
 .scene-heading h2 { margin: 0; color: var(--text); font-size: 19px; font-weight: 700; line-height: 1.25; }
 #location-label { color: #c4d0c2; font-size: 12px; }
@@ -456,7 +476,8 @@ body { min-width: 320px; min-height: 0; background: var(--ink); }
 .service-content .talent-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .service-content .dungeon-card { background: #1b2922; }
 .service-content .primary-button, .service-content .secondary-button { min-height: 42px; font-size: 14px; }
-.scene-heading #save-manager-open {
+.scene-heading #save-manager-open,
+.scene-heading #resume-saved-run-button {
   width: auto;
   min-height: 32px;
   padding: 5px 10px;
@@ -512,7 +533,7 @@ body { min-width: 320px; min-height: 0; background: var(--ink); }
 .expedition-overlay {
   position: absolute;
   z-index: 14;
-  top: 16px;
+  top: 128px;
   right: 20px;
   bottom: calc(var(--hud-height) + 16px);
   width: min(360px, calc(100vw - 32px));
@@ -520,7 +541,7 @@ body { min-width: 320px; min-height: 0; background: var(--ink); }
   pointer-events: none;
 }
 .expedition-overlay > * { pointer-events: auto; }
-.expedition-overlay .field-panel, .expedition-overlay .pause-panel {
+.expedition-overlay .field-panel, .expedition-overlay .pause-section {
   max-height: 100%;
   margin: 0;
   padding: 16px;
@@ -528,9 +549,11 @@ body { min-width: 320px; min-height: 0; background: var(--ink); }
   background: rgb(23 35 30 / 96%);
   box-shadow: 0 5px 0 rgb(10 18 13 / 50%);
 }
+.expedition-overlay #field-panel > .section-title,
+.expedition-overlay #field-panel > .weapon-line,
+.expedition-overlay #field-panel > #character-skill-hud { display: none; }
 .expedition-overlay .section-title h2 { font-size: 17px; }
-.expedition-overlay .run-buttons { grid-template-columns: 1fr 1fr; align-items: center; margin-top: 12px; }
-.expedition-overlay .run-buttons .secondary-button { min-height: 40px; }
+.expedition-overlay .pause-section { display: grid; gap: 10px; }
 .expedition-overlay .flow-panel { margin: 12px 0; padding: 12px; border: 1px solid var(--divider); background: var(--panel-raised); }
 .expedition-overlay .flow-status { font-size: 13px; line-height: 1.5; }
 
@@ -620,8 +643,80 @@ button, .dungeon-card, .difficulty-choice label, .skill-choice-card, .talent-opt
   .service-content .talent-list { grid-template-columns: 1fr; }
   .service-window-hint { min-height: 36px; padding: 6px 12px; font-size: 11px; }
   #service-window[data-service="loren"] #launch-button { right: 12px; bottom: 40px; width: min(210px, calc(100% - 24px)); }
-  .expedition-overlay { top: 8px; right: 8px; bottom: calc(var(--hud-height) + 8px); width: min(340px, calc(100vw - 16px)); }
+  .expedition-overlay { top: 128px; right: 8px; bottom: calc(var(--hud-height) + 8px); width: min(340px, calc(100vw - 16px)); }
   .camp-interaction-hint { bottom: calc(var(--hud-height) + 12px); padding: 8px 10px; font-size: 12px; }
+
+}
+@media (max-width: 720px), (max-width: 1024px) and (any-pointer: coarse) {
+  .touch-controls {
+    position: absolute;
+    z-index: 18;
+    right: 12px;
+    bottom: calc(var(--hud-height) + 12px);
+    left: 12px;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .touch-movement, .touch-actions {
+    display: grid;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .touch-movement { grid-template-columns: repeat(2, 48px); }
+  .touch-actions {
+    grid-template-columns: repeat(4, 48px);
+    grid-template-rows: repeat(2, 48px);
+    align-items: end;
+  }
+  .touch-controls[data-scene="Camp"] .touch-actions {
+    grid-template-columns: max-content;
+    grid-template-rows: auto;
+  }
+  .touch-button {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border: 1px solid rgb(255 243 221 / 48%);
+    border-radius: 50%;
+    background: rgb(28 29 36 / 84%);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .touch-button:active, .touch-button.is-held {
+    transform: translateY(1px);
+    border-color: var(--focus);
+    background: rgb(255 177 43 / 88%);
+    color: var(--ink);
+  }
+  .touch-direction {
+    border-radius: 7px;
+    color: #d7ed5c;
+    font-size: 22px;
+  }
+  .touch-small {
+    min-width: 38px;
+    min-height: 38px;
+    align-self: center;
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .touch-light { border-color: #d7ed5c; }
+  .touch-heavy { border-color: var(--focus); }
+  .touch-parry { border-color: var(--resource); }
+  .touch-dodge { border-color: #d4c9a9; }
+  .touch-skill { border-color: #8fc1bc; }
+  .touch-controls[data-paused="true"] [data-touch-action]:not([data-touch-action="pause"]) {
+    visibility: hidden;
+  }
 }
 @media (max-width: 480px) {
   :root { --hud-height: 208px; }
@@ -649,6 +744,11 @@ button, .dungeon-card, .difficulty-choice label, .skill-choice-card, .talent-opt
   .scene-heading { max-width: 48vw; }
   .scene-heading h2 { font-size: 14px; }
   #location-label { max-width: 100%; font-size: 10px; }
+  .touch-controls { right: 8px; bottom: calc(var(--hud-height) + 8px); left: 8px; }
+  .touch-movement { grid-template-columns: repeat(2, 40px); gap: 5px; }
+  .touch-actions { grid-template-columns: repeat(4, 40px); grid-template-rows: repeat(2, 40px); gap: 4px; }
+  .touch-button { min-width: 40px; min-height: 40px; font-size: 13px; }
+  .touch-small { min-width: 34px; min-height: 34px; font-size: 11px; }
 }
 @media (max-height: 400px) and (min-width: 481px) {
   :root { --hud-height: 160px; }
@@ -658,6 +758,61 @@ button, .dungeon-card, .difficulty-choice label, .skill-choice-card, .talent-opt
   .hud-controls-list { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
   .hud-controls-list > span { gap: 2px; font-size: 9px; }
   .hud-controls kbd { min-width: 17px; min-height: 18px; padding: 1px 3px; font-size: 9px; }
+  .expedition-overlay .pause-section { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+  .expedition-overlay .pause-section > .section-title { display: none; }
+  .expedition-overlay .pause-section > button { min-height: 36px; }
+}
+@media (max-width: 1024px) and (max-height: 500px) {
+  body[data-touch-controls="true"] { --hud-height: 100px; }
+  body[data-touch-controls="true"] .hud-strip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 6px 12px;
+    padding: 6px 12px;
+  }
+  body[data-touch-controls="true"] .hud-controls,
+  body[data-touch-controls="true"] .scene-footer,
+  body[data-touch-controls="true"] .scene-heading { display: none; }
+  body[data-touch-controls="true"] .hud-status { grid-column: 1; grid-row: 1; }
+  body[data-touch-controls="true"] .hud-gear { grid-column: 2; grid-row: 1; border-left: 1px solid var(--divider); }
+  body[data-touch-controls="true"] .hud-status .status-section {
+    grid-template-rows: auto 3px auto 12px 12px 12px;
+    row-gap: 1px;
+  }
+  body[data-touch-controls="true"] .hud-status .section-title h2,
+  body[data-touch-controls="true"] .hud-weapon strong { font-size: 12px; }
+  body[data-touch-controls="true"] .hud-status .section-title > span,
+  body[data-touch-controls="true"] .hud-status .meter-caption,
+  body[data-touch-controls="true"] .hud-status .resource-row,
+  body[data-touch-controls="true"] .hud-status .focus-row,
+  body[data-touch-controls="true"] #hud-skill-slot #character-skill-state { font-size: 10px; }
+  body[data-touch-controls="true"] .touch-controls {
+    z-index: 20;
+    right: 10px;
+    bottom: calc(var(--hud-height) + 8px);
+    left: 10px;
+  }
+  body[data-touch-controls="true"] .touch-actions {
+    grid-template-columns: repeat(4, 40px);
+    grid-template-rows: repeat(2, 40px);
+    gap: 4px;
+    margin-left: auto;
+  }
+  body[data-touch-controls="true"] .touch-movement {
+    position: fixed;
+    top: 48px;
+    left: 10px;
+    grid-template-columns: repeat(2, 40px);
+    gap: 5px;
+  }
+  body[data-touch-controls="true"] .touch-button { min-width: 40px; min-height: 40px; font-size: 13px; }
+  body[data-touch-controls="true"] .touch-small { min-width: 34px; min-height: 34px; font-size: 11px; }
+  body[data-touch-controls="true"] .expedition-overlay { z-index: 19; top: 8px; right: 8px; bottom: calc(var(--hud-height) + 100px); }
+  body[data-touch-controls="true"] .expedition-overlay .run-buttons { display: none; }
+  body[data-touch-controls="true"] .expedition-overlay .field-panel { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  body[data-touch-controls="true"] .expedition-overlay .field-panel > .section-title,
+  body[data-touch-controls="true"] .expedition-overlay .field-panel > .weapon-line { display: none; }
+  body[data-touch-controls="true"] .expedition-overlay .pause-section { padding: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
@@ -668,7 +823,7 @@ body, .app-shell { background: var(--ink); color: var(--text); }
 .play-column, .game-frame { background: var(--ink); }
 .scene-heading, .scene-footer, .hud-strip,
 .service-window, .error-window,
-.expedition-overlay .field-panel, .expedition-overlay .pause-panel { color: var(--text); }
+  .expedition-overlay .field-panel, .expedition-overlay .pause-section { color: var(--text); }
 .scene-heading, .scene-footer { border-color: var(--edge); background: rgb(28 29 36 / 94%); }
 .scene-footer #run-phase { color: var(--focus); }
 .hud-strip { border-top-color: var(--edge); background: var(--ink); }

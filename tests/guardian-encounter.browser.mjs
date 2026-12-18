@@ -222,6 +222,74 @@ async function strikeGuardian(page) {
   }
 }
 
+async function readActualContact(page, kind, attackId) {
+  return page.evaluate(({ kind, attackId }) => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const eventType = kind === 'guardian_hit' ? 'guardian_hit' : 'player_hit';
+    const event = scene.combatEvents.findLast(item => item.type === eventType && item.attackId === attackId);
+    const effect = scene.contactEffects.findLast(item => item.kind === kind && item.tick === event?.tick);
+    const sourceSide = kind === 'guardian_hit'
+      ? Math.sign(scene.player.body.center.x - scene.guardian.x) || scene.guardian.direction || 1
+      : -Math.sign(scene.guardian.direction) || scene.lastAction.direction;
+    const expected = kind === 'guardian_hit'
+      ? { x: scene.guardian.x + sourceSide * 20, y: scene.guardian.y - 12 }
+      : { x: scene.player.body.center.x + sourceSide * 10, y: scene.player.body.center.y };
+    return {
+      event,
+      effect,
+      simulationTick: scene.metrics.simulationTicks,
+      expected: { x: Math.round(expected.x), y: Math.round(expected.y), sourceSide },
+      playerTinted: Boolean(scene.player.isTinted),
+      playerAction: scene.lastAction.kind,
+      feedbackVisible: scene.playerFeedback.visible,
+      feedbackText: scene.playerFeedback.text,
+    };
+  }, { kind, attackId });
+}
+
+function assertActualContact(contact, kind, attackId) {
+  assert.ok(contact.event, kind + ' must come from a real combat event');
+  assert.ok(contact.effect, kind + ' must create a contact effect on the same simulation tick');
+  assert.equal(contact.event.attackId, attackId);
+  assert.equal(contact.effect.tick, contact.event.tick);
+  assert.equal(contact.simulationTick, contact.event.tick);
+  assert.equal(contact.effect.x, contact.expected.x);
+  assert.equal(contact.effect.y, contact.expected.y);
+  assert.equal(contact.effect.sourceSide, contact.expected.sourceSide);
+}
+
+async function feedbackPixelDifference(page, screenshotPath) {
+  const nextPaint = () => page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const pixels = async () => {
+    const image = await page.screenshot();
+    return page.evaluate(async encoded => {
+      const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + encoded)).blob());
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(bitmap, 0, 0);
+      return Array.from(context.getImageData(0, 0, canvas.width, canvas.height).data);
+    }, image.toString('base64'));
+  };
+  await nextPaint(page);
+  await page.screenshot({ path: screenshotPath, fullPage: true });
+  const visible = await pixels();
+  await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').playerFeedback.setVisible(false));
+  try {
+    await nextPaint(page);
+    const hidden = await pixels();
+    let changed = 0;
+    for (let index = 0; index < visible.length; index += 4) {
+      if (Math.abs(visible[index] - hidden[index]) + Math.abs(visible[index + 1] - hidden[index + 1])
+        + Math.abs(visible[index + 2] - hidden[index + 2]) > 36) changed += 1;
+    }
+    return changed;
+  } finally {
+    await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').playerFeedback.setVisible(true));
+  }
+}
+
 async function setGuardianFixture(page, { health = 12, moveIndex = 0, guard = 2, protectedUntil = 0 } = {}) {
   const guardian = createGuardianEncounter('guardian', { x: 820, y: 422 });
   guardian.health = health; guardian.moveIndex = moveIndex; guardian.stage = health <= 6 ? 2 : 1;
@@ -247,10 +315,22 @@ async function verifyCounters(browser, url, weaponId) {
     await approachGuardian(page);
     await counterMove(page, 'stoneSlash');
     assert.equal((await snapshot(page)).guardian.countersTowardCore, 1);
-    await counterMove(page, 'sigilArrow');
+    const reflectedCounter = await counterMove(page, 'sigilArrow');
+    const reflectContact = await page.evaluate(tick => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const effect = scene.contactEffects.findLast(candidate => candidate.kind === 'reflect' && candidate.tick === tick);
+      return effect ? { ...effect } : null;
+    }, reflectedCounter.tick);
+    assert.ok(reflectContact, 'a real reflected sigil arrow must create a reflect contact effect');
+    assert.equal(reflectContact.tick, reflectedCounter.tick);
+    assert.ok(Number.isFinite(reflectContact.x) && Number.isFinite(reflectContact.y));
+    assert.notEqual(reflectContact.sourceSide, 0);
     await waitFor(page, () => window.__nekaFormal.snapshot().guardian.health === 11);
     const reflected = (await snapshot(page)).combatEvents.find(event => event.type === 'guardian_hit' && event.attackId.endsWith(':reflected'));
     assert.ok(reflected, 'reflection must travel back and hit the guardian');
+    const reflectedContact = await readActualContact(page, 'guardian_hit', reflected.attackId);
+    assertActualContact(reflectedContact, 'guardian_hit', reflected.attackId);
+    await page.screenshot({ path: path.join(evidence, weaponId + '-real-reflection-contact.png'), fullPage: true });
     await page.screenshot({ path: path.join(evidence, weaponId + '-reflection.png'), fullPage: true });
     const third = await counterMove(page, 'stoneSlash');
     assert.equal(third.coreOpened, true);
@@ -260,11 +340,71 @@ async function verifyCounters(browser, url, weaponId) {
     await strikeGuardian(page);
     const hit = (await snapshot(page)).combatEvents.find(event => event.type === 'guardian_hit' && !event.attackId.endsWith(':reflected'));
     assert.equal(hit.damage, 3); assert.equal(hit.bonusDamage, 1);
+    const coreContact = await readActualContact(page, 'guardian_hit', hit.attackId);
+    assertActualContact(coreContact, 'guardian_hit', hit.attackId);
+    await page.screenshot({ path: path.join(evidence, weaponId + '-real-core-hit-contact.png'), fullPage: true });
     await page.screenshot({ path: path.join(evidence, weaponId + '-core-hit.png'), fullPage: true });
     assert.equal((await snapshot(page)).playerCombat.guard, 2);
     assert.deepEqual(errors, []);
     return { weapon: weaponId, parry: true, realReflectionHit: true, threeCountersExpose: true, heavyCoreDamage: 3,
+      realGuardianContacts: { reflection: { counter: reflectedCounter, contact: reflectContact, hit: reflectedContact }, coreHit: coreContact },
       timing: await page.evaluate(() => window.__guardianObservation.inputs), errors };
+  } finally { await context.close(); }
+}
+
+async function verifyActualPlayerHit(browser, url) {
+  const { context, page, errors } = await fixture(browser, url, checkpointSave());
+  try {
+    await enter(page);
+    const start = await snapshot(page);
+    assert.equal(start.playerCombat.guard, 2, 'the checkpoint enters the boss encounter with two guard');
+    await page.keyboard.down('a');
+    try {
+      await waitFor(page, x => window.__nekaFormal.snapshot().player.x <= x - 12, start.player.x);
+    } finally { await page.keyboard.up('a'); }
+    await waitFor(page, () => {
+      const state = window.__nekaFormal.snapshot();
+      return state.guardian.moveId === 'stoneSlash' && state.guardian.phase === 'telegraph'
+        && state.combat.kind === 'idle';
+    });
+    const telegraph = await snapshot(page);
+    const attackId = telegraph.guardian.attackId;
+    assert.ok(telegraph.combatEvents.some(event =>
+      event.type === 'guardian_telegraph' && event.attackId === attackId && event.moveId === 'stoneSlash'));
+    await page.screenshot({ path: path.join(evidence, 'player-real-boss-hit-telegraph.png'), fullPage: true });
+    await waitFor(page, id => window.__nekaFormal.snapshot().combatEvents.some(event =>
+      event.type === 'player_hit' && event.enemyId === 'guardian' && event.attackId === id), attackId);
+    const state = await snapshot(page);
+    const contact = await readActualContact(page, 'player_hit', attackId);
+    assertActualContact(contact, 'player_hit', attackId);
+    assert.equal(state.playerCombat.guard, 1, 'the unavoided natural slash spends one guard');
+    assert.equal(contact.event.damage, 1);
+    assert.equal(contact.playerTinted, true, 'the player flashes on the real hit tick');
+    assert.equal(contact.playerAction, 'hurt', 'the hurt pose is active on the real hit tick');
+    assert.equal(contact.feedbackVisible, true);
+    assert.match(contact.feedbackText, /护势/);
+    const feedbackPixels = await feedbackPixelDifference(page,
+      path.join(evidence, 'player-real-boss-hit-contact.png'));
+    const feedbackBounds = await page.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const bounds = scene.playerFeedback.getBounds();
+      return { x: scene.playerFeedback.x, y: scene.playerFeedback.y, width: bounds.width, height: bounds.height,
+        depth: scene.playerFeedback.depth, visible: scene.playerFeedback.visible, cameraZoom: scene.cameras.main.zoom };
+    });
+    assert.ok(feedbackPixels > 4, 'the real hit message changes visible screen pixels: '
+      + JSON.stringify({ feedbackPixels, feedbackBounds }));
+    assert.deepEqual(errors, []);
+    return {
+      checkpointSeeded: true,
+      actorStateOverrides: 0,
+      input: 'A movement followed by an unavoided natural stoneSlash',
+      attackId,
+      guardBefore: start.playerCombat.guard,
+      guardAfter: state.playerCombat.guard,
+      contact,
+      feedbackPixels,
+      errors,
+    };
   } finally { await context.close(); }
 }
 
@@ -653,11 +793,12 @@ try {
   const entry = await verifyEntry(browser, started.url);
   const counters = [];
   for (const weapon of ['blade', 'bow']) counters.push(await verifyCounters(browser, started.url, weapon));
+  const playerHit = await verifyActualPlayerHit(browser, started.url);
   const thunder = await verifyThunder(browser, started.url);
   const headHits = await verifyHeadHits(browser, started.url);
   const transactions = await verifyVictoryTransactions(browser, started.url);
-  await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify({ browser: browser.version(), phaser: '4.2.1', viewport: { width: 1280, height: 720 }, validationMode: 'component fixtures set initial positions, health and moves; real input produces damage, pickup and settlements; simulation ticks are held during browser transport; full input routes are recorded separately', entry, counters, thunder, headHits, transactions }, null, 2) + '\n');
-  console.log('Guardian entry, blade/bow counters, real reflection/core damage, thunder responses, revives and final failure passed.');
+  await writeFile(path.join(evidence, 'acceptance.json'), JSON.stringify({ browser: browser.version(), phaser: '4.2.1', viewport: { width: 1280, height: 720 }, validationMode: 'component fixtures set initial positions, health and moves; real input produces damage, pickup and settlements; simulation ticks are held between observations; live contact effects are checked on real keyboard routes; full input routes are recorded separately', entry, counters, playerHit, thunder, headHits, transactions }, null, 2) + '\n');
+  console.log('Guardian entry, real blade/bow reflection and core-hit contacts, natural player-hit feedback, thunder responses, revives and final failure passed.');
   }
   const routes = [];
   for (const weapon of ['blade', 'bow']) routes.push(await verifyFullRoute(browser, started.url, weapon));

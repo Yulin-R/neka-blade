@@ -1,0 +1,11 @@
+Use case: stylized-concept
+Asset type: full-body character design reference for a 2D pixel-art action-game NPC
+Primary request: Create an original NEKA-BLADE camp training mentor named Lanzhi. Use a compact short-bodied, large-headed silhouette with a steady athletic stance, compact torso, short sturdy legs and thick simple boots. Give the mentor a tied headband, short training jacket with rolled sleeves, narrow warm-ochre sash, restrained leg wraps, small close-to-body hands, and a wooden practice staff held diagonally near the shoulder. Include one modest cloth practice target in the background to make the training role clear.
+Scene/backdrop: quiet fantasy camp training corner, simple ground and a small cloth target; keep the backdrop secondary.
+Composition/framing: one front-facing full figure, centered, both feet and staff fully visible, generous clear space around the silhouette; readable when reduced to a small sprite.
+Style/medium: crisp chunky pixel art with hard pixel edges, dark outline, sparse readable pixel clusters, restrained shading and simple color blocks; broad moody fantasy action-game direction while remaining original.
+Lighting/mood: cool dusk camp light with a small warm accent on the sash and staff wraps.
+Color palette: deep indigo and blue-gray clothing, charcoal outline, muted warm ochre / rust accents; no dominant green.
+Materials/textures: simple cloth blocks, wrapped grip, worn wood; minimal texture.
+Constraints: preserve compact proportions and short legs; profession must read from the staff, wraps and target; keep hands small and close to the held object; no long limbs or oversized hands.
+Avoid: text, labels, logo, watermark, UI, additional people, armor, combat weapons, long legs, giant hands, smooth vector art, 3D render, photorealism, green-dominant palette.

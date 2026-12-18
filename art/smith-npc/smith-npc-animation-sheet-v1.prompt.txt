@@ -1,0 +1,4 @@
+Use case: stylized-concept
+Asset type: motion reference sheet for a 2D pixel-art NPC
+Primary request: Create an original blacksmith animation reference strip for the same compact female blacksmith design. Show six separate full-body front-facing key poses in one clean horizontal sheet with equal spacing: idle breathing with hammer lowered, greet turning toward the player, lift hammer overhead, hammer descending toward anvil, impact with a few readable orange sparks, and reset to grounded stance.
+Constraints: keep the silhouette, clothing, apron, cap, tool belt and proportions identical across frames; hard pixel edges, dark outlines, sparse clusters, simple color blocks; no labels, text, arrows, UI, watermark, extra characters, long limbs, oversized hands or smooth vector rendering.
