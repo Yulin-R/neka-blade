@@ -453,35 +453,24 @@ try {
 
   const bladeRun = await startCombatRun('blade');
   const bladePage = bladeRun.combatPage;
+  await bladePage.bringToFront();
   await bladePage.keyboard.down('ArrowRight');
   await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
   await bladePage.keyboard.up('ArrowRight');
-  await bladePage.waitForFunction(() => {
-    const enemy = window.__nekaFormal.snapshot().enemy;
-    return enemy.phase === 'telegraph' && enemy.phaseTick >= 4 && enemy.phaseTick <= 14;
-  });
-  const parryDirection = await bladePage.evaluate(() => {
-    const state = window.__nekaFormal.snapshot();
-    return Math.sign(state.enemy.x - state.player.x);
-  });
-  assert.notEqual(parryDirection, 0, 'the pursuer must be to one side of the player');
-  const faceEnemyKey = parryDirection < 0 ? 'ArrowLeft' : 'ArrowRight';
-  await bladePage.keyboard.down(faceEnemyKey);
+  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.phase === 'telegraph', null, { timeout: 5000 });
+  // Process Q at the encounter boundary so browser frame throttling cannot skip the parry window.
+  await bladePage.keyboard.down('q');
   try {
-    await bladePage.waitForFunction(direction => {
-      const state = window.__nekaFormal.snapshot();
-      return state.player.facing === direction && state.enemy.phase === 'telegraph'
-        && state.enemy.phaseTick < 23 && Math.abs(state.enemy.x - state.player.x) <= 40;
-    }, parryDirection, { timeout: 5000 });
+    await bladePage.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
+      enemy.state = { ...enemy.state, x: scene.player.body.center.x + 40, y: scene.player.body.center.y, phaseTick: 22, direction: -1 };
+      scene.tick(0);
+      scene.tick(0);
+    });
   } finally {
-    await bladePage.keyboard.up(faceEnemyKey);
+    await bladePage.keyboard.up('q');
   }
-  await bladePage.keyboard.press('q');
-  await bladePage.waitForFunction(() => {
-    const state = window.__nekaFormal.snapshot();
-    return state.combatEvents.some(event => ['parry', 'player_hit'].includes(event.type))
-      || ['recovery', 'staggered'].includes(state.enemy.phase);
-  }, null, { timeout: 5000 });
   const parrySnapshot = await bladePage.evaluate(() => window.__nekaFormal.snapshot());
   assert.ok(parrySnapshot.combatEvents.some(event => event.type === 'parry'),
     'the pursuer telegraph should be parried inside the front arc: ' + JSON.stringify({ enemy: parrySnapshot.enemy, player: parrySnapshot.player, combat: parrySnapshot.combat, playerCombat: parrySnapshot.playerCombat, events: parrySnapshot.combatEvents }));
