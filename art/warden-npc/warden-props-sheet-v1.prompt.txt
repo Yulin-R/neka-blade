@@ -1,0 +1,9 @@
+Use case: stylized-concept
+Asset type: profession prop reference sheet for a 2D pixel-art fantasy camp warden
+Primary request: Create a clean, generously spaced pixel-art prop sheet for a camp map warden. Include only these readable objects: one folded parchment route map, one small open tabletop field chart with a few abstract route lines but no labels, one leather map tube with strap, one plain narrow travel staff, and one short writing pen. Show clear silhouettes and practical construction; do not add weapons or armor.
+Style/medium: Crisp chunky pixel art, hard edges, dark outlines, sparse readable pixel clusters, restrained shading, and simple color blocks. Each prop should be suitable as visual reference for a small 2D game sprite.
+Composition/framing: Arrange the five separate objects with generous space on a plain deep slate-blue background. Use simple front or three-quarter views; keep all props fully inside the canvas.
+Lighting/mood: Cool low camp light with restrained warm highlights on parchment and brass fasteners.
+Color palette: Parchment, charcoal, midnight navy, slate blue, muted brown leather, small brass and tiny cyan accents. Avoid green-dominant colors.
+Constraints: The map, tube, staff and pen must remain distinct and readable when reduced. Keep map details abstract and sparse so they do not become text.
+Avoid: characters, text, letters, numbers, logos, watermark, UI, border, extra props, weapons, photorealism, 3D rendering, smooth vector art, dense clutter.

@@ -1,0 +1,10 @@
+Use case: stylized-concept
+Asset type: character key art reference for a 2D pixel-art game NPC
+Primary request: Create an original full-body female blacksmith NPC for NEKA-BLADE. Compact short-bodied large-headed silhouette, broad shoulders, short sturdy legs, low forge cap with brass side plates, red-brown cropped hair, deep charcoal and cobalt work clothes, thick warm brown leather apron, narrow tool belt, wrapped forearms, heavy work boots, small hammer held close.
+Scene/backdrop: quiet fantasy camp forge corner with a low stone anvil, brazier and a few hanging tools behind her.
+Composition/framing: front-facing, centered, full figure and feet visible, clear breathing room.
+Style/medium: crisp chunky pixel art, hard edges, dark outline, sparse readable pixel clusters, restrained shading, simple color blocks.
+Lighting/mood: cool blue-violet camp shadow with a small warm orange forge glow.
+Color palette: charcoal, steel blue, muted cobalt, warm leather brown, brass, tiny orange ember accents; avoid dominant green.
+Constraints: keep proportions compact and coordinated, hands small and close to the tools, profession obvious through apron, hammer, anvil and tool belt.
+Avoid: text, logos, watermark, UI, extra people, weapons except work hammer, long legs, oversized hands, smooth vector art, 3D render, photorealism, muddy green palette.

@@ -1,0 +1,585 @@
+{
+  "pages": [
+    {
+      "id": "npcs",
+      "eyebrow": "CAMP NPCs · CHARACTER REFERENCES",
+      "title": "营地 NPC 设定",
+      "intro": "集中查看正式营地角色的概念设定、动作参考和职业道具。概念图用于美术制作，不代表已接入运行时图集。",
+      "groups": [
+        {
+          "title": "弥露 · 档案员",
+          "description": "短身蓝紫兜帽造型、账本开合关键姿势与档案角道具参考。",
+          "assets": [
+            {
+              "title": "档案员全身正面设定",
+              "path": "art/archivist-npc/archivist-npc-front.png",
+              "alt": "弥露档案员全身正面设定图",
+              "note": "兜帽、短身比例与蓝紫色彩基准",
+              "status": "角色设定参考"
+            },
+            {
+              "title": "档案员动作参考条",
+              "path": "art/archivist-npc/archivist-npc-animation-sheet.png",
+              "alt": "弥露档案员动作参考条",
+              "note": "账本从左向右展开与收拢姿态参考",
+              "status": "动作参考"
+            },
+            {
+              "title": "档案道具参考",
+              "path": "art/archivist-npc/archive-props-sheet.png",
+              "alt": "档案架卷宗账本与灯具参考",
+              "note": "档案架、卷宗、账本和营地灯具",
+              "status": "职业道具参考"
+            }
+          ]
+        },
+        {
+          "title": "布洛 · 铁匠",
+          "description": "统一短身、大头、宽肩比例；动作条用于锤击关键姿势，道具稿明确锻造职业识别。",
+          "assets": [
+            {
+              "title": "铁匠全身正面设定",
+              "path": "art/smith-npc/smith-npc-front-v2.png",
+              "prompt": "art/smith-npc/smith-npc-front-v2.prompt.txt",
+              "alt": "布洛铁匠短身大头全身正面像素设定",
+              "note": "低炉帽、宽肩、厚围裙与工具带",
+              "status": "角色设定参考"
+            },
+            {
+              "title": "铁匠锤击动作参考条",
+              "path": "art/smith-npc/smith-npc-animation-sheet-v1.png",
+              "prompt": "art/smith-npc/smith-npc-animation-sheet-v1.prompt.txt",
+              "alt": "布洛铁匠六姿态锤击动作参考条",
+              "note": "待机、迎接、抬锤、下砸、火星、复位",
+              "status": "动作参考"
+            },
+            {
+              "title": "锻造道具参考",
+              "path": "art/smith-npc/smith-props-sheet-v1.png",
+              "prompt": "art/smith-npc/smith-props-sheet-v1.prompt.txt",
+              "alt": "铁砧火盆工作锤工具带与钢坯像素道具参考",
+              "note": "铁砧、火盆、工具、煤桶与钢坯",
+              "status": "职业道具参考"
+            },
+            {
+              "title": "铁匠首轮概念图",
+              "path": "art/smith-npc/smith-npc-concept-v1.png",
+              "prompt": "art/smith-npc/smith-npc-concept-v1.prompt.txt",
+              "alt": "布洛铁匠首轮概念图",
+              "note": "造型迭代历史对照",
+              "status": "历史设定参考"
+            }
+          ]
+        },
+        {
+          "title": "岚枝 · 导师",
+          "description": "束头巾、短练功衣、绑腿与木练习杆；动作参考侧重检查布靶和非战斗教学示范。",
+          "assets": [
+            {
+              "title": "训练导师全身正面设定",
+              "path": "art/trainer-npc/trainer-npc-front-v1.png",
+              "prompt": "art/trainer-npc/trainer-npc-front-v1.prompt.txt",
+              "alt": "岚枝训练导师全身正面像素设定，含头巾、短练功衣、绑腿和练习杆",
+              "note": "束头巾、卷袖、短身比例和蓝灰暖赭配色",
+              "status": "角色设定参考"
+            },
+            {
+              "title": "训练导师六姿态动作参考",
+              "path": "art/trainer-npc/trainer-npc-animation-sheet-v1.png",
+              "prompt": "art/trainer-npc/trainer-npc-animation-sheet-v1.prompt.txt",
+              "alt": "岚枝调整握位、检查布靶、回应、放低练习杆、示范和复位动作",
+              "note": "动作仅供营地教学演出，不表示战斗行为",
+              "status": "动作参考"
+            },
+            {
+              "title": "训练器械与布靶道具参考",
+              "path": "art/trainer-npc/trainer-props-sheet-v1.png",
+              "prompt": "art/trainer-npc/trainer-props-sheet-v1.prompt.txt",
+              "alt": "木练习杆、木刀、绑腿、护腕和布训练靶",
+              "note": "训练杆、木刀、绑带和布靶识别稿",
+              "status": "职业道具参考"
+            }
+          ]
+        },
+        {
+          "title": "洛恩 · 守卫",
+          "description": "短腿紧凑巡守者模型，动作围绕查图、停笔回应、收笔指路和复位。",
+          "assets": [
+            {
+              "title": "守卫全身正面设定",
+              "path": "art/warden-npc/warden-npc-front-v2.png",
+              "prompt": "art/warden-npc/warden-npc-front-v2.prompt.txt",
+              "alt": "洛恩紧凑比例全身正面设定，含非对称披肩、图筒和旅行杖",
+              "note": "采用 v2 比例稿；腿短于躯干，保留分片外套和地图道具",
+              "status": "角色设定参考"
+            },
+            {
+              "title": "守卫查图与指路动作参考",
+              "path": "art/warden-npc/warden-npc-animation-sheet-v1.png",
+              "prompt": "art/warden-npc/warden-npc-animation-sheet-v1.prompt.txt",
+              "alt": "洛恩查阅地图、停笔、回应、抬身指路和复位六个动作姿态",
+              "note": "以 v2 紧凑角色比例重绘的六姿态动作参考",
+              "status": "动作参考"
+            },
+            {
+              "title": "地图桌与巡守道具参考",
+              "path": "art/warden-npc/warden-props-sheet-v1.png",
+              "prompt": "art/warden-npc/warden-props-sheet-v1.prompt.txt",
+              "alt": "折叠地图、路线图、地图筒、书写笔和旅行杖",
+              "note": "洛恩职业道具分件参考，不是运行时图集",
+              "status": "职业道具参考"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "characters",
+      "eyebrow": "CHARACTER & WEAPON DESIGN",
+      "title": "角色与武器",
+      "intro": "角色比例稿与六类武器设计稿。卡片显示 PNG 导出图，可打开 SVG 源稿查看矢量版本。",
+      "groups": [
+        {
+          "title": "角色设定",
+          "description": "正式浪客比例基准与星术师三视图参考。",
+          "assets": [
+            {
+              "title": "第三版角色阵列",
+              "path": "docs/design/character-references-20261210/revision3/lineup.png",
+              "source": "docs/design/character-references-20261210/revision3/lineup.svg",
+              "alt": "第三版角色阵列，含浪客正面比例基准",
+              "note": "采用的角色比例与正面轮廓基准",
+              "status": "设计源稿"
+            },
+            {
+              "title": "星术师三视图",
+              "path": "docs/design/character-references-20261210/revision3/mystic-views.png",
+              "source": "docs/design/character-references-20261210/revision3/mystic-views.svg",
+              "alt": "星术师正面、侧面和背面三视图",
+              "note": "用于角色侧背比例与装备结构参考",
+              "status": "设计源稿"
+            },
+            {
+              "title": "星术师原生比例",
+              "path": "docs/design/character-references-20261210/revision3/mystic-native.png",
+              "source": "docs/design/character-references-20261210/revision3/mystic-native.svg",
+              "alt": "星术师原生像素比例角色稿",
+              "note": "检查小尺寸像素轮廓和角色比例",
+              "status": "比例检查"
+            },
+            {
+              "title": "角色原生像素比例",
+              "path": "docs/design/character-references-20261210/revision3/native-scale.png",
+              "source": "docs/design/character-references-20261210/revision3/native-scale.svg",
+              "alt": "角色参考稿原生像素比例检查",
+              "note": "原生尺寸下的轮廓可读性对照",
+              "status": "比例检查"
+            }
+          ]
+        },
+        {
+          "title": "武器设定",
+          "description": "六类武器外形稿、总览、角色握持适配与原生比例检查。",
+          "assets": [
+            {
+              "title": "武器总览",
+              "path": "docs/design/weapon-references-20261210/weapons.png",
+              "source": "docs/design/weapon-references-20261210/weapons.svg",
+              "alt": "六类武器设计总览",
+              "note": "正式武器绘制几何的视觉参考",
+              "status": "设计源稿"
+            },
+            {
+              "title": "巡行刀",
+              "path": "docs/design/weapon-references-20261210/blade.png",
+              "source": "docs/design/weapon-references-20261210/blade.svg",
+              "alt": "巡行刀武器外形设计",
+              "note": "短刃外形与刀身比例",
+              "status": "设计源稿"
+            },
+            {
+              "title": "弓",
+              "path": "docs/design/weapon-references-20261210/bow.png",
+              "source": "docs/design/weapon-references-20261210/bow.svg",
+              "alt": "弓武器外形设计",
+              "note": "弓身与弓弦轮廓",
+              "status": "设计源稿"
+            },
+            {
+              "title": "长柄",
+              "path": "docs/design/weapon-references-20261210/longblade.png",
+              "source": "docs/design/weapon-references-20261210/longblade.svg",
+              "alt": "长柄武器外形设计",
+              "note": "长柄武器长度和刃部结构",
+              "status": "设计源稿"
+            },
+            {
+              "title": "重锤",
+              "path": "docs/design/weapon-references-20261210/hammer.png",
+              "source": "docs/design/weapon-references-20261210/hammer.svg",
+              "alt": "重锤武器外形设计",
+              "note": "锤头体量与握柄比例",
+              "status": "设计源稿"
+            },
+            {
+              "title": "细剑",
+              "path": "docs/design/weapon-references-20261210/rapier.png",
+              "source": "docs/design/weapon-references-20261210/rapier.svg",
+              "alt": "细剑武器外形设计",
+              "note": "护手与细长剑身轮廓",
+              "status": "设计源稿"
+            },
+            {
+              "title": "法杖",
+              "path": "docs/design/weapon-references-20261210/staff.png",
+              "source": "docs/design/weapon-references-20261210/staff.svg",
+              "alt": "法杖武器外形设计",
+              "note": "杖头与法术发射方向参考",
+              "status": "设计源稿"
+            },
+            {
+              "title": "人物握持适配",
+              "path": "docs/design/weapon-references-20261210/fits.png",
+              "source": "docs/design/weapon-references-20261210/fits.svg",
+              "alt": "多类武器与浪客角色的握持适配图",
+              "note": "武器锚点、持握姿态与角色比例",
+              "status": "适配参考"
+            },
+            {
+              "title": "武器原生像素比例",
+              "path": "docs/design/weapon-references-20261210/native-scale.png",
+              "source": "docs/design/weapon-references-20261210/native-scale.svg",
+              "alt": "武器原生像素比例对照",
+              "note": "不同武器在游戏角色尺寸下的可读性",
+              "status": "比例检查"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "eyebrow": "FOREST COURT · ENVIRONMENT ART",
+      "title": "森之王庭",
+      "intro": "标注正式游戏加载的场景纹理，并展示烘焙、法线、阴影和场景预览等制作资产。",
+      "groups": [
+        {
+          "title": "正式运行时使用",
+          "description": "BootScene 载入背景层、地形图集、道具图集和角色参考纹理；浪客实际外观由程序绘制。",
+          "assets": [
+            {
+              "title": "天空背景",
+              "path": "art/forest-court/assets/background-sky.png",
+              "alt": "森之王庭天空背景纹理",
+              "note": "营地与远征场景背景底层",
+              "status": "运行时"
+            },
+            {
+              "title": "远景背景",
+              "path": "art/forest-court/assets/background-far.png",
+              "alt": "森之王庭远景背景纹理",
+              "note": "背景远景层",
+              "status": "运行时"
+            },
+            {
+              "title": "中景背景",
+              "path": "art/forest-court/assets/background-mid.png",
+              "alt": "森之王庭中景背景纹理",
+              "note": "背景中景层",
+              "status": "运行时"
+            },
+            {
+              "title": "烘焙地形图集",
+              "path": "art/forest-court/assets/terrain-baked.png",
+              "alt": "正式游戏使用的烘焙地形图集",
+              "note": "正式地图的 32×32 地形图块",
+              "status": "运行时"
+            },
+            {
+              "title": "烘焙道具图集",
+              "path": "art/forest-court/assets/props-baked.png",
+              "alt": "正式游戏使用的烘焙环境道具图集",
+              "note": "树木、石块等环境物件",
+              "status": "运行时"
+            },
+            {
+              "title": "浪客碰撞参考纹理",
+              "path": "art/forest-court/assets/reference-hero.png",
+              "alt": "浪客碰撞参考纹理",
+              "note": "供碰撞体使用；正式可见浪客由 Phaser 绘制",
+              "status": "运行时辅助"
+            }
+          ]
+        },
+        {
+          "title": "场景与图层制作资产",
+          "description": "这些图用于美术制作和独立预览，不是正式游戏当前加载的纹理。",
+          "assets": [
+            {
+              "title": "场景预览",
+              "path": "art/forest-court/preview.png",
+              "alt": "森之王庭场景完整预览",
+              "note": "场景综合预览图",
+              "status": "场景预览"
+            },
+            {
+              "title": "地形底色图集",
+              "path": "art/forest-court/assets/terrain.png",
+              "alt": "未烘焙的地形底色图集",
+              "note": "地形光照烘焙前源图",
+              "status": "制作源图"
+            },
+            {
+              "title": "地形法线图",
+              "path": "art/forest-court/assets/terrain-normal.png",
+              "alt": "地形法线贴图",
+              "note": "独立 2D 光照预览使用",
+              "status": "制作贴图"
+            },
+            {
+              "title": "道具底色图集",
+              "path": "art/forest-court/assets/props.png",
+              "alt": "未烘焙的道具底色图集",
+              "note": "环境道具光照烘焙前源图",
+              "status": "制作源图"
+            },
+            {
+              "title": "道具法线图",
+              "path": "art/forest-court/assets/props-normal.png",
+              "alt": "道具法线贴图",
+              "note": "独立 2D 光照预览使用",
+              "status": "制作贴图"
+            },
+            {
+              "title": "角色法线参考",
+              "path": "art/forest-court/assets/reference-hero-normal.png",
+              "alt": "角色参考法线贴图",
+              "note": "独立光照制作资料",
+              "status": "制作贴图"
+            },
+            {
+              "title": "房间阴影",
+              "path": "art/forest-court/assets/sample-room-shadow.png",
+              "alt": "样例房间预计算阴影图",
+              "note": "独立场景预览使用",
+              "status": "制作贴图"
+            },
+            {
+              "title": "光照关闭对照",
+              "path": "art/forest-court/daylight-review/scene-light-off.png",
+              "alt": "森之王庭关闭场景光照的对照预览",
+              "note": "光照效果对照",
+              "status": "预览对照"
+            },
+            {
+              "title": "光照开启对照",
+              "path": "art/forest-court/daylight-review/scene-light-on.png",
+              "alt": "森之王庭开启场景光照的对照预览",
+              "note": "光照效果对照",
+              "status": "预览对照"
+            },
+            {
+              "title": "场景布局检查",
+              "path": "art/forest-court/diagnostics/plan.png",
+              "alt": "森之王庭场景布局诊断图",
+              "note": "制作布局检查",
+              "status": "制作检查"
+            },
+            {
+              "title": "地形底色检查",
+              "path": "art/forest-court/diagnostics/terrain-albedo.png",
+              "alt": "森之王庭地形底色诊断图",
+              "note": "材质烘焙前检查",
+              "status": "制作检查"
+            },
+            {
+              "title": "地形法线检查",
+              "path": "art/forest-court/diagnostics/terrain-normal.png",
+              "alt": "森之王庭地形法线诊断图",
+              "note": "法线方向检查",
+              "status": "制作检查"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "eyebrow": "WORLD MAP · ROUTES & LANDMARKS",
+      "title": "世界地图",
+      "intro": "浏览当前森林区域地图、世界地图、路线图层和地标素材。地图是概念/交互预览；正式远征战斗使用独立房间地图。",
+      "groups": [
+        {
+          "title": "区域与世界地图图层",
+          "description": "底图、路径叠层和地点图标素材。",
+          "assets": [
+            {
+              "title": "森林区域底图",
+              "path": "art/world-map/assets/forest-base.png",
+              "alt": "森林区域地图底图",
+              "note": "区域视图基础地形",
+              "status": "地图源资产"
+            },
+            {
+              "title": "森林区域路线",
+              "path": "art/world-map/assets/forest-routes.png",
+              "alt": "森林区域路线图层",
+              "note": "区域路线与节点连接",
+              "status": "地图源资产"
+            },
+            {
+              "title": "世界底图",
+              "path": "art/world-map/assets/world-base.png",
+              "alt": "游戏世界地图底图",
+              "note": "世界范围基础地形",
+              "status": "地图源资产"
+            },
+            {
+              "title": "世界路线",
+              "path": "art/world-map/assets/world-routes.png",
+              "alt": "游戏世界地图路线图层",
+              "note": "世界地点之间的路径连接",
+              "status": "地图源资产"
+            },
+            {
+              "title": "营地标记",
+              "path": "art/world-map/assets/landmark-camp.png",
+              "alt": "世界地图营地地标图标",
+              "note": "守望营地地图标记",
+              "status": "地标图标"
+            },
+            {
+              "title": "王庭标记",
+              "path": "art/world-map/assets/landmark-court.png",
+              "alt": "世界地图王庭地标图标",
+              "note": "森之王庭地图标记",
+              "status": "地标图标"
+            },
+            {
+              "title": "断碑标记",
+              "path": "art/world-map/assets/landmark-stele.png",
+              "alt": "世界地图断碑地标图标",
+              "note": "断碑外缘地图标记",
+              "status": "地标图标"
+            },
+            {
+              "title": "未知区域标记",
+              "path": "art/world-map/assets/landmark-unknown.png",
+              "alt": "世界地图未知区域标记",
+              "note": "尚未开放地点状态",
+              "status": "地标图标"
+            }
+          ]
+        },
+        {
+          "title": "地图预览与制作检查",
+          "description": "导出的森林/世界地图预览，以及地图光照检查图。",
+          "assets": [
+            {
+              "title": "森林区域地图预览",
+              "path": "art/world-map/forest-preview.png",
+              "alt": "森之王庭区域地图导出预览",
+              "note": "正式营地地图卡片使用此预览图",
+              "status": "页面展示"
+            },
+            {
+              "title": "完整世界地图预览",
+              "path": "art/world-map/world-preview.png",
+              "alt": "游戏世界地图导出预览",
+              "note": "世界地图总览设计稿",
+              "status": "地图预览"
+            },
+            {
+              "title": "森林地图法线检查",
+              "path": "art/world-map/diagnostics/forest-normal.png",
+              "alt": "森林区域地图法线检查图",
+              "note": "地图材质制作检查",
+              "status": "制作检查"
+            },
+            {
+              "title": "世界地图法线检查",
+              "path": "art/world-map/diagnostics/world-normal.png",
+              "alt": "世界地图法线检查图",
+              "note": "地图材质制作检查",
+              "status": "制作检查"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "eyebrow": "UI VISUAL SYSTEM · SCREEN SPECS",
+      "title": "UI 设计",
+      "intro": "五张正式项目 UI 视觉规格示意，以及最初用于方向参考的 Soul’s Remnant 界面截图。",
+      "groups": [
+        {
+          "title": "本项目界面规格",
+          "description": "营地、服务窗、战斗、结算及控件状态方案。",
+          "assets": [
+            {
+              "title": "营地界面规格",
+              "path": "docs/design/ui-visual-system/screens/01-camp.png",
+              "source": "docs/design/ui-visual-system/screens/01-camp.svg",
+              "alt": "NEKA-BLADE 营地 UI 视觉规格",
+              "note": "营地页面布局与信息层级",
+              "status": "项目设计稿"
+            },
+            {
+              "title": "服务窗口规格",
+              "path": "docs/design/ui-visual-system/screens/02-service.png",
+              "source": "docs/design/ui-visual-system/screens/02-service.svg",
+              "alt": "NEKA-BLADE NPC 服务窗口 UI 规格",
+              "note": "NPC 服务界面布局",
+              "status": "项目设计稿"
+            },
+            {
+              "title": "战斗 HUD 规格",
+              "path": "docs/design/ui-visual-system/screens/03-combat.png",
+              "source": "docs/design/ui-visual-system/screens/03-combat.svg",
+              "alt": "NEKA-BLADE 战斗 HUD UI 规格",
+              "note": "战斗状态与操作显示布局",
+              "status": "项目设计稿"
+            },
+            {
+              "title": "结算界面规格",
+              "path": "docs/design/ui-visual-system/screens/04-settlement.png",
+              "source": "docs/design/ui-visual-system/screens/04-settlement.svg",
+              "alt": "NEKA-BLADE 远征结算 UI 规格",
+              "note": "奖励与远征结果展示",
+              "status": "项目设计稿"
+            },
+            {
+              "title": "控件状态规格",
+              "path": "docs/design/ui-visual-system/screens/05-component-states.png",
+              "source": "docs/design/ui-visual-system/screens/05-component-states.svg",
+              "alt": "NEKA-BLADE 控件禁用、悬停和按下状态规格",
+              "note": "按钮和交互控件状态",
+              "status": "项目设计稿"
+            }
+          ]
+        },
+        {
+          "title": "Soul’s Remnant 方向参考",
+          "description": "用于色彩、对比度和像素 UI 氛围的参考图，不是本项目界面截图。",
+          "assets": [
+            {
+              "title": "营地视觉参考",
+              "path": "docs/design/ui-visual-system/references/souls-remnant-camp.jpg",
+              "alt": "Soul’s Remnant 营地界面参考图",
+              "note": "作为营地氛围和配色方向参考",
+              "status": "外部方向参考"
+            },
+            {
+              "title": "战斗 HUD 视觉参考",
+              "path": "docs/design/ui-visual-system/references/souls-remnant-field-hud.jpg",
+              "alt": "Soul’s Remnant 战斗 HUD 界面参考图",
+              "note": "作为战斗 HUD 对比度参考",
+              "status": "外部方向参考"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

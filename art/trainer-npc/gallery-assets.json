@@ -1,0 +1,37 @@
+{
+  "npc": "trainer",
+  "name": "岚枝",
+  "role": "修习与天赋",
+  "referenceOnly": true,
+  "runtimeNote": "图像用于角色和动作设计参考，不直接作为运行时纹理或逐帧 atlas；正式角色继续使用 Phaser 程序绘制。",
+  "designSources": [
+    "docs/design/CAMP_DESIGN.md",
+    "docs/design/CHARACTER_ANIMATION_DESIGN.md"
+  ],
+  "assets": [
+    {
+      "id": "front-v1",
+      "title": "训练导师全身正面设定",
+      "path": "art/trainer-npc/trainer-npc-front-v1.png",
+      "prompt": "art/trainer-npc/trainer-npc-front-v1.prompt.txt",
+      "status": "角色设定参考",
+      "alt": "岚枝训练导师的全身正面像素设定，头巾短练功衣绑腿并持木练习杆"
+    },
+    {
+      "id": "animation-v1",
+      "title": "训练导师六姿态动作参考",
+      "path": "art/trainer-npc/trainer-npc-animation-sheet-v1.png",
+      "prompt": "art/trainer-npc/trainer-npc-animation-sheet-v1.prompt.txt",
+      "status": "动作参考",
+      "alt": "岚枝调整握位、检查布靶、迎接、放低练习杆、教学示范和复位的六个动作姿态"
+    },
+    {
+      "id": "props-v1",
+      "title": "训练器械与布靶道具参考",
+      "path": "art/trainer-npc/trainer-props-sheet-v1.png",
+      "prompt": "art/trainer-npc/trainer-props-sheet-v1.prompt.txt",
+      "status": "职业道具参考",
+      "alt": "木练习杆、木刀、手部缠带、绑腿和布训练靶像素道具"
+    }
+  ]
+}

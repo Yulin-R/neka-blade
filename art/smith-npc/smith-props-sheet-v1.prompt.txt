@@ -1,0 +1,5 @@
+Use case: stylized-concept
+Asset type: prop reference sheet for a 2D pixel-art fantasy camp forge
+Primary request: Create a clean pixel-art sheet with generous spacing and no text: compact stone anvil, low brazier with orange coals, short handled work hammer, metal tongs, small tool belt pieces, hanging tool hooks, charcoal bucket and a stack of steel billets.
+Style/medium: crisp chunky pixel clusters, hard edges, dark outlines, restrained shading, simple color blocks, cool charcoal and cobalt materials with brown leather and tiny warm ember accents.
+Constraints: front or three-quarter object views, readable at small game scale; no character, no text, logos, watermark, UI, photorealism, 3D render or green-dominant palette.

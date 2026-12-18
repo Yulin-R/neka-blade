@@ -1,0 +1,19 @@
+{
+  "npc": "smith",
+  "name": "布洛",
+  "role": "工坊与装备",
+  "runtime": {
+    "renderer": "Phaser 4.2.1 WebGL Graphics",
+    "source": "src/presentation/character-animation.js#drawSmith",
+    "states": ["idle", "greet", "service", "reset"],
+    "serviceBeat": "抬锤 → 下砸 → 火星 → 复位",
+    "atlas": false,
+    "note": "参考图不直接作为运行时纹理。"
+  },
+  "assets": [
+    { "id": "front-v2", "title": "铁匠全身正面设定", "path": "art/smith-npc/smith-npc-front-v2.png", "prompt": "art/smith-npc/smith-npc-front-v2.prompt.txt", "status": "角色设定参考", "alt": "布洛铁匠短身大头全身正面像素设定" },
+    { "id": "animation-v1", "title": "铁匠动作参考条", "path": "art/smith-npc/smith-npc-animation-sheet-v1.png", "prompt": "art/smith-npc/smith-npc-animation-sheet-v1.prompt.txt", "status": "动作参考", "alt": "布洛铁匠六姿态锤击动作参考条" },
+    { "id": "props-v1", "title": "锻造道具参考", "path": "art/smith-npc/smith-props-sheet-v1.png", "prompt": "art/smith-npc/smith-props-sheet-v1.prompt.txt", "status": "职业道具参考", "alt": "铁砧火盆工作锤工具带与钢坯像素道具参考" },
+    { "id": "concept-v1", "title": "首轮概念图", "path": "art/smith-npc/smith-npc-concept-v1.png", "prompt": "art/smith-npc/smith-npc-concept-v1.prompt.txt", "status": "历史对照", "alt": "布洛铁匠首轮概念图" }
+  ]
+}

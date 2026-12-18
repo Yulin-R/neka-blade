@@ -1,0 +1,35 @@
+{
+  "id": "warden",
+  "name": "洛恩",
+  "title": "守卫 / 地图引导",
+  "referencesOnly": true,
+  "assets": [
+    {
+      "id": "front-v2",
+      "title": "守卫全身正面设定",
+      "path": "art/warden-npc/warden-npc-front-v2.png",
+      "prompt": "art/warden-npc/warden-npc-front-v2.prompt.txt",
+      "alt": "洛恩的紧凑巡守者全身正面像素角色设定",
+      "status": "角色设定参考",
+      "note": "非对称披肩、分片外套、地图筒、卷图与旅行杖。"
+    },
+    {
+      "id": "animation-v1",
+      "title": "守卫查图与指路动作参考条",
+      "path": "art/warden-npc/warden-npc-animation-sheet-v1.png",
+      "prompt": "art/warden-npc/warden-npc-animation-sheet-v1.prompt.txt",
+      "alt": "洛恩六个查阅地图、回应和指路关键姿势",
+      "status": "动作参考",
+      "note": "六个关键姿势用于随后重做正式 Phaser 动画。"
+    },
+    {
+      "id": "props-v1",
+      "title": "地图桌与巡守道具参考",
+      "path": "art/warden-npc/warden-props-sheet-v1.png",
+      "prompt": "art/warden-npc/warden-props-sheet-v1.prompt.txt",
+      "alt": "洛恩使用的折叠地图、路线图、图筒、旅行杖和书写笔",
+      "status": "道具参考",
+      "note": "角色职业道具分件参考，不是运行时 atlas。"
+    }
+  ]
+}

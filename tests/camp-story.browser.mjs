@@ -90,19 +90,22 @@ async function open(browser, url, save) {
   return page;
 }
 async function reload(page) { await page.reload(); await wait(page, () => window.__nekaFormal?.ready === true && window.__nekaFormal.snapshot().scene !== 'Boot'); }
-async function closePage(page) {
-  const context = page.context();
-  contexts.delete(context);
-  await context.close();
-}
 async function camp(page) {
   await wait(page, () => window.__nekaFormal.snapshot().scene === 'Camp');
   await openCampService(page, 'loren');
 }
 async function abandon(page) {
   await resumeSavedRun(page);
-  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#pause-button').click();
+  await wait(page, () => window.__nekaFormal.snapshot().paused === true);
+  assert.equal(await page.getByRole('button', { name: '放弃并回营' }).isVisible(), true);
+  let confirmation;
+  page.once('dialog', dialog => {
+    confirmation = dialog.message();
+    dialog.accept();
+  });
   await page.locator('#abandon-button').click();
+  assert.equal(confirmation, '放弃本趟并回到营地？本趟经验会结算，未带回材料按失败规则损失。');
   await camp(page);
 }
 async function run(browser, url) {
@@ -148,7 +151,6 @@ async function run(browser, url) {
   await reload(fresh);
   assert.equal(await fresh.locator('#camp-return-panel').isVisible(), false);
   report.scenarios.push('real UI launch and abandon, S10, no completion and transient result cleared on reload');
-  await closePage(fresh);
   const skipped = await open(browser, url, initial);
   await camp(skipped);
   await skipped.locator('#launch-button').click();
@@ -157,7 +159,6 @@ async function run(browser, url) {
   await abandon(skipped);
   assert.equal(await skipped.locator('#camp-story-prompt').getAttribute('data-dialogue-id'), 'S01');
   report.scenarios.push('skip intro without receipt and launch normally');
-  await closePage(skipped);
   const withdrawn = await open(browser, url, checkpoint('story-withdraw'));
   await resumeSavedRun(withdrawn);
   const checkpointBytes = await bytes(withdrawn);
@@ -177,7 +178,6 @@ async function run(browser, url) {
   assert.match(await withdrawn.locator('#camp-return-summary').innerText(), /损失：无/);
   await shot(withdrawn, '04-withdrawal-fixture');
   report.scenarios.push('legal checkpoint fixture, failed settlement has no response, recovery and exact withdrawal materials');
-  await closePage(withdrawn);
   const failureSave = ok(chooseCheckpoint(checkpoint('story-failure'), 'continue'));
   const expectedFailure = abandonExpedition(failureSave, failureSave.expedition.runId);
   const failed = await open(browser, url, failureSave);
@@ -187,7 +187,6 @@ async function run(browser, url) {
   assert.ok((await failed.locator('#camp-return-summary').innerText()).includes('经验 +' + expectedFailure.settlement.experience));
   await shot(failed, '05-failure-loss-fixture');
   report.scenarios.push('legal boss-phase failure fixture with actual retained XP and lost materials');
-  await closePage(failed);
   const loot = lootSave();
   const expectedVictory = finishVictory(loot);
   const winner = await open(browser, url, loot);
@@ -225,7 +224,6 @@ async function run(browser, url) {
   assert.equal((await saved(winner)).profile.completedMainQuests.includes('outer-edge-survey'), true);
   assert.equal(await winner.locator('#camp-story-prompt').isVisible(), false);
   report.scenarios.push('legal boss-loot fixture, real safe-exit UI, ending reload, free archive, S12 and later failure');
-  await closePage(winner);
   const capped = await open(browser, url, checkpoint('story-capped', applyExperience(acknowledged, 'wanderer', 1650)));
   await resumeSavedRun(capped);
   await capped.locator('#withdraw-button').click();
@@ -235,7 +233,6 @@ async function run(browser, url) {
   assert.ok((await capped.locator('#camp-return-summary').innerText()).includes('经验 +0'));
   await shot(capped, '09-completed-withdrawal-experience-cap');
   report.scenarios.push('completed survey withdrawal stays generic and capped experience reports actual credited amount');
-  await closePage(capped);
   const broken = await open(browser, url, initial);
   await camp(broken);
   const old = await bytes(broken);

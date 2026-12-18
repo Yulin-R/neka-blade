@@ -1,0 +1,11 @@
+Use case: stylized-concept
+Asset type: character design reference for a 2D pixel-art action game NPC
+Primary request: Design an original full-body camp warden and map guide for NEKA-BLADE. Give the figure a compact, slightly tall-and-lean silhouette with short sturdy legs, squared shoulders, an asymmetrical patrol mantle, and a long split-tail field coat. The profession should read immediately from a folded route map held close to the body, a slim map tube at the hip, and a plain travel staff held upright beside the figure. Use practical boots, a narrow belt, a small pen tucked at the belt, and compact hands that stay close to the map and staff.
+Subject: One adult human camp warden, front-facing and standing at rest. Keep the face understated and readable with a dark brow/eye area and two small bright eye pixels; do not add an elaborate helmet, hood, armor, or weapon.
+Scene/backdrop: A quiet fantasy camp map desk corner with a simple wooden route table and a few rolled charts in the distance. Keep background details subdued so the full character silhouette stays clear.
+Style/medium: Original chunky pixel-art game concept with hard pixel edges, dark outlines, sparse readable clusters, restrained shading, and simple color blocks. Keep the character visually consistent with a compact 2D action-game NPC, without imitating any existing character.
+Composition/framing: Center one complete full-body character with both feet and staff fully visible, straight-on view, balanced negative space around the silhouette.
+Lighting/mood: Cool evening camp light with a small warm reflected edge on the map and brass fittings.
+Color palette: High-contrast midnight navy, charcoal, slate blue and cool gray, with parchment, muted leather, a few warm brass and tiny cyan accents. Avoid a green-dominant palette.
+Constraints: The mantle must be visibly asymmetrical; coat tails must be split and compact enough not to hide short legs; map tube and folded map must have clean separate silhouettes; no huge hands, long legs, oversized weapon, or combat pose.
+Avoid: text, letters, labels, logos, watermark, UI, extra people, weapons or shields, green-dominant clothing, photorealism, 3D rendering, smooth vector art, tiny unreadable clutter, cropped feet or staff.

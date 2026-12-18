@@ -1,11 +1,13 @@
 import { getCoverZoom } from '../runtime/cover-zoom.js';
+import { sampleGamepad, sampleGamepadMenu } from '../input/gamepad-intent.js';
 import { drawNpcAnimation, drawPlayerCharacter, getNpcAnimationPose, getPlayerAnimationPose } from '../presentation/character-animation.js';
 
 const WIDTH = 1536;
 const HEIGHT = 576;
 const FLOOR_Y = 448;
 const SERVICE_DISTANCE = 62;
-const CAMPFIRE_X = 760;
+const CAMPFIRE_X = 700;
+const PLAYER_START_X = 760;
 const ENTRANCE_X = 1500;
 
 const NPC_DEFINITIONS = [
@@ -19,6 +21,8 @@ export class CampScene extends Phaser.Scene {
   constructor() { super('Camp'); }
 
   create() {
+    this.gamepadHeld = {};
+    this.gamepadMenuHeld = {};
     this.add.image(0, 0, 'sky').setOrigin(0).setDisplaySize(WIDTH, HEIGHT);
     this.add.image(0, 0, 'far').setOrigin(0).setDisplaySize(WIDTH, HEIGHT).setAlpha(0.82);
     this.add.image(0, 0, 'mid').setOrigin(0).setDisplaySize(WIDTH, HEIGHT).setAlpha(0.94);
@@ -41,8 +45,8 @@ export class CampScene extends Phaser.Scene {
       }
     });
     this.input.keyboard.on('keyup-E', () => { this.interactHeld = false; });
-    this.playerShadow = this.add.ellipse(CAMPFIRE_X, FLOOR_Y - 1, 26, 8, 0x10201b, 0.55).setDepth(9);
-    this.player = this.add.image(CAMPFIRE_X, FLOOR_Y, 'hero').setOrigin(0.5, 1).setScale(0.82).setDepth(10).setVisible(false);
+    this.playerShadow = this.add.ellipse(PLAYER_START_X, FLOOR_Y - 1, 26, 8, 0x10201b, 0.55).setDepth(9);
+    this.player = this.add.image(PLAYER_START_X, FLOOR_Y, 'hero').setOrigin(0.5, 1).setScale(0.82).setDepth(10).setVisible(false);
     this.playerArt = this.add.graphics().setDepth(10);
     for (const npc of this.npcs) npc.motionArt = this.add.graphics().setDepth(10);
     this.resizeCamera = gameSize => {
@@ -60,6 +64,7 @@ export class CampScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeCamera, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.resizeCamera, this);
+      this.gamepadHeld = {};
     });
     this.input.keyboard.resetKeys();
     window.__nekaApp.setCampInteractionHint(null);
@@ -93,23 +98,55 @@ export class CampScene extends Phaser.Scene {
     addProp('court-banner', 1450, 0.72, 6);
     addProp('bush-a', 245, 0.72, 7);
     addProp('fern-a', 335, 0.76, 7);
-    addProp('flowers', 800, 0.84, 7);
+    addProp('flowers', 850, 0.84, 7);
     addProp('grass-b', 1040, 0.92, 7);
     addProp('mushrooms', 1280, 0.75, 7);
     this.drawTrainingYard();
     this.drawForge();
     this.drawMapDesk();
+    this.drawArchiveShelf();
     this.drawArchiveLamp();
 
-    this.fire = this.add.ellipse(CAMPFIRE_X, FLOOR_Y - 8, 30, 17, 0xd77c48, 0.94).setDepth(8);
-    this.fireInner = this.add.ellipse(CAMPFIRE_X, FLOOR_Y - 13, 13, 17, 0xf0cf7d, 0.96).setDepth(8);
     this.fireGlow = this.add.circle(CAMPFIRE_X, FLOOR_Y - 10, 26, 0xffc878, 0.08).setDepth(7);
-    this.tweens.add({ targets: [this.fire, this.fireInner], scaleY: 0.7, duration: 460, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.tweens.add({ targets: this.fireGlow, alpha: 0.16, scale: 1.2, duration: 820, yoyo: true, repeat: -1 });
-    this.add.text(CAMPFIRE_X, FLOOR_Y - 42, '回营点', {
+    const hearth = this.add.graphics({ x: CAMPFIRE_X, y: FLOOR_Y - 4 }).setDepth(8);
+    hearth.fillStyle(0x28312e).fillRect(-19, -1, 38, 5);
+    hearth.fillStyle(0x4e5d55).fillRect(-18, -4, 8, 5).fillRect(11, -4, 7, 5)
+      .fillRect(-10, 0, 9, 4).fillRect(2, 0, 9, 4);
+    hearth.fillStyle(0x8c9479).fillRect(-17, -4, 6, 2).fillRect(12, -4, 5, 2)
+      .fillRect(-9, 0, 7, 1).fillRect(3, 0, 7, 1);
+    hearth.fillStyle(0x382b25).fillRect(-13, -7, 26, 5);
+    hearth.fillStyle(0x775035).fillRect(-12, -7, 10, 2).fillRect(3, -5, 10, 2);
+    hearth.fillStyle(0xca6337).fillRect(-7, -6, 4, 2).fillRect(3, -7, 5, 2);
+    this.fire = this.add.graphics({ x: CAMPFIRE_X, y: FLOOR_Y - 10 }).setDepth(8);
+    this.fireFrame = -1;
+    this.updateCampfire(0);
+    this.add.text(CAMPFIRE_X, FLOOR_Y - 68, '回营点', {
       color: '#ffb12b', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '10px',
       backgroundColor: '#1c1d24',
     }).setOrigin(0.5, 1).setPadding(4, 2).setDepth(12);
+  }
+
+  updateCampfire(frame) {
+    if (frame === this.fireFrame) return;
+    this.fireFrame = frame;
+    const tipX = [-2, 0, 2, 0][frame];
+    const leftHeight = [12, 16, 14, 10][frame];
+    const rightHeight = [16, 12, 10, 14][frame];
+    const fire = this.fire;
+    fire.clear();
+    fire.fillStyle(0xb65332).fillRect(-11, -9, 22, 10)
+      .fillRect(-9, -15, 18, 8).fillRect(-5, -21, 10, 8)
+      .fillRect(tipX, -27, 4, 10)
+      .fillRect(-11, -leftHeight, 4, 8).fillRect(7, -rightHeight, 4, 8);
+    fire.fillStyle(0xed963d).fillRect(-8, -9, 16, 9)
+      .fillRect(-6, -15, 12, 8).fillRect(-2, -21, 6, 8)
+      .fillRect(tipX, -25, 2, 8)
+      .fillRect(-9, -leftHeight + 2, 2, 6).fillRect(7, -rightHeight + 2, 2, 6);
+    fire.fillStyle(0xf8cd70).fillRect(-5, -7, 10, 7)
+      .fillRect(-3, -13, 6, 8).fillRect(0, -17, 2, 6);
+    fire.fillStyle(0xffedb3).fillRect(-2, -5, 4, 5).fillRect(0, -9, 2, 4);
+    fire.fillStyle(0xf8cd70, 0.7).fillRect(frame < 2 ? -6 : 6, -32 - frame * 2, 2, 2);
   }
 
   drawTrainingYard() {
@@ -140,88 +177,53 @@ export class CampScene extends Phaser.Scene {
   }
 
   drawArchiveLamp() {
-    this.add.rectangle(1400, FLOOR_Y - 24, 4, 40, 0x493b30).setDepth(7);
-    this.add.rectangle(1394, FLOOR_Y - 44, 16, 11, 0x66533b).setDepth(7);
-    this.add.rectangle(1397, FLOOR_Y - 42, 10, 7, 0xb6d9a1).setDepth(8);
-    this.add.circle(1400, FLOOR_Y - 42, 13, 0x9fd28e, 0.12).setDepth(6);
-    this.add.text(1400, FLOOR_Y - 72, '根灯书屋', { color: '#c8d6b5', fontSize: '9px' }).setOrigin(0.5).setDepth(8);
+    this.add.rectangle(1434, FLOOR_Y - 24, 4, 40, 0x342d58).setDepth(7);
+    this.add.rectangle(1428, FLOOR_Y - 44, 16, 11, 0x51447f).setDepth(7);
+    this.add.rectangle(1431, FLOOR_Y - 42, 10, 7, 0x77dff0).setDepth(8);
+    this.add.circle(1434, FLOOR_Y - 42, 13, 0x7d8ee0, 0.12).setDepth(6);
+    this.add.text(1400, FLOOR_Y - 72, '根灯书屋', { color: '#d4cdf5', fontSize: '9px' }).setOrigin(0.5).setDepth(8);
+  }
+
+  drawArchiveShelf() {
+    const x = 1390;
+    const wood = 0x493650;
+    const edge = 0x241f3d;
+    this.add.rectangle(x, FLOOR_Y - 27, 66, 46, edge).setDepth(5);
+    this.add.rectangle(x, FLOOR_Y - 27, 60, 42, wood).setDepth(5);
+    this.add.rectangle(x - 28, FLOOR_Y - 27, 4, 48, edge).setDepth(6);
+    this.add.rectangle(x + 28, FLOOR_Y - 27, 4, 48, edge).setDepth(6);
+    this.add.rectangle(x, FLOOR_Y - 39, 58, 3, 0x795374).setDepth(6);
+    this.add.rectangle(x, FLOOR_Y - 19, 58, 3, 0x795374).setDepth(6);
+    this.add.rectangle(x, FLOOR_Y - 2, 64, 4, edge).setDepth(6);
+    for (const [offset, color, height] of [
+      [-20, 0x344a8a, 10], [-13, 0x6250ad, 12], [-5, 0x384b85, 9],
+      [4, 0x7354ae, 11], [13, 0xc8a779, 8], [20, 0x3f528d, 10],
+    ]) {
+      this.add.rectangle(x + offset, FLOOR_Y - 40 - height / 2, 5, height, color).setDepth(6);
+      this.add.rectangle(x + offset, FLOOR_Y - 40 - height / 2, 5, 1, 0xd9c8e8, 0.55).setDepth(6);
+    }
+    this.add.rectangle(x - 15, FLOOR_Y - 21, 13, 5, 0x6655a0).setDepth(6);
+    this.add.rectangle(x - 14, FLOOR_Y - 22, 11, 2, 0xe4c78d).setDepth(6);
+    this.add.rectangle(x + 8, FLOOR_Y - 21, 16, 5, 0x4d477f).setDepth(6);
+    this.add.rectangle(x + 8, FLOOR_Y - 22, 12, 2, 0xd7ba83).setDepth(6);
+    this.add.rectangle(x - 31, FLOOR_Y - 1, 72, 5, 0x262039, 0.42).setDepth(6);
   }
 
   createNpc(definition) {
     const { id, name, service, role, x } = definition;
     const group = this.add.container(x, FLOOR_Y).setDepth(9);
-    const art = this.add.graphics();
-    const rect = (color, left, top, width, height) => {
-      art.fillStyle(color, 1);
-      art.fillRect(left, top, width, height);
-    };
-    const ink = 0x202923;
-    const cloth = {
-      trainer: { main: 0x637c69, dark: 0x354d43, light: 0x9aa77c, accent: 0xc97658, skin: 0xd8ae82, hair: 0x382e2b },
-      smith: { main: 0x557b70, dark: 0x314e4a, light: 0xa4b08a, accent: 0xd7a85e, skin: 0xc99068, hair: 0x332e29 },
-      warden: { main: 0x60734d, dark: 0x37473a, light: 0xb6ad79, accent: 0xd5bd7a, skin: 0xd0a078, hair: 0x302d29 },
-      keeper: { main: 0x587b82, dark: 0x354f58, light: 0xa5bbad, accent: 0x92c6ae, skin: 0xc99a78, hair: 0x302e38 },
-    }[role];
-
-    // Pixel-cluster silhouette: dark face opening, two light eyes, layered cloth and a role prop.
-    rect(0x14211c, -12, -2, 24, 4);
-    rect(ink, -7, -12, 6, 11); rect(ink, 2, -12, 6, 11);
-    rect(0x605347, -8, -3, 8, 3); rect(0x605347, 1, -3, 8, 3);
-
-    if (role === 'trainer') {
-      rect(ink, -10, -36, 20, 24); rect(cloth.dark, -9, -35, 18, 20);
-      rect(cloth.main, -7, -36, 14, 18); rect(cloth.light, -5, -34, 4, 8);
-      rect(cloth.accent, -10, -25, 20, 4); rect(0xe5d0a0, -3, -25, 6, 4);
-      rect(cloth.dark, -13, -34, 5, 15); rect(cloth.main, -12, -33, 3, 11);
-      rect(cloth.main, 8, -32, 5, 12); rect(cloth.light, 8, -33, 4, 3);
-      rect(ink, -12, -16, 24, 5); rect(cloth.main, -10, -17, 20, 4);
-      // Tied headcloth and the upright practice staff establish the instructor read.
-      rect(cloth.hair, -7, -51, 14, 5); rect(cloth.accent, -9, -47, 18, 3);
-      rect(cloth.light, 5, -49, 7, 2); rect(cloth.accent, 10, -51, 5, 2);
-    } else if (role === 'smith') {
-      rect(ink, -15, -34, 30, 23); rect(cloth.dark, -14, -33, 28, 19);
-      rect(cloth.main, -12, -35, 24, 19); rect(cloth.light, -12, -33, 5, 10);
-      rect(cloth.dark, -10, -26, 20, 13); rect(cloth.accent, -8, -25, 16, 10);
-      rect(cloth.light, -6, -24, 12, 2); rect(cloth.dark, -8, -15, 16, 3);
-      rect(ink, -15, -33, 6, 11); rect(cloth.main, -14, -32, 4, 9);
-      rect(cloth.main, 10, -33, 6, 12); rect(cloth.light, 11, -34, 5, 3);
-      rect(ink, -10, -49, 20, 8); rect(0x8d6440, -12, -44, 24, 4);
-      rect(cloth.light, -10, -50, 6, 3); rect(cloth.light, 4, -50, 6, 3);
-      rect(0x2e2d29, -7, -44, 14, 8); rect(cloth.skin, -5, -41, 10, 4);
-      // Apron seams and hammer make the broad, low silhouette specific to the smith.
-      rect(cloth.dark, -5, -24, 2, 8); rect(cloth.dark, 3, -24, 2, 8);
-    } else if (role === 'warden') {
-      rect(ink, -12, -38, 24, 27); rect(cloth.dark, -11, -37, 22, 23);
-      rect(cloth.main, -8, -38, 17, 24); rect(cloth.light, -7, -36, 4, 9);
-      // One long patrol mantle and a narrow tube read at a glance.
-      rect(cloth.dark, -15, -37, 7, 18); rect(cloth.main, -14, -36, 5, 14);
-      rect(cloth.main, 9, -35, 6, 18); rect(cloth.light, 10, -34, 3, 7);
-      rect(ink, -11, -17, 22, 6); rect(cloth.main, -9, -18, 18, 5);
-      rect(cloth.accent, -8, -28, 16, 4); rect(cloth.light, -2, -28, 4, 4);
-      rect(cloth.hair, -8, -51, 16, 5); rect(cloth.main, -11, -48, 22, 5);
-      rect(cloth.light, -10, -48, 7, 2); rect(cloth.skin, -5, -45, 10, 10);
-      rect(ink, -6, -44, 12, 8); rect(0xc8e5d4, -3, -41, 2, 2); rect(0xc8e5d4, 2, -41, 2, 2);
-      rect(0xd3bd7e, -12, -15, 5, 4);
-    } else {
-      // Tapered hood and long A-line robe; one book and one cool lamp form the keeper's asymmetry.
-      rect(ink, -12, -37, 24, 27); rect(cloth.dark, -11, -36, 22, 22);
-      rect(cloth.main, -8, -36, 16, 21); rect(cloth.light, -6, -34, 4, 12);
-      rect(cloth.dark, -13, -22, 26, 10); rect(cloth.main, -12, -20, 24, 6);
-      rect(ink, -15, -15, 30, 5); rect(cloth.main, -13, -16, 26, 4);
-      rect(cloth.accent, -2, -29, 4, 14); rect(cloth.light, -1, -28, 2, 10);
-      rect(ink, -10, -49, 20, 12); rect(cloth.main, -8, -48, 16, 9);
-      rect(cloth.dark, -11, -46, 4, 10); rect(cloth.dark, 7, -46, 4, 10);
-      rect(cloth.skin, -5, -45, 10, 9); rect(ink, -6, -44, 12, 7);
-      rect(0xc8e5d4, -3, -42, 2, 2); rect(0xc8e5d4, 2, -42, 2, 2);
-      rect(0xd3bd7e, 9, -15, 5, 4);
-    }
-    group.add(art);
+    const focusRing = this.add.ellipse(
+      x, FLOOR_Y - 2, role === 'smith' ? 42 : 36, 9, 0xffcf77, 0.16,
+    ).setStrokeStyle(1, 0xffcf77, 0.86).setDepth(8.5).setVisible(false);
     this.add.ellipse(x, FLOOR_Y - 1, role === 'smith' ? 37 : 30, 8, 0x10201b, 0.48).setDepth(8);
     const label = this.add.text(x, FLOOR_Y - 60, name, {
       color: '#fff3dd', fontFamily: 'Microsoft YaHei, sans-serif', fontSize: '11px',
       backgroundColor: '#1c1d24', stroke: '#111116', strokeThickness: 2,
     }).setOrigin(0.5, 1).setPadding(5, 2).setDepth(12).setVisible(false);
-    const npc = { ...definition, name, service, group, art, label, motionMode: 'idle', resetStartedAt: null };
+    const npc = {
+      ...definition, name, service, group, label, focusRing,
+      motionMode: 'idle', resetStartedAt: null,
+    };
     group.setData('npcId', id);
     return npc;
   }
@@ -230,13 +232,21 @@ export class CampScene extends Phaser.Scene {
 
   clearInput() {
     this.input.keyboard.resetKeys();
+    window.__nekaApp.touchInput?.clear();
   }
 
   update(_time, delta) {
     if (!this.player || window.__nekaApp.currentScene !== 'Camp') return;
+    const gamepad = sampleGamepad(this.input.gamepad?.getAll?.()[0], this.gamepadHeld);
+    this.gamepadHeld = gamepad.held;
+    const menu = sampleGamepadMenu(this.input.gamepad?.getAll?.()[0], this.gamepadMenuHeld);
+    this.gamepadMenuHeld = menu.held;
     this.animationTick += Math.max(0, Math.min(delta, 50)) * 0.06;
+    this.updateCampfire(Math.floor(this.animationTick / 8) % 4);
     if (window.__nekaApp.activeCampService) {
+      window.__nekaApp.handleGamepadMenu(menu.pressed, 'service-window');
       this.clearInput();
+      for (const npc of this.npcs) npc.focusRing.setVisible(false);
       this.playerArt.clear();
       drawPlayerCharacter(this.playerArt, this.player.x, FLOOR_Y,
         getPlayerAnimationPose({ tick: Math.floor(this.animationTick), facing: this.facing }), 'blade');
@@ -244,9 +254,11 @@ export class CampScene extends Phaser.Scene {
       return;
     }
 
-    let direction = 0;
-    if (this.cursors.left.isDown || this.leftKey.isDown) direction -= 1;
-    if (this.cursors.right.isDown || this.rightKey.isDown) direction += 1;
+    const touch = window.__nekaApp.touchInput;
+    const keyboardDirection = Number(this.cursors.right.isDown || this.rightKey.isDown)
+      - Number(this.cursors.left.isDown || this.leftKey.isDown);
+    const touchDirection = Number(touch?.isHeld('right') ?? false) - Number(touch?.isHeld('left') ?? false);
+    const direction = gamepad.moveX || touchDirection || keyboardDirection;
     if (direction) {
       this.facing = direction;
       this.player.x = Phaser.Math.Clamp(this.player.x + direction * 180 * Math.min(delta, 50) / 1000, 28, WIDTH - 28);
@@ -266,9 +278,22 @@ export class CampScene extends Phaser.Scene {
       .filter(entry => entry.distance <= SERVICE_DISTANCE)
       .sort((a, b) => a.distance - b.distance)[0]?.npc ?? null;
     const previousNearby = this.nearbyNpc;
-    for (const npc of this.npcs) npc.label.setVisible(npc.id === nearest?.id);
+    const focusPulse = 0.5 + 0.5 * Math.sin(this.animationTick * 0.35);
+    for (const npc of this.npcs) {
+      const focused = npc.id === nearest?.id;
+      npc.label.setVisible(focused);
+      npc.focusRing
+        .setVisible(focused)
+        .setScale(1 + focusPulse * 0.08, 1 + focusPulse * 0.12)
+        .setAlpha(0.16 + focusPulse * 0.14);
+    }
     this.nearbyNpc = nearest;
     this.updateNpcAnimations();
+    const touchInteract = touch?.consumeEdge('interact');
+    if ((gamepad.pressed.interact || touchInteract) && nearest) {
+      this.lastInteractionResult = window.__nekaApp.openCampService(nearest.id);
+      if (window.__nekaApp.activeCampService) return;
+    }
     if (nearest?.id !== previousNearby?.id) {
       window.__nekaApp.setCampInteractionHint(nearest);
     }
@@ -278,10 +303,10 @@ export class CampScene extends Phaser.Scene {
     for (const npc of this.npcs) {
       const targetMode = window.__nekaApp.activeCampService === npc.id ? 'service'
         : this.nearbyNpc?.id === npc.id ? 'greet' : 'idle';
-      if (npc.motionMode === 'service' && targetMode === 'idle') npc.resetStartedAt = this.animationTick;
-      if (targetMode !== 'idle') npc.resetStartedAt = null;
+      if (npc.motionMode === 'service' && targetMode !== 'service') npc.resetStartedAt = this.animationTick;
+      if (targetMode === 'service') npc.resetStartedAt = null;
       npc.motionMode = targetMode;
-      const resetting = targetMode === 'idle' && npc.resetStartedAt !== null
+      const resetting = targetMode !== 'service' && npc.resetStartedAt !== null
         && this.animationTick - npc.resetStartedAt < 18;
       const mode = resetting ? 'reset' : targetMode;
       if (!resetting) npc.resetStartedAt = null;

@@ -108,7 +108,9 @@ async function isolateTarget(page, enemyId) {
     const target = scene.enemies.find(enemy => enemy.state.enemyId === id);
     const anchor = scene.roomRoster.find(enemy => enemy.enemyId === id);
     target.state = { ...target.state, x: anchor.x, y: anchor.y, direction: -1 };
-    const playerX = target.typeId === 'crossbowman' ? 780 : target.state.x > 300 ? 420 : target.state.x - 65;
+    // Seed close enough for the visible blade to meet the body; ranged tests
+    // keep their separate firing position.
+    const playerX = target.typeId === 'crossbowman' ? 780 : target.state.x > 300 ? 420 : target.state.x - 42;
     scene.player.setPosition(playerX, anchor.y - 37);
     scene.player.body.reset(playerX, anchor.y - 37);
     scene.actions.facing = 1;
@@ -172,6 +174,20 @@ async function fightRoom(page, roomNumber) {
     await killEnemy(page, enemy.id, { shield: enemy.type === 'shieldbearer' });
   }
   await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward');
+  assert.equal(await page.locator('#field-panel').isVisible(), true,
+    'room choices remain visible after the combat HUD clears');
+  assert.equal(await page.locator('#field-panel > .section-title').isVisible(), false,
+    'the room choice card does not repeat the scene heading');
+  assert.equal(await page.locator('#field-panel > .weapon-line').isVisible(), false,
+    'the room choice card does not repeat the bottom HUD weapon');
+  assert.equal(await page.locator('#field-panel > #character-skill-hud').isVisible(), false,
+    'the room choice card does not repeat the bottom HUD skills');
+  const rewardLayout = await page.evaluate(() => ({
+    headingBottom: document.querySelector('.scene-heading').getBoundingClientRect().bottom,
+    panelTop: document.querySelector('#field-panel').getBoundingClientRect().top,
+  }));
+  assert.ok(rewardLayout.panelTop >= rewardLayout.headingBottom + 16,
+    'the reward choices clear the persistent scene heading');
   const cleared = await snapshot(page);
   assert.equal(cleared.defeatedEnemyIds.length, 3);
   assert.equal(cleared.spawnedDropSlots.filter(id => id.startsWith('r' + roomNumber + '/')).length, 3);
@@ -508,6 +524,10 @@ async function verifyPlayableRoute(browser, url, { activeId, focusCost, cooldown
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
       const ranged = (await snapshot(page)).enemies[2];
       leg = 'R' + room + ': earned-focus skill cast';
+      if (activeId === 'wind-step' && room === 2) {
+        await walkTo(page, 760);
+        await jumpTo(page, 775);
+      }
       const skillCast = await castEarnedSkill(page, activeId, focusCost, cooldownTicks, focusAfterParries(entryResources.focus, roomParries));
       leg = 'R' + room + ': close-range heavy after skill';
       await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');

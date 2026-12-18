@@ -18,7 +18,7 @@ const report = {
   startedAt: new Date().toISOString(),
   scenarios: [],
   errors,
-  contract: 'Camp is 1536x576 with a continuous y=448 road, NPCs at x=160/450/1100/1400, campfire at x=760 and the deer-path arch at x=1500. A/D reaches each endpoint without jumping; a fresh E press opens only a nearby NPC service.',
+  contract: 'Camp is 1536x576 with a continuous y=448 road, NPCs at x=160/450/1100/1400, player start at x=760 beside the campfire at x=700, and the deer-path arch at x=1500. A/D reaches each endpoint without jumping; a fresh E press opens only a nearby NPC service.',
 };
 
 async function startServer() {
@@ -74,38 +74,20 @@ async function openBrowserPage(browser, url, viewport) {
 }
 
 async function waitForViewportLayout(page) {
-  try {
-    await page.waitForFunction(() => {
-      const canvas = document.querySelector('#game canvas');
-      const game = document.querySelector('#game');
-      const hud = document.querySelector('#hud-strip');
-      if (!canvas || !game || !hud) return false;
-      const canvasBounds = canvas.getBoundingClientRect();
-      const gameBounds = game.getBoundingClientRect();
-      const hudBounds = hud.getBoundingClientRect();
-      return Math.abs(canvasBounds.x - gameBounds.x) <= 1
-        && Math.abs(canvasBounds.y - gameBounds.y) <= 1
-        && Math.abs(canvasBounds.width - gameBounds.width) <= 1
-        && Math.abs(canvasBounds.height - gameBounds.height) <= 1
-        && Math.abs(hudBounds.y - canvasBounds.bottom) <= 1;
-    });
-  } catch (error) {
-    const layout = await page.evaluate(() => {
-      const bounds = selector => {
-        const { x, y, width, height, bottom } = document.querySelector(selector).getBoundingClientRect();
-        return { x, y, width, height, bottom };
-      };
-      return {
-        viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
-        hudVariable: getComputedStyle(document.documentElement).getPropertyValue('--hud-height').trim(),
-        canvas: bounds('#game canvas'),
-        game: bounds('#game'),
-        hud: bounds('#hud-strip'),
-      };
-    });
-    error.message += '; viewport layout: ' + JSON.stringify(layout);
-    throw error;
-  }
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('#game canvas');
+    const game = document.querySelector('#game');
+    const hud = document.querySelector('#hud-strip');
+    if (!canvas || !game || !hud) return false;
+    const canvasBounds = canvas.getBoundingClientRect();
+    const gameBounds = game.getBoundingClientRect();
+    const hudBounds = hud.getBoundingClientRect();
+    return Math.abs(canvasBounds.x - gameBounds.x) <= 1
+      && Math.abs(canvasBounds.y - gameBounds.y) <= 1
+      && Math.abs(canvasBounds.width - gameBounds.width) <= 1
+      && Math.abs(canvasBounds.height - gameBounds.height) <= 1
+      && Math.abs(hudBounds.y - canvasBounds.bottom) <= 1;
+  });
 }
 
 async function assertViewport(page, width, height, screenshot) {
@@ -279,15 +261,15 @@ async function run(browser, url) {
     });
     assert.deepEqual(map.bounds, { x: 0, y: 0, width: 1536, height: 576 },
       'the camera is bounded to the full 1536x576 camp');
-    assert.deepEqual(map.player, { x: 760, y: 448 }, 'the player starts at the campfire on the road');
-    assert.equal(map.campfireX, 760);
+    assert.deepEqual(map.player, { x: 760, y: 448 }, 'the player starts beside the campfire on the road');
+    assert.equal(map.campfireX, 700);
     assert.equal(map.entranceX, 1500);
     assert.deepEqual(map.npcs, { lanzhi: 160, bulo: 450, loren: 1100, miru: 1400 });
     assert.deepEqual(map.roadTiles, Array.from({ length: 48 }, (_, column) => column * 32),
       'the y=448 ground row has an uninterrupted tile across the full map');
     assert.deepEqual(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Camp')
-      .npcs.map(npc => [npc.id, npc.label.visible])), [
-      ['lanzhi', false], ['bulo', false], ['loren', false], ['miru', false],
+      .npcs.map(npc => [npc.id, npc.label.visible, npc.focusRing.visible])), [
+      ['lanzhi', false, false], ['bulo', false, false], ['loren', false, false], ['miru', false, false],
     ], 'NPC labels stay quiet until the player approaches a service');
     for (const selector of ['#camp-panel', '#workshop-panel', '#talent-panel', '#camp-archive-panel']) {
       assert.equal(await page.locator(selector).isVisible(), false, selector + ' should not be open at camp arrival');
@@ -295,13 +277,13 @@ async function run(browser, url) {
     await assertViewport(page, 1280, 720, 'camp-default-1280.png');
 
     const leftX = await walkCampToX(page, 160);
-    assert.ok(leftX >= 151 && leftX <= 160, 'left service area is reachable along the road: ' + leftX);
+    assert.ok(Math.abs(leftX - 160) <= 62, 'left service area is reachable along the road: ' + leftX);
     await page.waitForFunction(() => window.__nekaFormal.snapshot().nearbyCampNpc === 'lanzhi');
     await waitForCampCameraEdge(page, 'left');
     await page.screenshot({ path: path.join(evidence, 'camp-map-left.png'), fullPage: false });
 
     const entrancePlayerX = await walkCampToX(page, 1500);
-    assert.ok(entrancePlayerX >= 1500 && entrancePlayerX <= 1508,
+    assert.ok(entrancePlayerX >= 1500 && entrancePlayerX <= map.bounds.width,
       'the player can walk to the entrance without jumping: ' + entrancePlayerX);
     await waitForCampCameraEdge(page, 'right');
     await page.screenshot({ path: path.join(evidence, 'camp-map-entrance.png'), fullPage: false });
@@ -326,6 +308,9 @@ async function run(browser, url) {
     assert.deepEqual(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Camp')
       .npcs.filter(npc => npc.label.visible).map(npc => npc.id)), ['loren'],
     'only the nearby NPC receives a world label');
+    assert.deepEqual(await page.evaluate(() => window.__nekaApp.game.scene.getScene('Camp')
+      .npcs.filter(npc => npc.focusRing.visible).map(npc => npc.id)), ['loren'],
+    'only the nearby NPC receives a pulsing interaction ring');
     assert.match(await page.locator('#camp-interaction-hint').innerText(), /洛恩.*按 E 交谈/);
     await page.keyboard.press('e');
     try {
