@@ -364,10 +364,14 @@ try {
   await bowPage.keyboard.down('ArrowLeft');
   await bowPage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 3, bowStart.simulationTicks);
   await bowPage.keyboard.up('ArrowLeft');
+  const previousKeyboardLeftAttackId = await bowPage.evaluate(() => window.__nekaFormal.snapshot().combatEvents.filter(event => event.type === 'player_projectile').at(-1)?.attackId ?? null);
   await bowPage.keyboard.press('j');
-  await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().projectiles.length === 1);
-  const keyboardLeftShot = await bowPage.evaluate(() => window.__nekaFormal.snapshot().projectiles[0]);
-  const keyboardLeftAttackId = await bowPage.evaluate(() => window.__nekaFormal.snapshot().combatEvents.filter(event => event.type === 'player_projectile').at(-1).attackId);
+  await bowPage.waitForFunction(previousAttackId => {
+    const shots = window.__nekaFormal.snapshot().combatEvents.filter(event => event.type === 'player_projectile');
+    return Boolean(shots.at(-1)?.attackId) && shots.at(-1).attackId !== previousAttackId;
+  }, previousKeyboardLeftAttackId);
+  const keyboardLeftShot = await bowPage.evaluate(() => window.__nekaFormal.snapshot().combatEvents.filter(event => event.type === 'player_projectile').at(-1));
+  const keyboardLeftAttackId = keyboardLeftShot.attackId;
   assert.ok(Math.cos(keyboardLeftShot.angle) < -0.99, 'keyboard left movement sets the bow facing, which persists after releasing movement');
   await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().projectiles.length === 0);
   await bowPage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
