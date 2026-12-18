@@ -454,15 +454,24 @@ try {
   await bladePage.keyboard.up('ArrowRight');
   await bladePage.waitForFunction(() => {
     const enemy = window.__nekaFormal.snapshot().enemy;
-    return enemy.phase === 'telegraph' && enemy.phaseTick >= 12 && enemy.phaseTick <= 21;
+    return enemy.phase === 'telegraph' && enemy.phaseTick >= 4 && enemy.phaseTick <= 14;
   });
-  const parrySetupX = await bladePage.evaluate(() => window.__nekaFormal.snapshot().player.x);
-  await bladePage.keyboard.down('ArrowRight');
-  await bladePage.waitForFunction(x => {
+  const parryDirection = await bladePage.evaluate(() => {
     const state = window.__nekaFormal.snapshot();
-    return state.player.x >= x + 5 && state.enemy.phase === 'telegraph' && state.enemy.phaseTick < 21;
-  }, parrySetupX);
-  await bladePage.keyboard.up('ArrowRight');
+    return Math.sign(state.enemy.x - state.player.x);
+  });
+  assert.notEqual(parryDirection, 0, 'the pursuer must be to one side of the player');
+  const faceEnemyKey = parryDirection < 0 ? 'ArrowLeft' : 'ArrowRight';
+  await bladePage.keyboard.down(faceEnemyKey);
+  try {
+    await bladePage.waitForFunction(direction => {
+      const state = window.__nekaFormal.snapshot();
+      return state.player.facing === direction && state.enemy.phase === 'telegraph'
+        && state.enemy.phaseTick < 23 && Math.abs(state.enemy.x - state.player.x) <= 40;
+    }, parryDirection, { timeout: 5000 });
+  } finally {
+    await bladePage.keyboard.up(faceEnemyKey);
+  }
   await bladePage.keyboard.press('q');
   await bladePage.waitForFunction(() => {
     const state = window.__nekaFormal.snapshot();
