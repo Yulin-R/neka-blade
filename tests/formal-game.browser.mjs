@@ -464,7 +464,7 @@ try {
     await bladePage.evaluate(() => {
       const scene = window.__nekaApp.game.scene.getScene('Expedition');
       const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
-      enemy.state = { ...enemy.state, x: scene.player.body.center.x + 40, y: scene.player.body.center.y, phaseTick: 22, direction: -1 };
+      enemy.state = { ...enemy.state, x: scene.player.body.center.x + 20, y: scene.player.body.center.y, phaseTick: 22, direction: -1 };
       scene.tick(0);
       scene.tick(0);
     });
