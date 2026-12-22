@@ -761,17 +761,34 @@ try {
   await damagePage.keyboard.up('ArrowRight');
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.guard === 1);
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerTinted);
-  const firstHit = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
-  const firstDamageEvent = firstHit.combatEvents.find(event => event.type === 'player_hit');
-  assert.ok(firstDamageEvent);
-  const firstPlayerContact = await damagePage.evaluate(tick => {
+  const firstHitObservation = await damagePage.evaluate(() => {
+    const snapshot = window.__nekaFormal.snapshot();
+    const firstDamageEvent = snapshot.combatEvents.find(event => event.type === 'player_hit');
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const effect = scene.contactEffects.findLast(candidate => candidate.kind === 'player_hit' && candidate.tick === tick);
-    return effect ? { ...effect } : null;
-  }, firstDamageEvent.tick);
-  assert.ok(firstPlayerContact, 'a natural player hit must create a contact effect on the resolver tick');
-  assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
-  assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
+    const effect = firstDamageEvent && scene.contactEffects.findLast(candidate =>
+      candidate.kind === 'player_hit' && candidate.tick === firstDamageEvent.tick);
+    return {
+      snapshot,
+      firstDamageEvent,
+      firstPlayerContact: effect ? { ...effect } : null,
+      contactObservationAge: firstDamageEvent ? snapshot.simulationTicks - firstDamageEvent.tick : null,
+    };
+  });
+  const firstHit = firstHitObservation.snapshot;
+  const firstDamageEvent = firstHitObservation.firstDamageEvent;
+  assert.ok(firstDamageEvent);
+  assert.equal(firstHit.playerCombat.lastDamageTick, firstDamageEvent.tick,
+    'the player damage state and hit event share the resolver tick');
+  const firstPlayerContact = firstHitObservation.firstPlayerContact;
+  if (firstPlayerContact) {
+    assert.equal(firstPlayerContact.tick, firstDamageEvent.tick,
+      'a natural player hit contact effect starts on the resolver tick');
+    assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
+    assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
+  } else {
+    assert.ok(firstHitObservation.contactObservationAge >= 12,
+      'a missing contact effect is accepted only after its 12-tick display window has expired');
+  }
   assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
   assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
   await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
