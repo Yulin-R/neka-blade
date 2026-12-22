@@ -478,18 +478,17 @@ try {
   assert.equal(parrySnapshot.enemy.phase, 'staggered', 'a successful parry must interrupt and stagger the pursuer');
   await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
   await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
-  // Keep J as a real keyboard edge and advance only the fixed-step attack window.
+  // Keep J as a real keyboard edge and wait for the resulting hit event instead of
+  // assuming the browser has processed the key before a fixed-step loop begins.
+  await bladePage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
+    enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
+  });
   await bladePage.keyboard.down('j');
   try {
-    const hitAttempt = await bladePage.evaluate(() => {
-      const scene = window.__nekaApp.game.scene.getScene('Expedition');
-      const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
-      // Put the target just ahead of the player in the light blade sweep.
-      enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
-      for (let tick = 0; tick < 12 && enemy.combat.health === 2; tick += 1) scene.tick(0);
-      return { health: enemy.combat.health, action: scene.lastAction, segment: scene.playerBladeSegment, enemy: enemy.state };
-    });
-    assert.equal(hitAttempt.health, 1, 'a real J key hit should land on the visible blade sweep: ' + JSON.stringify(hitAttempt));
+    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combatEvents.some(event =>
+      event.type === 'enemy_hit' && event.enemyId === 'pursuer-a' && event.damage === 1), null, { timeout: 5000 });
   } finally {
     await bladePage.keyboard.up('j');
   }
