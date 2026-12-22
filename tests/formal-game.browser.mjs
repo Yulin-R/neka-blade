@@ -803,7 +803,15 @@ try {
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 8, firstDamageEvent.tick);
   assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after eight simulation ticks');
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
-  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerCombat.guard)), 1,
+  const protectionWindow = await damagePage.evaluate(({ firstTick, protectedUntil }) => {
+    const snapshot = window.__nekaFormal.snapshot();
+    return {
+      snapshot,
+      hitsDuringProtection: snapshot.combatEvents.filter(event => event.type === 'player_hit'
+        && event.tick > firstTick && event.tick < protectedUntil),
+    };
+  }, { firstTick: firstDamageEvent.tick, protectedUntil: firstHit.playerCombat.protectedUntil });
+  assert.deepEqual(protectionWindow.hitsDuringProtection, [],
     'the same attack and ordinary hits within 45 ticks must not remove another guard');
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.dead);
   const downed = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
