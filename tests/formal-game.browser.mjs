@@ -478,18 +478,26 @@ try {
   assert.equal(parrySnapshot.enemy.phase, 'staggered', 'a successful parry must interrupt and stagger the pursuer');
   await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
   await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
-  // Keep J as a real keyboard edge and advance only the fixed-step attack window.
+  // Keep J as a real keyboard edge and wait for the resulting hit event instead of
+  // assuming the browser has processed the key before a fixed-step loop begins.
+  await bladePage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
+    enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
+  });
   await bladePage.keyboard.down('j');
   try {
-    const hitAttempt = await bladePage.evaluate(() => {
-      const scene = window.__nekaApp.game.scene.getScene('Expedition');
-      const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
-      // Put the target just ahead of the player in the light blade sweep.
-      enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
-      for (let tick = 0; tick < 12 && enemy.combat.health === 2; tick += 1) scene.tick(0);
-      return { health: enemy.combat.health, action: scene.lastAction, segment: scene.playerBladeSegment, enemy: enemy.state };
+    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'light1', null, { timeout: 5000 });
+    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combatEvents.some(event =>
+      event.type === 'enemy_hit' && event.enemyId === 'pursuer-a' && event.damage === 1), null, { timeout: 5000 }).catch(async error => {
+      const state = await bladePage.evaluate(() => {
+        const scene = window.__nekaApp.game.scene.getScene('Expedition');
+        const snapshot = window.__nekaFormal.snapshot();
+        const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
+        return { snapshot, action: scene.lastAction, segment: scene.playerBladeSegment, enemy: enemy?.state };
+      });
+      throw new Error(error.message + ' | blade hit state: ' + JSON.stringify(state));
     });
-    assert.equal(hitAttempt.health, 1, 'a real J key hit should land on the visible blade sweep: ' + JSON.stringify(hitAttempt));
   } finally {
     await bladePage.keyboard.up('j');
   }
@@ -761,24 +769,49 @@ try {
   await damagePage.keyboard.up('ArrowRight');
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.guard === 1);
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerTinted);
-  const firstHit = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
-  const firstDamageEvent = firstHit.combatEvents.find(event => event.type === 'player_hit');
-  assert.ok(firstDamageEvent);
-  const firstPlayerContact = await damagePage.evaluate(tick => {
+  const firstHitObservation = await damagePage.evaluate(() => {
+    const snapshot = window.__nekaFormal.snapshot();
+    const firstDamageEvent = snapshot.combatEvents.find(event => event.type === 'player_hit');
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const effect = scene.contactEffects.findLast(candidate => candidate.kind === 'player_hit' && candidate.tick === tick);
-    return effect ? { ...effect } : null;
-  }, firstDamageEvent.tick);
-  assert.ok(firstPlayerContact, 'a natural player hit must create a contact effect on the resolver tick');
-  assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
-  assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
+    const effect = firstDamageEvent && scene.contactEffects.findLast(candidate =>
+      candidate.kind === 'player_hit' && candidate.tick === firstDamageEvent.tick);
+    return {
+      snapshot,
+      firstDamageEvent,
+      firstPlayerContact: effect ? { ...effect } : null,
+      contactObservationAge: firstDamageEvent ? snapshot.simulationTicks - firstDamageEvent.tick : null,
+    };
+  });
+  const firstHit = firstHitObservation.snapshot;
+  const firstDamageEvent = firstHitObservation.firstDamageEvent;
+  assert.ok(firstDamageEvent);
+  assert.equal(firstHit.playerCombat.lastDamageTick, firstDamageEvent.tick,
+    'the player damage state and hit event share the resolver tick');
+  const firstPlayerContact = firstHitObservation.firstPlayerContact;
+  if (firstPlayerContact) {
+    assert.equal(firstPlayerContact.tick, firstDamageEvent.tick,
+      'a natural player hit contact effect starts on the resolver tick');
+    assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
+    assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
+  } else {
+    assert.ok(firstHitObservation.contactObservationAge >= 12,
+      'a missing contact effect is accepted only after its 12-tick display window has expired');
+  }
   assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
   assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
   await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 8, firstDamageEvent.tick);
   assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after eight simulation ticks');
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
-  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerCombat.guard)), 1,
+  const protectionWindow = await damagePage.evaluate(({ firstTick, protectedUntil }) => {
+    const snapshot = window.__nekaFormal.snapshot();
+    return {
+      snapshot,
+      hitsDuringProtection: snapshot.combatEvents.filter(event => event.type === 'player_hit'
+        && event.tick > firstTick && event.tick < protectedUntil),
+    };
+  }, { firstTick: firstDamageEvent.tick, protectedUntil: firstHit.playerCombat.protectedUntil });
+  assert.deepEqual(protectionWindow.hitsDuringProtection, [],
     'the same attack and ordinary hits within 45 ticks must not remove another guard');
   await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.dead);
   const downed = await damagePage.evaluate(() => window.__nekaFormal.snapshot());
