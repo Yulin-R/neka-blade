@@ -487,8 +487,17 @@ try {
   });
   await bladePage.keyboard.down('j');
   try {
+    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'light1', null, { timeout: 5000 });
     await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combatEvents.some(event =>
-      event.type === 'enemy_hit' && event.enemyId === 'pursuer-a' && event.damage === 1), null, { timeout: 5000 });
+      event.type === 'enemy_hit' && event.enemyId === 'pursuer-a' && event.damage === 1), null, { timeout: 5000 }).catch(async error => {
+      const state = await bladePage.evaluate(() => {
+        const scene = window.__nekaApp.game.scene.getScene('Expedition');
+        const snapshot = window.__nekaFormal.snapshot();
+        const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
+        return { snapshot, action: scene.lastAction, segment: scene.playerBladeSegment, enemy: enemy?.state };
+      });
+      throw new Error(error.message + ' | blade hit state: ' + JSON.stringify(state));
+    });
   } finally {
     await bladePage.keyboard.up('j');
   }
