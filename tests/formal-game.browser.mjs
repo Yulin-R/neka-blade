@@ -50,6 +50,76 @@ async function startServer() {
   throw new Error('Formal app server did not start in time: ' + output);
 }
 
+async function installCombatObservation(page) {
+  await page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const tick = scene.tick;
+    const advance = scene.clock.advance;
+    const compactContacts = () => scene.contactEffects.map(effect => ({
+      kind: effect.kind,
+      tick: effect.tick,
+      x: effect.x,
+      y: effect.y,
+      sourceSide: effect.sourceSide,
+    }));
+    const observation = window.__combatObservation = { held: false, target: null, match: null, samples: [], input: null };
+    const capture = (combat, event = null) => ({
+      tick: scene.metrics.simulationTicks,
+      ...combat,
+      event,
+      snapshot: window.__nekaFormal.snapshot(),
+      playerTintUntil: scene.playerTintUntil,
+      playerHitDirection: scene.playerHitDirection,
+      contactEffects: compactContacts(),
+    });
+
+    // Polling once per render can miss a whole active window. Observe real ticks,
+    // then hold the matched tick for screenshots and the next keyboard input.
+    scene.tick = function (...args) {
+      if (observation.held) return;
+
+      const result = tick.apply(this, args);
+      const combat = { ...this.lastAction };
+      const snapshot = window.__nekaFormal.snapshot();
+      observation.samples.push({
+        tick: this.metrics.simulationTicks,
+        ...combat,
+        playerTintUntil: this.playerTintUntil,
+        playerHitDirection: this.playerHitDirection,
+        contactEffects: compactContacts(),
+        events: snapshot.combatEvents.slice(-4),
+      });
+
+      // Keep the triggering action as well as the latest ticks if a wait fails.
+      if (observation.samples.length > 300) observation.samples.splice(150, 1);
+
+      const target = observation.target;
+      const actionMatch = target
+        && target.kind === combat.kind
+        && (!target.flag || combat[target.flag] === true)
+        && (target.minFrame === undefined || combat.frame >= target.minFrame);
+      const eventMatch = target?.eventType && snapshot.combatEvents.find(event => event.type === target.eventType
+        && event.tick > (target.afterTick ?? -Infinity)
+        && Object.entries(target.eventFields ?? {}).every(([key, value]) => event[key] === value));
+      const tickMatch = target?.minTick !== undefined
+        && this.metrics.simulationTicks >= target.minTick
+        && (!target.playerTintCleared || this.playerTintUntil === 0);
+
+      if (actionMatch || eventMatch || tickMatch) {
+        observation.match = capture(combat, eventMatch ?? null);
+        observation.held = true;
+      }
+      return result;
+    };
+
+    // Exercise the maximum catch-up batch that reproduces the missed active window.
+    scene.clock.advance = function (_delta, step) {
+      return advance.call(this, this.stepMilliseconds * this.maxCatchUpSteps, step);
+    };
+    observation.restore = () => { scene.tick = tick; scene.clock.advance = advance; };
+  });
+}
+
 async function observeCombat(page, expected, key) {
   await page.evaluate(target => {
     window.__combatObservation.target = target;
@@ -143,33 +213,7 @@ try {
   const actionStart = await page.evaluate(() => window.__nekaFormal.snapshot());
   assert.equal(actionStart.enemy.encounterStarted, false, 'action timing checks start outside enemy aggro range');
   assert.equal(actionStart.playerCombat.guard, initial.playerCombat.guard);
-  await page.evaluate(() => {
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const tick = scene.tick;
-    const advance = scene.clock.advance;
-    const observation = window.__combatObservation = { held: false, target: null, match: null, samples: [] };
-    // Polling once per render can miss a whole active window. Observe real ticks,
-    // then hold the matched tick for screenshots and the next keyboard input.
-    scene.tick = function (...args) {
-      if (observation.held) return;
-      const result = tick.apply(this, args);
-      const combat = { ...this.lastAction };
-      observation.samples.push({ tick: this.metrics.simulationTicks, ...combat });
-      // Keep the triggering action as well as the latest ticks if a wait fails.
-      if (observation.samples.length > 300) observation.samples.splice(150, 1);
-      const target = observation.target;
-      if (target && combat.kind === target.kind
-        && (!target.flag || combat[target.flag] === true)
-        && (target.minFrame === undefined || combat.frame >= target.minFrame)) {
-        observation.match = { tick: this.metrics.simulationTicks, ...combat };
-        observation.held = true;
-      }
-      return result;
-    };
-    // Exercise the maximum catch-up batch that reproduces the missed active window.
-    scene.clock.advance = function (_delta, step) { return advance.call(this, this.stepMilliseconds * this.maxCatchUpSteps, step); };
-    observation.restore = () => { scene.tick = tick; scene.clock.advance = advance; };
-  });
+  await installCombatObservation(page);
   let lightAction;
   let dodgeAction;
   let actionSamples;
@@ -454,6 +498,7 @@ try {
   const bladeRun = await startCombatRun('blade');
   const bladePage = bladeRun.combatPage;
   await bladePage.bringToFront();
+  await installCombatObservation(bladePage);
   await bladePage.keyboard.down('ArrowRight');
   await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
   await bladePage.keyboard.up('ArrowRight');
@@ -476,32 +521,63 @@ try {
     'the pursuer telegraph should be parried inside the front arc: ' + JSON.stringify({ enemy: parrySnapshot.enemy, player: parrySnapshot.player, combat: parrySnapshot.combat, playerCombat: parrySnapshot.playerCombat, events: parrySnapshot.combatEvents }));
   assert.equal(parrySnapshot.playerCombat.guard, 2, 'a successful front parry must preserve guard');
   assert.equal(parrySnapshot.enemy.phase, 'staggered', 'a successful parry must interrupt and stagger the pursuer');
-  await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
-  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'idle');
-  // Keep J as a real keyboard edge and wait for the resulting hit event instead of
-  // assuming the browser has processed the key before a fixed-step loop begins.
   await bladePage.evaluate(() => {
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
-    enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
+    window.__combatObservation.target = { kind: 'idle' };
+    window.__combatObservation.match = null;
+    window.__combatObservation.held = false;
   });
-  await bladePage.keyboard.down('j');
+  await bladePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 });
+  await bladePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-parry.png'), fullPage: true });
   try {
-    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combat.kind === 'light1', null, { timeout: 5000 });
-    await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().combatEvents.some(event =>
-      event.type === 'enemy_hit' && event.enemyId === 'pursuer-a' && event.damage === 1), null, { timeout: 5000 }).catch(async error => {
+    const jInput = await bladePage.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
+      enemy.state = { ...enemy.state, x: scene.player.body.center.x + 27 };
+      window.__combatObservation.target = { kind: 'light1', flag: 'active' };
+      window.__combatObservation.match = null;
+      window.__combatObservation.inputTick = scene.metrics.simulationTicks;
+      return { tick: scene.metrics.simulationTicks, grounded: scene.player.body.blocked.down || scene.player.body.touching.down,
+        phase: scene.flowPhase, pendingEdges: [...scene.pendingEdges] };
+    });
+    assert.equal(jInput.grounded, true, 'the counterattack starts while the player is grounded');
+    assert.equal(jInput.phase, 'combat');
+    await bladePage.keyboard.press('j');
+    const jReceipt = await bladePage.evaluate(before => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      return { beforeTick: before, deliveredTick: scene.metrics.simulationTicks, received: scene.pendingEdges.has('light') };
+    }, jInput.tick);
+    assert.equal(jReceipt.deliveredTick, jInput.tick, 'real J input reaches the held simulation tick');
+    assert.equal(jReceipt.received, true, 'real J input reaches the game queue');
+    await bladePage.evaluate(receipt => { window.__combatObservation.input = receipt; }, jReceipt);
+    await bladePage.evaluate(() => { window.__combatObservation.held = false; });
+    await bladePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
+      const state = await bladePage.evaluate(() => ({ snapshot: window.__nekaFormal.snapshot(),
+        samples: window.__combatObservation.samples.slice(-20), input: window.__combatObservation.input }));
+      throw new Error(error.message + ' | blade action state: ' + JSON.stringify(state));
+    });
+    const lightAction = await bladePage.evaluate(() => window.__combatObservation.match);
+    assert.equal(lightAction.kind, 'light1');
+    assert.equal(lightAction.active, true);
+    await bladePage.evaluate(actionId => {
+      window.__combatObservation.target = {
+        eventType: 'enemy_hit',
+        eventFields: { enemyId: 'pursuer-a', damage: 1, attackId: 'player-action:' + actionId },
+      };
+      window.__combatObservation.match = null;
+      window.__combatObservation.held = false;
+    }, lightAction.id);
+    await bladePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
       const state = await bladePage.evaluate(() => {
         const scene = window.__nekaApp.game.scene.getScene('Expedition');
-        const snapshot = window.__nekaFormal.snapshot();
         const enemy = scene.enemies.find(item => item.state.enemyId === 'pursuer-a');
-        return { snapshot, action: scene.lastAction, segment: scene.playerBladeSegment, enemy: enemy?.state };
+        return { snapshot: window.__nekaFormal.snapshot(), action: scene.lastAction,
+          segment: scene.playerBladeSegment, enemy: enemy?.state, samples: window.__combatObservation.samples.slice(-20) };
       });
       throw new Error(error.message + ' | blade hit state: ' + JSON.stringify(state));
     });
   } finally {
-    await bladePage.keyboard.up('j');
+    await bladePage.evaluate(() => window.__combatObservation.restore());
   }
-  await bladePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.health === 1, null, { timeout: 5000 });
   const bladeHit = await bladePage.evaluate(() => {
     const snapshot = window.__nekaFormal.snapshot();
     const scene = window.__nekaApp.game.scene.getScene('Expedition');
@@ -764,44 +840,83 @@ try {
 
   const damageRun = await startCombatRun('blade');
   const damagePage = damageRun.combatPage;
-  await damagePage.keyboard.down('ArrowRight');
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
-  await damagePage.keyboard.up('ArrowRight');
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerCombat.guard === 1);
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().playerTinted);
-  const firstHitObservation = await damagePage.evaluate(() => {
-    const snapshot = window.__nekaFormal.snapshot();
-    const firstDamageEvent = snapshot.combatEvents.find(event => event.type === 'player_hit');
-    const scene = window.__nekaApp.game.scene.getScene('Expedition');
-    const effect = firstDamageEvent && scene.contactEffects.findLast(candidate =>
-      candidate.kind === 'player_hit' && candidate.tick === firstDamageEvent.tick);
-    return {
-      snapshot,
-      firstDamageEvent,
-      firstPlayerContact: effect ? { ...effect } : null,
-      contactObservationAge: firstDamageEvent ? snapshot.simulationTicks - firstDamageEvent.tick : null,
-    };
-  });
-  const firstHit = firstHitObservation.snapshot;
-  const firstDamageEvent = firstHitObservation.firstDamageEvent;
-  assert.ok(firstDamageEvent);
-  assert.equal(firstHit.playerCombat.lastDamageTick, firstDamageEvent.tick,
-    'the player damage state and hit event share the resolver tick');
-  const firstPlayerContact = firstHitObservation.firstPlayerContact;
-  if (firstPlayerContact) {
-    assert.equal(firstPlayerContact.tick, firstDamageEvent.tick,
-      'a natural player hit contact effect starts on the resolver tick');
-    assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
-    assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
-  } else {
-    assert.ok(firstHitObservation.contactObservationAge >= 12,
-      'a missing contact effect is accepted only after its 12-tick display window has expired');
+  let damageObservationInstalled = false;
+  let firstHitObservation;
+  let firstHit;
+  let firstDamageEvent;
+  let firstPlayerContact;
+  let firstTintUntil;
+  try {
+    await installCombatObservation(damagePage);
+    damageObservationInstalled = true;
+    const hitBaselineTick = await damagePage.evaluate(() => {
+      const scene = window.__nekaApp.game.scene.getScene('Expedition');
+      window.__combatObservation.target = {
+        eventType: 'player_hit',
+        afterTick: scene.metrics.simulationTicks,
+      };
+      window.__combatObservation.match = null;
+      window.__combatObservation.held = false;
+      return scene.metrics.simulationTicks;
+    });
+    await damagePage.keyboard.down('ArrowRight');
+    await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().enemy.encounterStarted);
+    await damagePage.keyboard.up('ArrowRight');
+    await damagePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
+      const state = await damagePage.evaluate(() => ({
+        snapshot: window.__nekaFormal.snapshot(),
+        target: window.__combatObservation.target,
+        samples: window.__combatObservation.samples.slice(-20),
+      }));
+      throw new Error(error.message + ' | player hit state: ' + JSON.stringify({ hitBaselineTick, ...state }));
+    });
+    firstHitObservation = await damagePage.evaluate(() => window.__combatObservation.match);
+    firstHit = firstHitObservation.snapshot;
+    firstDamageEvent = firstHitObservation.event;
+    assert.ok(firstDamageEvent);
+    assert.equal(firstHit.playerCombat.lastDamageTick, firstDamageEvent.tick,
+      'the player damage state and hit event share the resolver tick');
+    assert.equal(firstHit.playerCombat.guard, 1, 'a natural nonlethal hit removes one guard');
+    assert.notEqual(firstHitObservation.playerHitDirection, 0,
+      'a natural player hit carries a readable recoil direction');
+    firstPlayerContact = firstHitObservation.contactEffects.find(effect => effect.kind === 'player_hit'
+      && effect.tick === firstDamageEvent.tick);
+    if (firstPlayerContact) {
+      assert.equal(firstPlayerContact.tick, firstDamageEvent.tick,
+        'a natural player hit contact effect starts on the resolver tick');
+      assert.notEqual(firstPlayerContact.sourceSide, 0, 'a natural player hit must preserve a readable approach side');
+      assert.ok(Number.isFinite(firstPlayerContact.x) && Number.isFinite(firstPlayerContact.y));
+    } else {
+      assert.fail('the player hit contact effect was not captured on its resolver tick');
+    }
+    assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
+    assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
+    await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
+    assert.equal(firstHitObservation.playerTintUntil, firstDamageEvent.tick + 8,
+      'a natural player hit sets the eight-tick flash deadline');
+    firstTintUntil = firstHitObservation.playerTintUntil;
+    await damagePage.evaluate(tintUntil => {
+      window.__combatObservation.target = { minTick: tintUntil, playerTintCleared: true };
+      window.__combatObservation.match = null;
+      window.__combatObservation.held = false;
+    }, firstTintUntil);
+    await damagePage.waitForFunction(() => window.__combatObservation.match !== null, null, { timeout: 5000 }).catch(async error => {
+      const state = await damagePage.evaluate(() => ({
+        snapshot: window.__nekaFormal.snapshot(),
+        target: window.__combatObservation.target,
+        samples: window.__combatObservation.samples.slice(-20),
+      }));
+      throw new Error(error.message + ' | player tint state: ' + JSON.stringify({ firstTintUntil, ...state }));
+    });
+    const tintCleared = await damagePage.evaluate(() => window.__combatObservation.match);
+    assert.equal(tintCleared.playerTintUntil, 0,
+      'the player hit flash deadline clears after eight simulation ticks');
+  } finally {
+    if (damageObservationInstalled) {
+      await damagePage.evaluate(() => window.__combatObservation.restore()).catch(() => {});
+      damageObservationInstalled = false;
+    }
   }
-  assert.equal(firstHit.playerCombat.protectedUntil, firstDamageEvent.tick + 45);
-  assert.equal(await damagePage.locator('#revives-value').textContent(), '2', 'a nonlethal hit does not spend a revive');
-  await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-hit.png'), fullPage: true });
-  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 8, firstDamageEvent.tick);
-  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot().playerTinted)), false, 'the player hit flash clears after eight simulation ticks');
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 44, firstDamageEvent.tick);
   const protectionWindow = await damagePage.evaluate(({ firstTick, protectedUntil }) => {
     const snapshot = window.__nekaFormal.snapshot();
