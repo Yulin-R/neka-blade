@@ -18,3 +18,4 @@
 - [x] 修复合并后 formal-game 核心验收的 J 键时序竞态：冻结模拟确认真实输入入队，按模拟 tick 捕获 light1 及其对应 enemy_hit 事件。
 - [x] 对齐 formal-game 受击闪光验收与正式 8 tick tint deadline、12 tick 接触特效生命周期，避免混淆渲染状态与接触效果窗口。
 - [x] 修复 formal-game 受击短窗口竞态：逐 simulation tick 捕获 player_hit、tint deadline、接触反馈和 deadline 清零状态。
+- [x] 上传地图编辑器目录：将 map/mapeditor 的编辑器页面、引擎、组件资源、验证脚本与地图修改建议文档加入仓库，不改动其他文件。

@@ -1,0 +1,87 @@
+{
+  "passed": 19,
+  "failed": 0,
+  "componentTypes": 41,
+  "svgFiles": 92,
+  "randomSamples": 100,
+  "uniqueGeometries": 99,
+  "fallbacks": 0,
+  "results": [
+    {
+      "name": "SVG 为自包含矢量、组件引用存在",
+      "ok": true
+    },
+    {
+      "name": "R2 / R3 / Boss 碰撞几何与记录一致",
+      "ok": true
+    },
+    {
+      "name": "R1 项目基线主路",
+      "ok": true
+    },
+    {
+      "name": "R2 项目基线主路",
+      "ok": true
+    },
+    {
+      "name": "R3 项目基线主路",
+      "ok": true
+    },
+    {
+      "name": "BOSS 项目基线主路",
+      "ok": true
+    },
+    {
+      "name": "相同起始状态、种子、规则严格复现",
+      "ok": true
+    },
+    {
+      "name": "同一种子不继承 R1/R2/R3/BOSS 基线布局",
+      "ok": true
+    },
+    {
+      "name": "完整地图码随组件规则改变",
+      "ok": true
+    },
+    {
+      "name": "零数量真正移除全部可选类型",
+      "ok": true
+    },
+    {
+      "name": "类型与实例锁保留坐标、大小、编号",
+      "ok": true
+    },
+    {
+      "name": "只换装饰保留全部几何与出入口",
+      "ok": true
+    },
+    {
+      "name": "区域重抽保留区域外实例",
+      "ok": true
+    },
+    {
+      "name": "单类重抽只替换目标组件并遵守数量范围",
+      "ok": true
+    },
+    {
+      "name": "FC4 完整地图码包含位置尺寸和装饰",
+      "ok": true
+    },
+    {
+      "name": "位置或尺寸变化会改变 FC4 地图码",
+      "ok": true
+    },
+    {
+      "name": "拒绝旧短种子和损坏地图码",
+      "ok": true
+    },
+    {
+      "name": "拒绝无效导入与超大数量",
+      "ok": true
+    },
+    {
+      "name": "100 个种子结构变化且全部主路初检通过",
+      "ok": true
+    }
+  ]
+}

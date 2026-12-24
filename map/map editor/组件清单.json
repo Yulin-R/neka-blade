@@ -1,0 +1,1461 @@
+{
+  "schemaVersion": 3,
+  "generatorVersion": "3.1.0",
+  "libraryId": "forest-court-svg",
+  "project": "neka-blade-1.1.3",
+  "size": {
+    "w": 1024,
+    "h": 576,
+    "grid": 32
+  },
+  "physics": {
+    "gravity": 768,
+    "jumpSpeed": 384,
+    "moveSpeed": 224,
+    "bodyW": 22,
+    "bodyH": 50
+  },
+  "components": [
+    {
+      "id": "root-tree",
+      "label": "盘根古树",
+      "file": "组件/root-tree.svg",
+      "w": 208,
+      "h": 352,
+      "category": "landmark",
+      "collision": "none",
+      "layer": 2,
+      "placement": "surface",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "court-arch",
+      "label": "巡守冠拱",
+      "file": "组件/court-arch.svg",
+      "w": 240,
+      "h": 272,
+      "category": "landmark",
+      "collision": "none",
+      "layer": 2,
+      "placement": "surface",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "canopy-left",
+      "label": "左树冠",
+      "file": "组件/canopy-left.svg",
+      "w": 288,
+      "h": 176,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "ceiling",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "column-tall",
+      "label": "完整石柱",
+      "file": "组件/column-tall.svg",
+      "w": 64,
+      "h": 160,
+      "category": "landmark",
+      "collision": "none",
+      "layer": 2,
+      "placement": "surface",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "canopy-right",
+      "label": "右树冠",
+      "file": "组件/canopy-right.svg",
+      "w": 256,
+      "h": 160,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "ceiling",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "vine-long",
+      "label": "长藤",
+      "file": "组件/vine-long.svg",
+      "w": 48,
+      "h": 144,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "ceiling",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "court-banner",
+      "label": "王庭旗",
+      "file": "组件/court-banner.svg",
+      "w": 64,
+      "h": 128,
+      "category": "landmark",
+      "collision": "none",
+      "layer": 2,
+      "placement": "surface",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "column-broken",
+      "label": "断柱",
+      "file": "组件/column-broken.svg",
+      "w": 80,
+      "h": 112,
+      "category": "landmark",
+      "collision": "none",
+      "layer": 2,
+      "placement": "surface",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "crown-stele",
+      "label": "冠纹断碑",
+      "file": "组件/crown-stele.svg",
+      "w": 80,
+      "h": 112,
+      "category": "landmark",
+      "collision": "none",
+      "layer": 2,
+      "placement": "surface",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "vine-short",
+      "label": "短藤",
+      "file": "组件/vine-short.svg",
+      "w": 48,
+      "h": 96,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "ceiling",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "root-crown",
+      "label": "根冠",
+      "file": "组件/root-crown.svg",
+      "w": 128,
+      "h": 96,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "spring",
+      "label": "星泉景物",
+      "file": "组件/spring.svg",
+      "w": 96,
+      "h": 80,
+      "category": "landmark",
+      "collision": "none",
+      "layer": 2,
+      "placement": "surface",
+      "range": [
+        0,
+        1
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "bush-a",
+      "label": "阔叶灌木",
+      "file": "组件/bush-a.svg",
+      "w": 96,
+      "h": 64,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "bush-b",
+      "label": "低灌木",
+      "file": "组件/bush-b.svg",
+      "w": 96,
+      "h": 64,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "root-fan",
+      "label": "扇形树根",
+      "file": "组件/root-fan.svg",
+      "w": 128,
+      "h": 64,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "boulder-a",
+      "label": "苔石",
+      "file": "组件/boulder-a.svg",
+      "w": 96,
+      "h": 64,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "lantern",
+      "label": "旧路灯",
+      "file": "组件/lantern.svg",
+      "w": 32,
+      "h": 64,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "fern-a",
+      "label": "尖叶蕨",
+      "file": "组件/fern-a.svg",
+      "w": 64,
+      "h": 48,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "fern-b",
+      "label": "卷叶蕨",
+      "file": "组件/fern-b.svg",
+      "w": 64,
+      "h": 48,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "boulder-b",
+      "label": "碎苔石",
+      "file": "组件/boulder-b.svg",
+      "w": 80,
+      "h": 48,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "mushrooms",
+      "label": "林菇",
+      "file": "组件/mushrooms.svg",
+      "w": 48,
+      "h": 40,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "flowers",
+      "label": "金色小花",
+      "file": "组件/flowers.svg",
+      "w": 48,
+      "h": 40,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "grass-a",
+      "label": "草簇甲",
+      "file": "组件/grass-a.svg",
+      "w": 48,
+      "h": 24,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "grass-b",
+      "label": "草簇乙",
+      "file": "组件/grass-b.svg",
+      "w": 48,
+      "h": 24,
+      "category": "decoration",
+      "collision": "none",
+      "layer": 6,
+      "placement": "surface",
+      "range": [
+        0,
+        3
+      ],
+      "source": "1.1.3 原图像素矢量化",
+      "stretch": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ground",
+      "label": "草土地基",
+      "file": "组件/ground.svg",
+      "w": 256,
+      "h": 96,
+      "category": "structure",
+      "source": "1.1.3 地形拆解／可延长拼接",
+      "collision": "solid",
+      "placement": "ground",
+      "range": [
+        1,
+        1
+      ],
+      "stretch": true,
+      "layer": 4,
+      "tags": [
+        "main-route",
+        "ground"
+      ],
+      "sizeMin": [
+        32,
+        32
+      ],
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "sockets": [
+        {
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "type": "solid"
+        },
+        {
+          "side": "right",
+          "x": 256,
+          "y": 0,
+          "type": "solid"
+        }
+      ]
+    },
+    {
+      "id": "root-platform",
+      "label": "根木单向台",
+      "file": "组件/root-platform.svg",
+      "w": 160,
+      "h": 32,
+      "category": "structure",
+      "source": "1.1.3 地形拆解／可延长拼接",
+      "collision": "oneWay",
+      "placement": "platform",
+      "range": [
+        0,
+        3
+      ],
+      "stretch": true,
+      "layer": 4,
+      "tags": [
+        "high",
+        "one-way"
+      ],
+      "sizeMin": [
+        64,
+        32
+      ],
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "sockets": [
+        {
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "type": "oneWay"
+        },
+        {
+          "side": "right",
+          "x": 160,
+          "y": 0,
+          "type": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": "root-bridge",
+      "label": "根桥拼接段",
+      "file": "组件/root-bridge.svg",
+      "w": 192,
+      "h": 32,
+      "category": "structure",
+      "source": "1.1.3 地形拆解／可延长拼接",
+      "collision": "oneWay",
+      "placement": "platform",
+      "range": [
+        0,
+        2
+      ],
+      "stretch": true,
+      "layer": 4,
+      "tags": [
+        "bridge",
+        "high"
+      ],
+      "sizeMin": [
+        64,
+        32
+      ],
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "sockets": [
+        {
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "type": "oneWay"
+        },
+        {
+          "side": "right",
+          "x": 192,
+          "y": 0,
+          "type": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": "stone-platform",
+      "label": "薄石单向台",
+      "file": "组件/stone-platform.svg",
+      "w": 160,
+      "h": 32,
+      "category": "structure",
+      "source": "1.1.3 地形拆解／可延长拼接",
+      "collision": "oneWay",
+      "placement": "platform",
+      "range": [
+        0,
+        2
+      ],
+      "stretch": true,
+      "layer": 4,
+      "tags": [
+        "high",
+        "one-way"
+      ],
+      "sizeMin": [
+        64,
+        32
+      ],
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "sockets": [
+        {
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "type": "oneWay"
+        },
+        {
+          "side": "right",
+          "x": 160,
+          "y": 0,
+          "type": "oneWay"
+        }
+      ]
+    },
+    {
+      "id": "stone-solid",
+      "label": "实体石阶",
+      "file": "组件/stone-solid.svg",
+      "w": 128,
+      "h": 64,
+      "category": "structure",
+      "source": "1.1.3 地形拆解／可延长拼接",
+      "collision": "solid",
+      "placement": "block",
+      "range": [
+        0,
+        1
+      ],
+      "stretch": true,
+      "layer": 4,
+      "tags": [
+        "solid",
+        "step"
+      ],
+      "sizeMin": [
+        32,
+        32
+      ],
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "sockets": [
+        {
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "type": "solid"
+        },
+        {
+          "side": "right",
+          "x": 128,
+          "y": 0,
+          "type": "solid"
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "label": "主路缺口",
+      "file": "组件/gap.svg",
+      "w": 64,
+      "h": 96,
+      "category": "structure",
+      "source": "1.1.3 地形拆解／可延长拼接",
+      "collision": "carve",
+      "placement": "gap",
+      "range": [
+        0,
+        1
+      ],
+      "stretch": true,
+      "layer": 5,
+      "tags": [
+        "gap",
+        "pit-edge"
+      ],
+      "sizeMin": [
+        32,
+        32
+      ],
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "sockets": [
+        {
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "type": "carve"
+        },
+        {
+          "side": "right",
+          "x": 64,
+          "y": 0,
+          "type": "carve"
+        }
+      ]
+    },
+    {
+      "id": "ruin-bracket",
+      "label": "苔纹桥托",
+      "file": "组件/ruin-bracket.svg",
+      "w": 64,
+      "h": 96,
+      "category": "decoration",
+      "collision": "none",
+      "placement": "support",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 3,
+      "stretch": false,
+      "source": "新增原创 SVG · 王庭色板／阶梯轮廓",
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "root-post",
+      "label": "编根支撑",
+      "file": "组件/root-post.svg",
+      "w": 32,
+      "h": 128,
+      "category": "decoration",
+      "collision": "none",
+      "placement": "support",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 3,
+      "stretch": false,
+      "source": "新增原创 SVG · 王庭色板／阶梯轮廓",
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "waystone",
+      "label": "巡守指路石",
+      "file": "组件/waystone.svg",
+      "w": 64,
+      "h": 96,
+      "category": "decoration",
+      "collision": "none",
+      "placement": "surface",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 3,
+      "stretch": false,
+      "source": "新增原创 SVG · 王庭色板／阶梯轮廓",
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "flower-moss",
+      "label": "白花苔毯",
+      "file": "组件/flower-moss.svg",
+      "w": 96,
+      "h": 32,
+      "category": "decoration",
+      "collision": "none",
+      "placement": "surface",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 3,
+      "stretch": false,
+      "source": "新增原创 SVG · 王庭色板／阶梯轮廓",
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ruin-lintel",
+      "label": "断裂石楣",
+      "file": "组件/ruin-lintel.svg",
+      "w": 192,
+      "h": 64,
+      "category": "decoration",
+      "collision": "none",
+      "placement": "support",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 3,
+      "stretch": false,
+      "source": "新增原创 SVG · 王庭色板／阶梯轮廓",
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "root-loop",
+      "label": "回环枯根",
+      "file": "组件/root-loop.svg",
+      "w": 128,
+      "h": 96,
+      "category": "decoration",
+      "collision": "none",
+      "placement": "surface",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 3,
+      "stretch": false,
+      "source": "新增原创 SVG · 王庭色板／阶梯轮廓",
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "entry",
+      "label": "入口",
+      "file": "组件/entry.svg",
+      "w": 32,
+      "h": 64,
+      "category": "marker",
+      "collision": "none",
+      "placement": "marker",
+      "range": [
+        1,
+        1
+      ],
+      "layer": 8,
+      "stretch": true,
+      "source": "功能标志物 · 非敌人实体",
+      "required": true,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "exit",
+      "label": "出口",
+      "file": "组件/exit.svg",
+      "w": 32,
+      "h": 64,
+      "category": "marker",
+      "collision": "none",
+      "placement": "marker",
+      "range": [
+        1,
+        1
+      ],
+      "layer": 8,
+      "stretch": true,
+      "source": "功能标志物 · 非敌人实体",
+      "required": true,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "melee",
+      "label": "近战候选区",
+      "file": "组件/melee.svg",
+      "w": 160,
+      "h": 64,
+      "category": "marker",
+      "collision": "none",
+      "placement": "marker",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 8,
+      "stretch": true,
+      "source": "功能标志物 · 非敌人实体",
+      "required": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ranged",
+      "label": "远程候选区",
+      "file": "组件/ranged.svg",
+      "w": 128,
+      "h": 64,
+      "category": "marker",
+      "collision": "none",
+      "placement": "marker",
+      "range": [
+        0,
+        2
+      ],
+      "layer": 8,
+      "stretch": true,
+      "source": "功能标志物 · 非敌人实体",
+      "required": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "boss",
+      "label": "首领活动区",
+      "file": "组件/boss.svg",
+      "w": 512,
+      "h": 160,
+      "category": "marker",
+      "collision": "none",
+      "placement": "marker",
+      "range": [
+        0,
+        1
+      ],
+      "layer": 8,
+      "stretch": true,
+      "source": "功能标志物 · 非敌人实体",
+      "required": false,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "R1",
+      "label": "R1 鹿径入口",
+      "source": "sample-room.json",
+      "instances": [
+        {
+          "component": "ground",
+          "x": 0,
+          "y": 480,
+          "w": 256,
+          "h": 96,
+          "locked": false
+        },
+        {
+          "component": "ground",
+          "x": 416,
+          "y": 480,
+          "w": 224,
+          "h": 96,
+          "locked": false
+        },
+        {
+          "component": "ground",
+          "x": 768,
+          "y": 448,
+          "w": 256,
+          "h": 128,
+          "locked": false
+        },
+        {
+          "component": "stone-solid",
+          "x": 512,
+          "y": 352,
+          "w": 160,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "stone-solid",
+          "x": 864,
+          "y": 384,
+          "w": 96,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "root-platform",
+          "x": 640,
+          "y": 288,
+          "w": 128,
+          "h": 32,
+          "locked": false
+        },
+        {
+          "component": "root-platform",
+          "x": 256,
+          "y": 416,
+          "w": 192,
+          "h": 32,
+          "locked": false
+        },
+        {
+          "component": "entry",
+          "x": 64,
+          "y": 416,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "exit",
+          "x": 960,
+          "y": 384,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "canopy-left",
+          "x": 0,
+          "y": 0,
+          "w": 288,
+          "h": 176,
+          "locked": false
+        },
+        {
+          "component": "canopy-right",
+          "x": 768,
+          "y": 0,
+          "w": 256,
+          "h": 160,
+          "locked": false
+        },
+        {
+          "component": "root-tree",
+          "x": 0,
+          "y": 128,
+          "w": 208,
+          "h": 352,
+          "locked": false
+        },
+        {
+          "component": "court-arch",
+          "x": 406,
+          "y": 208,
+          "w": 240,
+          "h": 272,
+          "locked": false
+        },
+        {
+          "component": "column-tall",
+          "x": 886,
+          "y": 288,
+          "w": 64,
+          "h": 160,
+          "locked": false
+        },
+        {
+          "component": "crown-stele",
+          "x": 744,
+          "y": 336,
+          "w": 80,
+          "h": 112,
+          "locked": false
+        },
+        {
+          "component": "court-banner",
+          "x": 122,
+          "y": 352,
+          "w": 64,
+          "h": 128,
+          "locked": false
+        },
+        {
+          "component": "fern-a",
+          "x": 18,
+          "y": 432,
+          "w": 64,
+          "h": 48,
+          "locked": false
+        },
+        {
+          "component": "fern-b",
+          "x": 713,
+          "y": 432,
+          "w": 64,
+          "h": 48,
+          "locked": false
+        },
+        {
+          "component": "bush-a",
+          "x": 172,
+          "y": 416,
+          "w": 96,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "bush-b",
+          "x": 912,
+          "y": 384,
+          "w": 96,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "boulder-a",
+          "x": 82,
+          "y": 416,
+          "w": 96,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "boulder-b",
+          "x": 562,
+          "y": 432,
+          "w": 80,
+          "h": 48,
+          "locked": false
+        },
+        {
+          "component": "grass-a",
+          "x": 0,
+          "y": 456,
+          "w": 48,
+          "h": 24,
+          "locked": false
+        },
+        {
+          "component": "grass-b",
+          "x": 528,
+          "y": 456,
+          "w": 48,
+          "h": 24,
+          "locked": false
+        },
+        {
+          "component": "mushrooms",
+          "x": 391,
+          "y": 440,
+          "w": 48,
+          "h": 40,
+          "locked": false
+        },
+        {
+          "component": "flowers",
+          "x": 836,
+          "y": 408,
+          "w": 48,
+          "h": 40,
+          "locked": false
+        },
+        {
+          "component": "lantern",
+          "x": 290,
+          "y": 352,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        }
+      ],
+      "visualStatus": "碰撞基线还原；装饰为工具示例"
+    },
+    {
+      "id": "R2",
+      "label": "R2 断桥夹道",
+      "source": "first-slice-room-layouts.js",
+      "instances": [
+        {
+          "component": "ground",
+          "x": 0,
+          "y": 480,
+          "w": 1024,
+          "h": 96,
+          "locked": false
+        },
+        {
+          "component": "root-bridge",
+          "x": 256,
+          "y": 416,
+          "w": 160,
+          "h": 32,
+          "locked": false
+        },
+        {
+          "component": "root-bridge",
+          "x": 480,
+          "y": 416,
+          "w": 192,
+          "h": 32,
+          "locked": false
+        },
+        {
+          "component": "root-bridge",
+          "x": 736,
+          "y": 416,
+          "w": 160,
+          "h": 32,
+          "locked": false
+        },
+        {
+          "component": "entry",
+          "x": 64,
+          "y": 416,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "exit",
+          "x": 960,
+          "y": 416,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "column-broken",
+          "x": 448,
+          "y": 368,
+          "w": 80,
+          "h": 112,
+          "locked": false
+        },
+        {
+          "component": "root-tree",
+          "x": 0,
+          "y": 128,
+          "w": 208,
+          "h": 352,
+          "locked": false
+        },
+        {
+          "component": "fern-a",
+          "x": 544,
+          "y": 432,
+          "w": 64,
+          "h": 48,
+          "locked": false
+        }
+      ],
+      "visualStatus": "碰撞基线还原；装饰为工具示例"
+    },
+    {
+      "id": "R3",
+      "label": "R3 棘枪前庭",
+      "source": "first-slice-room-layouts.js",
+      "instances": [
+        {
+          "component": "ground",
+          "x": 0,
+          "y": 480,
+          "w": 1024,
+          "h": 96,
+          "locked": false
+        },
+        {
+          "component": "root-platform",
+          "x": 160,
+          "y": 416,
+          "w": 160,
+          "h": 32,
+          "locked": false
+        },
+        {
+          "component": "root-platform",
+          "x": 704,
+          "y": 416,
+          "w": 160,
+          "h": 32,
+          "locked": false
+        },
+        {
+          "component": "entry",
+          "x": 64,
+          "y": 416,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "exit",
+          "x": 960,
+          "y": 416,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "crown-stele",
+          "x": 480,
+          "y": 368,
+          "w": 80,
+          "h": 112,
+          "locked": false
+        },
+        {
+          "component": "column-broken",
+          "x": 336,
+          "y": 368,
+          "w": 80,
+          "h": 112,
+          "locked": false
+        },
+        {
+          "component": "fern-b",
+          "x": 608,
+          "y": 432,
+          "w": 64,
+          "h": 48,
+          "locked": false
+        }
+      ],
+      "visualStatus": "碰撞基线还原；装饰为工具示例"
+    },
+    {
+      "id": "BOSS",
+      "label": "断碑守卫舞台",
+      "source": "first-slice-room-layouts.js",
+      "instances": [
+        {
+          "component": "ground",
+          "x": 0,
+          "y": 480,
+          "w": 1024,
+          "h": 96,
+          "locked": false
+        },
+        {
+          "component": "entry",
+          "x": 896,
+          "y": 416,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "exit",
+          "x": 64,
+          "y": 416,
+          "w": 32,
+          "h": 64,
+          "locked": false
+        },
+        {
+          "component": "crown-stele",
+          "x": 480,
+          "y": 368,
+          "w": 80,
+          "h": 112,
+          "locked": false
+        },
+        {
+          "component": "boss",
+          "x": 256,
+          "y": 320,
+          "w": 512,
+          "h": 160,
+          "locked": false
+        }
+      ],
+      "visualStatus": "碰撞基线还原；装饰为工具示例"
+    }
+  ],
+  "categories": {
+    "structure": "地形与通路",
+    "landmark": "地标与遗迹",
+    "decoration": "植被与填充",
+    "marker": "功能标志物"
+  },
+  "rules": {
+    "maxAttempts": 80,
+    "instanceLimit": 300
+  },
+  "sources": [
+    "art/forest-court/assets/{terrain-baked.png,props-baked.png,props.json,sample-room.json}",
+    "src/content/first-slice-room-layouts.js",
+    "src/scenes/expedition-scene.js",
+    "随机地图设计建议.md"
+  ],
+  "validation": "基础轨迹近似；仍需正式运行验收"
+}
