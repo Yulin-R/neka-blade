@@ -334,7 +334,7 @@ test('bow projectile returns focus at its actual hit tick, not its firing tick',
     scene.metrics.simulationTicks = tick;
     scene.updateProjectiles();
     assert.equal(scene.focus, expected);
-    assert.equal(scene.projectiles.length, 0);
+    assert.equal(scene.projectiles.length, 1, 'a heavy arrow continues after its first target for remaining pierce slots');
   }
 });
 
