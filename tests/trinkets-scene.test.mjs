@@ -338,6 +338,103 @@ test('bow projectile returns focus at its actual hit tick, not its firing tick',
   }
 });
 
+test('heavy arrows hit up to three targets in collision order without repeating hits', () => {
+  const { scene } = setup({ weaponId: 'bow' });
+  const first = target('first', 6);
+  const second = target('second', 6);
+  const third = target('third', 6);
+  const fourth = target('fourth', 6);
+  first.state.x = 130;
+  second.state.x = 145;
+  third.state.x = 160;
+  fourth.state.x = 175;
+  scene.enemies = [fourth, third, first, second];
+  scene.projectiles.push({ x: 125, y: 420, angle: 0, speed: 1200, ticks: 10, attackId: 'heavy:ordered',
+    moveId: 'heavy', remainingTargets: 3, hitTargets: new Set(), graphics: display() });
+  scene.applyEnemyHit = (enemy, id) => {
+    scene.combatEvents.push({ type: 'enemy_hit', id, enemyId: enemy.state.enemyId });
+    enemy.combat.alive = false;
+    return 'killed';
+  };
+
+  for (let tick = 0; tick < 4; tick += 1) scene.updateProjectiles();
+
+  assert.deepEqual(scene.combatEvents.filter(event => event.type === 'enemy_hit').map(event => event.enemyId),
+    ['first', 'second', 'third'], 'the fourth target remains untouched at the three-target cap');
+  assert.equal(fourth.combat.alive, true);
+  assert.deepEqual(scene.projectiles, []);
+});
+
+test('a living target consumes only one heavy-arrow hit slot', () => {
+  const { scene } = setup({ weaponId: 'bow' });
+  const living = target('living', 6);
+  living.state.x = 130;
+  scene.enemies = [living];
+  scene.projectiles.push({ x: 120, y: 420, angle: 0, speed: 120, ticks: 10, attackId: 'heavy:dedupe',
+    moveId: 'heavy', remainingTargets: 3, hitTargets: new Set(), graphics: display() });
+  const hits = [];
+  scene.applyEnemyHit = enemy => { hits.push(enemy.state.enemyId); return 'hit'; };
+
+  for (let tick = 0; tick < 6; tick += 1) scene.updateProjectiles();
+
+  assert.deepEqual(hits, ['living']);
+  assert.equal(scene.projectiles.length, 1, 'the arrow continues after its one hit on the living target');
+});
+
+test('solid wall collision blocks targets whose centers are behind the wall', () => {
+  const { scene } = setup({ weaponId: 'bow' });
+  const behind = target('behind', 6);
+  behind.state.x = 137;
+  scene.enemies = [behind];
+  scene.solid.getTileAtWorldXY = x => x >= 132 ? { collides: true, x: 4, y: 12,
+    getLeft: () => 128, getRight: () => 160, getTop: () => 416, getBottom: () => 448 } : null;
+  scene.projectiles.push({ x: 120, y: 420, angle: 0, speed: 4000, ticks: 10, attackId: 'heavy:wall',
+    moveId: 'heavy', remainingTargets: 3, hitTargets: new Set(), graphics: display() });
+  const hits = [];
+  scene.applyEnemyHit = enemy => { hits.push(enemy.state.enemyId); return 'hit'; };
+
+  scene.updateProjectiles();
+
+  assert.deepEqual(hits, []);
+  assert.deepEqual(scene.projectiles, []);
+});
+
+test('solid wall collision blocks a Guardian whose center is behind the wall', () => {
+  const { scene } = setup({ weaponId: 'bow' });
+  scene.guardian = createGuardianEncounter('guardian', { x: 137, y: 420 });
+  scene.enemies = [];
+  scene.solid.getTileAtWorldXY = x => x >= 132 ? { collides: true, x: 4, y: 13,
+    getLeft: () => 128, getRight: () => 160, getTop: () => 416, getBottom: () => 448 } : null;
+  scene.projectiles.push({ x: 120, y: 420, angle: 0, speed: 4000, ticks: 10, attackId: 'heavy:wall-guardian',
+    moveId: 'heavy', remainingTargets: 3, hitTargets: new Set(), graphics: display() });
+  const hits = [];
+  scene.applyGuardianHit = id => { hits.push(id); return 'hit'; };
+
+  scene.updateProjectiles();
+
+  assert.deepEqual(hits, []);
+  assert.equal(scene.guardian.health, 12);
+  assert.deepEqual(scene.projectiles, []);
+});
+
+test('targets in front of a wall are hit before the wall truncates the arrow', () => {
+  const { scene } = setup({ weaponId: 'bow' });
+  const front = target('front', 6);
+  front.state.x = 124;
+  scene.enemies = [front];
+  scene.solid.getTileAtWorldXY = x => x >= 132 ? { collides: true, x: 4, y: 12,
+    getLeft: () => 128, getRight: () => 160, getTop: () => 416, getBottom: () => 448 } : null;
+  scene.projectiles.push({ x: 120, y: 420, angle: 0, speed: 1200, ticks: 10, attackId: 'heavy:front-wall',
+    moveId: 'heavy', remainingTargets: 3, hitTargets: new Set(), graphics: display() });
+  const hits = [];
+  scene.applyEnemyHit = enemy => { hits.push(enemy.state.enemyId); return 'hit'; };
+
+  for (let tick = 0; tick < 2; tick += 1) scene.updateProjectiles();
+
+  assert.deepEqual(hits, ['front']);
+  assert.deepEqual(scene.projectiles, [], 'the wall truncates the arrow after the front target');
+});
+
 test('retry restores entry focus, clears the temporary window and resets attack reward memory', () => {
   const { scene } = setup();
   parry(scene);

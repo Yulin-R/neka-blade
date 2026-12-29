@@ -1851,26 +1851,45 @@ export class ExpeditionScene extends Phaser.Scene {
       const endX = startX + dx * distance;
       const endY = startY + dy * distance;
       const collisions = [];
+      const wallCells = new Set();
       for (let step = 1; step <= steps; step += 1) {
         const t = step / steps;
         const x = startX + (endX - startX) * t;
         const y = startY + (endY - startY) * t;
         const tile = this.solid.getTileAtWorldXY(x, y);
-        if (tile?.collides) collisions.push({ t, kind: 'wall' });
+        if (!tile?.collides) continue;
+        const cell = tile.x + ',' + tile.y;
+        if (wallCells.has(cell)) continue;
+        wallCells.add(cell);
+        const wallT = segmentRectEntryT(startX, startY, endX, endY, {
+          left: tile.getLeft(), right: tile.getRight(),
+          top: tile.getTop(), bottom: tile.getBottom(),
+        });
+        if (wallT !== null) collisions.push({ t: wallT, kind: 'wall' });
       }
+      const centerBehindWall = (x, y) => {
+        const lengthSquared = (endX - startX) ** 2 + (endY - startY) ** 2;
+        if (lengthSquared === 0) return false;
+        const centerT = ((x - startX) * (endX - startX) + (y - startY) * (endY - startY)) / lengthSquared;
+        return collisions.some(collision => collision.kind === 'wall' && collision.t <= centerT + 1e-9);
+      };
       for (const enemy of this.enemies) {
-        if (!enemy.combat.alive || projectile.hitTargets.has(enemy.state.enemyId)) continue;
+        if (!enemy.combat.alive || projectile.hitTargets.has(enemy.state.enemyId)
+          || centerBehindWall(enemy.state.x, enemy.state.y)) continue;
         const t = segmentRectEntryT(startX, startY, endX, endY, {
           left: enemy.state.x - 12, right: enemy.state.x + 12,
           top: enemy.state.y - 18, bottom: enemy.state.y + 18,
         });
         if (t !== null) collisions.push({ t, kind: 'target', target: enemy, id: enemy.state.enemyId });
       }
-      if (this.guardian?.alive && !projectile.hitTargets.has(this.guardian.enemyId)) {
+      if (this.guardian?.alive && !projectile.hitTargets.has(this.guardian.enemyId)
+        && !centerBehindWall(this.guardian.x, this.guardian.y)) {
         const t = segmentRectEntryT(startX, startY, endX, endY, getGuardianHurtbox(this.guardian, UNIT));
         if (t !== null) collisions.push({ t, kind: 'target', target: this.guardian, id: this.guardian.enemyId });
       }
-      collisions.sort((a, b) => a.t - b.t || (a.kind === 'wall' ? -1 : 1));
+      collisions.sort((a, b) => Math.abs(a.t - b.t) <= 1e-9
+        ? (a.kind === b.kind ? 0 : a.kind === 'wall' ? -1 : 1)
+        : a.t - b.t);
       let remove = false;
       for (const collision of collisions) {
         const x = startX + (endX - startX) * collision.t;
@@ -1893,7 +1912,7 @@ export class ExpeditionScene extends Phaser.Scene {
             dx * collision.target.state.direction <= 0, projectile.talentDamageBonus, true);
         }
         projectile.remainingTargets -= 1;
-        if (this.storageBlocked || projectile.remainingTargets <= 0 || projectile.remainingTargets === 0) {
+        if (this.storageBlocked || projectile.remainingTargets <= 0) {
           remove = true;
           break;
         }
