@@ -8,7 +8,9 @@ node_modules/
 *.pem
 *.key
 
-# Keep test scripts tracked for CI, but do not commit their generated output.
+# Local task progress snapshots and generated evidence stay on this machine.
+/TODO.md
+/STATUS.md
 **/evidence/
 /art/**/shots/
 /art/**/diagnostics/

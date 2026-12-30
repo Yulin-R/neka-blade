@@ -19,4 +19,4 @@ QA grass/soil join and corners; wood end join; stone fill/corners; alpha and gut
 
 ## Engineering boundary
 
-Allowed writes: art/forest-court/, current-task entry in STATUS.md, evidence/forest-court-20261210/. Existing dirty files preserved. Pixelcore refreshed root .t0 automatically; retain that start. Existing Node/Playwright/Chrome, local HTTP and pixelcore only. No dependency installation, remote art downloads, stage/commit/push, or external repository access. Subagent mode off for this new task.
+Allowed writes: art/forest-court/, current-task entry in the local STATUS snapshot (archived to ignored evidence/forest-court-20261210/ on completion), evidence/forest-court-20261210/. Existing dirty files preserved. Pixelcore refreshed root .t0 automatically; retain that start. Existing Node/Playwright/Chrome, local HTTP and pixelcore only. No dependency installation, remote art downloads, stage/commit/push, or external repository access. Subagent mode off for this new task.

@@ -149,7 +149,7 @@ try {
   const response = await page.goto(started.url);
   assert.equal(response.status(), 200);
   assert.equal(await page.title(), 'Neka Blade | 守望营地');
-  for (const path of ['/STATUS.md', '/package.json', '/tests/formal-game.browser.mjs', '/docs/PHASER_MIGRATION.md', '/evidence/dev-loop-20261211/t03-formal-app.json', '/demo/index.html', '/art/forest-court/README.md']) {
+  for (const path of ['/TODO.md', '/STATUS.md', '/AGENTS.md', '/.gitignore', '/package.json', '/tests/formal-game.browser.mjs', '/docs/PHASER_MIGRATION.md', '/evidence/dev-loop-20261211/t03-formal-app.json', '/demo/index.html', '/art/forest-court/README.md']) {
     assert.equal((await page.request.get(started.url + path)).status(), 404, path + ' must remain private to the workspace');
   }
   await page.waitForFunction(() => window.__nekaFormal?.ready === true);
@@ -936,6 +936,10 @@ try {
   assert.ok(downed.combatEvents.some(event => event.type === 'player_downed'));
   await damagePage.screenshot({ path: path.join(evidenceDirectory, 't03-combat-downed.png'), fullPage: true });
   const downedTick = downed.combatEvents.find(event => event.type === 'player_downed').tick;
+  await damagePage.evaluate(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')); });
+  assert.equal((await damagePage.evaluate(() => window.__nekaFormal.snapshot())).paused, false,
+    'falling or combat downed state cannot be trapped behind a focus-pause overlay');
+  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks > tick, downedTick);
   await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 9, downedTick);
   await damagePage.keyboard.press('r');
   await damagePage.waitForFunction(() => {
@@ -968,20 +972,53 @@ try {
   });
   assert.equal(await damagePage.locator('#revives-value').textContent(), '0');
 
+  const finalRunId = await damagePage.evaluate(() => window.__nekaApp.session.snapshot().expedition.runId);
   const exhaustedDown = await triggerDown();
-  assert.equal(exhaustedDown.phase, 'camp', 'exhausting both revives settles the expedition as a failure');
+  assert.equal(exhaustedDown.phase, 'camp', 'exhausting both revives settles the run');
   assert.equal(exhaustedDown.revivesRemaining, null);
   assert.ok(exhaustedDown.combatEvents.some(event => event.type === 'player_downed'));
-  const exhaustedDownTick = exhaustedDown.combatEvents.filter(event => event.type === 'player_downed').at(-1).tick;
-  await damagePage.waitForFunction(tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 9, exhaustedDownTick);
-  await damagePage.keyboard.press('r');
-  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Camp');
+  const exhaustedScene = await damagePage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return { deathCommitted: scene.deathCommitted, reviveAllowed: scene.reviveAllowed,
+      storageBlocked: scene.storageBlocked };
+  });
+  assert.deepEqual(exhaustedScene, { deathCommitted: true, reviveAllowed: false, storageBlocked: false });
+  await damagePage.waitForFunction(() => {
+    const state = window.__nekaFormal.snapshot();
+    return state.phase === 'camp' && state.scene === 'Camp';
+  }, undefined, { timeout: 5000 });
+  const settledFailure = await damagePage.evaluate(() => ({
+    save: window.__nekaApp.session.snapshot(),
+    snapshot: window.__nekaFormal.snapshot(),
+  }));
+  assert.equal(settledFailure.save.expedition, null);
+  assert.deepEqual(settledFailure.save.settlementIds, [finalRunId]);
+  assert.equal(settledFailure.snapshot.scene, 'Camp');
   await openCampService(damagePage, 'loren');
   assert.equal(await damagePage.locator('#camp-return-text').getAttribute('data-dialogue-id'), 'S10', 'final combat death uses the saved failure response');
   assert.equal(await damagePage.locator('#camp-return-panel').isVisible(), true);
   assert.equal(await damagePage.locator('#launch-button').isEnabled(), true, 'the player can start another expedition after final failure');
+  const launchButton = damagePage.locator('#launch-button');
+  await launchButton.waitFor({ state: 'visible' });
+  assert.equal(await launchButton.isEnabled(), true);
+  await launchButton.click();
+  await damagePage.waitForFunction(() => window.__nekaFormal.snapshot().scene === 'Expedition');
+  const restartedRun = await damagePage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return { deathCommitted: scene.deathCommitted, reviveAllowed: scene.reviveAllowed, dead: scene.playerCombat.dead };
+  });
+  assert.deepEqual(restartedRun, { deathCommitted: false, reviveAllowed: false, dead: false },
+    'a new expedition resets scene-local death state');
+  const restartedDown = await triggerDown();
+  assert.equal(restartedDown.revivesRemaining, 1, 'the restarted expedition commits its first death and spends one revive');
+  const restartedDeath = await damagePage.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    return { deathCommitted: scene.deathCommitted, reviveAllowed: scene.reviveAllowed,
+      downedEvents: scene.combatEvents.filter(event => event.type === 'player_downed').length };
+  });
+  assert.deepEqual(restartedDeath, { deathCommitted: true, reviveAllowed: true, downedEvents: 1 });
   assert.deepEqual(damageRun.errors, []);
-  combatEvidence.damage = { firstHit: firstDamageEvent, firstPlayerContact, downed: downed.playerCombat, revivesRemainingAfterFirstDown: downed.revivesRemaining, revivesRemainingAfterSecondDown: secondDown.revivesRemaining, revivesRemainingAfterFinalDown: exhaustedDown.revivesRemaining, reviveCountAfterFirstRevive: revived.reviveCount, guardAfterRevive: revived.playerCombat.guard, finalFailureReturnedToCamp: true };
+  combatEvidence.damage = { firstHit: firstDamageEvent, firstPlayerContact, downed: downed.playerCombat, revivesRemainingAfterFirstDown: downed.revivesRemaining, revivesRemainingAfterSecondDown: secondDown.revivesRemaining, revivesRemainingAfterFinalDown: exhaustedDown.revivesRemaining, reviveCountAfterFirstRevive: revived.reviveCount, guardAfterRevive: revived.playerCombat.guard, finalFailureReturnedToCamp: true, restartedRunDeathStateReset: true, restartedRunFirstDeathSpentRevive: true };
   combatEvidence.consoleErrors = damageRun.errors;
   await damageRun.combatContext.close();
 

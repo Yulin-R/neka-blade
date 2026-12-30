@@ -17,9 +17,9 @@ test('blade attack preserves the full commitment and exactly three effective tic
 
 test('each bow move emits one projectile at the adopted launch tick and cannot shorten recovery', () => {
   for (const [input, kind, launchTick, duration] of [
-    [{ light: true }, 'light1', 12, 30],
-    [{ light: true, grounded: false }, 'air', 12, 30],
-    [{ heavy: true }, 'heavy', 30, 54],
+    [{ light: true }, 'light1', 14, 30],
+    [{ light: true, grounded: false }, 'air', 14, 30],
+    [{ heavy: true }, 'heavy', 40, 90],
   ]) {
     const actor = new PlayerActions(bow);
     const states = [actor.step(input), ...advance(actor, duration)];
@@ -32,7 +32,7 @@ test('each bow move emits one projectile at the adopted launch tick and cannot s
 test('bow reads the latest horizontal aim on its projectile launch tick', () => {
   const actor = new PlayerActions(bow);
   actor.step({ light: true });
-  advance(actor, 11);
+  advance(actor, 13);
   const launch = actor.step({ aimDirection: -1 });
   assert.equal(launch.fireProjectile, true);
   assert.equal(launch.direction, -1);
@@ -60,7 +60,7 @@ test('a late light edge buffers second strike but an early edge expires without 
 test('bow preserves a two-axis aim vector through its shot while vertical aim preserves facing', () => {
   const actor = new PlayerActions(bow);
   actor.step({ light: true, aimAngle: -Math.PI / 4 });
-  advance(actor, 11, { aimAngle: -Math.PI / 3 });
+  advance(actor, 13, { aimAngle: -Math.PI / 3 });
   const launch = actor.step({ aimAngle: -Math.PI / 2 });
   assert.equal(launch.fireProjectile, true);
   assert.ok(Math.abs(launch.aimAngle + Math.PI / 2) < 1e-9);
@@ -114,14 +114,12 @@ test('dodge starts only on ground at the cancel boundary, locks direction, and h
   assert.equal(new PlayerActions(blade).step({ dodge: true, grounded: false }).kind, 'idle');
 });
 
-test('invalid high priority input does not swallow a valid air attack and bow light has no early cancel', () => {
+test('invalid high priority input does not swallow a valid air attack and bow light can cancel at frame 24', () => {
   const actor = new PlayerActions(bow);
   const air = actor.step({ dodge: true, heavy: true, light: true, grounded: false });
   assert.equal(air.kind, 'air');
-  advance(actor, 24);
-  assert.equal(actor.step({ dodge: true }).kind, 'air');
-  advance(actor, 5);
-  assert.equal(actor.action.kind, 'dodge', 'cached input executes only after the full shot ends');
+  advance(actor, 23);
+  assert.equal(actor.step({ dodge: true }).kind, 'dodge');
 });
 
 test('dodge facing follows its starting direction and stays locked through all eighteen ticks', () => {

@@ -62,6 +62,27 @@ function drawEnemyContactSpark(graphics, x, y, sourceSide, age, lethal = false) 
     .strokePath();
 }
 
+function segmentRectEntryT(x1, y1, x2, y2, rect) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  let entry = 0;
+  let exit = 1;
+  for (const [origin, delta, min, max] of [[x1, dx, rect.left, rect.right], [y1, dy, rect.top, rect.bottom]]) {
+    if (delta === 0) {
+      if (origin < min || origin > max) return null;
+      continue;
+    }
+    const a = (min - origin) / delta;
+    const b = (max - origin) / delta;
+    const near = Math.min(a, b);
+    const far = Math.max(a, b);
+    entry = Math.max(entry, near);
+    exit = Math.min(exit, far);
+    if (entry > exit) return null;
+  }
+  return entry >= 0 && entry <= 1 ? entry : null;
+}
+
 function drawEnemyDefeat(graphics, enemy, tick) {
   const age = tick - enemy.defeatedAt;
   if (age < 0 || age >= 18) return;
@@ -147,6 +168,9 @@ export class ExpeditionScene extends Phaser.Scene {
     this.combatEvents = [];
     this.contactEffects = [];
     this.reviveCount = 0;
+    this.deathCommitted = false;
+    this.reviveAllowed = false;
+    this.retryReadyTick = 0;
     this.defeatedEnemyIds = new Set();
     this.storageBlocked = false;
     this.attackSlots = { melee: null, ranged: null };
@@ -279,7 +303,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.contactArt = this.add.graphics().setDepth(19);
     this.aimLine = this.add.graphics().setDepth(16);
     this.onBlur = () => {
-      if (!this.focusPaused && window.__nekaApp.currentScene === 'Expedition' && !window.__nekaApp.isPaused()) {
+      if (!this.focusPaused && !this.playerCombat.dead && window.__nekaApp.currentScene === 'Expedition' && !window.__nekaApp.isPaused()) {
         this.focusPaused = true;
         window.__nekaApp.pause('focus');
       }
@@ -474,6 +498,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.actions.hurt();
       this.lastAction = this.actions.snapshot();
       this.commitPlayerDeath({ cause: 'fall' });
+      if (window.__nekaApp.currentScene !== 'Expedition') return;
       this.syncPlayerAnimation();
       return;
     }
@@ -511,12 +536,16 @@ export class ExpeditionScene extends Phaser.Scene {
             const meleeAttacks = this.stepEnemies();
             const projectileAttacks = this.updateEnemyProjectiles();
             this.resolveIncomingAttacks([...meleeAttacks, ...projectileAttacks]);
+            if (window.__nekaApp.currentScene !== 'Expedition') return;
           }
         } else if (window.__nekaApp.session.snapshot()?.expedition?.phase === 'boss') {
-          if (enemyTimeAdvances) this.resolveIncomingAttacks(this.stepGuardian());
-          else this.updateGuardianProjectiles('reflected');
+          if (enemyTimeAdvances) {
+            this.resolveIncomingAttacks(this.stepGuardian());
+            if (window.__nekaApp.currentScene !== 'Expedition') return;
+          } else this.updateGuardianProjectiles('reflected');
         } else this.clearCombatProjectiles();
       } else this.clearCombatProjectiles();
+      if (window.__nekaApp.currentScene !== 'Expedition') return;
     }
     if (!['combat', 'boss'].includes(window.__nekaApp.session.snapshot()?.expedition?.phase)) this.clearCombatProjectiles();
     this.drawEnemy();
@@ -1105,7 +1134,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (this.playerCombat.dead) {
           this.commitPlayerDeath({ attackId: outcome.id });
-          if (this.storageBlocked) return;
+          if (this.storageBlocked || window.__nekaApp.currentScene !== 'Expedition') return;
         }
       } else if (outcome.kind === 'dodged') {
         const attackKey = this.roomNumber + ':' + outcome.id;
@@ -1134,7 +1163,11 @@ export class ExpeditionScene extends Phaser.Scene {
     if (!death.ok) { window.__nekaApp.setStorageBlocked(); return; }
     this.deathCommitted = true;
     this.reviveAllowed = death.retry === true;
-    this.downedText.setText(this.reviveAllowed ? '倒下\n按 R 快速复起' : '远征结束\n按 R 返回营地');
+    if (!this.reviveAllowed) {
+      window.__nekaApp.navigate('Camp');
+      return;
+    }
+    this.downedText.setText('倒下\n按 R 快速复起');
   }
 
   isAttackInParryArc(attack) {
@@ -1812,6 +1845,8 @@ export class ExpeditionScene extends Phaser.Scene {
       x: origin.x + Math.cos(angle) * offset, y: origin.y + Math.sin(angle) * offset, angle,
       speed: move.speed * UNIT, ticks: move.lifetimeTicks, attackId: 'player-action:' + this.lastAction.id, moveId,
       talentDamageBonus: this.lastAction.talentDamageBonus ?? 0,
+      remainingTargets: move.targetsPerProjectile ?? 1,
+      hitTargets: new Set(),
       graphics: this.add.graphics().setDepth(17),
     });
     this.recordCombatEvent('player_projectile', { attackId: 'player-action:' + this.lastAction.id, angle });
@@ -1823,47 +1858,91 @@ export class ExpeditionScene extends Phaser.Scene {
       const dy = Math.sin(projectile.angle);
       const distance = projectile.speed * SIMULATION_STEP_MS / 1000;
       const steps = Math.max(1, Math.ceil(distance / 4));
-      let blocked = false;
-      let hitEnemy = false;
+      const startX = projectile.x;
+      const startY = projectile.y;
+      const endX = startX + dx * distance;
+      const endY = startY + dy * distance;
+      const collisions = [];
+      const wallCells = new Set();
       for (let step = 1; step <= steps; step += 1) {
-        const x = projectile.x + dx * distance * step / steps;
-        const y = projectile.y + dy * distance * step / steps;
+        const t = step / steps;
+        const x = startX + (endX - startX) * t;
+        const y = startY + (endY - startY) * t;
         const tile = this.solid.getTileAtWorldXY(x, y);
-        if (tile?.collides) { blocked = true; break; }
-        const target = this.enemies.find(enemy => enemy.combat.alive
-          && Math.abs(x - enemy.state.x) <= 12 && Math.abs(y - enemy.state.y) <= 18);
-        if (target) { hitEnemy = target; projectile.x = x; projectile.y = y; break; }
-        if (this.guardian?.alive) {
-          const hurtbox = getGuardianHurtbox(this.guardian, UNIT);
-          if (x >= hurtbox.left && x <= hurtbox.right && y >= hurtbox.top && y <= hurtbox.bottom) {
-            hitEnemy = this.guardian; projectile.x = x; projectile.y = y; break;
-          }
+        if (!tile?.collides) continue;
+        const cell = tile.x + ',' + tile.y;
+        if (wallCells.has(cell)) continue;
+        wallCells.add(cell);
+        const wallT = segmentRectEntryT(startX, startY, endX, endY, {
+          left: tile.getLeft(), right: tile.getRight(),
+          top: tile.getTop(), bottom: tile.getBottom(),
+        });
+        if (wallT !== null) collisions.push({ t: wallT, kind: 'wall' });
+      }
+      const centerBehindWall = (x, y) => {
+        const lengthSquared = (endX - startX) ** 2 + (endY - startY) ** 2;
+        if (lengthSquared === 0) return false;
+        const centerT = ((x - startX) * (endX - startX) + (y - startY) * (endY - startY)) / lengthSquared;
+        return collisions.some(collision => collision.kind === 'wall' && collision.t <= centerT + 1e-9);
+      };
+      for (const enemy of this.enemies) {
+        if (!enemy.combat.alive || projectile.hitTargets.has(enemy.state.enemyId)
+          || centerBehindWall(enemy.state.x, enemy.state.y)) continue;
+        const t = segmentRectEntryT(startX, startY, endX, endY, {
+          left: enemy.state.x - 12, right: enemy.state.x + 12,
+          top: enemy.state.y - 18, bottom: enemy.state.y + 18,
+        });
+        if (t !== null) collisions.push({ t, kind: 'target', target: enemy, id: enemy.state.enemyId });
+      }
+      if (this.guardian?.alive && !projectile.hitTargets.has(this.guardian.enemyId)
+        && !centerBehindWall(this.guardian.x, this.guardian.y)) {
+        const t = segmentRectEntryT(startX, startY, endX, endY, getGuardianHurtbox(this.guardian, UNIT));
+        if (t !== null) collisions.push({ t, kind: 'target', target: this.guardian, id: this.guardian.enemyId });
+      }
+      collisions.sort((a, b) => Math.abs(a.t - b.t) <= 1e-9
+        ? (a.kind === b.kind ? 0 : a.kind === 'wall' ? -1 : 1)
+        : a.t - b.t);
+      let remove = false;
+      for (const collision of collisions) {
+        const x = startX + (endX - startX) * collision.t;
+        const y = startY + (endY - startY) * collision.t;
+        projectile.x = x;
+        projectile.y = y;
+        if (collision.kind === 'wall') {
+          remove = true;
+          break;
+        }
+        if (projectile.remainingTargets <= 0) break;
+        projectile.hitTargets.add(collision.id);
+        const hitId = projectile.attackId + ':target:' + collision.id;
+        if (collision.target === this.guardian) {
+          const damage = getGuardianPlayerDamage(this.weaponId, projectile.moveId);
+          this.applyGuardianHit(hitId, damage * (1 + projectile.talentDamageBonus), projectile.moveId, true);
+        } else {
+          const damage = getPlayerAttackDamage(collision.target.typeId, this.weaponId, projectile.moveId);
+          if (damage !== null) this.applyEnemyHit(collision.target, hitId, projectile.moveId,
+            dx * collision.target.state.direction <= 0, projectile.talentDamageBonus, true);
+        }
+        projectile.remainingTargets -= 1;
+        if (this.storageBlocked || projectile.remainingTargets <= 0) {
+          remove = true;
+          break;
         }
       }
-      if (blocked || hitEnemy) {
-        if (hitEnemy) {
-          if (hitEnemy === this.guardian) {
-            const damage = getGuardianPlayerDamage(this.weaponId, projectile.moveId);
-            this.applyGuardianHit(projectile.attackId, damage * (1 + projectile.talentDamageBonus), projectile.moveId, true);
-          }
-          else {
-            const damage = getPlayerAttackDamage(hitEnemy.typeId, this.weaponId, projectile.moveId);
-            if (damage !== null) this.applyEnemyHit(hitEnemy, projectile.attackId, projectile.moveId,
-              dx * hitEnemy.state.direction <= 0, projectile.talentDamageBonus, true);
-          }
-          if (this.storageBlocked) return;
-        }
+      if (remove) {
         projectile.graphics.destroy();
         this.projectiles.splice(this.projectiles.indexOf(projectile), 1);
         if (!['combat', 'boss'].includes(window.__nekaApp.session.snapshot()?.expedition?.phase)) return;
         continue;
       }
-      projectile.x += dx * distance;
-      projectile.y += dy * distance;
+      projectile.x = endX;
+      projectile.y = endY;
       projectile.ticks -= 1;
-      projectile.graphics.clear().lineStyle(4, 0xffdd8a, 1)
-        .beginPath().moveTo(projectile.x - dx * 7, projectile.y - dy * 7)
-        .lineTo(projectile.x + dx * 7, projectile.y + dy * 7).strokePath();
+      if (typeof projectile.graphics.clear === 'function') {
+        projectile.graphics.clear().lineStyle(4, 0xffdd8a, 1)
+          .beginPath().moveTo(projectile.x - dx * 7, projectile.y - dy * 7)
+          .lineTo(projectile.x + dx * 7, projectile.y + dy * 7).strokePath();
+      }
       if (projectile.ticks <= 0 || projectile.x < 0 || projectile.x > WIDTH || projectile.y < 0 || projectile.y > HEIGHT) {
         projectile.graphics.destroy();
         this.projectiles.splice(this.projectiles.indexOf(projectile), 1);

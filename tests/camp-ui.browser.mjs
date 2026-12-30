@@ -276,6 +276,37 @@ async function run(browser, url) {
     }
     await assertViewport(page, 1280, 720, 'camp-default-1280.png');
 
+    const actorLayering = [];
+    for (const [npcId, npcX] of Object.entries(map.npcs)) {
+      const playerX = await walkCampToX(page, npcX);
+      assert.ok(Math.abs(playerX - npcX) <= 12,
+        'the player can overlap ' + npcId + ' on the road: ' + JSON.stringify({ playerX, npcX }));
+      const layers = await page.evaluate(id => {
+        const scene = window.__nekaApp.game.scene.getScene('Camp');
+        const npc = scene.getNpc(id);
+        return {
+          playerX: scene.player.x,
+          npcX: npc.x,
+          playerArt: scene.playerArt.depth,
+          npcArt: npc.motionArt.depth,
+          npcLabel: npc.label.depth,
+        };
+      }, npcId);
+      assert.ok(layers.npcArt > 8,
+        'the ' + npcId + ' body stays above camp environment layers: ' + JSON.stringify(layers));
+      assert.ok(layers.playerArt > layers.npcArt,
+        'the visible player art renders above ' + npcId + ': ' + JSON.stringify(layers));
+      assert.ok(layers.npcLabel > layers.playerArt,
+        'the ' + npcId + ' label remains above both actors: ' + JSON.stringify(layers));
+      actorLayering.push({ npcId, ...layers });
+      if (npcId === 'loren') {
+        await page.screenshot({ path: path.join(evidence, 'camp-player-over-loren.png'), fullPage: false });
+      }
+    }
+    report.scenarios.push('visible player art stays above each NPC body at overlapping camp positions, with NPC labels above both actors');
+    report.actorLayering = actorLayering;
+    await walkCampToX(page, map.player.x);
+
     const leftX = await walkCampToX(page, 160);
     assert.ok(Math.abs(leftX - 160) <= 62, 'left service area is reachable along the road: ' + leftX);
     await page.waitForFunction(() => window.__nekaFormal.snapshot().nearbyCampNpc === 'lanzhi');
