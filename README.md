@@ -103,7 +103,7 @@ npm run test:formal-app:visible
 
 该入口会按正式整合测试的原顺序打开可见浏览器窗口，并把 Playwright 操作放慢 180ms；测试结束后每个窗口会自动关闭，终端仍显示通过／失败结果。需要更慢的过程时，可先设置 `$env:NEKA_TEST_SLOW_MO_MS = '350'`。截图和 JSON 证据仍写入原有证据目录。
 
-正式入口已覆盖刀／弓键盘胜利路线、发现 → 撤离 → 制作 → 弓再出征，以及三种角色主动技能的三房路线。部分反应时序测试使用受控模拟时钟，组件测试与完整输入路线也有不同的夹具边界；这些自动化结果不代表自然墙钟下的操作手感或真人体验已验收。具体边界见 [当前验证记录](STATUS.md)。
+正式入口已覆盖刀／弓键盘胜利路线、发现 → 撤离 → 制作 → 弓再出征，以及三种角色主动技能的三房路线。部分反应时序测试使用受控模拟时钟，组件测试与完整输入路线也有不同的夹具边界；这些自动化结果不代表自然墙钟下的操作手感或真人体验已验收。具体边界以本地当前任务快照和各任务验收记录为准；可复现的软件验收要求见 [正式版验收条款](ACCEPTANCE.md)。
 
 [GitHub Actions 工作流](.github/workflows/tests.yml) 在 push、pull request 和手动触发时执行正式规则、技术探针、正式浏览器与冻结 Demo 回归。失败时上传测试证据和服务日志，保留 7 天。
 
@@ -112,7 +112,8 @@ npm run test:formal-app:visible
 | 用途 | 入口 |
 |---|---|
 | 产品规则与切片范围 | [GDD](GDD.md) |
-| 当前事实、验证与下一步 | [STATUS](STATUS.md) |
+| 验收范围与条款 | [ACCEPTANCE](ACCEPTANCE.md) |
+| 本地任务进度快照 | 需要跟踪任务时才在根目录本地创建 `TODO.md`、`STATUS.md`（由 `.gitignore` 忽略）；完成后归档到被忽略的 `evidence/<task-id>/`，不自动共享或备份 |
 | 开发取舍、问题与解决方案 | [开发决策记录](docs/DEVELOPMENT_DECISIONS.md) |
 | 正式版验收条款 | [ACCEPTANCE](ACCEPTANCE.md) |
 | 技术探针、迁移顺序与复用边界 | [Phaser 迁移说明](docs/PHASER_MIGRATION.md) |
@@ -139,7 +140,7 @@ npm run test:formal-app:visible
 
 ```text
 neka-blade/
-├─ README.md / GDD.md / STATUS.md / ACCEPTANCE.md
+├─ README.md / GDD.md / ACCEPTANCE.md
 ├─ docs/
 │  ├─ PHASER_MIGRATION.md
 │  └─ design/         正式设计、武器数值、地图与角色参考

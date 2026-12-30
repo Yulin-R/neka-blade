@@ -1,6 +1,6 @@
 # STATUS history snapshot - 2026-12-12
 
-Archived before the context-recovery workflow update. For current state read [STATUS.md](../STATUS.md).
+Archived before the context-recovery workflow update. This is a historical snapshot, not the current task state.
 This is historical evidence, not a task queue. Plain code paths below are relative to the repository root; Markdown links were rebased from the original STATUS.md.
 
 # 开发状态
@@ -14,7 +14,7 @@ Mode: spec / subagent on
 - 任务来源：GDD 第7/8节、docs/PHASER_MIGRATION.md 的开发顺序、ACCEPTANCE.md 的 F01–F19；先探针，再纯规则与存档，再固定三房闭环，最后扩展与生成。
 - 工程门禁：pragmatic-software-engineering；根 test:formal、Demo test、verify:demo、git diff --check；Phaser 新行为另跑真实浏览器验收。现有项目无单独 lint/typecheck 命令。
 - 提交习惯：沿现有 feat/fix/chore/docs 前缀；用户明确允许本地提交代码后继续开发，不推送。
-- 交付状态唯一入口：本 STATUS.md；问题与方案汇总将写 docs/DEVELOPMENT_DECISIONS.md，验收按 F 编号追溯。
+- 历史快照记录的当时交付状态入口为本 STATUS.md；问题与方案汇总将写 docs/DEVELOPMENT_DECISIONS.md，验收按 F 编号追溯。
 - 约束：允许改仓库正式源码、测试、脚本、文档和固定证据；只读冻结 demo、现有美术来源；不回退既有改动，不删除用户暂存材料，不安装依赖，不访问其他仓库，不推送。使用已有 Node/Phaser/Playwright 与本机浏览器；测试服务器仅绑定本机，按自己启动的 PID 清理。若需要外部技术资料，只查官方主源。
 
 ## 协作模式
