@@ -1,6 +1,6 @@
 # 正式 Phaser 场景接入
 
-更新：2026-12-13。本文区分**已接入实现**、**定向验收**与**仍待完成的表现目标**。整页世界、底部 HUD、可移动营地、四个 NPC 服务窗口，以及首轮程序化角色动作已接入；完整逐帧素材、命中接触反馈和地图变体仍未交付。整体按 [GDD](../../GDD.md) 与 [ACCEPTANCE](../../ACCEPTANCE.md) 验收；页面交互见 [UI_DESIGN](UI_DESIGN.md)，动作与接触反馈见 [CHARACTER_ANIMATION_DESIGN](CHARACTER_ANIMATION_DESIGN.md)，进度见 [STATUS](../../STATUS.md)。
+更新：2026-12-13。本文区分**已接入实现**、**定向验收**与**仍待完成的表现目标**。整页世界、底部 HUD、可移动营地、四个 NPC 服务窗口，以及首轮程序化角色动作已接入；完整逐帧素材、命中接触反馈和地图变体仍未交付。整体按 [GDD](../../GDD.md) 与 [ACCEPTANCE](../../ACCEPTANCE.md) 验收；页面交互见 [UI_DESIGN](UI_DESIGN.md)，动作与接触反馈见 [CHARACTER_ANIMATION_DESIGN](CHARACTER_ANIMATION_DESIGN.md)，本地运行进度保存在任务状态快照中。
 
 ## 1. 现有场景与状态所有权
 

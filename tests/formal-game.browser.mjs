@@ -149,7 +149,7 @@ try {
   const response = await page.goto(started.url);
   assert.equal(response.status(), 200);
   assert.equal(await page.title(), 'Neka Blade | 守望营地');
-  for (const path of ['/STATUS.md', '/package.json', '/tests/formal-game.browser.mjs', '/docs/PHASER_MIGRATION.md', '/evidence/dev-loop-20261211/t03-formal-app.json', '/demo/index.html', '/art/forest-court/README.md']) {
+  for (const path of ['/TODO.md', '/STATUS.md', '/AGENTS.md', '/.gitignore', '/package.json', '/tests/formal-game.browser.mjs', '/docs/PHASER_MIGRATION.md', '/evidence/dev-loop-20261211/t03-formal-app.json', '/demo/index.html', '/art/forest-court/README.md']) {
     assert.equal((await page.request.get(started.url + path)).status(), 404, path + ' must remain private to the workspace');
   }
   await page.waitForFunction(() => window.__nekaFormal?.ready === true);

@@ -167,8 +167,8 @@
 
 t07证据：[三房实际输入报告](../../evidence/dev-loop-20261212/t07-skill-route/release-check/t03-room-flow/playable-route.json)；新增奖励刷新与复起截图，三房清理截图同时显示15／30／45专注与剩余复起2／2／1。路线使用初始存档，招架、F键、重击、拾取、刷新、复起和过门均为真实交互；其他组件测试的场景夹具不计入此路线。
 
-t08风浪证据：[定向验证](../../evidence/pr6-fix-20261212/wind-wave/verification.json)、[实际输入报告](../../evidence/pr6-fix-20261212/wind-wave/verified/t03-room-flow/wind-wave/playable-route.json)。每房在末尾弩手处无伤推开并击败拾取，第三房入口保留非零冷却；出生点自然等待冷却后执行原死亡／复起验收。三技能最终集成结果见[STATUS](../../STATUS.md)。
+t08风浪证据：[定向验证](../../evidence/pr6-fix-20261212/wind-wave/verification.json)、[实际输入报告](../../evidence/pr6-fix-20261212/wind-wave/verified/t03-room-flow/wind-wave/playable-route.json)。每房在末尾弩手处无伤推开并击败拾取，第三房入口保留非零冷却；出生点自然等待冷却后执行原死亡／复起验收。三技能完整集成范围与后续边界见本地任务快照和各任务归档证据。
 
 PR #6跨环境修复后，三技能路线在真实模拟tick匹配检查点并暂缓推进，确认真实键盘事件进入游戏队列后继续；招架仍使用原17／23／29tick，截图和浏览器传输不消耗动作窗口。报告的`inputOnly`表示真实输入，计时属于受控时钟，不能作为自然墙钟或真人手感验证。正常配置及5tick/render＋键前截图压力配置均通过三技能完整路线，角色／敌人状态和资源／进度夹具仍为0，结束恢复原tick方法。证据：[路线时序验证](../../evidence/pr6-fix-20261212/wind-wave/resume1/verification.json)。
 
-正式验收入口：[F04角色构筑／F16经验天赋](../../ACCEPTANCE.md)；当前进度：[STATUS](../../STATUS.md)。本页只将上述有规则与浏览器证据的浪客子集记为已验证；其他角色、候选和真人平衡仍为设计或待验范围。
+正式验收入口：[F04角色构筑／F16经验天赋](../../ACCEPTANCE.md)；本地实现进度另记于任务状态快照并归档在忽略的证据目录。本页只将上述有规则与浏览器证据的浪客子集记为已验证；其他角色、候选和真人平衡仍为设计或待验范围。

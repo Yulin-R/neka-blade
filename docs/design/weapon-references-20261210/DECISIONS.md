@@ -15,4 +15,4 @@
 - **Anchors:** grip 为武器设计主握中心，support 为武器设计辅助握位，均不代表配装中有可见手掌；三把刃器的 tip 是实画刀尖，hammer.head 是锤头中心，staff.crystal 是晶体中心；bow.aim 和 staff.aim 只指示本图出射朝向，可能位于武器实体之外。所有点均为各自 64×72 单元内坐标，尚未绑定运行时骨架。
 - **Loops:** none: still。当前只交付静态配装，瞄准、攻击、奔跑、转向、动态光照待后续。
 - **QA:** 同一输入两次生成和导出一致；六把轮廓互异；十八组合握位贴身，原人物站姿除手端暗化与武器遮挡外逐像素保持，不新增手掌或手臂；不侵入脸部亮眼，武器没有落到脚底线以下；长刀前端与地线相邻、弓前后关系/弦端接梢/搭箭末端接弦；1×/3×/6×、桌面与手机预览无页面错误。自动检查只是基础，人工确认武器读作随身持有物。
-- **Allowed:** 仅新增本目录、写本地 evidence/weapon-references-20261210/、在 STATUS.md 补充本任务；读取既有角色文件和武器设计资料。使用现有 Node、Playwright、Chrome 与全局 Pixelcore。禁止安装依赖、下载、提交、推送、改变数值/战斗/Phaser/冻结 Demo；不访问仓库外 demo。
+- **Allowed:** 仅新增本目录、写本地 evidence/weapon-references-20261210/、在当时的本地 STATUS 快照补充本任务（完成后归档至被忽略的 evidence/）；读取既有角色文件和武器设计资料。使用现有 Node、Playwright、Chrome 与全局 Pixelcore。禁止安装依赖、下载、提交、推送、改变数值/战斗/Phaser/冻结 Demo；不访问仓库外 demo。
