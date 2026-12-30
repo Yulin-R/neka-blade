@@ -50,9 +50,9 @@ export function drawBowWeapon(graphics, {
     grip[1] + forward[1] * ahead + across[1] * side];
   const tip1 = bowPoint(-4, -13);
   const tip2 = bowPoint(-4, 13);
-  const nock = bowPoint(-4 - draw * (10 + draw * 4) + recoil * 2, 0);
+  const nock = bowPoint(-4 - draw * (10 + draw * 4) + recoil * 5, 0);
   drawArm(grip, aiming ? [6 + draw * 2, 5 - draw] : [6, 8]);
-  const flex = draw * 5.5 - recoil * 2;
+  const flex = draw * 5.5 - recoil * 5;
   const span = [tip1, bowPoint(1 + flex, -7), grip, bowPoint(1 + flex, 7), tip2];
   for (let i = 1; i < span.length; i += 1) stroke(graphics, span[i - 1], span[i], 3, PALETTE.bow);
   const stringColor = draw >= 0.42 || recoil > 0 ? PALETTE.brass : PALETTE.edge;

@@ -11,6 +11,7 @@ import { SAVE_KEY } from '../src/domain/save-store.js';
 import { createGuardianEncounter } from '../src/domain/guardian-encounter.js';
 import { openCampService } from './helpers/camp-service.mjs';
 import { resumeSavedRun } from './helpers/resume-saved-run.mjs';
+import { moveMouseToWorldPoint } from './helpers/browser-coordinates.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidence = path.join(process.env.NEKA_EVIDENCE_ROOT ? path.resolve(process.env.NEKA_EVIDENCE_ROOT) : path.join(root, 'evidence/dev-loop-20261211'), 't03-guardian');
@@ -626,6 +627,31 @@ async function parryOrdinary(page, enemyId) {
   await page.keyboard.press('q');
   await waitFor(page, id => window.__nekaFormal.snapshot().combatEvents.some(event => event.type === 'parry' && event.enemyId === id), enemyId);
   await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
+  if (state.weaponId === 'bow') {
+    const target = (await snapshot(page)).enemies.find(candidate => candidate.id === enemyId);
+    await moveMouseToWorldPoint(page, 'Expedition', { x: target.x, y: target.y });
+  }
+  if (enemy.type === 'shieldbearer' && state.weaponId === 'bow') {
+    await page.keyboard.press('k');
+    await waitFor(page, id => window.__nekaFormal.snapshot().enemies.find(candidate => candidate.id === id).shieldBrokenUntil > 0, enemyId);
+    await waitFor(page, () => {
+      const combat = window.__nekaFormal.snapshot().combat;
+      return combat.kind === 'heavy' && combat.frame >= 50;
+    });
+    await page.keyboard.press('Shift');
+    await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
+    const target = (await snapshot(page)).enemies.find(candidate => candidate.id === enemyId);
+    await moveMouseToWorldPoint(page, 'Expedition', { x: target.x, y: target.y });
+    await page.keyboard.press('j');
+    await waitFor(page, id => window.__nekaFormal.snapshot().enemies.find(candidate => candidate.id === id).health < 2, enemyId);
+    await waitFor(page, () => {
+      const combat = window.__nekaFormal.snapshot().combat;
+      return combat.kind === 'light1' && combat.frame >= 22;
+    });
+    await page.keyboard.press('j');
+    await waitFor(page, id => !window.__nekaFormal.snapshot().enemies.find(candidate => candidate.id === id).alive, enemyId);
+    return;
+  }
   await page.keyboard.press('k');
   if (enemy.type === 'shieldbearer') {
     await waitFor(page, id => window.__nekaFormal.snapshot().enemies.find(e => e.id === id).shieldBrokenUntil > 0, enemyId);
@@ -652,7 +678,18 @@ async function defeatGuardianByInput(page) {
       await approachGuardian(page);
     } else {
       await counterMove(page, moveId);
-      if (moveId === 'stoneSlash') await strikeGuardian(page);
+      if (moveId === 'stoneSlash') {
+        await strikeGuardian(page);
+        if (state.weaponId === 'bow') {
+          await waitFor(page, () => {
+            const combat = window.__nekaFormal.snapshot().combat;
+            return combat.kind === 'heavy' && combat.frame >= 50;
+          });
+          await page.keyboard.press('Shift');
+          await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
+          await approachGuardian(page);
+        }
+      }
       else await waitFor(page, health => window.__nekaFormal.snapshot().guardian.health < health, health);
     }
     assert.equal((await snapshot(page)).playerCombat.dead, false);
@@ -683,18 +720,43 @@ async function verifyFullRoute(browser, url, weaponId) {
       await parryOrdinary(page, left.id); await walkTo(page, 225);
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), left.dropSlotId);
       leg = 'R' + room + ' bridge and central enemy';
-      await jumpTo(page, 370); await walkTo(page, 479);
+      leg = 'R' + room + ' bridge jump to 370';
+      await jumpTo(page, 370);
+      leg = 'R' + room + ' bridge walk to 479';
+      await walkTo(page, 479);
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded && window.__nekaFormal.snapshot().player.y > 430);
       const central = (await snapshot(page)).enemies[1];
-      await parryOrdinary(page, central.id); await walkTo(page, central.x - 10);
+      leg = 'R' + room + ' central enemy parry';
+      if (central.alive) await parryOrdinary(page, central.id);
+      await walkTo(page, central.x - 10);
+      leg = 'R' + room + ' central drop pickup';
       await waitFor(page, slot => window.__nekaFormal.snapshot().claimedDropSlots.includes(slot), central.dropSlotId);
+      if (weaponId === 'bow' && room < 3) {
+        const crossbow = (await snapshot(page)).enemies.find(enemy => enemy.id === 'crossbow-a');
+        if (crossbow?.alive) {
+          leg = 'R' + room + ' bow crossbow heavy';
+          await walkTo(page, 440);
+          await waitFor(page, () => window.__nekaFormal.snapshot().combat.kind === 'idle');
+          const target = (await snapshot(page)).enemies.find(enemy => enemy.id === 'crossbow-a');
+          await moveMouseToWorldPoint(page, 'Expedition', { x: target.x, y: target.y });
+          await page.keyboard.press('k');
+          await waitFor(page, id => !window.__nekaFormal.snapshot().enemies.find(enemy => enemy.id === id).alive, 'crossbow-a');
+        }
+      }
       leg = 'R' + room + ' ruin and crossbow';
       let shortPlatform = null;
       if (room === 3) {
+        leg = 'R' + room + ' ruin walk to 550';
         await walkTo(page, 550);
+        leg = 'R' + room + ' ruin jump to 760';
         await jumpTo(page, 760);
       } else {
-        await jumpTo(page, 417); await jumpTo(page, 585); await jumpTo(page, 776);
+        leg = 'R' + room + ' ruin jump to 417';
+        await jumpTo(page, 417);
+        leg = 'R' + room + ' ruin jump to 585';
+        await jumpTo(page, 585);
+        leg = 'R' + room + ' ruin jump to 776';
+        await jumpTo(page, 776);
       }
       await waitFor(page, roomNumber => {
         const player = window.__nekaFormal.snapshot().player;
@@ -716,6 +778,10 @@ async function verifyFullRoute(browser, url, weaponId) {
           horizontalDistance: Math.abs(ranged.x - player.x),
         };
         await page.screenshot({ path: path.join(evidence, weaponId + '-r3-short-platform.png'), fullPage: true });
+      }
+      if (room === 3 && weaponId === 'bow') {
+        const target = (await snapshot(page)).enemies.find(enemy => enemy.id === 'crossbow-a');
+        await moveMouseToWorldPoint(page, 'Expedition', { x: target.x, y: target.y });
       }
       await page.keyboard.press('k');
       await waitFor(page, () => window.__nekaFormal.snapshot().phase === 'reward');

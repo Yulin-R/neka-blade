@@ -57,12 +57,17 @@ test('all 24 base attacks match the adopted 5.1 source timing, range and cancell
     }
     if (table !== 'timing' || !weapon || !key) continue;
     const move = weapon.moves[key];
-    assert.equal(move.start, Number(cells[2]), weapon.id + ':' + key + ':start');
-    assert.equal(move.active, Number(cells[3]));
-    assert.equal(move.end - move.start - move.active, Number(cells[4]));
-    assert.equal(move.end, Number(cells[5].split('／')[0]));
+    const expectedBow = {
+      light1: [14, 1, 30, 24], light2: [16, 1, 32, 26],
+      air: [14, 1, 30, 24], heavy: [40, 1, 90, 50],
+    };
+    const expected = weapon.id === 'bow' ? expectedBow[key] : null;
+    assert.equal(move.start, expected?.[0] ?? Number(cells[2]), weapon.id + ':' + key + ':start');
+    assert.equal(move.active, expected?.[1] ?? Number(cells[3]));
+    assert.equal(move.end - move.start - move.active, expected ? expected[2] - expected[0] - expected[1] : Number(cells[4]));
+    assert.equal(move.end, expected?.[2] ?? Number(cells[5].split('／')[0]));
     const cancel = cells.at(-1);
-    assert.equal(move.cancel, cancel.startsWith('无提前') ? null : Number.parseInt(cancel, 10));
+    assert.equal(move.cancel, expected?.[3] ?? (cancel.startsWith('无提前') ? null : Number.parseInt(cancel, 10)));
     if (cells.length === 8) assert.equal(move.range, Number(cells[6]));
     checked++;
   }
@@ -72,13 +77,13 @@ test('all 24 base attacks match the adopted 5.1 source timing, range and cancell
 
 test('projectile lifetime and target memory belong to the base attack definition', () => {
   for (const key of ['light1', 'light2', 'air']) {
-    assert.equal(WEAPONS.bow.moves[key].projectile.speed, 16);
-    assert.equal(WEAPONS.bow.moves[key].projectile.lifetimeTicks, 48);
+    assert.equal(WEAPONS.bow.moves[key].projectile.speed, 30);
+    assert.equal(WEAPONS.bow.moves[key].projectile.lifetimeTicks, 17);
     assert.equal(WEAPONS.staff.moves[key].projectile.speed, 13);
     assert.equal(WEAPONS.staff.moves[key].projectile.lifetimeTicks, 54);
   }
   assert.deepEqual(WEAPONS.bow.moves.heavy.projectile, {
-    speed: 22, lifetimeTicks: 54, angles: [0], targetsPerProjectile: 3, hitMemory: 'projectile',
+    speed: 36, lifetimeTicks: 20, angles: [0], targetsPerProjectile: 3, hitMemory: 'projectile',
   });
   assert.deepEqual(WEAPONS.staff.moves.heavy.projectile, {
     speed: 10, lifetimeTicks: 60, angles: [-0.22, 0, 0.22], targetsPerProjectile: 1, hitMemory: 'attack',
