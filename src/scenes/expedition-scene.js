@@ -168,6 +168,9 @@ export class ExpeditionScene extends Phaser.Scene {
     this.combatEvents = [];
     this.contactEffects = [];
     this.reviveCount = 0;
+    this.deathCommitted = false;
+    this.reviveAllowed = false;
+    this.retryReadyTick = 0;
     this.defeatedEnemyIds = new Set();
     this.storageBlocked = false;
     this.attackSlots = { melee: null, ranged: null };
@@ -300,7 +303,7 @@ export class ExpeditionScene extends Phaser.Scene {
     this.contactArt = this.add.graphics().setDepth(19);
     this.aimLine = this.add.graphics().setDepth(16);
     this.onBlur = () => {
-      if (!this.focusPaused && window.__nekaApp.currentScene === 'Expedition' && !window.__nekaApp.isPaused()) {
+      if (!this.focusPaused && !this.playerCombat.dead && window.__nekaApp.currentScene === 'Expedition' && !window.__nekaApp.isPaused()) {
         this.focusPaused = true;
         window.__nekaApp.pause('focus');
       }
@@ -495,6 +498,7 @@ export class ExpeditionScene extends Phaser.Scene {
       this.actions.hurt();
       this.lastAction = this.actions.snapshot();
       this.commitPlayerDeath({ cause: 'fall' });
+      if (window.__nekaApp.currentScene !== 'Expedition') return;
       this.syncPlayerAnimation();
       return;
     }
@@ -532,12 +536,16 @@ export class ExpeditionScene extends Phaser.Scene {
             const meleeAttacks = this.stepEnemies();
             const projectileAttacks = this.updateEnemyProjectiles();
             this.resolveIncomingAttacks([...meleeAttacks, ...projectileAttacks]);
+            if (window.__nekaApp.currentScene !== 'Expedition') return;
           }
         } else if (window.__nekaApp.session.snapshot()?.expedition?.phase === 'boss') {
-          if (enemyTimeAdvances) this.resolveIncomingAttacks(this.stepGuardian());
-          else this.updateGuardianProjectiles('reflected');
+          if (enemyTimeAdvances) {
+            this.resolveIncomingAttacks(this.stepGuardian());
+            if (window.__nekaApp.currentScene !== 'Expedition') return;
+          } else this.updateGuardianProjectiles('reflected');
         } else this.clearCombatProjectiles();
       } else this.clearCombatProjectiles();
+      if (window.__nekaApp.currentScene !== 'Expedition') return;
     }
     if (!['combat', 'boss'].includes(window.__nekaApp.session.snapshot()?.expedition?.phase)) this.clearCombatProjectiles();
     this.drawEnemy();
@@ -1126,7 +1134,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (this.playerCombat.dead) {
           this.commitPlayerDeath({ attackId: outcome.id });
-          if (this.storageBlocked) return;
+          if (this.storageBlocked || window.__nekaApp.currentScene !== 'Expedition') return;
         }
       } else if (outcome.kind === 'dodged') {
         const attackKey = this.roomNumber + ':' + outcome.id;
@@ -1155,7 +1163,11 @@ export class ExpeditionScene extends Phaser.Scene {
     if (!death.ok) { window.__nekaApp.setStorageBlocked(); return; }
     this.deathCommitted = true;
     this.reviveAllowed = death.retry === true;
-    this.downedText.setText(this.reviveAllowed ? '倒下\n按 R 快速复起' : '远征结束\n按 R 返回营地');
+    if (!this.reviveAllowed) {
+      window.__nekaApp.navigate('Camp');
+      return;
+    }
+    this.downedText.setText('倒下\n按 R 快速复起');
   }
 
   isAttackInParryArc(attack) {

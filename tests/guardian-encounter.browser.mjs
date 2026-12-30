@@ -454,15 +454,20 @@ async function verifyThunder(browser, url) {
         const downed = await hitThunderAtGuard(1);
         assert.equal(downed.playerCombat.dead, true);
       }
-      await waitFor(page, () => { const s = window.__nekaApp.game.scene.getScene('Expedition'); return s.metrics.simulationTicks >= s.retryReadyTick; });
-      await page.keyboard.press('r');
       if (death < 3) {
+        await waitFor(page, () => {
+          const scene = window.__nekaApp.game.scene.getScene('Expedition');
+          return scene.metrics.simulationTicks >= scene.retryReadyTick;
+        });
+        await page.keyboard.press('r');
         await waitFor(page, death => window.__nekaFormal.snapshot().reviveCount === death && !window.__nekaFormal.snapshot().playerCombat.dead, death);
         const revived = await snapshot(page);
         assert.equal(revived.guardian.health, 12); assert.equal(revived.guardian.stage, 1);
         assert.equal(revived.guardian.countersTowardCore, 0); assert.equal(revived.guardianProjectiles.length, 0);
         assert.equal(revived.revivesRemaining, 2 - death);
-      } else await waitFor(page, () => window.__nekaFormal.snapshot().scene === 'Camp');
+      } else {
+        await waitFor(page, () => window.__nekaFormal.snapshot().scene === 'Camp');
+      }
     }
     const failed = JSON.parse(await bytes(page));
     assert.deepEqual(failed.profile.materials, { ironScrap: 0, forestCrystal: 0, brokenTabletCore: 0 });

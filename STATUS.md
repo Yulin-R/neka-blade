@@ -1,17 +1,7 @@
 # 开发状态
-Updated: 2026-12-29
-Current task: BOW-WALL-OCCLUSION｜弓箭墙体遮挡与穿透顺序修正
-Mode: tested; browser acceptance passed after serial rerun
-
-## 本轮验证（2026-12-29）
-
-- `npm run test:formal`：299/299 通过（含第四目标上限、Guardian 墙后遮挡、三目标命中顺序及存活目标去重回归）。
-- 战斗路线浏览器链串行重跑：盾牌、长矛、房间流程和 Guardian（刀／弓完整路线）全部通过；Guardian 不再使用失败重试掩盖问题。
-- `demo/npm test`：132/132 通过；`npm run verify:demo`：77 个冻结文件 SHA256 校验通过。
-- `npm run test:phaser-probe`：模拟单测 2/2、浏览器探针通过。
-- Demo 浏览器专项：基础浏览器 15 项、动画 4 项、远征 11 项、Rapier 5 项、重锤 6 项、掉落概率 3 项全部通过。
-- 正式应用浏览器验收：主流程、盾牌、细剑、房间流转、Guardian、营地 UI、存档、工坊、地图访问、角色技能、营地故事、饰物、手柄和触控脚本均通过；Guardian 弓路线曾在并行执行时超时，串行重跑通过，未复现功能失败。
-- 根目录依赖安装受到 Windows npm 缓存 EPERM 影响，测试使用已安装依赖和工作区内 Playwright Chromium 临时缓存完成；未修改业务源码、`package.json` 或锁文件。
+Updated: 2026-12-18
+Current task: ROLE-REFACTOR-DELIVERY｜整合角色、NPC、输入与战斗反馈并上传远端
+Mode: archived for remote review; browser acceptance incomplete
 
 ## 本次交付整合（2026-12-18）
 
