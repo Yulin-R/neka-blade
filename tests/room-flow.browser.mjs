@@ -640,6 +640,14 @@ async function verifyFallDeath(browser, url) {
   const fixture = await fixturePage(browser, url, save);
   const { page } = fixture;
   const falls = [];
+  await page.evaluate(() => {
+    const scene = window.__nekaApp.game.scene.getScene('Expedition');
+    const commitPlayerDeath = scene.commitPlayerDeath;
+    scene.commitPlayerDeath = function (...args) {
+      this.deathBodyTopAtCommit = this.player.body.top;
+      return commitPlayerDeath.apply(this, args);
+    };
+  });
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       await waitFor(page, () => window.__nekaFormal.snapshot().player.grounded);
@@ -655,18 +663,17 @@ async function verifyFallDeath(browser, url) {
       try { await waitFor(page, () => window.__nekaFormal.snapshot().playerCombat.dead); }
       finally { await page.keyboard.up('d'); }
       const downed = await snapshot(page);
-      const bodyTop = await page.evaluate(() => window.__nekaApp.game.scene.getScene('Expedition').player.body.top);
+      const bodyTop = await page.evaluate(() =>
+        window.__nekaApp.game.scene.getScene('Expedition').deathBodyTopAtCommit);
       assert.ok(bodyTop > 576, 'real keyboard movement falls completely below the map');
       assert.equal(downed.playerCombat.guard, 0);
       assert.equal(downed.combatEvents.filter(event => event.type === 'player_downed' && event.cause === 'fall').length, attempt + 1);
-      await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 20, downed.simulationTicks);
-      if (attempt < 2) {
-        assert.equal((await snapshot(page)).revivesRemaining, 1 - attempt, 'a fall consumes exactly one revive');
-      }
       falls.push({ attempt: attempt + 1, bodyTop, revivesRemaining: downed.revivesRemaining });
       await page.screenshot({ path: path.join(evidence, 'fall-death-' + (attempt + 1) + '.png') });
-      await page.keyboard.press('r');
       if (attempt < 2) {
+        await waitFor(page, tick => window.__nekaFormal.snapshot().simulationTicks >= tick + 20, downed.simulationTicks);
+        assert.equal((await snapshot(page)).revivesRemaining, 1 - attempt, 'a fall consumes exactly one revive');
+        await page.keyboard.press('r');
         await waitFor(page, count => {
           const state = window.__nekaFormal.snapshot();
           return !state.playerCombat.dead && state.reviveCount === count;

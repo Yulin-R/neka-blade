@@ -9,6 +9,8 @@ const SERVICE_DISTANCE = 62;
 const CAMPFIRE_X = 700;
 const PLAYER_START_X = 760;
 const ENTRANCE_X = 1500;
+const NPC_ART_DEPTH = 10;
+const PLAYER_ART_DEPTH = 11;
 
 const NPC_DEFINITIONS = [
   { id: 'lanzhi', name: '岚枝', service: '修习与天赋', x: 160, role: 'trainer' },
@@ -47,8 +49,8 @@ export class CampScene extends Phaser.Scene {
     this.input.keyboard.on('keyup-E', () => { this.interactHeld = false; });
     this.playerShadow = this.add.ellipse(PLAYER_START_X, FLOOR_Y - 1, 26, 8, 0x10201b, 0.55).setDepth(9);
     this.player = this.add.image(PLAYER_START_X, FLOOR_Y, 'hero').setOrigin(0.5, 1).setScale(0.82).setDepth(10).setVisible(false);
-    this.playerArt = this.add.graphics().setDepth(10);
-    for (const npc of this.npcs) npc.motionArt = this.add.graphics().setDepth(10);
+    this.playerArt = this.add.graphics().setDepth(PLAYER_ART_DEPTH);
+    for (const npc of this.npcs) npc.motionArt = this.add.graphics().setDepth(NPC_ART_DEPTH);
     this.resizeCamera = gameSize => {
       const width = gameSize?.width ?? this.scale.width;
       const height = gameSize?.height ?? this.scale.height;

@@ -198,16 +198,47 @@ test('fall death waits for the entire body to pass the map bottom after physics'
   }
 });
 
-test('exhausted fall revives use failure settlement and the existing return-to-camp input', () => {
+test('successful death settlement blocks duplicate callbacks and returns to camp immediately', () => {
   const { scene, session, storage } = fixture({ revives: 0 });
-  scene.tick(0);
+  scene.playerCombat = createPlayerCombatState({ guard: 0 });
+  scene.metrics.simulationTicks = 30;
+  scene.commitPlayerDeath({ cause: 'fall' });
+  assert.equal(scene.deathCommitted, true);
   assert.equal(scene.reviveAllowed, false);
+  assert.equal(window.__nekaApp.currentScene, 'Camp');
   assert.equal(session.snapshot().expedition, null);
   assert.deepEqual(session.snapshot().settlementIds, ['boundary-test']);
-  for (let tick = 0; tick < 10; tick++) scene.tick(0);
-  scene.pendingEdges.add('retry');
+  scene.commitPlayerDeath({ cause: 'fall' });
+  assert.equal(storage.writes, 1, 'a duplicate death event cannot repeat final settlement');
+});
+
+test('failed final death settlement stays storage-blocked and does not navigate to camp', () => {
+  const { scene, session, storage } = fixture({ revives: 0, failWrites: true });
+  const bytes = storage.bytes;
+  scene.playerCombat = createPlayerCombatState({ guard: 0 });
+  scene.deathCommitted = false;
+  scene.metrics.simulationTicks = 30;
+  scene.commitPlayerDeath({ cause: 'fall' });
+  assert.equal(scene.storageBlocked, true);
+  assert.equal(scene.deathCommitted, false);
+  assert.equal(window.__nekaApp.currentScene, 'Expedition');
+  assert.deepEqual(session.snapshot().expedition.revivesRemaining, 0);
+  assert.equal(storage.bytes, bytes);
+  assert.equal(storage.writes, 1);
+});
+
+test('exhausted fall death returns to camp immediately from the physics tick', () => {
+  const { scene, session, storage } = fixture({ revives: 0 });
   scene.tick(0);
+  assert.equal(scene.playerCombat.dead, true);
+  assert.equal(scene.deathCommitted, true);
+  assert.equal(scene.reviveAllowed, false);
   assert.equal(window.__nekaApp.currentScene, 'Camp');
+  assert.equal(session.snapshot().expedition, null);
+  assert.deepEqual(session.snapshot().settlementIds, ['boundary-test']);
+  assert.equal(storage.writes, 1);
+  for (let tick = 0; tick < 10; tick++) scene.tick(0);
+  assert.deepEqual(session.snapshot().settlementIds, ['boundary-test']);
   assert.equal(storage.writes, 1);
 });
 
